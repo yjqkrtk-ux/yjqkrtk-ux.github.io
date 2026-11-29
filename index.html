@@ -148,12 +148,12 @@
     /* ── MAIN ── */
     .main {
       flex: 1;
-      padding: 20px 30px 16px 26px
+      padding: 16px 30px 14px 26px
     }
 
     /* Header */
     .mhdr {
-      margin-bottom: 16px
+      margin-bottom: 12px
     }
 
     .mhdr h1 {
@@ -215,7 +215,7 @@
 
     /* Section */
     .sec {
-      margin-bottom: 9px
+      margin-bottom: 8px
     }
 
     .sec h2 {
@@ -226,7 +226,7 @@
       color: #1e2532;
       border-bottom: 2px solid #1e2532;
       padding-bottom: 2px;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
     }
 
     /* Sub-group header inside a section (lighter than .sec h2) */
@@ -247,7 +247,7 @@
 
     /* Entry */
     .entry {
-      margin-bottom: 6px
+      margin-bottom: 5px
     }
 
     .ehdr {
@@ -289,8 +289,8 @@
     li {
       font-size: 9pt;
       color: #222;
-      margin-bottom: 2px;
-      line-height: 1.5
+      margin-bottom: 1.5px;
+      line-height: 1.42
     }
 
     .sub-ul {
@@ -323,10 +323,10 @@
     .pub-list li {
       font-size: 8.5pt;
       color: #222;
-      margin-bottom: 3px;
+      margin-bottom: 2.5px;
       padding-left: 18px;
       position: relative;
-      line-height: 1.44;
+      line-height: 1.38;
     }
 
     .pub-list li::before {
@@ -351,10 +351,10 @@
     .pat-list li {
       font-size: 8.5pt;
       color: #333;
-      margin-bottom: 3px;
+      margin-bottom: 2.5px;
       padding-left: 11px;
       position: relative;
-      line-height: 1.4
+      line-height: 1.35
     }
 
     .pat-list li::before {
@@ -392,7 +392,7 @@
     .sum-text {
       font-size: 9.5pt;
       color: #333;
-      line-height: 1.6
+      line-height: 1.5
     }
 
     /* Sub-generation list inside project entry */
@@ -406,7 +406,7 @@
     .sub-gen {
       font-size: 8.5pt;
       color: #333;
-      line-height: 1.5;
+      line-height: 1.42;
       display: flex;
       align-items: baseline;
       gap: 6px;
@@ -596,6 +596,9 @@
                 flagship Application Processors.</li>
               <li>Deliver <strong>E2E AI Remosaic</strong> solutions across multiple OEMs and Application Processors in
                 the Android ecosystem.</li>
+              <li>Build a standardized <strong>training-to-release MLOps workflow</strong> for Neural ISP models
+                (architecture design, multi-SDK conversion, AP delegate benchmarking, hardware-budgeted training, IQ
+                evaluation, and full ISP pipeline integration) to scale development across multiple teams.</li>
             </ul>
           </li>
           <li><strong>Award:</strong> <strong>Samsung Best Paper Awards 2026</strong> (Silver Award, AI &amp; Software).</li>
@@ -609,17 +612,18 @@
         </div>
         <div class="eorg"><em>Samsung Electronics</em> · S.LSI Sensor Business Team · Hwaseong, South Korea</div>
         <ul>
-          <li>Key R&amp;D contributor developing DL-based remosaic algorithms and E2E S/W ISP turn-key solutions for
-            200MP ISOCELL image sensors.</li>
+          <li>Key R&amp;D contributor developing ML-based remosaic algorithms for 200MP ISOCELL image sensors.</li>
           <li><strong>Key deliverables in MP:</strong>
             <ul class="sub-ul">
               <li>Prototyped a software-based ISP (<strong>E2E AI Remosaic</strong>) as a turn-key solution for 200MP
-                sensors, partnering with Android smartphone OEMs (Xiaomi, HONOR, vivo, etc.).</li>
+                sensors, partnering with multiple Android smartphone OEMs (Xiaomi, HONOR, vivo, etc.).</li>
               <li>Optimized <strong>E2E AI Remosaic</strong> via DL remosaic &amp; S/W ISP parallelization on
                 heterogeneous SoCs (CPU/GPU/NPU/ISP) in collaboration with AP vendors (Qualcomm, MediaTek, etc.),
-                achieving <strong>2× faster</strong> 200MP CFA-to-YUV latency to meet capture time budgets.</li>
-              <li>Researched and developed the <strong>world's 1st commercial DL-based Hexadeca (16-cell)
-                  Remosaic</strong> S/W algorithm for ISOCELL HP3/HP9 (0.56µm, 200MP, 1/1.4").</li>
+                achieving <strong>2–3× faster</strong> 200MP CFA-to-YUV latency to meet capture time budgets.</li>
+              <li>Accelerated DL remosaic across multiple inference SDKs &amp; delegates (<strong>LiteRT/TFLite, NNAPI,
+                  XNNPACK, SNPE, QNN, NeuroPilot</strong>, etc.) to maximize performance on target APs.</li>
+              <li>Researched and developed the <strong>world's 1st commercial DL-based 4×4 (16-cell) Remosaic</strong>
+                S/W algorithm for ISOCELL HP3/HP9 (0.56µm, 200MP, 1/1.4").</li>
               <li>Developed industry-leading in-sensor <strong>AI-based 4×4 Q-cell Remosaic (QMSC)</strong> for ISOCELL
                 HP2 (0.6µm, 200MP, 1/1.3"; Galaxy S23 Ultra 4× zoom).</li>
             </ul>

@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=75f4314">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=75f4314">
-<script src="../js/glossary-data.js?v=75f4314"></script>
-<script src="../js/common.js?v=75f4314"></script>
-<script defer src="../js/glossary-tooltips.js?v=75f4314"></script>
+<link rel="stylesheet" href="../css/style.css?v=763e30f">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=763e30f">
+<script src="../js/glossary-data.js?v=763e30f"></script>
+<script src="../js/common.js?v=763e30f"></script>
+<script defer src="../js/glossary-tooltips.js?v=763e30f"></script>
 </head>
 <body data-chapter="archive" data-root="../">
 <main class="chapter">
@@ -28,7 +28,7 @@
     </p>
     <ul class="objectives">
       <li><code>Documents/Documents/</code> 하위의 4대 학술 축(전공 교과목 449건, UMLS 랩세미나 430건, 박사학위 심사 129건, 연구실 행정 220+건)과 CIS 발표자료 아카이브 구조를 파악한다.</li>
-      <li><code>Documents/Resume/</code>의 반응형/인쇄 겸용 마스터 웹 이력서(<code>resume_yongjoon_song.html</code>)와 GitHub Pages 배포 사본(<code>deploy/index.html</code>) 간 <strong>100% 배포 패리티(Deploy Parity)</strong> 및 <code>Personal/</code> 비공개 격리 원칙을 이해한다.</li>
+      <li><code>Documents/Resume/</code>의 반응형 마스터 웹 포트폴리오(<code>web_portfolio_yongjoon_song.html</code>)와 GitHub Pages 배포 사본(<code>deploy/index.html</code>) 간 <strong>100% 배포 패리티(Deploy Parity)</strong>, 3티어 CV/Resume 체계 및 <code>Personal/</code> 비공개 격리 원칙을 이해한다.</li>
       <li><code>Photos/</code> 루트의 <strong>7대 최상위 카테고리 분리 아키텍처</strong>와 <strong>Zero-ZIP · Zero Non-Media · 일상 순도 보존 · EXIF 무결성</strong> 원칙을 마스터한다.</li>
       <li>미디어 아카이브를 읽기 전용(Read-Only)으로 마운트하는 <strong>AI 포토 스튜디오(YuNet + SFace 128-D + YOLO11n + RAG)</strong>와 듀얼 뷰어 Split-Wipe 엔진을 시뮬레이터로 실습한다.</li>
     </ul>
@@ -77,14 +77,14 @@
 
         <!-- Col 2: Documents/Resume -->
         <rect x="306" y="100" width="268" height="184" rx="12" class="f-acc-soft"/>
-        <text x="440" y="124" text-anchor="middle" class="t-acc">② Resume/ (Git 추적 · 웹 포트폴리오)</text>
-        <text x="322" y="148" class="t-mono">• resume_yongjoon_song.html</text>
-        <text x="332" y="165" class="t-dim">마스터 2단 반응형/A4 인쇄 겸용 CV</text>
+        <text x="440" y="124" text-anchor="middle" class="t-acc">② Resume/ (Git 추적 · 3-Tier CV)</text>
+        <text x="322" y="148" class="t-mono">• web_portfolio_*.html</text>
+        <text x="332" y="165" class="t-dim">마스터 2단 반응형 웹 포트폴리오</text>
         <text x="322" y="186" class="t-mono">• deploy/index.html</text>
         <text x="332" y="203" class="t-dim">yjqkrtk-ux.github.io 100% 패리티 사본</text>
-        <text x="322" y="224" class="t-mono">• Yongjoon Song — Resume.pdf</text>
-        <text x="332" y="241" class="t-dim">브라우저 렌더링 공식 PDF &amp; CONTEXT.md</text>
-        <text x="322" y="262" class="t-mono">• Linkedin/ &amp; Template/ Assets</text>
+        <text x="322" y="224" class="t-mono">• cv_*.pdf &amp; resume_*.pdf</text>
+        <text x="332" y="241" class="t-dim">4p Full CV · 2p US Resume &amp; CONTEXT</text>
+        <text x="322" y="262" class="t-mono">• Linkedin/ &amp; Infographic</text>
 
         <!-- Col 3: Documents/Personal -->
         <rect x="586" y="100" width="278" height="184" rx="12" class="f-surface" style="stroke:var(--bad);stroke-dasharray:6 4"/>
@@ -149,7 +149,7 @@
     <h2>프로페셔널 웹 이력서 시스템 (<code>Documents/Resume/</code>) &amp; 배포 패리티 규약</h2>
     <p>
       <span class="src" title="kaist-grad-works: Documents/Resume/README.md">Resume/README.md</span> 디렉터리는 글로벌 빅테크 및 선행 R&amp;D 조직 지원을 위한 <strong>단일 파일 반응형/인쇄 최적화 HTML5 이력서</strong>와 정적 웹 배포 파이프라인을 관리합니다.
-      마스터 소스인 <span class="src" title="kaist-grad-works: Documents/Resume/resume_yongjoon_song.html">resume_yongjoon_song.html</span>은 외부 의존성 없이 단일 파일로 구성되며, 2컬럼 다크 네이비 사이드바 레이아웃과 <code>@media print</code> CSS 규칙을 결합해 웹 브라우저 열람과 고해상도 A4 PDF 인쇄를 단일 소스로 동시에 해결합니다.
+      마스터 소스인 <span class="src" title="kaist-grad-works: Documents/Resume/web_portfolio_yongjoon_song.html">web_portfolio_yongjoon_song.html</span>은 외부 의존성 없이 단일 파일로 구성되며, 2컬럼 다크 네이비 사이드바 레이아웃과 <code>@media print</code> CSS 규칙을 결합해 웹 브라우저 열람과 고해상도 A4 PDF 인쇄를 단일 소스로 동시에 해결합니다.
     </p>
 
     <div class="grid-2">
@@ -157,8 +157,8 @@
         <span class="badge b-on">Rule · Deploy Parity</span>
         <h3>마스터 ↔ 배포 사본 100% 패리티 원칙</h3>
         <p>
-          <code>Resume/resume_yongjoon_song.html</code>을 수정할 때는 반드시 GitHub Pages(<code>https://yjqkrtk-ux.github.io</code>) 배포 디렉터리인
-          <span class="src" title="kaist-grad-works: Documents/Resume/deploy/index.html">deploy/index.html</span>로 100% 동일하게 복사해야 합니다. 또한 모든 기술 스펙(ISOCELL HP5 0.5µm 200MP E2E AI Remosaic, LSP AI Camera 48× 버스 압축·30.0 FPS, DQNAlign <i>IEEE OJEMB</i>, US 12,496,917 B2 특허)은
+          <code>Resume/web_portfolio_yongjoon_song.html</code>을 수정할 때는 반드시 GitHub Pages(<code>https://yjqkrtk-ux.github.io</code>) 배포 디렉터리인
+          <span class="src" title="kaist-grad-works: Documents/Resume/deploy/index.html">deploy/index.html</span>로 100% 동일하게 복사해야 합니다. 또한 모든 기술 스펙(ISOCELL HP5 0.5µm 200MP E2E AI Remosaic, LSP AI Camera 48× 버스 압축·30.0 FPS, DQNAlign <i>IEEE OJEMB</i>, US 12,496,917 B2 · KR 10-2788256 B1 등록특허)은
           <span class="src" title="kaist-grad-works: Documents/Resume/CONTEXT.md">Resume/CONTEXT.md</span>에서 원천 증빙과 교차 검증됩니다.
         </p>
       </article>
@@ -404,7 +404,7 @@
     <h2>핵심 정리 · Chapter 06</h2>
     <ol>
       <li><strong><code>Documents/</code> 마스터 아카이브</strong>: KAIST 석박사 10년간의 전공 교과목(449건), UMLS 랩세미나(430건), 박사학위 심사서류 및 학위논문 원문(129건), 연구실 행정(220+건)을 보존하며, <code>Personal/</code>은 <code>.gitignore</code>와 Privacy Gate로 격리합니다.</li>
-      <li><strong>웹 이력서 배포 패리티(Deploy Parity)</strong>: <code>Resume/resume_yongjoon_song.html</code>과 <code>Resume/deploy/index.html</code>은 항상 100% 일치 상태를 유지하며 단일 소스로 웹 포트폴리오와 A4 인쇄 PDF를 동시에 생성합니다.</li>
+      <li><strong>웹 포트폴리오 배포 패리티(Deploy Parity)</strong>: <code>Resume/web_portfolio_yongjoon_song.html</code>과 <code>Resume/deploy/index.html</code>은 항상 100% 일치 상태를 유지하며, 4페이지 Full CV(<code>cv_yongjoon_song.pdf</code>) 및 2페이지 US Resume(<code>resume_yongjoon_song.pdf</code>)와 3티어 체계를 구성합니다.</li>
       <li><strong><code>Photos/</code> 7대 카테고리 &amp; 4대 헌장</strong>: 7개 최상위 폴더 체계를 유지하며, Zero-ZIP·Zero Non-Media·일상 순도 보존·EXIF 보존 원칙으로 클라우드 무손실 백업 무결성을 수호합니다.</li>
       <li><strong>AI 포토 메모리 스튜디오</strong>: <code>Photos/</code>를 Read-Only로 마운트하여 원본 변조 없이 YuNet+SFace 128-D 클러스터링, YOLO11n 객체 인식, 그래프 RAG 및 듀얼 뷰어 Split-Wipe 비교를 수행합니다.</li>
     </ol>

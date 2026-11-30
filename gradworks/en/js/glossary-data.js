@@ -403,7 +403,7 @@ window.BOOK_GLOSSARY = {
       "ko": "Resume Deploy Parity Rule",
       "en": "Resume Master-to-Deploy Parity Rule",
       "abbr": "DeployParity",
-      "def": "Governance rule requiring 100% byte-for-byte identity between the master Web CV (Documents/Resume/resume_yongjoon_song.html) and the GitHub Pages deployment copy (deploy/index.html), verified for 2-page A4 print layout.",
+      "def": "Governance rule requiring 100% byte-for-byte identity between the master Web Portfolio (Documents/Resume/web_portfolio_yongjoon_song.html) and the GitHub Pages deployment copy (deploy/index.html), paired with the 4-page Full CV (cv_yongjoon_song.pdf) and 2-page US Resume (resume_yongjoon_song.pdf).",
       "chapters": [
         "archive",
         "notes"

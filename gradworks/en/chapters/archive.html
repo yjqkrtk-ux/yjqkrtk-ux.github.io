@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=75f4314">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=75f4314">
-<script src="../js/glossary-data.js?v=75f4314"></script>
-<script src="../js/common.js?v=75f4314"></script>
-<script defer src="../js/glossary-tooltips.js?v=75f4314"></script>
+<link rel="stylesheet" href="../css/style.css?v=763e30f">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=763e30f">
+<script src="../js/glossary-data.js?v=763e30f"></script>
+<script src="../js/common.js?v=763e30f"></script>
+<script defer src="../js/glossary-tooltips.js?v=763e30f"></script>
 </head>
 <body data-chapter="archive" data-root="../">
 <main class="chapter">
@@ -27,7 +27,7 @@
     </p>
     <ul class="objectives">
       <li>Understand the four academic pillars under <code>Documents/Documents/</code> (449 graduate coursework files, 430 UMLS lab seminars, 129 PhD defense records, and 220+ lab administration documents) alongside the CIS presentation archive.</li>
-      <li>Master the <strong>100% Deploy Parity</strong> rule between the responsive/print-ready master web resume (<code>resume_yongjoon_song.html</code>) and its GitHub Pages deployment copy (<code>deploy/index.html</code>), as well as the <code>Personal/</code> privacy isolation gate.</li>
+      <li>Master the <strong>100% Deploy Parity</strong> rule between the responsive master web portfolio (<code>web_portfolio_yongjoon_song.html</code>) and its GitHub Pages deployment copy (<code>deploy/index.html</code>), alongside the 3-tier CV/Resume suite and <code>Personal/</code> privacy isolation gate.</li>
       <li>Examine the <strong>7 top-level category isolation architecture</strong> of <code>Photos/</code> and its four immutable operating charters: <strong>Zero-ZIP, Zero Non-Media, Daily Feed Purity, and EXIF Integrity</strong>.</li>
       <li>Experiment with the <strong>AI Photo Memory Studio (YuNet + SFace 128-D + YOLO11n + RAG)</strong>—which mounts the media archive in Read-Only mode—and its Dual-Viewer Split-Wipe engine.</li>
     </ul>
@@ -75,14 +75,14 @@
 
         <!-- Col 2: Documents/Resume -->
         <rect x="306" y="100" width="268" height="184" rx="12" class="f-acc-soft"/>
-        <text x="440" y="124" text-anchor="middle" class="t-acc">2. Resume/ (Git · Web Portfolio)</text>
-        <text x="322" y="148" class="t-mono">• resume_yongjoon_song.html</text>
-        <text x="332" y="165" class="t-dim">Master 2-Col Web &amp; A4 Print CV</text>
+        <text x="440" y="124" text-anchor="middle" class="t-acc">2. Resume/ (Git · 3-Tier Suite)</text>
+        <text x="322" y="148" class="t-mono">• web_portfolio_*.html</text>
+        <text x="332" y="165" class="t-dim">Master 2-Col Web Portfolio</text>
         <text x="322" y="186" class="t-mono">• deploy/index.html</text>
         <text x="332" y="203" class="t-dim">yjqkrtk-ux.github.io 100% Parity</text>
-        <text x="322" y="224" class="t-mono">• Yongjoon Song — Resume.pdf</text>
-        <text x="332" y="241" class="t-dim">Browser-Rendered PDF &amp; CONTEXT.md</text>
-        <text x="322" y="262" class="t-mono">• Linkedin/ &amp; Template/ Assets</text>
+        <text x="322" y="224" class="t-mono">• cv_*.pdf &amp; resume_*.pdf</text>
+        <text x="332" y="241" class="t-dim">4p Full CV · 2p US Resume &amp; CONTEXT</text>
+        <text x="322" y="262" class="t-mono">• Linkedin/ &amp; Infographic</text>
 
         <!-- Col 3: Documents/Personal -->
         <rect x="586" y="100" width="278" height="184" rx="12" class="f-surface" style="stroke:var(--bad);stroke-dasharray:6 4"/>
@@ -147,7 +147,7 @@
     <h2>Professional Web Resume System (<code>Documents/Resume/</code>) &amp; Deploy Parity Protocol</h2>
     <p>
       The <span class="src" title="kaist-grad-works: Documents/Resume/README.md">Resume/README.md</span> directory manages a <strong>single-file responsive/print-optimized HTML5 resume</strong> and static web deployment pipeline tailored for global technology and advanced R&amp;D roles.
-      The master source <span class="src" title="kaist-grad-works: Documents/Resume/resume_yongjoon_song.html">resume_yongjoon_song.html</span> is self-contained with zero external dependencies, combining a 2-column dark-navy sidebar layout with <code>@media print</code> CSS rules so that interactive browser viewing and high-resolution A4 PDF printing are served from a single source of truth.
+      The master source <span class="src" title="kaist-grad-works: Documents/Resume/web_portfolio_yongjoon_song.html">web_portfolio_yongjoon_song.html</span> is self-contained with zero external dependencies, combining a 2-column dark-navy sidebar layout with <code>@media print</code> CSS rules so that interactive browser viewing and high-resolution A4 PDF printing are served from a single source of truth.
     </p>
 
     <div class="grid-2">
@@ -155,8 +155,8 @@
         <span class="badge b-on">Rule · Deploy Parity</span>
         <h3>100% Master ↔ Deployment Copy Parity Rule</h3>
         <p>
-          Whenever <code>Resume/resume_yongjoon_song.html</code> is updated, an identical byte-for-byte copy must be synced to the GitHub Pages (<code>https://yjqkrtk-ux.github.io</code>) deployment target <span class="src" title="kaist-grad-works: Documents/Resume/deploy/index.html">deploy/index.html</span>.
-          Furthermore, every technical specification (ISOCELL HP5 0.5 µm 200 MP E2E AI Remosaic, LSP AI Camera 48× bus compression at 30.0 FPS, DQNAlign in <i>IEEE OJEMB</i>, and US Patent 12,496,917 B2) is cross-verified against primary evidence in <span class="src" title="kaist-grad-works: Documents/Resume/CONTEXT.md">Resume/CONTEXT.md</span>.
+          Whenever <code>Resume/web_portfolio_yongjoon_song.html</code> is updated, an identical byte-for-byte copy must be synced to the GitHub Pages (<code>https://yjqkrtk-ux.github.io</code>) deployment target <span class="src" title="kaist-grad-works: Documents/Resume/deploy/index.html">deploy/index.html</span>.
+          Furthermore, every technical specification (ISOCELL HP5 0.5 µm 200 MP E2E AI Remosaic, LSP AI Camera 48× bus compression at 30.0 FPS, DQNAlign in <i>IEEE OJEMB</i>, and granted patents US 12,496,917 B2 &amp; KR 10-2788256 B1) is cross-verified against primary evidence in <span class="src" title="kaist-grad-works: Documents/Resume/CONTEXT.md">Resume/CONTEXT.md</span>.
         </p>
       </article>
       <article class="card">
@@ -399,7 +399,7 @@
     <h2>Key Takeaways · Chapter 06</h2>
     <ol>
       <li><strong><code>Documents/</code> Master Archive</strong>: Preserves 10 years of KAIST graduate coursework (449 files), UMLS lab seminars (430 files), PhD defense records and dissertation PDF (129 files), and lab administration records (220+ files), while isolating <code>Personal/</code> behind <code>.gitignore</code> and the Privacy Gate.</li>
-      <li><strong>Web Resume Deploy Parity</strong>: <code>Resume/resume_yongjoon_song.html</code> and <code>Resume/deploy/index.html</code> maintain 100% parity at all times, serving both the interactive web portfolio and A4 print PDF from a single source.</li>
+      <li><strong>Web Portfolio Deploy Parity</strong>: <code>Resume/web_portfolio_yongjoon_song.html</code> and <code>Resume/deploy/index.html</code> maintain 100% parity at all times, paired with the 4-page Full CV (<code>cv_yongjoon_song.pdf</code>) and 2-page US Resume (<code>resume_yongjoon_song.pdf</code>).</li>
       <li><strong><code>Photos/</code> 7 Categories &amp; 4 Charters</strong>: Enforces a 7-folder top-level taxonomy governed by Zero-ZIP, Zero Non-Media, Daily Feed Purity, and EXIF preservation rules to guarantee lossless cloud backup integrity.</li>
       <li><strong>AI Photo Memory Studio</strong>: Mounts <code>Photos/</code> in Read-Only mode to perform YuNet+SFace 128-D clustering, YOLO11n object tagging, Graph RAG search, and Dual-Viewer Split-Wipe comparison without altering source files.</li>
     </ol>

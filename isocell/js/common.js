@@ -291,7 +291,7 @@
 
       const foot = document.createElement("footer");
       foot.className = "sb-foot";
-      foot.innerHTML = `삼성전자 S.LSI 센서사업팀 — 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북 · 송용준 박사 (Yongjoon Song, Ph.D.) · Build 2026-11-20 (<code>75f4314</code>)`;
+      foot.innerHTML = `삼성전자 S.LSI 센서사업팀 — 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북 · 송용준 박사 (Yongjoon Song, Ph.D.) · Build 2026-11-20 (<code>763e30f</code>)`;
       main.appendChild(foot);
     });
   }

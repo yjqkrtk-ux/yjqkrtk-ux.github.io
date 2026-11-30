@@ -9,11 +9,11 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=75f4314">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=75f4314">
-<script src="../js/glossary-data.js?v=75f4314"></script>
-<script src="../js/common.js?v=75f4314"></script>
-<script defer src="../js/glossary-tooltips.js?v=75f4314"></script>
+<link rel="stylesheet" href="../css/style.css?v=763e30f">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=763e30f">
+<script src="../js/glossary-data.js?v=763e30f"></script>
+<script src="../js/common.js?v=763e30f"></script>
+<script defer src="../js/glossary-tooltips.js?v=763e30f"></script>
 </head>
 <body data-chapter="wpt" data-root="../">
 <main class="chapter">
@@ -22,7 +22,7 @@
     <h1>3D Resonant Wireless Power Transfer, Edge Vision Safety Control &amp; OLEV Telematics</h1>
     <p class="lead">
       To deliver 1 kW-class wireless power safely and efficiently to mobile electronics in free space, a transmitter must track the 3D position $(X, Y, Z)$ of the receiver coil with millimeter precision while immediately cutting off output power whenever a human or pet enters the strong electromagnetic field zone.
-      This chapter dissects the <strong>Tsai binocular 3D triangulation · FLIR thermal · Coral EdgeTPU</strong> safety control loop (<span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/ObjectDetection/TsaiCalibration.py:4">TsaiCalibration.py:4</span>, <span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/FIR">FIR</span>, <span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/edgetpu_models">edgetpu_models</span>)—which culminated in granted US Patent <a class="src" href="https://patents.google.com/patent/US12496917B2/en" target="_blank" rel="noopener">US 12,496,917 B2 ↗</a> (<a class="src" href="https://patents.google.com/patent/KR102370592B1/en" target="_blank" rel="noopener">KR 10-2370592 B1 ↗</a>) and Korean Patent <a class="src" href="https://patents.google.com/patent/KR20210092933A/en" target="_blank" rel="noopener">KR 10-2021-0092933 A ↗</a>—alongside the <strong>UTM trajectory prediction telematics</strong> (<span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/GPS/get_lane_distance.m:1">get_lane_distance.m:1</span>, <span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/GPS/get_predicted_time.m:1">get_predicted_time.m:1</span>) for 85 kHz dynamic wireless charging electric buses (OLEV).
+      This chapter dissects the <strong>Tsai binocular 3D triangulation · FLIR thermal · Coral EdgeTPU</strong> safety control loop (<span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/ObjectDetection/TsaiCalibration.py:4">TsaiCalibration.py:4</span>, <span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/FIR">FIR</span>, <span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/edgetpu_models">edgetpu_models</span>)—which culminated in granted US Patent <a class="src" href="https://patents.google.com/patent/US12496917B2/en" target="_blank" rel="noopener">US 12,496,917 B2 ↗</a> (<a class="src" href="https://patents.google.com/patent/KR102370592B1/en" target="_blank" rel="noopener">KR 10-2370592 B1 ↗</a>) and granted Korean Patent <a class="src" href="https://patents.google.com/patent/KR102788256B1/en" target="_blank" rel="noopener">KR 10-2788256 B1 ↗</a>—alongside the <strong>UTM trajectory prediction telematics</strong> (<span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/GPS/get_lane_distance.m:1">get_lane_distance.m:1</span>, <span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/GPS/get_predicted_time.m:1">get_predicted_time.m:1</span>) for 85 kHz dynamic wireless charging electric buses (OLEV).
     </p>
     <ul class="objectives">
       <li>Derive the equations for <strong>Tsai 11-DoF pinhole camera calibration</strong> (<code>Find_K_Matrix</code>) and <strong>binocular skew-ray closest-midpoint triangulation</strong> (<code>Est_Point</code>).</li>
@@ -32,7 +32,7 @@
   
     <div class="ch-pubs" role="region" aria-label="Related Papers and Patents">
       <span class="ch-pubs-label">PAPERS &amp; PATENTS</span>
-      <a class="pub-tag patent" href="https://patents.google.com/patent/US12496917B2/en" target="_blank" rel="noopener" title="US 12,496,917 B2 (Granted Dec 2025) — Apparatus and Method for Controlling Output Power of Inverter Based on Vehicle Location">📜 US 12,496,917 B2 (Granted · WPT Control) ↗</a> <a class="pub-tag patent" href="https://patents.google.com/patent/KR102370592B1/en" target="_blank" rel="noopener" title="KR 10-2370592 B1 (Granted) — Apparatus and Method for Controlling Output Power of Wireless Power Transfer Inverter Based on Vehicle Location">📜 KR 10-2370592 B1 (Granted Patent) ↗</a> <a class="pub-tag patent" href="https://patents.google.com/patent/KR20210092933A/en" target="_blank" rel="noopener" title="KR 10-2021-0092933 A — Wireless Power Transfer Apparatus and Method Based on Image Recognition (KEPCO &amp; KAIST)">📜 KR 10-2021-0092933 A (3D Vision WPT) ↗</a>
+      <a class="pub-tag patent" href="https://patents.google.com/patent/US12496917B2/en" target="_blank" rel="noopener" title="US 12,496,917 B2 (Granted Dec 2025) — Apparatus and Method for Controlling Output Power of Inverter Based on Vehicle Location">📜 US 12,496,917 B2 (Granted · WPT Control) ↗</a> <a class="pub-tag patent" href="https://patents.google.com/patent/KR102370592B1/en" target="_blank" rel="noopener" title="KR 10-2370592 B1 (Granted) — Apparatus and Method for Controlling Output Power of Wireless Power Transfer Inverter Based on Vehicle Location">📜 KR 10-2370592 B1 (Granted Patent) ↗</a> <a class="pub-tag patent" href="https://patents.google.com/patent/KR102788256B1/en" target="_blank" rel="noopener" title="KR 10-2788256 B1 (Granted) — Wireless Power Transfer Apparatus and Method Based on Image Recognition (KEPCO &amp; KAIST)">📜 KR 10-2788256 B1 (Granted · 3D Vision WPT) ↗</a>
     </div>
   </header>
 
@@ -109,7 +109,7 @@
         <!-- Bottom Patent Strip -->
         <rect x="24" y="248" width="1032" height="48" rx="8" class="f-elev" />
         <text x="40" y="277" class="t-ok">PATENT PORTFOLIO:</text>
-        <text x="195" y="277" class="t" font-weight="600">US 12,496,917 B2 · KR 10-2021-0092933 A (Vision WPT) · KR 10-2189983 B1 (SWIPT) · KR 10-1988844 B1 · KR 10-1812028 B1</text>
+        <text x="195" y="277" class="t" font-weight="600">US 12,496,917 B2 · KR 10-2788256 B1 (Vision WPT) · KR 10-2189983 B1 (SWIPT) · KR 10-1988844 B1 · KR 10-1812028 B1</text>
       </svg>
       <div class="inspector-box" id="wpt-insp">
         <div class="insp-title" id="wpt-insp-title">📌 STAGE 2 · Skew-Ray Closest Midpoint 3D Triangulation (Line_gen &amp; Est_Point)</div>

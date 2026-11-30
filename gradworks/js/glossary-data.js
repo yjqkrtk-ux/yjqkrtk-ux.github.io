@@ -403,7 +403,7 @@ window.BOOK_GLOSSARY = {
       "ko": "이력서 배포 패리티 규칙",
       "en": "Resume Master-to-Deploy Parity Rule",
       "abbr": "DeployParity",
-      "def": "Documents/Resume/resume_yongjoon_song.html 마스터 파일 수정 시 GitHub Pages 배포 사본(deploy/index.html)과 100% 바이트 단위 동일성을 유지하고 A4 2페이지 인쇄 규격을 검증하는 규칙.",
+      "def": "Documents/Resume/web_portfolio_yongjoon_song.html 마스터 웹 포트폴리오 수정 시 GitHub Pages 배포 사본(deploy/index.html)과 100% 바이트 단위 동일성을 유지하고 4p Full CV(cv_yongjoon_song.pdf) 및 2p US Resume(resume_yongjoon_song.pdf) 3티어 체계를 관리하는 규칙.",
       "chapters": [
         "archive",
         "notes"

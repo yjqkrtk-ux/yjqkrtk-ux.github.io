@@ -811,7 +811,7 @@
     <div class="abstract-box">
       <div class="abstract-title">Abstract</div>
       <p>
-        Physical inter-chip communication presents a key bottleneck in deploying neural Image Signal Processing (ISP) and generative vision models on edge devices. Transmitting uncompressed sensor frames across camera serial buses incurs heavy driver serialization and memory contention, bottlenecking throughput regardless of Application Processor (AP) compute capacity. We propose transitioning edge cameras from classical ISP to Latent Signal Processing (LSP) via a Sensor-AP collaborative inference framework powered by asymmetric split-encoder latent distillation. We bifurcate the neural encoder across the sensor-AP boundary: a lightweight <em>in-sensor Compressor</em> (Stage A) maps post-ISP red-green-blue (RGB) frames into a compact intermediate feature tensor ($12\times$ payload reduction vs. 8-bit RGB, or $48\times$ at equal floating-point precision), and an on-AP <em>Latent Translator</em> (Stage B) projects it onto the canonical $64\times 64\times 4$ Stable Diffusion (SD) latent manifold. Standardizing sensing on this public latent representation allows a single hardware-mapped pipeline to concurrently power two decoupled modes without dedicated codec hardware: continuous live viewfinder preview ($30.0$ Frames Per Second [FPS]) via a compact fine-tuned decoder, and off-loop server generative capture via off-the-shelf foundation diffusion models with zero secondary exposure or encoder re-execution. Physical edge experiments coupling the Raspberry Pi AI Camera and a Hailo-8 Neural Processing Unit (NPU) with Raspberry Pi 5 confirm $15.9\times$ AP encoding offload alongside sustained $30.0\text{ FPS}$ preview.
+        Physical inter-chip communication creates a primary bottleneck when deploying neural Image Signal Processing (ISP) and generative vision models on edge cameras. Transmitting uncompressed sensor frames across serial buses incurs heavy driver serialization and memory contention, capping throughput regardless of Application Processor (AP) compute capacity. We propose transitioning edge cameras from classical ISP to Latent Signal Processing (LSP) via Sensor-AP collaborative inference powered by asymmetric split-encoder latent distillation. We factor the neural encoder across the sensor-AP boundary: a lightweight <em>in-sensor Compressor</em> (Stage A) maps post-ISP red-green-blue (RGB) frames into a compact intermediate feature tensor ($12\times$ payload reduction vs. 8-bit RGB, to $64\text{ KB}$), and an on-AP <em>Latent Translator</em> (Stage B) projects it onto the canonical $64\times 64\times 4$ Stable Diffusion (SD) latent manifold. Operating on this public latent interface allows a single stream to drive two decoupled modes without dedicated codec hardware: continuous live viewfinder preview at $30.0$ Frames Per Second (FPS) via a compact fine-tuned decoder, and off-loop server generative capture via foundation diffusion models with zero secondary exposure or encoder re-execution. Experiments coupling a Sony IMX500 AI camera, Raspberry Pi 5, and Hailo-8 Neural Processing Unit (NPU) confirm a $15.9\times$ AP encoding offload alongside sustained $30.0\text{ FPS}$ preview.
       </p>
       <div class="keywords">
         <strong>Index Terms —</strong> Imaging System, Latent Diffusion, Distributed Computing, Image Sensors, Application Processor.
@@ -822,20 +822,20 @@
 <!-- Section 1 -->
       <section>
         <h2>1. Introduction</h2>
-        <p>Computational imaging is rapidly shifting from hand-crafted ISPs to mobile neural models [1], [2] and Latent Diffusion Models (LDMs) [3]–[5]. Concurrently, computational capability is emerging in edge cameras by integrating programmable in-sensor NPUs [6] alongside AP accelerators. However, due to tight on-sensor memory and compute budgets, in-sensor NPUs are primarily restricted to extracting auxiliary metadata (e.g., object detection or semantic segmentation). Neural ISP workloads predominantly execute on AP accelerators, requiring Mobile Industry Processor Interface Camera Serial Interface 2 (MIPI CSI-2) buses to transmit uncompressed frames. While collaborative split inference [7]–[9], Learned Image Compression (LIC) [10]–[12], and on-device diffusion [13], [14] explore partitioned processing, edge neural imaging remains bottlenecked by inter-chip communication: transmitting uncompressed $3,072\text{ KB}$ 32-bit Floating-Point (FP32) frames over the Sony IMX500 metadata Application Programming Interface (API) incurs $52.91\text{ ms}$ bus latency ($14.9\text{ FPS}$) and starves AP accelerators. Moreover, lacking hardware entropy coders in $8.00\text{ MB}$ Static Random-Access Memory (SRAM), IMX500 cannot run JPEG, FrankenSplit [9], DiffEIC [12], or large LICs [10], [11] on-sensor.</p>
+        <p>Computational imaging is rapidly moving from hand-crafted ISPs to mobile neural pipelines [1], [2] and Latent Diffusion Models (LDMs) [3]–[5]. Concurrently, smart edge cameras pair programmable in-sensor NPUs [6] with host AP accelerators. Due to tight on-sensor memory budgets, these in-sensor NPUs typically extract only auxiliary metadata such as detection boxes, leaving neural ISP and encoding workloads on the AP and saturating the Mobile Industry Processor Interface Camera Serial Interface 2 (MIPI CSI-2) bus with uncompressed frames. While split computing [7]–[9], Learned Image Compression (LIC) [10]–[12], and mobile diffusion [13], [14] reduce compute or bitrates, edge imaging remains constrained by the sensor-AP link: streaming uncompressed $3,072\text{ KB}$ 32-bit Floating-Point (FP32) frames over our Sony IMX500 metadata Application Programming Interface (API) incurs $52.91\text{ ms}$ bus latency ($14.9\text{ FPS}$) and starves AP accelerators. Moreover, lacking hardware entropy coders within its $8.00\text{ MB}$ Static Random-Access Memory (SRAM), the IMX500 cannot run JPEG or entropy-coded codecs such as FrankenSplit [9], DiffEIC [12], or large LICs [10], [11] on-sensor.</p>
 
-        <p>We address this bottleneck by introducing Latent Signal Processing (LSP), an asymmetric split-encoder latent distillation framework transitioning edge sensing from monolithic pixel-domain ISPs to Sensor-AP collaborative inference:</p>
+        <p>We address this bottleneck with Latent Signal Processing (LSP), an asymmetric split-encoder distillation framework for Sensor-AP collaborative inference. Our contributions are threefold:</p>
         <ul>
-          <li><strong>From ISP to LSP Split:</strong> We propose LSP across the sensor-AP boundary, factoring the neural encoder into an entropy-coder-free in-sensor Compressor ($E_A$, post-ISP RGB input) and an on-AP Latent Translator ($E_B$), deploying directly on programmable NPUs without dedicated codec hardware.</li>
-          <li><strong>Standardized Latent Interface:</strong> Distilling intermediate features onto the canonical SD 2.1 latent manifold ($64\times 64\times 4$, Height $\times$ Width $\times$ Channel [$H\times W\times C$]) establishes cross-decoder interchangeability, concurrently powering real-time preview ($30.0\text{ FPS}$) and off-loop server generative capture with zero secondary exposure.</li>
-          <li><strong>Physical Dual-NPU Implementation:</strong> On hardware coupling IMX500 with a Hailo-8 NPU on Raspberry Pi 5, SA8 ($s_A=8$) reduces bus payload to $64\text{ KB}$ ($12\times$ vs. 8-bit RGB [$768\text{ KB}$]; $48\times$/$16\text{ KB}$ in 8-bit Integer [INT8]; $2.90\text{ ms}$ bus latency), achieves $22.90\text{ ms}$ serial latency ($43.7\text{ FPS}$ compute headroom, $30.0\text{ FPS}$ live ceiling), and offloads AP encoding $15.9\times$ ($15.9\text{ ms}\to 1.0\text{ ms}$).</li>
+          <li><strong>Programmable Split-Encoder Compression:</strong> We partition neural encoding across the sensor-AP boundary into an entropy-coder-free in-sensor Compressor ($E_A$, post-ISP RGB input) and an on-AP Latent Translator ($E_B$), executing directly on programmable NPUs without dedicated codec silicon.</li>
+          <li><strong>Standardized Latent Hub:</strong> Distilling sensor features onto the canonical SD 2.1 latent manifold ($64\times 64\times 4$ in Height $\times$ Width $\times$ Channel, $H\times W\times C$) enables cross-decoder reuse across $30.0\text{ FPS}$ live preview and off-loop server generative capture with zero secondary exposure.</li>
+          <li><strong>Dual-NPU Prototype and Offload:</strong> On a Raspberry Pi 5 coupling IMX500 with Hailo-8, the SA8 ($s_A=8$) partition shrinks bus payload $12\times$ vs. 8-bit RGB to $64\text{ KB}$ ($2.90\text{ ms}$ bus transfer), reaches $22.90\text{ ms}$ serial turnaround ($43.7\text{ FPS}$ compute headroom, $30.0\text{ FPS}$ live sync), and offloads AP encoding by $15.9\times$ ($15.9\text{ ms}\to 1.0\text{ ms}$).</li>
         </ul>
       </section>
 
       <!-- Figure 1 (Full Width Network Architecture & Hardware Demarcation) -->
       <figure class="full-width">
-        <img src="figures/lsp_fig1_network_topology.webp" alt="Hardware-demarcated LSP topology (all tensors unified as HxWxC)">
-        <figcaption><strong>Fig. 1. Hardware-demarcated LSP topology (all tensors unified as $H\times W\times C$).</strong> <strong>(Top)</strong> Server Graphics Processing Unit (GPU) domain: offline teacher distillation via frozen SD 2.1 Variational Autoencoder (VAE) encoder $E_{\text{SD}}$ (left, training) and off-loop $25$-step generative capture ($X_{\text{gen}}$, $2.44\text{ s}$) over Ethernet ($&lt;1\text{ ms}$) conditioned on student latent $z_{\text{pred}}$ and preview Canny prior $C$ (right, downstream inference). <strong>(Bottom)</strong> Edge hardware domain: in-sensor Compressor ($E_A$) takes $512\times 512\times 3$ post-ISP RGB on Sony IMX500 and routes tensor $r$ ($64\text{ KB}$ FP32 metadata) across MIPI CSI-2 to Hailo-8, where Stage B ($E_B$) reconstructs $z_{\text{pred}}$ for $30.0\text{ FPS}$ live viewfinder preview ($\hat{X}_H$) with zero secondary exposure.</figcaption>
+        <img src="figures/lsp_fig1_network_topology.webp" alt="Hardware-demarcated LSP topology (all tensors formatted as HxWxC)">
+        <figcaption><strong>Fig. 1. Hardware-demarcated LSP topology (all tensors formatted as $H\times W\times C$).</strong> <strong>(Top)</strong> Server Graphics Processing Unit (GPU) domain: offline teacher distillation via frozen SD 2.1 Variational Autoencoder (VAE) encoder $E_{\text{SD}}$ (left) and off-loop $25$-step generative capture ($X_{\text{gen}}$, $2.44\text{ s}$) over Ethernet ($&lt;1\text{ ms}$) conditioned on student latent $z_{\text{pred}}$ and preview Canny prior $C$ (right). <strong>(Bottom)</strong> Edge hardware domain: in-sensor Compressor ($E_A$) takes $512\times 512\times 3$ post-ISP RGB on Sony IMX500 and streams tensor $r$ ($64\text{ KB}$ FP32 metadata) over MIPI CSI-2 to Hailo-8, where Stage B ($E_B$) reconstructs $z_{\text{pred}}$ for $30.0\text{ FPS}$ live preview ($\hat{X}_H$) with zero secondary exposure.</figcaption>
       </figure>
 
       <!-- Section 2 -->
@@ -843,34 +843,34 @@
         <h2>2. Proposed LSP Architecture and Split Distillation</h2>
 
         <h3>2.1 System Model, ISP Boundary, and API Scope</h3>
-        <p>In heterogeneous edge cameras, sensor observations traverse a physical serial bus (MIPI CSI-2) to reach the host AP, making turnaround a function of in-sensor acquisition, bus transmission, and AP inference. In smart sensors such as the Raspberry Pi AI Camera (Sony IMX500), on-sensor NPU results route to the AP via the embedded metadata path during frame blanking intervals. We leverage this metadata path as the inter-chip channel for intermediate feature tensors. On IMX500, Stage A consumes $512\times 512\times 3$ post-ISP RGB after on-chip demosaicing and scaling, offloading AP neural ISP/encoding rather than replacing the optical front-end (direct Bayer-RAW input and detection remain future work). Although IMX500 runs INT8 internally, its metadata API exports FP32, barring native INT8 export and yielding our $52.91\text{ ms}$ ($14.9\text{ FPS}$) uncompressed baseline ($3,072\text{ KB}$, $&gt;92\%$ of $57.21\text{ ms}$ turnaround via Direct Memory Access [DMA] contention). Real-time generative imaging thus requires in-sensor compression before the serial interface.</p>
+        <p>In heterogeneous edge cameras, sensor observations cross a serial bus (MIPI CSI-2) to reach the host AP, making turnaround a sum of in-sensor acquisition, bus transmission, and AP inference. On smart sensors such as the Raspberry Pi AI Camera (Sony IMX500), on-sensor NPU outputs route to the AP during frame blanking via the embedded metadata path; we repurpose this path to carry intermediate feature tensors. Specifically, the IMX500 front-end first executes fixed-function demosaicing and scaling, feeding $512\times 512\times 3$ post-ISP RGB to Stage A; LSP thus replaces AP neural ISP and latent encoding rather than the optical front-end. Although IMX500 executes weights and activations in 8-bit Integer (INT8) internally, its metadata API exports FP32 tensors and bars native INT8 output, yielding our measured $52.91\text{ ms}$ ($14.9\text{ FPS}$) uncompressed baseline for $3,072\text{ KB}$ FP32 frames ($&gt;92\%$ of $57.21\text{ ms}$ turnaround under Direct Memory Access, DMA, contention). Compared against standard 8-bit RGB ($768\text{ KB}$), our $64\text{ KB}$ metadata payload achieves a $12\times$ bus reduction (corresponding to $16\text{ KB}$ and a $48\times$ reduction under INT8 metadata precision).</p>
 
         <h3>2.2 Asymmetric Split Encoder Formulation</h3>
-        <p>As shown in Fig. 1, encoder $E(X)$ factors into $E = E_B \circ E_A$:</p>
+        <p>As illustrated in Fig. 1, encoder $E(X)$ factors into $E = E_B \circ E_A$:</p>
         <div class="equation">
           $$r = E_A(X) \in \mathbb{R}^{\frac{H}{s_A} \times \frac{W}{s_A} \times c_A}, \quad z_{\text{pred}} = E_B(r) \in \mathbb{R}^{\frac{H}{8} \times \frac{W}{8} \times 4}$$
         </div>
-        <p>where $X \in \mathbb{R}^{H \times W \times 3}$ is post-ISP RGB, $s_A \in \{2, 4, 8\}$ is sensor spatial stride (denoted SA2, SA4, SA8), and $c_A=4$ is nominal channel depth.</p>
+        <p>where $X \in \mathbb{R}^{H \times W \times 3}$ denotes post-ISP RGB, $s_A \in \{2, 4, 8\}$ is the sensor spatial stride (SA2, SA4, SA8), and $c_A=4$ is the nominal intermediate channel depth.</p>
         <ul>
-          <li><strong>Stage A (In-Sensor Compressor, $E_A$):</strong> Operating within the $8.00\text{ MB}$ IMX500 SRAM ceiling and lacking entropy coders for JPEG, FrankenSplit [9], DiffEIC [12], or large LICs [10], [11], $E_A$ applies $\log_2(s_A)$ plain strided convolutions with Rectified Linear Unit (ReLU) activations and no BatchNorm. Monolithic Tiny AutoEncoder for Stable Diffusion (TAESD) encoders ($1.13\text{M}$ params, $&gt;8\text{ MB}$ activation memory) overflow on-sensor SRAM, while executing them on the AP fails to alleviate bus serialization. By contrast, our $E_A$ uses $5.92\text{K}$ conv params ($9.59\text{K}$ packaged, $0.12\text{G}$ Multiply-Accumulate operations [MACs], $2.37\text{–}3.24\text{ MB}$ SRAM [$&lt;41\%$; $2.76\text{ MB}$ SA8]), running on programmable NPUs without codec hardware. Routing $r$ as FP32 metadata shrinks bus payload to $64\text{ KB}$ at $s_A=8$ ($12\times$ vs. 8-bit RGB; $48\times$/$16\text{ KB}$ in INT8), cutting bus latency from $52.91\text{ ms}$ to $2.90\text{ ms}$.</li>
-          <li><strong>Stage B (Latent Translator, $E_B$):</strong> On the host AP, $E_B$ translates $r$ into canonical SD 2.1 latent space ($64\times 64\times 4$). At SA8 ($s_A=8$), residual blocks ($0.60\text{M}$ params, $2.43\text{G}$ MACs) refine latents in $0.97\text{ ms}$ mean ($1.00 \pm 0.01\text{ ms}$ over $300$ single-context runs) on Hailo-8.</li>
+          <li><strong>Stage A (In-Sensor Compressor, $E_A$):</strong> Operating within the $8.00\text{ MB}$ IMX500 SRAM limit without entropy-coding hardware, $E_A$ applies $\log_2(s_A)$ plain strided convolutions with Rectified Linear Unit (ReLU) activations and no BatchNorm. Monolithic Tiny AutoEncoder for Stable Diffusion (TAESD) encoders ($1.13\text{M}$ params, $&gt;8\text{ MB}$ activation memory) overflow on-sensor SRAM, while running them on the AP leaves raw bus serialization intact. By contrast, our SA8 $E_A$ uses $5.92\text{K}$ convolutional params ($9.59\text{K}$ packaged, $0.12\text{G}$ Multiply-Accumulate operations, MACs) and occupies $2.37\text{–}3.24\text{ MB}$ SRAM ($2.76\text{ MB}$ at SA8, under $41\%$), cutting metadata bus latency from $52.91\text{ ms}$ to $2.90\text{ ms}$.</li>
+          <li><strong>Stage B (Latent Translator, $E_B$):</strong> On the host AP, $E_B$ maps $r$ into canonical SD 2.1 latent space ($64\times 64\times 4$). At SA8, residual refinement blocks ($0.60\text{M}$ params, $2.43\text{G}$ MACs) execute on Hailo-8 in $0.97\text{ ms}$ mean latency ($1.00 \pm 0.01\text{ ms}$ across $300$ single-context runs).</li>
         </ul>
 
         <h3>2.3 Training Protocol and Latent Distillation</h3>
-        <p>We distill $E_A$ and $E_B$ jointly against frozen SD 2.1 VAE encoder $E_{\text{SD}}$ [3] scaled by fixed $\alpha = 0.18215$ ($z_{\text{teacher}} = \alpha E_{\text{SD}}(X) \in \mathbb{R}^{64 \times 64 \times 4}$) on DIV2K-800 [15] ($512\times 512$ random crops, $20\text{k}$ iterations, AdamW $\text{lr}=2\times 10^{-4}$, cosine schedule, batch size $2$, $1$ seed) under:</p>
+        <p>We train $E_A$ and $E_B$ jointly against the frozen SD 2.1 VAE encoder $E_{\text{SD}}$ [3], scaled by $\alpha = 0.18215$ to produce $z_{\text{teacher}} = \alpha E_{\text{SD}}(X) \in \mathbb{R}^{64 \times 64 \times 4}$. Optimization runs on $512\times 512$ random crops from DIV2K-800 [15] for $20\text{k}$ iterations using AdamW (initial learning rate $2\times 10^{-4}$ with cosine decay, effective batch size $2$) under:</p>
         <div class="equation">
           $$\mathcal{L}_{\text{distill}} = \|z_{\text{pred}} - z_{\text{teacher}}\|_1 + 0.5\,\mathcal{L}_{\text{perc}}(\mathcal{D}_{\text{ft}}(z_{\text{pred}}), X)$$
         </div>
-        <p>where $\mathcal{L}_{\text{perc}}$ is Learned Perceptual Image Patch Similarity (LPIPS). Concurrently, compact preview decoder $\mathcal{D}_{\text{ft}}$ ($1.22\text{M}$ params) is fine-tuned on $z_{\text{teacher}}$ for $6\text{k}$ Adam steps ($\text{lr}=2\times 10^{-4}$, batch size $4$) minimizing $\|\hat{X}_H - X\|_1 + 0.5\,\mathcal{L}_{\text{perc}}(\hat{X}_H, X)$, reaching $24.28\text{ dB}$ Peak Signal-to-Noise Ratio (PSNR) / $0.0909$ LPIPS standalone ceiling (vs. $24.8\text{ dB}$ SD-VAE) while keeping compatibility with frozen diffusion models.</p>
+        <p>where $\mathcal{L}_{\text{perc}}$ denotes Learned Perceptual Image Patch Similarity (LPIPS). Separately, compact preview decoder $\mathcal{D}_{\text{ft}}$ ($1.22\text{M}$ params) is fine-tuned from TAESD on $z_{\text{teacher}}$ for $6\text{k}$ Adam steps (learning rate $2\times 10^{-4}$, batch size $4$) minimizing $\|\hat{X}_H - X\|_1 + 0.5\,\mathcal{L}_{\text{perc}}(\hat{X}_H, X)$. Evaluated on ground-truth teacher latents, $\mathcal{D}_{\text{ft}}$ attains a standalone ceiling of $24.28\text{ dB}$ Peak Signal-to-Noise Ratio (PSNR) and $0.0909$ LPIPS (within $0.5\text{ dB}$ of full SD-VAE at $24.8\text{ dB}$) while preserving full latent compatibility with frozen diffusion models.</p>
 
         <h3>2.4 Dual-NPU Serial Execution and Real-Time Deadlines</h3>
-        <p>To avoid driver buffering jitter, edge camera loops execute sequentially across Stage A, bus transfer, Stage B, and $\mathcal{D}_{\text{ft}}$ within the $33.33\text{ ms}$ ($30.0\text{ FPS}$) deadline. Table 1 lists empirical Raspberry Pi 5 timings: scoped to the IMX500 FP32 API, the uncompressed baseline ($3,072\text{ KB}$) incurs $52.91\text{ ms}$ bus latency ($14.9\text{ FPS}$). In contrast, SA8 cuts payload to $64\text{ KB}$ ($12\times$ vs. 8-bit RGB, $2.90\text{ ms}$ bus transfer), reaching $22.90\text{ ms}$ total serial latency ($43.7\text{ FPS}$ compute headroom) and sustained $30.0\text{ FPS}$ live streaming.</p>
+        <p>To avoid driver buffering jitter, edge camera loops execute Stage A, bus transfer, Stage B, and $\mathcal{D}_{\text{ft}}$ sequentially within the $33.33\text{ ms}$ ($30.0\text{ FPS}$) frame budget. Table 1 reports measured Raspberry Pi 5 timings: uncompressed FP32 API transfer ($3,072\text{ KB}$) stalls at $52.91\text{ ms}$ ($14.9\text{ FPS}$), whereas SA8 shrinks the transfer to $64\text{ KB}$ ($2.90\text{ ms}$) and completes end-to-end inference in $22.90\text{ ms}$ ($43.7\text{ FPS}$ compute headroom), sustaining $30.0\text{ FPS}$ live camera synchronization.</p>
       </section>
 
       <!-- Table 1 (Full Width) -->
       <div class="table-container full-width">
         <div class="table-caption">
-          Table 1: Dual-NPU edge pipeline latency and throughput on Raspberry Pi 5. Measured at $512\times 512\times 3$ (50-iter mean; row 1 scoped to IMX500 FP32 API).
+          Table 1: Dual-NPU serial edge pipeline latency and throughput on Raspberry Pi 5. Measured at $512\times 512\times 3$ (50-iter mean; row 1 reflects IMX500 FP32 API).
         </div>
         <table>
           <thead>
@@ -936,32 +936,32 @@
       <!-- Section 3 -->
       <section>
         <h2>3. Standardized Latent Interchangeability</h2>
-        <p>Distilling sensor observations onto a canonical latent manifold ($z \in \mathbb{R}^{64 \times 64 \times 4}$) decouples edge sensing from downstream decoders. Rather than binding the sensor to a proprietary ISP, LSP maps post-ISP RGB frames onto the public SD 2.1 latent space ($\alpha = 0.18215$): resident latent $z_{\text{pred}}$ drives disparate decoders without sensor re-reading or frame re-transmission.</p>
+        <p>Distilling sensor features onto a canonical latent manifold ($z \in \mathbb{R}^{64 \times 64 \times 4}$) decouples sensing from consumer decoders. Rather than locking the camera to a fixed pixel-domain ISP, LSP aligns observations with the public SD 2.1 latent space ($\alpha = 0.18215$) so resident latent $z_{\text{pred}}$ serves heterogeneous downstream tasks without sensor re-reading or frame re-transmission.</p>
 
-        <p><strong>Edge Preview Viewfinder &amp; AP NPU Offload:</strong> Compact decoders such as TAESD [16] were trained on synthetic diffusion samples. Fine-tuning $\mathcal{D}_{\text{ft}}$ ($1.22\text{M}$ params) on real photograph teacher latents reaches $24.28\text{ dB}$ PSNR ($0.0909$ LPIPS), delivering $30.0\text{ FPS}$ live preview ($16.44\text{ ms}$ on Hailo-8). Beyond bus savings, moving encoding onto the AP is expensive: on Hailo-8, monolithic TAESD encoding alone takes $15.91\text{ ms}$ ($48\%$ of a $30.0\text{ FPS}$ budget) vs. $1.00\text{ ms}$ ($3\%$) for Stage B—a $15.9\times$ NPU offload for multi-camera or concurrent workloads (live preview adds $\mathcal{D}_{\text{ft}}$). Even assuming a hypothetical on-sensor $64\text{ KB}$ JPEG encoder ($0.1427$ LPIPS via TAESD), keeping a resident latent costs $18.8\text{ ms}$ ($2.94\text{ ms}$ Central Processing Unit [CPU] decode + $15.91\text{ ms}$ TAESD encode), motivating our split.</p>
+        <p><strong>Edge Viewfinder and AP NPU Offload:</strong> Because off-the-shelf TAESD [16] was trained primarily on synthetic diffusion outputs, fine-tuning $\mathcal{D}_{\text{ft}}$ ($1.22\text{M}$ params) on real photograph latents raises standalone reconstruction to $24.28\text{ dB}$ PSNR ($0.0909$ LPIPS) and supports $30.0\text{ FPS}$ live preview ($16.44\text{ ms}$ on Hailo-8). Offloading Stage A onto the sensor also preserves AP accelerator capacity: on Hailo-8, monolithic TAESD encoding alone consumes $15.91\text{ ms}$ ($48\%$ of a $30.0\text{ FPS}$ budget), whereas Stage B requires just $1.00\text{ ms}$ ($3\%$)—a $15.9\times$ encoding offload that frees NPU headroom for multi-camera or concurrent workloads. Moreover, even if a hypothetical on-sensor $64\text{ KB}$ JPEG encoder were available ($0.1427$ LPIPS via TAESD), keeping a resident latent ready on the AP would still cost $18.8\text{ ms}$ per frame ($2.94\text{ ms}$ Central Processing Unit [CPU] JPEG decode plus $15.91\text{ ms}$ Hailo-8 TAESD encode).</p>
 
-        <p><strong>Foundation Generative Capture (Zero Secondary Exposure):</strong> Upon capture trigger, buffered latent $z_{\text{pred}}$ and preview Canny edges $C$ from $\mathcal{D}_{\text{ft}}(z_{\text{pred}})$ [17] transfer over local Ethernet ($&lt;1\text{ ms}$) to a server GPU (RTX 5060 Ti), where frozen SD + ControlNet executes off-loop ($25$ steps, $2.44\text{ s}$) with zero secondary exposure, frame re-transmission, or encoder re-execution.</p>
+        <p><strong>Decoupled Foundation Capture:</strong> Upon shutter trigger, resident latent $z_{\text{pred}}$ and preview Canny edges $C$ extracted from $\mathcal{D}_{\text{ft}}(z_{\text{pred}})$ [17] travel over local Ethernet ($&lt;1\text{ ms}$) to a server GPU (RTX 5060 Ti). A frozen SD 2.1 U-Net and ControlNet then synthesize the captured image off-loop ($25$ steps, $2.44\text{ s}$) with zero secondary exposure, zero frame re-transmission, and zero encoder re-execution.</p>
       </section>
 
       <!-- Figure 2 (Full Width Preview vs SR Floor) -->
       <figure class="full-width">
         <img src="figures/lsp_fig2_sr_floor.webp" alt="Qualitative comparison under 8x spatial decimation" loading="lazy" decoding="async">
-        <figcaption><strong>Fig. 2. Qualitative comparison under $8\times$ spatial decimation ($s_A=8$) on DIV2K validation crops (Scenes 205, 799, 694) vs. uncompressed autoencoders (TAESD [16], SD 2.1 VAE).</strong> Conventional AP Super-Resolution (SR) baselines blur typography and smudge panel edges due to $98.4\%$ pixel loss. Monolithic encoders exceed IMX500 SRAM ($&gt;8\text{ MB}$ vs. $8.00\text{ MB}$) and require uncompressed transfer ($3,072\text{ KB}$ FP32 / $768\text{ KB}$ 8-bit). LSP fits within $2.37\text{–}3.24\text{ MB}$ SRAM ($2.76\text{ MB}$ SA8) using $2.43\text{G}$ MACs Stage B, trading higher distortion ($0.2834$ vs. $0.1395$ LPIPS) for codec-free $64\text{ KB}$ transport.</figcaption>
+        <figcaption><strong>Fig. 2. Qualitative comparison under $8\times$ spatial decimation ($s_A=8$) on DIV2K validation crops (Scenes 205, 799, 694) vs. uncompressed autoencoders (TAESD [16], SD 2.1 VAE).</strong> Super-Resolution (SR) baselines lose $98.4\%$ of spatial pixels and blur typography and panel edges. Monolithic encoders exceed IMX500 SRAM ($&gt;8\text{ MB}$ vs. $8.00\text{ MB}$) and require uncompressed bus transfers ($3,072\text{ KB}$ FP32 / $768\text{ KB}$ 8-bit). SA8 fits in $2.76\text{ MB}$ SRAM with $2.43\text{G}$ MACs Stage B, trading higher preview distortion ($0.2834$ vs. $0.1395$ LPIPS) for codec-free $64\text{ KB}$ transport.</figcaption>
       </figure>
 
       <!-- Section 4 -->
       <section>
         <h2>4. Experimental Evaluation</h2>
-        <p>Our prototype couples a Sony IMX500 ($3.1$ Tera Operations Per Second [TOPS], compiled <code>.rpk</code> firmware) over 2-lane MIPI CSI-2 to a Raspberry Pi 5 ($2.4\text{ GHz}$ Cortex-A76) and Hailo-8 ($26\text{ TOPS}$, Hailo Executable Format [<code>.hef</code>] binaries via HailoRT) via Peripheral Component Interconnect Express (PCIe) HAT+. Scoped to IMX500's FP32 metadata API, uncompressed transfer requires $3,072\text{ KB}$ ($52.91\text{ ms}$); SA8 contracts payload to $64\text{ KB}$ ($2.90\text{ ms}$), saving $12\times$ vs. 8-bit RGB ($48\times$ at equal precision). We evaluate on held-out NTIRE 2017 Diverse 2K (DIV2K-100, $512\times 512$ crops) [15] and unseen Kodak-24 ($24$ images, $512\times 512$).</p>
+        <p>Our edge testbed connects a Sony IMX500 ($3.1$ Tera Operations Per Second, TOPS, running compiled <code>.rpk</code> firmware) over 2-lane MIPI CSI-2 to a Raspberry Pi 5 ($2.4\text{ GHz}$ Cortex-A76) and Hailo-8 NPU ($26\text{ TOPS}$, Hailo Executable Format <code>.hef</code> binaries via HailoRT) over Peripheral Component Interconnect Express (PCIe) HAT+. We evaluate single-seed trained models on held-out NTIRE 2017 Diverse 2K (DIV2K-100, $512\times 512$ center crops) [15] and unseen Kodak-24 ($24$ images, $512\times 512$). To match physical deployment, Weight-8 Activation-8 (W8A8) Post-Training Quantization (PTQ) quantizes all weights, activations, and intermediate tensor $r$ to INT8.</p>
 
-        <p><strong>Partition-Scale Trade-offs:</strong> Table 1 details component latencies on Raspberry Pi 5. Exploring partition scales ($s_A$) reveals clear trade-offs: <strong>SA8 ($s_A=8$)</strong> contracts bus payload to $64\text{ KB}$ ($2.90\text{ ms}$) and serial latency to $22.90\text{ ms}$, sustaining $30.0\text{ FPS}$ live camera sync ($43.7\text{ FPS}$ headroom); <strong>SA4 ($s_A=4$)</strong> acts as a balanced knee point ($256\text{ KB}$, $26.32\text{ ms}$), achieving $23.92\text{ dB}$ deployed PTQ PSNR ($23.34\text{ dB}$ SD-VAE peak) and $0.2052$ LPIPS at $28.5\text{ FPS}$; and <strong>SA2 ($s_A=2$)</strong> minimizes sensor compute to $13\text{M}$ MACs with sharpest fidelity ($0.1451$ deployed LPIPS / $24.15\text{ dB}$) when bandwidth is abundant.</p>
+        <p><strong>Partition-Scale Trade-offs:</strong> Table 1 details measured Raspberry Pi 5 latencies across sensor strides $s_A$. Under strict bandwidth budgets, <strong>SA8 ($s_A=8$)</strong> contracts bus payload to $64\text{ KB}$ ($2.90\text{ ms}$) and serial turnaround to $22.90\text{ ms}$, sustaining $30.0\text{ FPS}$ live camera sync ($43.7\text{ FPS}$ compute headroom). <strong>SA4 ($s_A=4$)</strong> provides a balanced operating knee at $256\text{ KB}$ ($26.32\text{ ms}$ serial latency, $28.5\text{ FPS}$), improving deployed W8A8 PSNR to $23.92\text{ dB}$ ($23.34\text{ dB}$ with SD-VAE) and LPIPS to $0.2052$. When bandwidth is abundant, <strong>SA2 ($s_A=2$)</strong> minimizes in-sensor compute to $13\text{M}$ MACs while reaching the sharpest fidelity ($0.1451$ LPIPS, $24.15\text{ dB}$).</p>
 
-        <p><strong>Deployed Table 2, W8A8 PTQ, and Generalization:</strong> Table 2 unifies our evaluation around deployed $z_{\text{teacher}}$-trained $\mathcal{D}_{\text{ft}}(z_{\text{pred}})$ under simulated Weight-8 Activation-8 (W8A8) Post-Training Quantization (PTQ, INT8-valued $r$) alongside frozen SD-VAE, offline $64\text{ KB}$ JPEG$\to$TAESD, and five AP SR paradigms up to $73.4\text{G}$ MACs: Bicubic, plain Convolutional Neural Network (CNN, SRVGG [19]), dense Generative Adversarial Network (GAN, Real-ESRGAN [19]), Swin2SR [20], and SAFMN [18]. Discarding $98.44\%$ of spatial pixels blurs typography and mechanical boundaries (Fig. 2): SRVGG lacks receptive-field capacity, Real-ESRGAN adds texture noise, and Swin2SR/SAFMN over-smooth ($&gt;0.44$ LPIPS). Across SA8–SA2, W8A8 PTQ drops $&lt;0.1\text{ dB}$ on DIV2K ($23.21/23.92/24.15\text{ dB}$ and $0.2834/0.2052/0.1451$ LPIPS vs. $23.24/23.99/24.24\text{ dB}$ FP32; $\mathcal{D}_{\text{ft}}$ edges out frozen SD-VAE in PSNR via $\ell_1$+LPIPS tuning) and $\le 0.14\text{ dB}$ on unseen Kodak-24 ($23.96/24.70/24.89\text{ dB}$, Table 3). While offline $64\text{ KB}$ JPEG+TAESD scores $0.1427$ LPIPS ($22.39\text{ dB}$), IMX500 lacks JPEG silicon; among $8\times$ entropy-free baselines, SA8 cuts LPIPS $33.4\%$ vs. Real-ESRGAN and $42.9\%$ vs. SAFMN. On SA8, $c_A \in \{4,8,16\}$ (Table 3) saturates past $c_A=4$ ($22.85/22.88/22.89\text{ dB}$) at $2\times$–$4\times$ bus cost.</p>
+        <p><strong>Reconstruction Fidelity, PTQ, and Bottleneck Width:</strong> Table 2 compares DIV2K-100 fidelity across monolithic encoders, $8\times$ pixel-decimated SR baselines up to $73.4\text{G}$ MACs, offline $64\text{ KB}$ JPEG, and our split variants evaluated with both deployed W8A8 PTQ $\mathcal{D}_{\text{ft}}(z_{\text{pred}})$ and frozen SD-VAE. Domain-matched $\ell_1$+LPIPS fine-tuning allows $\mathcal{D}_{\text{ft}}$ to exceed frozen SD-VAE slightly in PSNR, while W8A8 PTQ incurs $&lt;0.10\text{ dB}$ drop vs. FP32 across all splits on DIV2K (FP32 PSNR is $23.24\text{ dB}$ for SA8, $23.99\text{ dB}$ for SA4, and $24.24\text{ dB}$ for SA2). On unseen Kodak-24, W8A8 PTQ remains within $\le 0.14\text{ dB}$ of FP32: SA8 reaches $23.96\text{ dB}$ ($-0.04\text{ dB}$, $0.324$ LPIPS), SA4 reaches $24.70\text{ dB}$ ($-0.14\text{ dB}$, $0.226$ LPIPS), and SA2 reaches $24.89\text{ dB}$ ($-0.14\text{ dB}$, $0.157$ LPIPS), confirming cross-dataset generalization. Across $8\times$ entropy-free competitors—Bicubic, Convolutional Neural Network (CNN, SRVGG [19]), Generative Adversarial Network (GAN, Real-ESRGAN [19]), Swin2SR [20], and SAFMN [18]—discarding $98.44\%$ of pixels blurs typography and mechanical edges (Fig. 2), leaving high perceptual error ($&gt;0.42$ LPIPS); SA8 lowers LPIPS by $33.4\%$ over Real-ESRGAN and $42.9\%$ over SAFMN. Offline $64\text{ KB}$ JPEG decoded via TAESD attains $0.1427$ LPIPS ($22.39\text{ dB}$), though IMX500 lacks JPEG hardware. Finally, widening SA8 intermediate channels from $c_A=4$ ($64\text{ KB}$) to $c_A=8$ ($128\text{ KB}$) and $c_A=16$ ($256\text{ KB}$) yields negligible PSNR gains on validation crops ($22.85$, $22.88$, and $22.89\text{ dB}$; LPIPS $0.290$, $0.271$, and $0.272$) at $2\times$–$4\times$ bus cost, confirming $c_A=4$ as the effective saturation point.</p>
 
         <!-- Table 2 (Full Width) -->
         <div class="table-container full-width">
           <div class="table-caption">
-            Table 2: DIV2K-100 fidelity ($512\times 512\times 3$, mean $\pm$ std) unifying deployed W8A8 PTQ $\mathcal{D}_{\text{ft}}(z_{\text{pred}})$ and frozen SD-VAE. Bold: best deployed split metric.
+            Table 2: DIV2K-100 fidelity ($512\times 512\times 3$, mean $\pm$ std) comparing deployed W8A8 PTQ $\mathcal{D}_{\text{ft}}(z_{\text{pred}})$ and frozen SD-VAE. Bold: best split metric.
           </div>
           <table>
             <thead>
@@ -969,7 +969,7 @@
                 <th>Configuration</th>
                 <th>Sensor $E_A$</th>
                 <th>Payload ↓</th>
-                <th>AP / Host ↓</th>
+                <th>AP / Host</th>
                 <th>Decoder</th>
                 <th>LPIPS ↓</th>
                 <th>PSNR ↑ (dB)</th>
@@ -1078,100 +1078,28 @@
             </tbody>
           </table>
           <div class="table-footnote">
-            * Hypothetical on-sensor JPEG codec (unavailable on IMX500) + $18.8\text{ ms}$ AP dec+enc for resident latents. Unseen Kodak-24 W8A8 PTQ $\mathcal{D}_{\text{ft}}$: $23.96/24.70/24.89\text{ dB}$ ($0.324/0.226/0.157$ LPIPS).
+            * Hypothetical on-sensor JPEG codec (unavailable on IMX500) + $18.8\text{ ms}$ AP dec+enc.
           </div>
         </div>
 
-        <p><strong>Downstream Capture and Prior Fidelity:</strong> Predicted latent $z_{\text{pred}}$ populates the SD 2.1 manifold without retraining. In Fig. 3, SA8 $\mathcal{D}_{\text{ft}}$ better preserves Canny edges than SAFMN [18] ($0.578$ vs. $0.355$ Canny F1 on DIV2K-100): transmitting decimated pixels under SAFMN yields broken rails and missing shorelines, misguiding ControlNet into erasing the lake into grass and synthesizing a floating carriage. Over local Ethernet ($&lt;1\text{ ms}$) and off-loop $25$-step ControlNet ($2.44\text{ s}$ on RTX 5060 Ti, $N=10$ DIV2K scenes), SA8 cuts generated LPIPS vs. full-res reference ($z_{\text{teacher}} + \text{GT Canny}$) from $0.50$ (SAFMN) to $0.33$ ($0.10$ with GT Canny). Residual SA8 blur can soften fine foliage, motivating SA4 ($28.5\text{ FPS}$) to drop ControlNet LPIPS to $0.29$ (Table 3).</p>
+        <p><strong>Downstream Capture and Prior Fidelity:</strong> Predicted latent $z_{\text{pred}}$ populates the SD 2.1 manifold directly without model retraining. In Fig. 3, SA8 $\mathcal{D}_{\text{ft}}$ preserves Canny edges substantially better than SAFMN ($0.578$ vs. $0.355$ Canny F1 on DIV2K-100): transmitting decimated pixels under SAFMN breaks rails and erases shoreline borders, leading ControlNet to turn the lake into grass and synthesize a floating carriage. Across $N=10$ DIV2K scenes under off-loop $25$-step ControlNet ($2.44\text{ s}$ on RTX 5060 Ti after $&lt;1\text{ ms}$ Ethernet transfer), SA8 lowers generated output LPIPS vs. the full-resolution ground-truth (GT) reference ($z_{\text{teacher}} + \text{GT Canny}$) from $0.50$ (SAFMN) to $0.33$, while pairing SA8 latents with GT Canny reaches $0.10$. Where residual SA8 preview blur softens fine foliage, SA4 ($28.5\text{ FPS}$) sharpens thin edges and lowers ControlNet LPIPS to $0.29$.</p>
 
-        <p><strong>Streaming Stability and Sustained Stress:</strong> Transferring FP32 API frames ($3,072\text{ KB}$) causes DMA queuing jitter ($52.91 \pm 8.7\text{ ms}$, $14.9\text{ FPS}$). Contracting payload to $64\text{ KB}$ stabilizes frame intervals to $33.3 \pm 0.6\text{ ms}$ ($300$-run Stage B: $1.00 \pm 0.01\text{ ms}$, $p_{95}=1.01\text{ ms}$; $43.7\text{ FPS}$ headroom). In a $60\text{ s}$ continuous dual-HEF loop ($2,086$ iters), Raspberry Pi 5 Power Management Integrated Circuit (PMIC) averages $2.12\text{ W}$ ($2.36\text{ W}$ peak) at $48.3\,^\circ\text{C}$ (<code>throttled=0x0</code>), and Hailo-8 runs at $44.1\text{–}61.5\,^\circ\text{C}$ ($&lt;1.2\%$ latency drift).</p>
+        <p><strong>Streaming Stability and Thermal Profiling:</strong> Transferring $3,072\text{ KB}$ FP32 frames induces DMA queuing jitter ($52.91 \pm 8.7\text{ ms}$, $14.9\text{ FPS}$). Shrinking the payload to $64\text{ KB}$ stabilizes live inter-frame intervals to $33.3 \pm 0.6\text{ ms}$ ($300$-run Stage B: $1.00 \pm 0.01\text{ ms}$, $p_{95}=1.01\text{ ms}$; $43.7\text{ FPS}$ headroom). Over a $60\text{ s}$ continuous dual-HEF loop ($2,086$ iterations), Raspberry Pi 5 Power Management Integrated Circuit (PMIC) power averages $2.12\text{ W}$ ($2.36\text{ W}$ peak) at $48.3\,^\circ\text{C}$ (<code>throttled=0x0</code>), while Hailo-8 remains at $44.1\text{–}61.5\,^\circ\text{C}$ ($&lt;1.2\%$ latency drift).</p>
 
-        <!-- Table 3 (Full Width) -->
-        <div class="table-container full-width">
-          <div class="table-caption">
-            Table 3: Generalization, SA8 channel sweep, and $25$-step ControlNet fidelity. Kodak-24 verifies PTQ generalization ($\le 0.14\text{ dB}$ drop); $c_A$ sweeps saturate past $4$.
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Study / Metric Axis</th>
-                <th>Setting</th>
-                <th>LPIPS ↓</th>
-                <th>PSNR ↑ / Drop</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td rowspan="3">Unseen Kodak-24 (W8A8 PTQ)</td>
-                <td>SA8 ($64\text{ KB}$ FP32)</td>
-                <td>0.3239</td>
-                <td>23.96 dB ($-0.04$)</td>
-              </tr>
-              <tr>
-                <td>SA4 ($256\text{ KB}$ FP32)</td>
-                <td>0.2260</td>
-                <td>24.70 dB ($-0.14$)</td>
-              </tr>
-              <tr>
-                <td>SA2 ($1,024\text{ KB}$ FP32)</td>
-                <td><strong>0.1571</strong></td>
-                <td><strong>24.89 dB</strong> ($-0.14$)</td>
-              </tr>
-              <tr>
-                <td rowspan="3">SA8 Channel Sweep ($c_A$)</td>
-                <td>$c_A=4$ ($64\text{ KB}$, deployed)</td>
-                <td>0.2895</td>
-                <td>22.85 dB</td>
-              </tr>
-              <tr>
-                <td>$c_A=8$ ($128\text{ KB}$)</td>
-                <td>0.2705</td>
-                <td>22.88 dB</td>
-              </tr>
-              <tr>
-                <td>$c_A=16$ ($256\text{ KB}$)</td>
-                <td>0.2722</td>
-                <td>22.89 dB</td>
-              </tr>
-              <tr>
-                <td rowspan="4">$25$-Step ControlNet ($N=10$)</td>
-                <td>SAFMN ($48\text{ KB}$ preview Canny)</td>
-                <td>0.499</td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>SA8 ($64\text{ KB}$ preview Canny)</td>
-                <td>0.333</td>
-                <td>—</td>
-              </tr>
-              <tr class="highlight-row">
-                <td>SA4 ($256\text{ KB}$ preview Canny)</td>
-                <td><strong>0.288</strong></td>
-                <td>—</td>
-              </tr>
-              <tr>
-                <td>SA8 ($64\text{ KB}$ + GT Canny oracle)</td>
-                <td>0.102</td>
-                <td>—</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p><strong>Limitations and Scope:</strong> (1) SA8 trades preview distortion ($0.2834$ LPIPS) for codec-free $64\text{ KB}$ transport; hypothetical $64\text{ KB}$ entropy codecs (unavailable on IMX500) give higher rate-distortion fidelity. (2) Stage A takes post-ISP RGB from $1$ random seed; multi-seed curves and downstream detection remain future work. (3) The $52.91\text{ ms}$ ($14.9\text{ FPS}$) baseline reflects IMX500's FP32 metadata API limit ($12\times$ vs. 8-bit RGB; $15.9\times$ offload in headless encoding).</p>
+        <p><strong>Limitations:</strong> SA8 trades higher preview distortion ($0.2834$ LPIPS) for entropy-coder-free $64\text{ KB}$ transport, so hypothetical $64\text{ KB}$ entropy codecs (unavailable on IMX500) retain a rate-distortion advantage. In addition, Stage A consumes post-ISP RGB under the IMX500 FP32 metadata API, and models are trained from one random seed. Direct Bayer-RAW compression, multi-seed variance curves, and downstream detection remain future work.</p>
       </section>
 
       <!-- Figure 3 (Full Width Generative Capture) -->
       <figure class="full-width">
         <img src="figures/lsp_fig3_capture_controlnet.webp" alt="Decoupled 25-step ControlNet capture on DIV2K Scene 160" loading="lazy" decoding="async">
-        <figcaption><strong>Fig. 3. Decoupled $25$-step ControlNet capture on DIV2K Scene 160 ($s_A=8$, $\text{strength}=0.75$): efficient SR (SAFMN [18]) vs. LSP.</strong> Pixel decimation under SAFMN severs rails and shoreline borders, causing hallucinated water erasure; SA8 preserves contours, cutting ControlNet LPIPS ($N=10$) from $0.50$ to $0.33$ (SA4: $0.29$).</figcaption>
+        <figcaption><strong>Fig. 3. Decoupled $25$-step ControlNet capture on DIV2K Scene 160 ($s_A=8$, $\text{strength}=0.75$): efficient SR (SAFMN [18]) vs. LSP.</strong> Pixel decimation under SAFMN severs rails and shoreline borders, causing hallucinated water erasure; SA8 preserves Canny contours, lowering $25$-step ControlNet LPIPS ($N=10$) from $0.50$ to $0.33$ (SA4 reaches $0.29$ at $28.5\text{ FPS}$).</figcaption>
       </figure>
 
       <!-- Section 5 -->
       <section>
         <h2>5. Conclusion</h2>
-        <p>We established the shift from ISP to Latent Signal Processing (LSP) via sensor-AP collaborative inference across programmable Sony IMX500 and Hailo-8 NPUs without dedicated codec hardware. Factoring the encoder into an in-sensor Compressor and an AP Latent Translator distills post-ISP RGB observations onto the canonical SD 2.1 latent manifold, contracting bus payload to $64\text{ KB}$ ($12\times$ vs. 8-bit RGB; $48\times$ equal precision, scoped to IMX500's FP32 API), offloading AP encoding $15.9\times$ ($15.9\text{ ms}\to 1.0\text{ ms}$), and reaching $22.90\text{ ms}$ serial turnaround ($30.0\text{ FPS}$ live sync, $43.7\text{ FPS}$ headroom) while trading higher preview distortion ($0.2834$ LPIPS; $0.2052$ under SA4).</p>
-        <p>By standardizing sensing onto a unified latent interface, one pipeline concurrently powers $30.0\text{ FPS}$ viewfinder preview and off-loop $25$-step server capture ($2.44\text{ s}$) with zero secondary exposure. Physical Raspberry Pi 5 benchmarks validate thermal stability and Kodak-24 quantization generalization. Future work spans direct Bayer-RAW inputs, downstream object detection, multi-camera arrays, and edge video generation.</p>
+        <p>We introduced Latent Signal Processing (LSP), an asymmetric split-encoder framework running on programmable Sony IMX500 and Hailo-8 NPUs without dedicated codec hardware. By distilling post-ISP RGB observations onto the canonical SD 2.1 latent manifold across the sensor-AP boundary, SA8 reduces bus payload $12\times$ vs. 8-bit RGB ($64\text{ KB}$, $2.90\text{ ms}$ bus latency), offloads AP encoding $15.9\times$ ($15.9\text{ ms}\to 1.0\text{ ms}$), and completes serial turnaround in $22.90\text{ ms}$ ($30.0\text{ FPS}$ live sync, $43.7\text{ FPS}$ headroom), trading preview distortion ($0.2834$ LPIPS; $0.2052$ under SA4) to avoid pixel-decimation blur.</p>
+        <p>Because all sensing maps to a unified latent interface, one stream concurrently drives $30.0\text{ FPS}$ viewfinder preview and off-loop $25$-step server capture ($2.44\text{ s}$) with zero secondary exposure. Hardware profiling confirms sustained thermal stability and Kodak-24 quantization generalization. Future directions include direct Bayer-RAW inputs, downstream object detection, multi-camera arrays, and edge video generation.</p>
       </section>
 
       <!-- References Section -->

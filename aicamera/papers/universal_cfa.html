@@ -78,8 +78,8 @@
       color: var(--text);
       font-family: var(--font);
       border-color: var(--border);
-      border-radius: var(--radius, 18px);
-      box-shadow: var(--shadow);
+      border-radius: 20px;
+      box-shadow: none;
       margin: 16px auto 32px;
     }
     body.paper-page #paper-body {
@@ -136,10 +136,10 @@
       margin-bottom: 24px;
     }
     .digest-card {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
       border-top: 3px solid var(--accent);
-      border-radius: var(--radius-md, 14px);
+      border-radius: 16px;
       padding: 17px 19px;
     }
     .digest-card-kicker {
@@ -182,9 +182,9 @@
       margin-bottom: 24px;
     }
     .digest-fig {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
-      border-radius: var(--radius-md, 14px);
+      border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -412,9 +412,9 @@
     }
 
     .kpi-card {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 15px 17px;
     }
 
@@ -442,11 +442,11 @@
 
     /* Unified Abstract Box */
     .abstract-box {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
       border-left: 4px solid var(--accent);
       padding: 18px 22px;
-      border-radius: 8px;
+      border-radius: 14px;
       margin-bottom: 30px;
       text-align: left;
       font-size: 15px;

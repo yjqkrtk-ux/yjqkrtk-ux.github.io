@@ -30,21 +30,31 @@
 </head>
 <body data-root="">
 
-<section class="home-hero">
-  <div class="inner">
+<section class="ss-hero">
+  <div class="ss-hero-inner">
     <div>
-      <div class="eyebrow">Interactive Edge Camera Architecture Guidebook</div>
-      <h1>센서 픽셀에서<br><span class="grad">잠재 공간과 실시간 ISP까지</span></h1>
-      <p>센서 내장 NPU(Sony IMX500), 호스트 NPU(Hailo-8), 멀티코어 CPU·GPU(Raspberry Pi 5) 사이에서 <strong>영상 신호 처리를 어디서, 어떤 표현으로 나눌 것인가?</strong> 실제 하드웨어 측정치와 C99·PyTorch·Halide 소스를 슬라이더와 3D 구조로 직접 만지며 탐구하는 인터랙티브 가이드북입니다.</p>
-      <div class="cta">
-        <a class="primary" href="chapters/overview.html">1장부터 시작하기 →</a>
-        <a class="ghost" href="chapters/lsp.html">Paper I · LSP 분할 인코더</a>
-        <a class="ghost" href="chapters/ucfa.html">Paper II · 16-Ch Universal CFA</a>
-        <a class="ghost" href="chapters/comp_lsp.html">Paper III · White-Box 잠재 ISP</a>
-        <a class="ghost" href="chapters/isp.html#isp-sim-sec">10단계 ISP 시뮬레이터</a>
+      <div class="ss-eyebrow">AICAMERA · HETEROGENEOUS EDGE CAMERA ARCHITECTURE</div>
+      <h1>센서 픽셀에서<br><span>잠재 공간과 실시간 ISP까지</span></h1>
+      <p class="ss-lead">
+        센서 내장 NPU(<code>Sony IMX500</code>), 호스트 NPU(<code>Hailo-8</code>), 멀티코어 CPU·GPU(<code>Raspberry Pi 5</code>) 사이에서 <strong>영상 신호 처리를 어디서, 어떤 표현으로 나눌 것인가?</strong>
+        실제 하드웨어 측정치와 C99 · PyTorch · Halide 소스를 15개 인터랙티브 시뮬레이터와 3D 구조로 직접 만지며 탐구하는 가이드북입니다.
+      </p>
+      <div class="ss-cta">
+        <a class="ss-btn-primary" href="chapters/overview.html">1장부터 시작하기 →</a>
+        <a class="ss-btn-ghost" href="papers/index.html">3편 논문 포털 →</a>
       </div>
-      <div class="hero-badges">
-        <span>6개 심층 챕터</span><span>15개 시뮬레이터</span><span>Dual-NPU 컴파일 · Agent Flow</span><span>JSON · C99 자동 검증</span>
+      <div class="ss-quick-links">
+        <a href="chapters/lsp.html">Paper I · LSP 분할 인코더</a>
+        <a href="chapters/ucfa.html">Paper II · 16-Ch Universal CFA</a>
+        <a href="chapters/comp_lsp.html">Paper III · White-Box 잠재 ISP</a>
+        <a href="chapters/isp.html#isp-sim-sec">10단계 ISP 시뮬레이터</a>
+      </div>
+      <div class="ss-hero-meta">
+        <span>6개 심층 챕터</span>
+        <span>·</span>
+        <span>15개 인터랙티브 시뮬레이터</span>
+        <span>·</span>
+        <span>Dual-NPU (.rpk/.hef) · JSON/C99 자동 검증</span>
       </div>
     </div>
     <div class="hero-3d" id="hero3d"><span class="hint">드래그해서 돌려보세요 · 광자 입사 → IMX500 온칩 압축 → MIPI 64 KB → Hailo-8 잠재 디코딩</span></div>
@@ -55,79 +65,86 @@
   <h2>이종 엣지 카메라는 무엇을 어떻게 나누는가</h2>
   <p class="sub">한 문장으로: <b>센서 안에서는 가장 가벼운 연산으로 대역폭을 줄이고, 호스트에서는 NPU와 융합 커널로 고차원 복원·생성을 수행한다.</b></p>
   <figure class="diagram chain">
-    <svg viewBox="0 0 1150 270" role="img" aria-label="AICAMERA 엔드투엔드 신호 체인">
+    <svg class="studio-svg" viewBox="0 0 1150 270" role="img" aria-label="AICAMERA 엔드투엔드 신호 체인">
       <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
-        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent-2)"/></marker>
+        <linearGradient id="h0-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+        <linearGradient id="h0-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2189ff"/></marker>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/></marker>
       </defs>
+      <rect x="0" y="0" width="1150" height="270" rx="20" fill="#000000" stroke="#222226"/>
       <!-- 1. Sensor Optics & CFA -->
-      <g transform="translate(18,32)">
-        <rect width="150" height="145" rx="12" class="f-surface"/>
-        <rect x="22" y="22" width="24" height="24" rx="3" fill="#e0443e"/><rect x="48" y="22" width="24" height="24" rx="3" fill="#2da44e"/>
-        <rect x="22" y="48" width="24" height="24" rx="3" fill="#2da44e"/><rect x="48" y="48" width="24" height="24" rx="3" fill="#2f6fe0"/>
-        <rect x="80" y="22" width="46" height="50" rx="6" class="f-acc2-soft"/>
-        <text x="103" y="45" text-anchor="middle" class="t-mono">4×4</text>
-        <text x="103" y="61" text-anchor="middle" class="t-mono">8×8</text>
-        <text x="75" y="102" text-anchor="middle" class="t" style="font-weight:700">Sony IMX500 픽셀</text>
-        <text x="75" y="122" text-anchor="middle" class="t-dim">Bayer · Quad · Hexa</text>
-        <text x="75" y="170" text-anchor="middle" class="t">센서 광전변환 · CFA</text>
-        <text x="75" y="188" text-anchor="middle" class="t-mono">Ch.01 · Ch.04</text>
+      <g transform="translate(20,26)">
+        <rect width="154" height="164" rx="14" fill="url(#h0-tile)" stroke="#27272a" stroke-width="1.2"/>
+        <rect x="22" y="20" width="24" height="24" rx="3" fill="#e64c85"/><rect x="48" y="20" width="24" height="24" rx="3" fill="#49d47c"/>
+        <rect x="22" y="46" width="24" height="24" rx="3" fill="#2db865"/><rect x="48" y="46" width="24" height="24" rx="3" fill="#42a5f5"/>
+        <rect x="82" y="20" width="48" height="50" rx="8" fill="#0d1a33" stroke="#2189ff" stroke-width="1"/>
+        <text x="106" y="41" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">4×4</text>
+        <text x="106" y="57" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">8×8</text>
+        <text x="77" y="98" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">Sony IMX500 픽셀</text>
+        <text x="77" y="118" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">Bayer · Quad · Hexa</text>
+        <line x1="18" y1="132" x2="136" y2="132" stroke="#242428" stroke-width="1"/>
+        <text x="77" y="151" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.01 · Ch.04</text>
+        <text x="77" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="12" font-weight="600">센서 광전변환 · CFA</text>
       </g>
-      <path d="M174 104 H210" class="s-acc" marker-end="url(#arr)"/>
-      <!-- 2. In-Sensor NPU -->
-      <g transform="translate(216,32)">
-        <rect width="182" height="145" rx="12" class="f-acc-soft"/>
-        <rect x="14" y="20" width="154" height="46" rx="8" class="f-elev"/>
-        <text x="91" y="41" text-anchor="middle" class="t" style="font-weight:700">Stage A (.rpk)</text>
-        <text x="91" y="57" text-anchor="middle" class="t-mono">5.9K/9.59K · 2.59 ms</text>
-        <rect x="14" y="78" width="154" height="46" rx="8" class="f-elev"/>
-        <text x="91" y="99" text-anchor="middle" class="t" style="font-size:11.5px;font-weight:600">PixelUnshuffle 압축</text>
-        <text x="91" y="115" text-anchor="middle" class="t-mono" style="font-size:10px">8.00 MB SRAM (&lt;59%)</text>
-        <text x="91" y="170" text-anchor="middle" class="t">인센서 NPU 압축</text>
-        <text x="91" y="188" text-anchor="middle" class="t-mono">Ch.02 · Ch.04</text>
+      <path d="M180 108 H212" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
+      <!-- 2. In-Sensor NPU (Single-layer Samsung Blue tile, hairline divider) -->
+      <g transform="translate(218,26)">
+        <rect width="186" height="164" rx="14" fill="url(#h0-blue)" stroke="#2189ff" stroke-width="1.4"/>
+        <text x="93" y="34" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="13" font-weight="700">Stage A (.rpk)</text>
+        <text x="93" y="54" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">5.9K/9.59K · 2.59 ms</text>
+        <line x1="18" y1="74" x2="168" y2="74" stroke="#1d3563" stroke-width="1"/>
+        <text x="93" y="98" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="600">PixelUnshuffle 압축</text>
+        <text x="93" y="118" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">8.00 MB SRAM (&lt;59%)</text>
+        <line x1="18" y1="132" x2="168" y2="132" stroke="#1d3563" stroke-width="1"/>
+        <text x="93" y="151" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.02 · Ch.04</text>
+        <text x="93" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="12" font-weight="600">인센서 NPU 압축</text>
       </g>
-      <path d="M404 104 H455" class="s-acc" marker-end="url(#arr)"/>
-      <text x="429" y="92" text-anchor="middle" class="t-mono">64 KB</text>
-      <text x="429" y="124" text-anchor="middle" class="t-mono">(48×↓)</text>
+      <path d="M410 108 H456" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
+      <text x="433" y="94" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5" font-weight="700">64 KB</text>
+      <text x="433" y="128" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">(48×↓)</text>
       <!-- 3. MIPI CSI-2 Bus -->
-      <g transform="translate(462,32)">
-        <rect width="144" height="145" rx="12" class="f-surface"/>
-        <text x="72" y="44" text-anchor="middle" class="t" style="font-weight:700">MIPI CSI-2</text>
-        <text x="72" y="68" text-anchor="middle" class="t-acc">r: 2.90 ms</text>
-        <text x="72" y="92" text-anchor="middle" class="t-dim">vs 비압축 3072 KB</text>
-        <text x="72" y="112" text-anchor="middle" class="t-mono">(52.91 ms 병목)</text>
-        <text x="72" y="170" text-anchor="middle" class="t">버스 직렬화 극복</text>
-        <text x="72" y="188" text-anchor="middle" class="t-mono">Ch.01 · Ch.02</text>
+      <g transform="translate(462,26)">
+        <rect width="148" height="164" rx="14" fill="url(#h0-tile)" stroke="#27272a" stroke-width="1.2"/>
+        <text x="74" y="38" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="13" font-weight="700">MIPI CSI-2</text>
+        <text x="74" y="62" text-anchor="middle" fill="#2189ff" font-family="var(--mono)" font-size="12" font-weight="700">r: 2.90 ms</text>
+        <line x1="18" y1="80" x2="130" y2="80" stroke="#242428" stroke-width="1"/>
+        <text x="74" y="102" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">vs 비압축 3072 KB</text>
+        <text x="74" y="120" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">(52.91 ms 병목)</text>
+        <line x1="18" y1="132" x2="130" y2="132" stroke="#242428" stroke-width="1"/>
+        <text x="74" y="151" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.01 · Ch.02</text>
+        <text x="74" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="12" font-weight="600">버스 직렬화 극복</text>
       </g>
-      <path d="M612 76 H658" class="s-acc" marker-end="url(#arr)"/>
-      <path d="M612 132 H658" class="s-line" marker-end="url(#arr2)" stroke-dasharray="5 3"/>
+      <path d="M616 70 H656" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
+      <path d="M616 146 H656" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
       <!-- 4A. Hailo-8 Latent Path -->
-      <g transform="translate(664,18)">
-        <rect width="210" height="78" rx="10" class="f-acc2-soft"/>
-        <text x="105" y="28" text-anchor="middle" class="t" style="font-weight:700">Hailo-8 Stage B + TAESD</text>
-        <text x="105" y="48" text-anchor="middle" class="t-mono">0.97 ms + 16.44 ms → ẑ</text>
-        <text x="105" y="66" text-anchor="middle" class="t-mono">Ch.02 Latent Hub</text>
+      <g transform="translate(662,24)">
+        <rect width="218" height="80" rx="14" fill="url(#h0-blue)" stroke="#2189ff" stroke-width="1.4"/>
+        <text x="109" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">Hailo-8 Stage B + TAESD</text>
+        <text x="109" y="48" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">0.97 ms + 16.44 ms → ẑ</text>
+        <text x="109" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">Ch.02 Latent Hub</text>
       </g>
       <!-- 4B. Software ISP Path -->
-      <g transform="translate(664,112)">
-        <rect width="210" height="78" rx="10" class="f-elev"/>
-        <text x="105" y="28" text-anchor="middle" class="t" style="font-weight:700">10단계 OpenISP · Halide</text>
-        <text x="105" y="48" text-anchor="middle" class="t-mono">12MP 128.78 ms (×3.68)</text>
-        <text x="105" y="66" text-anchor="middle" class="t-mono">Ch.03 Fused CPU / Vulkan</text>
+      <g transform="translate(662,116)">
+        <rect width="218" height="80" rx="14" fill="url(#h0-tile)" stroke="#27272a" stroke-width="1.2"/>
+        <text x="109" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">10단계 OpenISP · Halide</text>
+        <text x="109" y="48" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5">12MP 128.78 ms (×3.68)</text>
+        <text x="109" y="66" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.03 Fused CPU / Vulkan</text>
       </g>
-      <path d="M880 57 H922" class="s-acc" marker-end="url(#arr)"/>
-      <path d="M880 151 H922" class="s-acc" marker-end="url(#arr)"/>
+      <path d="M886 64 H920" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
+      <path d="M886 156 H920" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr2)"/>
       <!-- 5. Outputs -->
-      <g transform="translate(928,24)">
-        <rect width="204" height="160" rx="12" class="f-acc-soft"/>
-        <text x="102" y="36" text-anchor="middle" class="t-acc">30.0 FPS 실시간 뷰파인더</text>
-        <text x="102" y="58" text-anchor="middle" class="t-mono">카메라 물리 상한 도달</text>
-        <line x1="20" y1="74" x2="184" y2="74" class="s-axis"/>
-        <text x="102" y="98" text-anchor="middle" class="t" style="font-weight:700">ZSL 생성형 캡처 &amp; 3A</text>
-        <text x="102" y="118" text-anchor="middle" class="t-dim">ControlNet · Bilateral Grid</text>
-        <text x="102" y="140" text-anchor="middle" class="t-mono">Ch.02 · Ch.03 · Ch.05</text>
+      <g transform="translate(926,24)">
+        <rect width="204" height="172" rx="14" fill="url(#h0-blue)" stroke="#2189ff" stroke-width="1.4"/>
+        <text x="102" y="36" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="13" font-weight="700">30.0 FPS 실시간 뷰파인더</text>
+        <text x="102" y="58" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">카메라 물리 상한 도달</text>
+        <line x1="20" y1="78" x2="184" y2="78" stroke="#1d3563" stroke-width="1"/>
+        <text x="102" y="106" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">ZSL 생성형 캡처 &amp; 3A</text>
+        <text x="102" y="126" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">ControlNet · Bilateral Grid</text>
+        <text x="102" y="150" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.02 · Ch.03 · Ch.05</text>
       </g>
-      <text x="575" y="252" text-anchor="middle" class="t-dim">전통적 픽셀 파이프라인(Ch.03 Software ISP)과 잠재 공간 처리(Ch.02 LSP · Ch.04 SE-Universal-CFA · Ch.05 Comp-LSP)의 통합 플랫폼</text>
+      <line x1="24" y1="228" x2="1126" y2="228" stroke="#242428" stroke-width="1"/>
+      <text x="575" y="250" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11.5">전통적 픽셀 파이프라인(Ch.03 Software ISP)과 잠재 공간 처리(Ch.02 LSP · Ch.04 SE-Universal-CFA · Ch.05 Comp-LSP)의 통합 플랫폼</text>
     </svg>
     <figcaption><b>그림 0-1.</b> AICAMERA의 네 축: (상단) 인센서 NPU와 호스트 NPU로 인코더를 분할해 버스 병목을 깨는 잠재 신호 처리(LSP / 16-Ch SE-Universal-CFA / White-Box Comp-LSP)와, (하단) C99 10단계 레퍼런스 ISP를 Halide 커널 융합 및 DMA-BUF 제로카피로 가속하는 Software ISP.</figcaption>
   </figure>
@@ -280,13 +297,13 @@
   const hx = 3.8;
   const rpiPcb = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.24, 3.4), T.material(0x1b5e3a, { roughness: 0.5, metalness: 0.2 }));
   rpiPcb.position.set(hx, -0.65, 0); scene.add(rpiPcb);
-  const hailoChip = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 2.4), new THREE.MeshStandardMaterial({ color: 0x2c1b47, emissive: 0x7a4ce0, emissiveIntensity: 0.32, roughness: 0.3, metalness: 0.5 }));
+  const hailoChip = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 2.4), new THREE.MeshStandardMaterial({ color: 0x0f1f3d, emissive: 0x2189ff, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.5 }));
   hailoChip.position.set(hx, -0.22, 0); scene.add(hailoChip);
 
   // Floating 4-channel Latent Tensor ẑ above Hailo-8
   const latGroup = new THREE.Group();
   latGroup.position.set(hx, 1.15, 0);
-  const latColors = [0x38b6f5, 0xa585ff, 0x3fcf7f, 0xf5b93a];
+  const latColors = [0x2189ff, 0x60a5fa, 0x34d399, 0xfbbf24];
   for (let c = 0; c < 4; c++) {
     const slice = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 1.5), new THREE.MeshStandardMaterial({ color: latColors[c], transparent: true, opacity: 0.82, roughness: 0.2 }));
     slice.position.y = (c - 1.5) * 0.26;
@@ -298,7 +315,7 @@
   const photons = [], packets = [];
   const pGeo = new THREE.SphereGeometry(0.08, 10, 8);
   const pktGeo = new THREE.BoxGeometry(0.28, 0.22, 0.45);
-  const pktMat = new THREE.MeshStandardMaterial({ color: 0x38b6f5, emissive: 0x38b6f5, emissiveIntensity: 0.6 });
+  const pktMat = new THREE.MeshStandardMaterial({ color: 0x2189ff, emissive: 0x2189ff, emissiveIntensity: 0.65 });
 
   let pAcc = 0, kAcc = 0;
   T.onFrame((dt, t) => {

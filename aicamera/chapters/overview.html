@@ -36,42 +36,45 @@
     <p>우리의 물리 테스트베드(Sony IMX500 + Raspberry Pi 5 + Hailo-8)에서 \(512\times 512\) 해상도의 3채널 post-ISP RGB(FP32 API 출력, <strong>3072 KB</strong>)를 가공 없이 메타데이터 경로로 전달하는 비압축 기준선을 측정하면, 호스트 측 텐서 추출 시간(<code>bus_ms</code>)만 <strong>52.91 ms</strong>가 걸려 카메라 동기 처리량이 <strong>14.9 FPS</strong>에 머뭅니다. 반면 센서 내부 NPU에서 공간 해상도를 \(s_A=8\)배 줄인 4채널 잠재 특징 \(r\)(<strong>64 KB</strong> FP32 · 48× 축소 · 표준 8-bit RGB 768 KB 대비 12× · INT8 시 16 KB)만 내보내면 버스 추출 시간이 <strong>2.90 ms</strong>로 줄어 카메라 물리 상한인 <strong>30.0 FPS</strong>(AP 인코딩 15.9× 오프로드: 15.91 ms → 1.00 ms)에 도달합니다.</p>
 
     <figure class="diagram" id="fig-ov-paradigm">
-      <svg viewBox="0 0 860 285" role="img" aria-label="전통적 비압축 픽셀 전송 vs 인센서 분할 압축 전송 비교">
+      <svg class="studio-svg" viewBox="0 0 860 285" role="img" aria-label="전통적 비압축 픽셀 전송 vs 인센서 분할 압축 전송 비교">
         <defs>
-          <marker id="oa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker>
-          <marker id="oa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker>
+          <linearGradient id="ov1-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+          <linearGradient id="ov1-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
+          <marker id="oa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker>
+          <marker id="oa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
         </defs>
+        <rect x="0" y="0" width="860" height="285" rx="20" fill="#000000" stroke="#222226"/>
         <!-- Row 1: Conventional -->
-        <rect x="16" y="18" width="828" height="112" rx="12" class="f-surface"/>
-        <text x="32" y="42" class="t" style="fill:var(--bad);font-weight:700">① 기존 비압축 전송 (IDENTITY 기준선) — 버스 직렬화가 병목 (Bandwidth-Bound)</text>
-        <rect x="32" y="56" width="150" height="56" rx="8" class="f-elev"/>
-        <text x="107" y="80" text-anchor="middle" class="t">IMX500 센서</text>
-        <text x="107" y="98" text-anchor="middle" class="t-mono">512×512×3 FP32</text>
-        <line x1="184" y1="84" x2="490" y2="84" stroke="var(--bad)" stroke-width="6" marker-end="url(#oa1)"/>
-        <text x="337" y="72" text-anchor="middle" class="t" style="fill:var(--bad);font-weight:700">MIPI CSI-2 · 3072 KB (52.91 ms)</text>
-        <text x="337" y="104" text-anchor="middle" class="t-mono">DMA 직렬화 + 드라이버 추출 병목</text>
-        <rect x="502" y="56" width="155" height="56" rx="8" class="f-elev"/>
-        <text x="579" y="80" text-anchor="middle" class="t">호스트 SoC / NPU</text>
-        <text x="579" y="98" text-anchor="middle" class="t-mono">유휴 대기 발생</text>
-        <rect x="676" y="56" width="150" height="56" rx="8" class="f-elev"/>
-        <text x="751" y="80" text-anchor="middle" class="t" style="fill:var(--bad);font-weight:700">14.9 FPS</text>
-        <text x="751" y="98" text-anchor="middle" class="t-mono">serial 57.21 ms</text>
+        <text x="28" y="34" fill="#f87171" font-family="var(--font)" font-size="12.5" font-weight="700">① 기존 비압축 전송 (IDENTITY 기준선) — 버스 직렬화가 병목 (Bandwidth-Bound)</text>
+        <rect x="28" y="52" width="152" height="62" rx="12" fill="url(#ov1-tile)" stroke="#27272a" stroke-width="1.2"/>
+        <text x="104" y="78" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">IMX500 센서</text>
+        <text x="104" y="98" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">512×512×3 FP32</text>
+        <line x1="184" y1="83" x2="486" y2="83" stroke="#f87171" stroke-width="5.5" marker-end="url(#oa1)"/>
+        <text x="335" y="69" text-anchor="middle" fill="#f87171" font-family="var(--font)" font-size="12" font-weight="700">MIPI CSI-2 · 3072 KB (52.91 ms)</text>
+        <text x="335" y="106" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">DMA 직렬화 + 드라이버 추출 병목</text>
+        <rect x="498" y="52" width="158" height="62" rx="12" fill="url(#ov1-tile)" stroke="#27272a" stroke-width="1.2"/>
+        <text x="577" y="78" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">호스트 SoC / NPU</text>
+        <text x="577" y="98" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">유휴 대기 발생</text>
+        <rect x="676" y="52" width="156" height="62" rx="12" fill="#1f0e10" stroke="#f87171" stroke-width="1.3"/>
+        <text x="754" y="78" text-anchor="middle" fill="#f87171" font-family="var(--font)" font-size="13" font-weight="700">14.9 FPS</text>
+        <text x="754" y="98" text-anchor="middle" fill="#fca5a5" font-family="var(--mono)" font-size="10.5">serial 57.21 ms</text>
+
+        <line x1="28" y1="142" x2="832" y2="142" stroke="#242428" stroke-width="1"/>
 
         <!-- Row 2: Split LSP -->
-        <rect x="16" y="148" width="828" height="120" rx="12" class="f-acc-soft"/>
-        <text x="32" y="172" class="t-acc">② 센서–호스트 비대칭 분할 (LSP SA8) — 48× 페이로드 축소로 30 FPS 상한 달성</text>
-        <rect x="32" y="186" width="190" height="62" rx="8" class="f-elev"/>
-        <text x="127" y="210" text-anchor="middle" class="t" style="font-weight:700">IMX500 + Stage A (.rpk)</text>
-        <text x="127" y="230" text-anchor="middle" class="t-mono">5,924 / 9.59K · cap 2.59 ms</text>
-        <line x1="224" y1="217" x2="368" y2="217" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#oa2)"/>
-        <text x="296" y="205" text-anchor="middle" class="t" style="fill:var(--ok);font-weight:700">64 KB (2.90 ms)</text>
-        <text x="296" y="236" text-anchor="middle" class="t-mono">48× 대역폭 압축</text>
-        <rect x="380" y="186" width="276" height="62" rx="8" class="f-elev"/>
-        <text x="518" y="210" text-anchor="middle" class="t" style="font-weight:700">Hailo-8 Stage B + TAESD (.hef)</text>
-        <text x="518" y="230" text-anchor="middle" class="t-mono">0.97 ms + 16.44 ms → ẑ &amp; Preview</text>
-        <rect x="676" y="186" width="150" height="62" rx="8" class="f-elev"/>
-        <text x="751" y="210" text-anchor="middle" class="t" style="fill:var(--ok);font-weight:700">30.0 FPS (상한)</text>
-        <text x="751" y="230" text-anchor="middle" class="t-mono">serial 22.90 ms</text>
+        <text x="28" y="170" fill="#2189ff" font-family="var(--font)" font-size="12.5" font-weight="700">② 센서–호스트 비대칭 분할 (LSP SA8) — 48× 페이로드 축소로 30 FPS 상한 달성</text>
+        <rect x="28" y="190" width="194" height="68" rx="12" fill="url(#ov1-blue)" stroke="#2189ff" stroke-width="1.3"/>
+        <text x="125" y="217" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">IMX500 + Stage A (.rpk)</text>
+        <text x="125" y="238" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">5,924 / 9.59K · cap 2.59 ms</text>
+        <line x1="226" y1="224" x2="364" y2="224" stroke="#34d399" stroke-width="2.5" marker-end="url(#oa2)"/>
+        <text x="295" y="210" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="12" font-weight="700">64 KB (2.90 ms)</text>
+        <text x="295" y="244" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">48× 대역폭 압축</text>
+        <rect x="376" y="190" width="280" height="68" rx="12" fill="url(#ov1-blue)" stroke="#2189ff" stroke-width="1.3"/>
+        <text x="516" y="217" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">Hailo-8 Stage B + TAESD (.hef)</text>
+        <text x="516" y="238" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">0.97 ms + 16.44 ms → ẑ &amp; Preview</text>
+        <rect x="676" y="190" width="156" height="68" rx="12" fill="#0d1f18" stroke="#34d399" stroke-width="1.3"/>
+        <text x="754" y="217" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="12.5" font-weight="700">30.0 FPS (상한)</text>
+        <text x="754" y="238" text-anchor="middle" fill="#a7f3d0" font-family="var(--mono)" font-size="10.5">serial 22.90 ms</text>
       </svg>
       <figcaption><b>그림 1-1.</b> 비압축 픽셀 스트리밍(상단)과 인센서 분할 압축(하단)의 지연 구조 비교. 수치 출처: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a>.</figcaption>
     </figure>
@@ -144,36 +147,37 @@
         </div>
         <h3>Universal CFA (<code>SE-Universal-CFA</code>)</h3>
         <p>고화소 모바일 센서의 군집형 CFA(Bayer 1×1 · Tetracell 2×2 · Hexadecacell 4×4)에서 리모자이킹과 RAW 전송 없이 <code>PixelUnshuffle(p)</code> + <code>SE-ResBlock</code> 압축기만으로 단일 16채널 <code>FLUX.1</code> / <code>TAEF1</code> 버스 텐서(<code>64 KB</code> INT8, RAW 대비 5~8× · RGB 대비 48× 축소)와 센서 불변 호스트 번역기(\(\mathcal{T}_B: 16\to 16\), 1.36M) 및 100% <code>z</code>-단독 디코더(<code>BJDD_CVPR21</code> <strong>29.03 / 28.57 / 27.29 dB</strong> · <code>Kodak24</code> <strong>29.36 dB</strong>)에 직결합니다.</p>
-        <svg viewBox="0 0 272 68" role="img" aria-label="센서 마이크로렌즈 단면 및 Bayer·Tetracell·Hexadecacell CFA 격자 요약" style="margin:6px 0;border-radius:6px;background:var(--surface)">
+        <svg viewBox="0 0 272 68" role="img" aria-label="센서 마이크로렌즈 단면 및 Bayer·Tetracell·Hexadecacell CFA 격자 요약" style="margin:6px 0;border-radius:10px;display:block;width:100%">
+          <rect x="0" y="0" width="272" height="68" rx="10" fill="#000000" stroke="#222226"/>
           <!-- Mini Sensor Cross-Section -->
-          <path d="M18,20 Q27,10 36,20 Q45,10 54,20 Q63,10 72,20 Z" fill="rgba(56,182,245,0.3)" stroke="var(--accent)" stroke-width="1.2"/>
-          <rect x="18" y="21" width="18" height="8" fill="#e0443e"/><rect x="36" y="21" width="18" height="8" fill="#2da44e"/><rect x="54" y="21" width="18" height="8" fill="#2f6fe0"/>
-          <rect x="18" y="30" width="54" height="12" rx="2" fill="#334155"/>
-          <rect x="18" y="44" width="54" height="10" rx="2" fill="rgba(31,157,85,0.28)" stroke="var(--ok)" stroke-width="1"/>
-          <text x="45" y="62" text-anchor="middle" class="t-mono" style="font-size:8.5px">BSI Sensor+NPU</text>
+          <path d="M18,20 Q27,10 36,20 Q45,10 54,20 Q63,10 72,20 Z" fill="rgba(33,137,255,0.28)" stroke="#2189ff" stroke-width="1.2"/>
+          <rect x="18" y="21" width="18" height="8" fill="#e64c85"/><rect x="36" y="21" width="18" height="8" fill="#49d47c"/><rect x="54" y="21" width="18" height="8" fill="#42a5f5"/>
+          <rect x="18" y="30" width="54" height="12" rx="2" fill="#1e232e"/>
+          <rect x="18" y="44" width="54" height="10" rx="2" fill="#0d1a33" stroke="#2189ff" stroke-width="1"/>
+          <text x="45" y="62" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">BSI Sensor+NPU</text>
           <!-- Bayer 2x2 -->
           <g transform="translate(92,10)">
-            <rect x="0" y="0" width="16" height="16" fill="#e0443e"/><rect x="17" y="0" width="16" height="16" fill="#2da44e"/>
-            <rect x="0" y="17" width="16" height="16" fill="#1f883d"/><rect x="17" y="17" width="16" height="16" fill="#2f6fe0"/>
-            <text x="16.5" y="48" text-anchor="middle" class="t-mono" style="font-size:8.5px">Bayer 2×2</text>
+            <rect x="0" y="0" width="16" height="16" fill="#e64c85"/><rect x="17" y="0" width="16" height="16" fill="#49d47c"/>
+            <rect x="0" y="17" width="16" height="16" fill="#2db865"/><rect x="17" y="17" width="16" height="16" fill="#42a5f5"/>
+            <text x="16.5" y="48" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">Bayer 2×2</text>
           </g>
           <!-- Tetracell 4x4 -->
           <g transform="translate(148,10)">
-            <rect x="0" y="0" width="7.5" height="7.5" fill="#e0443e"/><rect x="8.5" y="0" width="7.5" height="7.5" fill="#e0443e"/><rect x="17" y="0" width="7.5" height="7.5" fill="#2da44e"/><rect x="25.5" y="0" width="7.5" height="7.5" fill="#2da44e"/>
-            <rect x="0" y="8.5" width="7.5" height="7.5" fill="#e0443e"/><rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#e0443e"/><rect x="17" y="8.5" width="7.5" height="7.5" fill="#2da44e"/><rect x="25.5" y="8.5" width="7.5" height="7.5" fill="#2da44e"/>
-            <rect x="0" y="17" width="7.5" height="7.5" fill="#1f883d"/><rect x="8.5" y="17" width="7.5" height="7.5" fill="#1f883d"/><rect x="17" y="17" width="7.5" height="7.5" fill="#2f6fe0"/><rect x="25.5" y="17" width="7.5" height="7.5" fill="#2f6fe0"/>
-            <rect x="0" y="25.5" width="7.5" height="7.5" fill="#1f883d"/><rect x="8.5" y="25.5" width="7.5" height="7.5" fill="#1f883d"/><rect x="17" y="25.5" width="7.5" height="7.5" fill="#2f6fe0"/><rect x="25.5" y="25.5" width="7.5" height="7.5" fill="#2f6fe0"/>
-            <text x="16.5" y="48" text-anchor="middle" class="t-mono" style="font-size:8.5px">Tetra 4×4</text>
+            <rect x="0" y="0" width="7.5" height="7.5" fill="#e64c85"/><rect x="8.5" y="0" width="7.5" height="7.5" fill="#e64c85"/><rect x="17" y="0" width="7.5" height="7.5" fill="#49d47c"/><rect x="25.5" y="0" width="7.5" height="7.5" fill="#49d47c"/>
+            <rect x="0" y="8.5" width="7.5" height="7.5" fill="#e64c85"/><rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#e64c85"/><rect x="17" y="8.5" width="7.5" height="7.5" fill="#49d47c"/><rect x="25.5" y="8.5" width="7.5" height="7.5" fill="#49d47c"/>
+            <rect x="0" y="17" width="7.5" height="7.5" fill="#2db865"/><rect x="8.5" y="17" width="7.5" height="7.5" fill="#2db865"/><rect x="17" y="17" width="7.5" height="7.5" fill="#42a5f5"/><rect x="25.5" y="17" width="7.5" height="7.5" fill="#42a5f5"/>
+            <rect x="0" y="25.5" width="7.5" height="7.5" fill="#2db865"/><rect x="8.5" y="25.5" width="7.5" height="7.5" fill="#2db865"/><rect x="17" y="25.5" width="7.5" height="7.5" fill="#42a5f5"/><rect x="25.5" y="25.5" width="7.5" height="7.5" fill="#42a5f5"/>
+            <text x="16.5" y="48" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">Tetra 4×4</text>
           </g>
           <!-- Hexadecacell 8x8 -->
           <g transform="translate(204,10)">
-            <rect x="0" y="0" width="16" height="16" fill="#e0443e" stroke="var(--bg)" stroke-width="0.6"/>
-            <rect x="17" y="0" width="16" height="16" fill="#2da44e" stroke="var(--bg)" stroke-width="0.6"/>
-            <rect x="0" y="17" width="16" height="16" fill="#1f883d" stroke="var(--bg)" stroke-width="0.6"/>
-            <rect x="17" y="17" width="16" height="16" fill="#2f6fe0" stroke="var(--bg)" stroke-width="0.6"/>
-            <line x1="0" y1="8" x2="33" y2="8" stroke="#fff" stroke-width="0.6" opacity="0.6"/><line x1="0" y1="25" x2="33" y2="25" stroke="#fff" stroke-width="0.6" opacity="0.6"/>
-            <line x1="8" y1="0" x2="8" y2="33" stroke="#fff" stroke-width="0.6" opacity="0.6"/><line x1="25" y1="0" x2="25" y2="33" stroke="#fff" stroke-width="0.6" opacity="0.6"/>
-            <text x="16.5" y="48" text-anchor="middle" class="t-mono" style="font-size:8.5px">Hexa 8×8</text>
+            <rect x="0" y="0" width="16" height="16" fill="#e64c85"/>
+            <rect x="17" y="0" width="16" height="16" fill="#49d47c"/>
+            <rect x="0" y="17" width="16" height="16" fill="#2db865"/>
+            <rect x="17" y="17" width="16" height="16" fill="#42a5f5"/>
+            <line x1="0" y1="8" x2="33" y2="8" stroke="#000" stroke-width="0.6" opacity="0.5"/><line x1="0" y1="25" x2="33" y2="25" stroke="#000" stroke-width="0.6" opacity="0.5"/>
+            <line x1="8" y1="0" x2="8" y2="33" stroke="#000" stroke-width="0.6" opacity="0.5"/><line x1="25" y1="0" x2="25" y2="33" stroke="#000" stroke-width="0.6" opacity="0.5"/>
+            <text x="16.5" y="48" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">Hexa 8×8</text>
           </g>
         </svg>
         <p class="note">정본: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/README.md" title="universal_cfa/README.md" target="_blank" rel="noopener">universal_cfa/README.md</a> · <a href="ucfa.html"><b>Chapter 04 이동 →</b></a></p>
@@ -211,38 +215,63 @@
     <p>실험 플랫폼은 네 개의 연산 노드가 직렬·병렬로 결합된 이종(heterogeneous) 구조입니다. 각 칩은 허용하는 연산자 집합, 정밀도(INT8 vs FP16/FP32), 온칩 메모리 크기가 완전히 다르므로 <strong>하드웨어 제약을 먼저 이해해야 모델과 컴파일 스케줄을 설계</strong>할 수 있습니다.</p>
 
     <figure class="diagram" id="fig-ov-hw">
-      <svg viewBox="0 0 960 230" role="img" aria-label="4단계 이종 하드웨어 신호 및 메모리 계층">
-        <defs><marker id="oha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
-        <g transform="translate(14,20)">
-          <rect width="218" height="185" rx="12" class="f-acc-soft"/>
-          <text x="109" y="28" text-anchor="middle" class="t-acc">① Sony IMX500 센서 다이</text>
-          <rect x="14" y="42" width="190" height="42" rx="7" class="f-elev"/><text x="109" y="61" text-anchor="middle" class="t">12.3 MP RGGB 픽셀</text><text x="109" y="76" text-anchor="middle" class="t-mono">4056×3040 · 1.55 µm</text>
-          <rect x="14" y="92" width="190" height="42" rx="7" class="f-elev"/><text x="109" y="111" text-anchor="middle" class="t">On-chip ISP + NPU</text><text x="109" y="126" text-anchor="middle" class="t-mono">.rpk (INT8) · 8.00 MB SRAM</text>
-          <text x="109" y="162" text-anchor="middle" class="t-dim" style="font-size:10.5px">제약: BN·GroupConv·Residual 금지</text>
+      <svg class="studio-svg" viewBox="0 0 960 230" role="img" aria-label="4단계 이종 하드웨어 신호 및 메모리 계층">
+        <defs>
+          <linearGradient id="ov2-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+          <linearGradient id="ov2-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
+          <marker id="oha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2189ff"/></marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="230" rx="20" fill="#000000" stroke="#222226"/>
+        <g transform="translate(18,22)">
+          <rect width="214" height="186" rx="14" fill="url(#ov2-blue)" stroke="#2189ff" stroke-width="1.3"/>
+          <text x="107" y="28" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12.5" font-weight="700">① Sony IMX500 센서 다이</text>
+          <line x1="16" y1="42" x2="198" y2="42" stroke="#1d3563" stroke-width="1"/>
+          <text x="107" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">12.3 MP RGGB 픽셀</text>
+          <text x="107" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">4056×3040 · 1.55 µm</text>
+          <line x1="16" y1="96" x2="198" y2="96" stroke="#1d3563" stroke-width="1"/>
+          <text x="107" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">On-chip ISP + NPU</text>
+          <text x="107" y="136" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">.rpk (INT8) · 8.00 MB SRAM</text>
+          <line x1="16" y1="150" x2="198" y2="150" stroke="#1d3563" stroke-width="1"/>
+          <text x="107" y="170" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">제약: BN·GroupConv·Residual 금지</text>
         </g>
-        <line x1="236" y1="112" x2="260" y2="112" class="s-acc" marker-end="url(#oha)"/>
-        <g transform="translate(264,20)">
-          <rect width="214" height="185" rx="12" class="f-surface"/>
-          <text x="107" y="28" text-anchor="middle" class="t" style="font-weight:700">② Raspberry Pi 5 호스트</text>
-          <rect x="14" y="42" width="186" height="42" rx="7" class="f-elev"/><text x="107" y="61" text-anchor="middle" class="t">BCM2712 Cortex-A76 ×4</text><text x="107" y="76" text-anchor="middle" class="t-mono">2.4 GHz · ARM NEON SIMD</text>
-          <rect x="14" y="92" width="186" height="42" rx="7" class="f-elev"/><text x="107" y="111" text-anchor="middle" class="t">VideoCore VII GPU</text><text x="107" y="126" text-anchor="middle" class="t-mono">Vulkan 1.2 · DMA-BUF 공유</text>
-          <text x="107" y="162" text-anchor="middle" class="t-dim">LPDDR4X-4267 공유 DRAM</text>
+        <line x1="234" y1="115" x2="258" y2="115" stroke="#2189ff" stroke-width="2" marker-end="url(#oha)"/>
+        <g transform="translate(262,22)">
+          <rect width="212" height="186" rx="14" fill="url(#ov2-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="106" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">② Raspberry Pi 5 호스트</text>
+          <line x1="16" y1="42" x2="196" y2="42" stroke="#242428" stroke-width="1"/>
+          <text x="106" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">BCM2712 Cortex-A76 ×4</text>
+          <text x="106" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">2.4 GHz · ARM NEON SIMD</text>
+          <line x1="16" y1="96" x2="196" y2="96" stroke="#242428" stroke-width="1"/>
+          <text x="106" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">VideoCore VII GPU</text>
+          <text x="106" y="136" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">Vulkan 1.2 · DMA-BUF 공유</text>
+          <line x1="16" y1="150" x2="196" y2="150" stroke="#242428" stroke-width="1"/>
+          <text x="106" y="170" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10.5">LPDDR4X-4267 공유 DRAM</text>
         </g>
-        <line x1="482" y1="112" x2="506" y2="112" class="s-acc" marker-end="url(#oha)"/>
-        <g transform="translate(510,20)">
-          <rect width="204" height="185" rx="12" class="f-acc2-soft"/>
-          <text x="102" y="28" text-anchor="middle" class="t" style="fill:var(--accent-2);font-weight:700">③ Hailo-8 AI HAT+</text>
-          <rect x="14" y="42" width="176" height="42" rx="7" class="f-elev"/><text x="102" y="61" text-anchor="middle" class="t">26 TOPS 데이터플로 NPU</text><text x="102" y="76" text-anchor="middle" class="t-mono">PCIe Gen 2/3 · .hef</text>
-          <rect x="14" y="92" width="176" height="42" rx="7" class="f-elev"/><text x="102" y="111" text-anchor="middle" class="t">Power-of-2 양자화</text><text x="102" y="126" text-anchor="middle" class="t-mono">Stage B · TAESD · Grid</text>
-          <text x="102" y="162" text-anchor="middle" class="t-dim">Hailo DFC 컴파일러 타깃</text>
+        <line x1="476" y1="115" x2="500" y2="115" stroke="#2189ff" stroke-width="2" marker-end="url(#oha)"/>
+        <g transform="translate(504,22)">
+          <rect width="208" height="186" rx="14" fill="url(#ov2-blue)" stroke="#2189ff" stroke-width="1.3"/>
+          <text x="104" y="28" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12.5" font-weight="700">③ Hailo-8 AI HAT+</text>
+          <line x1="16" y1="42" x2="192" y2="42" stroke="#1d3563" stroke-width="1"/>
+          <text x="104" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">26 TOPS 데이터플로 NPU</text>
+          <text x="104" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">PCIe Gen 2/3 · .hef</text>
+          <line x1="16" y1="96" x2="192" y2="96" stroke="#1d3563" stroke-width="1"/>
+          <text x="104" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">Power-of-2 양자화</text>
+          <text x="104" y="136" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">Stage B · TAESD · Grid</text>
+          <line x1="16" y1="150" x2="192" y2="150" stroke="#1d3563" stroke-width="1"/>
+          <text x="104" y="170" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">Hailo DFC 컴파일러 타깃</text>
         </g>
-        <line x1="718" y1="112" x2="742" y2="112" class="s-acc" marker-end="url(#oha)"/>
-        <g transform="translate(746,20)">
-          <rect width="200" height="185" rx="12" class="f-surface"/>
-          <text x="100" y="28" text-anchor="middle" class="t" style="font-weight:700">④ Workstation</text>
-          <rect x="14" y="42" width="172" height="42" rx="7" class="f-elev"/><text x="100" y="61" text-anchor="middle" class="t">RTX 5060 Ti GPU</text><text x="100" y="76" text-anchor="middle" class="t-mono">Blackwell sm_120 · cu130</text>
-          <rect x="14" y="92" width="172" height="42" rx="7" class="f-elev"/><text x="100" y="111" text-anchor="middle" class="t">학습 · 컴파일 · 확산</text><text x="100" y="126" text-anchor="middle" class="t-mono">SD 2.1 + ControlNet</text>
-          <text x="100" y="162" text-anchor="middle" class="t-dim" style="font-size:11px">SSH / SCP 원격 오케스트레이션</text>
+        <line x1="714" y1="115" x2="738" y2="115" stroke="#2189ff" stroke-width="2" marker-end="url(#oha)"/>
+        <g transform="translate(742,22)">
+          <rect width="200" height="186" rx="14" fill="url(#ov2-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="100" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">④ Workstation</text>
+          <line x1="16" y1="42" x2="184" y2="42" stroke="#242428" stroke-width="1"/>
+          <text x="100" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">RTX 5060 Ti GPU</text>
+          <text x="100" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">Blackwell sm_120 · cu130</text>
+          <line x1="16" y1="96" x2="184" y2="96" stroke="#242428" stroke-width="1"/>
+          <text x="100" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">학습 · 컴파일 · 확산</text>
+          <text x="100" y="136" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">SD 2.1 + ControlNet</text>
+          <line x1="16" y1="150" x2="184" y2="150" stroke="#242428" stroke-width="1"/>
+          <text x="100" y="170" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10.5">SSH / SCP 원격 오케스트레이션</text>
         </g>
       </svg>
       <figcaption><b>그림 1-2.</b> AICAMERA의 4계층 하드웨어 아키텍처. 센서 내부 8.00 MB 온칩 SRAM(Stage A 2.37~3.24 MB, &lt;41% 점유)부터 호스트 공유 DRAM, PCIe NPU, 워크스테이션 VRAM까지 메모리와 정밀도 제약이 계층화되어 있다.</figcaption>
@@ -324,124 +353,128 @@
     </div>
 
     <figure class="diagram" id="fig-ov-compile">
-      <svg viewBox="0 0 1160 390" role="img" aria-label="Dual-NPU 크로스 컴파일 파이프라인 도해">
+      <svg class="studio-svg" viewBox="0 0 1160 390" role="img" aria-label="Dual-NPU 크로스 컴파일 파이프라인 도해">
         <defs>
+          <linearGradient id="ov3-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+          <linearGradient id="ov3-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
           <marker id="arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+            <path d="M0,0 L10,5 L0,10 z" fill="#2189ff"/>
           </marker>
           <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--accent-2)"/>
+            <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
           </marker>
         </defs>
+        <rect x="0" y="0" width="1160" height="390" rx="20" fill="#000000" stroke="#222226"/>
 
         <!-- Source Checkpoint (Left) -->
-        <g transform="translate(14,115)">
-          <rect width="212" height="155" rx="12" class="f-surface"/>
-          <text x="106" y="28" text-anchor="middle" class="t-acc">Tier 1 · ~/py311_train</text>
-          <text x="106" y="52" text-anchor="middle" class="t" style="font-weight:700">AsymAE 체크포인트</text>
-          <text x="106" y="72" text-anchor="middle" class="t-mono">last.pt (PyTorch NCHW)</text>
-          <line x1="18" y1="86" x2="194" y2="86" class="s-axis"/>
-          <text x="106" y="106" text-anchor="middle" class="t-dim" style="font-size:10.5px">• Stage A: Conv×3 + LeakyReLU</text>
-          <text x="106" y="124" text-anchor="middle" class="t-dim" style="font-size:10.5px">• Stage B: _hailo_fq PoT QAT</text>
-          <text x="106" y="142" text-anchor="middle" class="t-mono">CUDA 13.0 (sm_120)</text>
+        <g transform="translate(18,116)">
+          <rect width="212" height="158" rx="14" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="106" y="28" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">Tier 1 · ~/py311_train</text>
+          <text x="106" y="52" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="13" font-weight="700">AsymAE 체크포인트</text>
+          <text x="106" y="72" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">last.pt (PyTorch NCHW)</text>
+          <line x1="18" y1="88" x2="194" y2="88" stroke="#242428" stroke-width="1"/>
+          <text x="106" y="108" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">• Stage A: Conv×3 + LeakyReLU</text>
+          <text x="106" y="126" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">• Stage B: _hailo_fq PoT QAT</text>
+          <text x="106" y="144" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">CUDA 13.0 (sm_120)</text>
         </g>
 
         <!-- Branch arrows from Checkpoint -->
-        <path d="M226 155 C246 155, 246 88, 268 88" class="s-acc" fill="none" marker-end="url(#arr-c)"/>
-        <path d="M226 230 C246 230, 246 292, 268 292" class="s-line" stroke="var(--accent-2)" stroke-width="2" fill="none" marker-end="url(#arr-p)"/>
+        <path d="M230 156 C248 156, 248 98, 270 98" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr-c)"/>
+        <path d="M230 232 C248 232, 248 292, 270 292" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arr-p)"/>
 
-        <!-- ================= TOP: IMX500 .rpk Path ================= -->
-        <rect x="260" y="14" width="886" height="152" rx="14" class="f-acc-soft" stroke-dasharray="5 3"/>
-        <text x="278" y="34" class="t-acc">상단 경로 · Sony IMX500 센서 NPU 크로스 컴파일 (~/aicamera/venv → RPi 5)</text>
+        <!-- Open Track 1 Header (No giant wrapper box) -->
+        <text x="274" y="34" fill="#2189ff" font-family="var(--mono)" font-size="11.5" font-weight="700">상단 경로 · SONY IMX500 센서 NPU 크로스 컴파일 (~/aicamera/venv → RPi 5)</text>
 
         <!-- Step A1: NPZ Export -->
-        <g transform="translate(274,46)">
-          <rect width="194" height="106" rx="10" class="f-elev"/>
-          <text x="97" y="24" text-anchor="middle" class="t" style="font-weight:700">1. 가중치·스펙 분리</text>
-          <text x="97" y="44" text-anchor="middle" class="t-mono">export_stagea_weights.py</text>
-          <text x="97" y="66" text-anchor="middle" class="t-dim" style="font-size:10.5px">stageA_sa8_c4_weights.npz</text>
-          <text x="97" y="84" text-anchor="middle" class="t-mono">w0..w2 [Cout,Cin,kH,kW]</text>
-          <text x="97" y="98" text-anchor="middle" class="t-dim" style="font-size:10.5px">+ JSON 레이어 메타데이터</text>
+        <g transform="translate(274,48)">
+          <rect width="194" height="110" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="97" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">1. 가중치·스펙 분리</text>
+          <text x="97" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">export_stagea_weights.py</text>
+          <text x="97" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">stageA_sa8_c4_weights.npz</text>
+          <text x="97" y="84" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">w0..w2 [Cout,Cin,kH,kW]</text>
+          <text x="97" y="100" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">+ JSON 레이어 메타데이터</text>
         </g>
-        <path d="M468 99 H490" class="s-acc" marker-end="url(#arr-c)"/>
+        <path d="M468 103 H490" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-c)"/>
 
         <!-- Step A2: Keras NHWC + MCT PTQ -->
-        <g transform="translate(494,46)">
-          <rect width="236" height="106" rx="10" class="f-elev"/>
-          <text x="118" y="24" text-anchor="middle" class="t" style="font-weight:700">2. NHWC 전치 &amp; MCT PTQ</text>
-          <text x="118" y="44" text-anchor="middle" class="t-mono">convert_v2_imx500.py</text>
-          <text x="118" y="64" text-anchor="middle" class="t-dim" style="font-size:10.5px">transpose(w, (2,3,1,0)) → Keras 2</text>
-          <text x="118" y="82" text-anchor="middle" class="t-acc" style="font-size:11px">imx500_calib_frames/ (실측 30장)</text>
-          <text x="118" y="98" text-anchor="middle" class="t-mono">Sony MCT INT8 양자화</text>
+        <g transform="translate(494,48)">
+          <rect width="236" height="110" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="118" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">2. NHWC 전치 &amp; MCT PTQ</text>
+          <text x="118" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">convert_v2_imx500.py</text>
+          <text x="118" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">transpose(w, (2,3,1,0)) → Keras 2</text>
+          <text x="118" y="82" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">imx500_calib_frames/ (실측 30장)</text>
+          <text x="118" y="100" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">Sony MCT INT8 양자화</text>
         </g>
-        <path d="M730 99 H752" class="s-acc" marker-end="url(#arr-c)"/>
+        <path d="M730 103 H752" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-c)"/>
 
         <!-- Step A3: imxconv-tf -->
-        <g transform="translate(756,46)">
-          <rect width="194" height="106" rx="10" class="f-elev"/>
-          <text x="97" y="24" text-anchor="middle" class="t" style="font-weight:700">3. IMX500 컴파일러</text>
-          <text x="97" y="44" text-anchor="middle" class="t-mono">imxconv-tf -c cfg</text>
-          <text x="97" y="64" text-anchor="middle" class="t-dim">packerOut.zip 생성</text>
-          <text x="97" y="82" text-anchor="middle" class="t-mono">Model: 2.22 KB</text>
-          <text x="97" y="98" text-anchor="middle" class="t-mono">SRAM: 2.76 / 8.00 MB (35%)</text>
+        <g transform="translate(756,48)">
+          <rect width="194" height="110" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="97" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">3. IMX500 컴파일러</text>
+          <text x="97" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">imxconv-tf -c cfg</text>
+          <text x="97" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">packerOut.zip 생성</text>
+          <text x="97" y="82" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5">Model: 2.22 KB</text>
+          <text x="97" y="100" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10">SRAM: 2.76 / 8.00 MB (35%)</text>
         </g>
-        <path d="M950 99 H972" class="s-acc" marker-end="url(#arr-c)"/>
+        <path d="M950 103 H972" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-c)"/>
 
-        <!-- Step A4: RPi rpk_packager -->
-        <g transform="translate(976,46)">
-          <rect width="156" height="106" rx="10" class="f-surface"/>
-          <text x="78" y="24" text-anchor="middle" class="t" style="font-weight:700">4. RPi 펌웨어 패킹</text>
-          <text x="78" y="44" text-anchor="middle" class="t-mono">rpk_packager</text>
-          <text x="78" y="66" text-anchor="middle" class="t-acc">network.rpk</text>
-          <text x="78" y="86" text-anchor="middle" class="t-dim">IMX500 센서 로드</text>
-          <text x="78" y="100" text-anchor="middle" class="t-mono">캡처 2.59 ms</text>
+        <!-- Step A4: RPi rpk_packager (Highlighted Samsung Blue) -->
+        <g transform="translate(976,48)">
+          <rect width="164" height="110" rx="12" fill="url(#ov3-blue)" stroke="#2189ff" stroke-width="1.4"/>
+          <text x="82" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">4. RPi 펌웨어 패킹</text>
+          <text x="82" y="44" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">rpk_packager</text>
+          <text x="82" y="68" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="12" font-weight="700">network.rpk</text>
+          <text x="82" y="86" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="10.5">IMX500 센서 로드</text>
+          <text x="82" y="102" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10">캡처 2.59 ms</text>
         </g>
 
-        <!-- ================= BOTTOM: Hailo-8 .hef Path ================= -->
-        <rect x="260" y="198" width="886" height="164" rx="14" class="f-acc2-soft" stroke-dasharray="5 3"/>
-        <text x="278" y="218" class="t" style="font-weight:700;fill:var(--accent-2)">하단 경로 · Hailo-8 호스트 NPU 크로스 컴파일 (~/py311_train → ~/aicamera/py310)</text>
+        <!-- Open Track Divider Hairline -->
+        <line x1="274" y1="186" x2="1140" y2="186" stroke="#242428" stroke-width="1"/>
+
+        <!-- Open Track 2 Header -->
+        <text x="274" y="214" fill="#60a5fa" font-family="var(--mono)" font-size="11.5" font-weight="700">하단 경로 · HAILO-8 호스트 NPU 크로스 컴파일 (~/py311_train → ~/aicamera/py310)</text>
 
         <!-- Step B1: ONNX + Calib Export -->
-        <g transform="translate(274,232)">
-          <rect width="234" height="114" rx="10" class="f-elev"/>
-          <text x="117" y="24" text-anchor="middle" class="t" style="font-weight:700">1. ONNX 패치 &amp; 실분포 추출</text>
-          <text x="117" y="44" text-anchor="middle" class="t-mono">export_decoder_onnx.py</text>
-          <text x="117" y="62" text-anchor="middle" class="t-dim" style="font-size:10.5px">opset=11, kernel_shape 주입</text>
-          <text x="117" y="82" text-anchor="middle" class="t-mono">generate_hailo_calib.py</text>
-          <text x="117" y="100" text-anchor="middle" class="t-dim" style="font-size:10.5px">calib_bus(r) · calib_latent(z) .npy</text>
+        <g transform="translate(274,230)">
+          <rect width="234" height="122" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="117" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">1. ONNX 패치 &amp; 실분포 추출</text>
+          <text x="117" y="46" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">export_decoder_onnx.py</text>
+          <text x="117" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">opset=11, kernel_shape 주입</text>
+          <text x="117" y="86" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">generate_hailo_calib.py</text>
+          <text x="117" y="106" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">calib_bus(r) · calib_latent(z) .npy</text>
         </g>
-        <path d="M508 289 H530" class="s-line" stroke="var(--accent-2)" stroke-width="2" marker-end="url(#arr-p)"/>
+        <path d="M508 291 H530" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr-p)"/>
 
         <!-- Step B2: ClientRunner Translate & Optimize -->
-        <g transform="translate(534,232)">
-          <rect width="252" height="114" rx="10" class="f-elev"/>
-          <text x="126" y="24" text-anchor="middle" class="t" style="font-weight:700">2. DFC 변환 &amp; INT8 PTQ</text>
-          <text x="126" y="44" text-anchor="middle" class="t-mono">ClientRunner(hw_arch="hailo8")</text>
-          <text x="126" y="64" text-anchor="middle" class="t-dim" style="font-size:10.5px">translate_onnx_model(net_input_shapes)</text>
-          <text x="126" y="82" text-anchor="middle" class="t-dim" style="font-size:10.5px">compiler_optimization_level = max</text>
-          <text x="126" y="100" text-anchor="middle" class="t-mono">runner.optimize(calib_npy)</text>
+        <g transform="translate(534,230)">
+          <rect width="252" height="122" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="126" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">2. DFC 변환 &amp; INT8 PTQ</text>
+          <text x="126" y="46" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">ClientRunner(hw_arch="hailo8")</text>
+          <text x="126" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">translate_onnx_model(net_input_shapes)</text>
+          <text x="126" y="86" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">compiler_optimization_level = max</text>
+          <text x="126" y="106" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5">runner.optimize(calib_npy)</text>
         </g>
-        <path d="M786 289 H808" class="s-line" stroke="var(--accent-2)" stroke-width="2" marker-end="url(#arr-p)"/>
+        <path d="M786 291 H808" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr-p)"/>
 
         <!-- Step B3: runner.compile() -> .hef -->
-        <g transform="translate(812,232)">
-          <rect width="166" height="114" rx="10" class="f-elev"/>
-          <text x="83" y="24" text-anchor="middle" class="t" style="font-weight:700">3. 데이터플로 컴파일</text>
-          <text x="83" y="44" text-anchor="middle" class="t-mono">runner.compile()</text>
-          <text x="83" y="66" text-anchor="middle" class="t-dim" style="font-size:10.5px">enc_stgb_sa8_c4.hef</text>
-          <text x="83" y="84" text-anchor="middle" class="t-dim" style="font-size:10.5px">taesd_decoder_ft.hef</text>
-          <text x="83" y="102" text-anchor="middle" class="t-mono">Hailo-8 컨텍스트 매핑</text>
+        <g transform="translate(812,230)">
+          <rect width="166" height="122" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="83" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">3. 데이터플로 컴파일</text>
+          <text x="83" y="46" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">runner.compile()</text>
+          <text x="83" y="68" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">enc_stgb_sa8_c4.hef</text>
+          <text x="83" y="88" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">taesd_decoder_ft.hef</text>
+          <text x="83" y="108" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10.5">Hailo-8 컨텍스트 매핑</text>
         </g>
-        <path d="M978 289 H996" class="s-line" stroke="var(--accent-2)" stroke-width="2" marker-end="url(#arr-p)"/>
+        <path d="M978 291 H996" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr-p)"/>
 
-        <!-- Step B4: HailoRT Edge Execution -->
-        <g transform="translate(1000,232)">
-          <rect width="136" height="114" rx="10" class="f-surface"/>
-          <text x="68" y="24" text-anchor="middle" class="t" style="font-weight:700">4. 엣지 추론</text>
-          <text x="68" y="44" text-anchor="middle" class="t-mono">HailoRT PCIe</text>
-          <text x="68" y="66" text-anchor="middle" class="t-acc" style="font-size:11.5px">Stage B: 0.97 ms</text>
-          <text x="68" y="84" text-anchor="middle" class="t-acc" style="font-size:11.5px">TAESD: 16.44 ms</text>
-          <text x="68" y="102" text-anchor="middle" class="t-mono">30.0 FPS 뷰파인더</text>
+        <!-- Step B4: HailoRT Edge Execution (Highlighted Samsung Blue) -->
+        <g transform="translate(1000,230)">
+          <rect width="140" height="122" rx="12" fill="url(#ov3-blue)" stroke="#2189ff" stroke-width="1.4"/>
+          <text x="70" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">4. 엣지 추론</text>
+          <text x="70" y="46" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">HailoRT PCIe</text>
+          <text x="70" y="68" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">Stage B: 0.97 ms</text>
+          <text x="70" y="88" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">TAESD: 16.44 ms</text>
+          <text x="70" y="108" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="10.5" font-weight="700">30.0 FPS 뷰파인더</text>
         </g>
       </svg>
       <figcaption><b>그림 1-3.</b> 단일 PyTorch 체크포인트에서 분기되는 Dual-NPU 크로스 컴파일 파이프라인. 센서 측(상단)은 <code>.npz</code> 가중치 전치와 실측 카메라 프레임 캘리브레이션을 거쳐 <code>.rpk</code>로 패키징되며, 호스트 측(하단)은 <code>kernel_shape</code>가 패치된 ONNX와 중간 텐서(<code>r</code>, <code>z</code>) 실분포 <code>.npy</code>를 이용해 Hailo-8 <code>.hef</code>로 컴파일됩니다.</figcaption>
@@ -499,92 +532,102 @@
     <p>이 저장소는 연구자와 AI 에이전트(Antigravity)가 <strong>모델 학습 → 양자화·컴파일 → Raspberry Pi 5 원격 배포 및 물리 벤치마크 → 드리프트 검증 → 문서·슬라이드 동기화</strong>의 전 과정을 닫힌 루프(closed-loop)로 자동 수행하도록 설계되어 있습니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/rpi_remote.py" title="tools/rpi_remote.py" target="_blank" rel="noopener">tools/rpi_remote.py</a>).</p>
 
     <figure class="diagram" id="fig-ov-agent">
-      <svg viewBox="0 0 1160 350" role="img" aria-label="Antigravity 에이전트 및 원격 엣지 실행 워크플로 도해">
+      <svg class="studio-svg" viewBox="0 0 1160 350" role="img" aria-label="Antigravity 에이전트 및 원격 엣지 실행 워크플로 도해">
         <defs>
+          <linearGradient id="ov4-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
+          <linearGradient id="ov4-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
           <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+            <path d="M0,0 L10,5 L0,10 z" fill="#2189ff"/>
           </marker>
           <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/>
+            <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
           </marker>
         </defs>
+        <rect x="0" y="0" width="1160" height="350" rx="20" fill="#000000" stroke="#222226"/>
 
-        <!-- 1. Agent & Skills Layer (Left) -->
-        <g transform="translate(14,22)">
-          <rect width="302" height="296" rx="14" class="f-acc-soft"/>
-          <text x="151" y="28" text-anchor="middle" class="t-acc">1. Antigravity 에이전트 계층</text>
-          <rect x="14" y="42" width="274" height="72" rx="10" class="f-elev"/>
-          <text x="151" y="64" text-anchor="middle" class="t" style="font-weight:700">7개 슬래시 스킬 (.agents/skills/)</text>
-          <text x="151" y="84" text-anchor="middle" class="t-mono">/bench · /train · /hp-sweep · /demo</text>
-          <text x="151" y="102" text-anchor="middle" class="t-mono">/design · /verify-figures · /patent</text>
+        <!-- Vertical column dividers (No nested outer boxes) -->
+        <line x1="336" y1="22" x2="336" y2="328" stroke="#242428" stroke-width="1"/>
+        <line x1="686" y1="22" x2="686" y2="328" stroke="#242428" stroke-width="1"/>
 
-          <rect x="14" y="126" width="274" height="82" rx="10" class="f-elev"/>
-          <text x="151" y="148" text-anchor="middle" class="t" style="font-size:11.5px;font-weight:700">10개 전문 페르소나 (specialist_roles)</text>
-          <text x="151" y="168" text-anchor="middle" class="t-dim" style="font-size:10.5px">pipeline-verifier · bench-runner</text>
-          <text x="151" y="185" text-anchor="middle" class="t-dim" style="font-size:10.5px">keras-transpiler · algorithm-engineer</text>
-          <text x="151" y="201" text-anchor="middle" class="t-dim" style="font-size:10.5px">workflow/optimize/edge-ai-engineer</text>
-
-          <rect x="14" y="220" width="274" height="62" rx="10" class="f-surface"/>
-          <text x="151" y="242" text-anchor="middle" class="t" style="font-weight:700">하드 가드레일 (project_rules.md)</text>
-          <text x="151" y="262" text-anchor="middle" class="t-dim">드리프트 게이트 · 수치 정본 동기화</text>
+        <!-- 1. Agent & Skills Column -->
+        <text x="170" y="34" text-anchor="middle" fill="#2189ff" font-family="var(--mono)" font-size="11" font-weight="700">1. ANTIGRAVITY 에이전트 계층</text>
+        <g transform="translate(22,48)">
+          <rect width="296" height="72" rx="12" fill="url(#ov4-blue)" stroke="#2189ff" stroke-width="1.3"/>
+          <text x="148" y="23" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">7개 슬래시 스킬 (.agents/skills/)</text>
+          <text x="148" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">/bench · /train · /hp-sweep · /demo</text>
+          <text x="148" y="61" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">/design · /verify-figures · /patent</text>
+        </g>
+        <g transform="translate(22,132)">
+          <rect width="296" height="86" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="148" y="23" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11.5" font-weight="700">10개 전문 페르소나 (specialist_roles)</text>
+          <text x="148" y="44" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">pipeline-verifier · bench-runner</text>
+          <text x="148" y="61" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">keras-transpiler · algorithm-engineer</text>
+          <text x="148" y="77" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">workflow/optimize/edge-ai-engineer</text>
+        </g>
+        <g transform="translate(22,230)">
+          <rect width="296" height="66" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="148" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">하드 가드레일 (project_rules.md)</text>
+          <text x="148" y="46" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">드리프트 게이트 · 수치 정본 동기화</text>
         </g>
 
-        <path d="M316 115 H354" class="s-acc" marker-end="url(#arr-a)"/>
-        <path d="M316 225 H354" class="s-acc" marker-end="url(#arr-a)"/>
+        <path d="M320 96 H358" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
+        <path d="M320 242 H358" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
 
-        <!-- 2. Deterministic Bridge Layer (Center) -->
-        <g transform="translate(360,22)">
-          <rect width="302" height="136" rx="12" class="f-elev"/>
-          <text x="151" y="26" text-anchor="middle" class="t-acc">2A. FastMCP 도구 서버</text>
-          <text x="151" y="46" text-anchor="middle" class="t-mono">tools/aicamera_mcp_server.py</text>
-          <text x="151" y="68" text-anchor="middle" class="t-dim" style="font-size:10.5px">• detect_environment / list_train_configs</text>
-          <text x="151" y="86" text-anchor="middle" class="t-dim" style="font-size:10.5px">• launch_training / read_train_csv</text>
-          <text x="151" y="104" text-anchor="middle" class="t-dim" style="font-size:10.5px">• run_benchmark / read_status_table</text>
-          <text x="151" y="122" text-anchor="middle" class="t-mono">• diff_bench (|ΔFPS|≥0.3 감지)</text>
+        <!-- 2. Deterministic Bridge Column -->
+        <text x="511" y="34" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">2. DETERMINISTIC BRIDGE LAYER</text>
+        <g transform="translate(362,48)">
+          <rect width="298" height="122" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="149" y="23" text-anchor="middle" fill="#2189ff" font-family="var(--font)" font-size="12" font-weight="700">2A. FastMCP 도구 서버</text>
+          <text x="149" y="42" text-anchor="middle" fill="#ffffff" font-family="var(--mono)" font-size="10.5">tools/aicamera_mcp_server.py</text>
+          <text x="149" y="63" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• detect_environment / list_train_configs</text>
+          <text x="149" y="80" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• launch_training / read_train_csv</text>
+          <text x="149" y="97" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• run_benchmark / read_status_table</text>
+          <text x="149" y="114" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">• diff_bench (|ΔFPS|≥0.3 감지)</text>
+        </g>
+        <g transform="translate(362,182)">
+          <rect width="298" height="114" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
+          <text x="149" y="23" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12" font-weight="700">2B. 원격 SSH &amp; ZSL 워처 브리지</text>
+          <text x="149" y="42" text-anchor="middle" fill="#ffffff" font-family="var(--mono)" font-size="10.5">tools/rpi_remote.py</text>
+          <text x="149" y="62" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• start / stop / status / logs (:5000)</text>
+          <text x="149" y="79" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• start-isp / stop-isp (:5001)</text>
+          <text x="149" y="96" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">generative_capture_service.py --watch</text>
         </g>
 
-        <g transform="translate(360,176)">
-          <rect width="302" height="142" rx="12" class="f-elev"/>
-          <text x="151" y="26" text-anchor="middle" class="t" style="font-weight:700;fill:var(--accent-2)">2B. 원격 SSH &amp; ZSL 워처 브리지</text>
-          <text x="151" y="46" text-anchor="middle" class="t-mono">tools/rpi_remote.py</text>
-          <text x="151" y="68" text-anchor="middle" class="t-dim" style="font-size:10.5px">• start / stop / status / logs (:5000)</text>
-          <text x="151" y="86" text-anchor="middle" class="t-dim" style="font-size:10.5px">• start-isp / stop-isp (:5001)</text>
-          <text x="151" y="104" text-anchor="middle" class="t-mono">generative_capture_service.py --watch</text>
-          <text x="151" y="122" text-anchor="middle" class="t-dim">RPi 캡처 감지 → SD+ControlNet 합성</text>
+        <path d="M662 108 H704" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
+        <path d="M662 242 H704" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
+        <text x="683" y="96" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10" font-weight="700">SSH</text>
+        <text x="683" y="230" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10" font-weight="700">SCP</text>
+
+        <!-- 3. Physical Edge & Verification Column -->
+        <text x="925" y="34" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">3. 물리 엣지 테스트벤치 (RPi 5 · IMX500 + Hailo-8)</text>
+        <g transform="translate(708,48)">
+          <rect width="212" height="106" rx="12" fill="url(#ov4-blue)" stroke="#2189ff" stroke-width="1.3"/>
+          <text x="106" y="26" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">실시간 웹 데모</text>
+          <line x1="16" y1="40" x2="196" y2="40" stroke="#1d3563" stroke-width="1"/>
+          <text x="106" y="62" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11">v2_demo.py (:5000)</text>
+          <text x="106" y="84" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11">sw_isp_demo.py (:5001)</text>
+        </g>
+        <g transform="translate(932,48)">
+          <rect width="210" height="106" rx="12" fill="url(#ov4-blue)" stroke="#2189ff" stroke-width="1.3"/>
+          <text x="105" y="26" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">하드웨어 벤치마크</text>
+          <line x1="16" y1="40" x2="194" y2="40" stroke="#1d3563" stroke-width="1"/>
+          <text x="105" y="62" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">run_hardware_benchmark</text>
+          <text x="105" y="84" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">ID · SA2 · SA4 · SA8 실측</text>
         </g>
 
-        <path d="M662 90 H706" class="s-acc" marker-end="url(#arr-a)"/>
-        <path d="M662 245 H706" class="s-acc" marker-end="url(#arr-a)"/>
-        <text x="684" y="80" text-anchor="middle" class="t-mono">SSH</text>
-        <text x="684" y="235" text-anchor="middle" class="t-mono">SCP</text>
-
-        <!-- 3. Physical Edge & Verification Gate (Right) -->
-        <g transform="translate(712,22)">
-          <rect width="432" height="145" rx="12" class="f-acc2-soft"/>
-          <text x="216" y="26" text-anchor="middle" class="t" style="font-weight:700">3. 물리 엣지 테스트벤치 (Raspberry Pi 5)</text>
-          <text x="216" y="46" text-anchor="middle" class="t-mono">IMX500 (.rpk) + MIPI CSI-2 + Hailo-8 (.hef)</text>
-          <rect x="16" y="58" width="194" height="72" rx="8" class="f-elev"/>
-          <text x="113" y="78" text-anchor="middle" class="t" style="font-weight:700">실시간 웹 데모</text>
-          <text x="113" y="96" text-anchor="middle" class="t-mono">v2_demo.py (:5000)</text>
-          <text x="113" y="114" text-anchor="middle" class="t-mono">sw_isp_demo.py (:5001)</text>
-          <rect x="222" y="58" width="194" height="72" rx="8" class="f-elev"/>
-          <text x="319" y="78" text-anchor="middle" class="t" style="font-weight:700">하드웨어 벤치마크</text>
-          <text x="319" y="96" text-anchor="middle" class="t-mono">run_hardware_benchmark</text>
-          <text x="319" y="114" text-anchor="middle" class="t-dim" style="font-size:10.5px">ID · SA2 · SA4 · SA8 실측</text>
-        </g>
-
-        <g transform="translate(712,184)">
-          <rect width="432" height="134" rx="12" class="f-surface"/>
-          <text x="216" y="26" text-anchor="middle" class="t-ok">4. Single-Source-of-Truth &amp; 회귀 검증 게이트</text>
-          <text x="216" y="50" text-anchor="middle" class="t-mono">rpi_table1_bench_results.json · 3way_isp_results.json</text>
-          <text x="216" y="72" text-anchor="middle" class="t-dim" style="font-size:11px">pytest (LSP · Lifting · Universal CFA · Comp-LSP)</text>
-          <text x="216" y="94" text-anchor="middle" class="t-mono">docs/build_spec_portal.py (자동 링크·수식·수치 검증)</text>
-          <text x="216" y="114" text-anchor="middle" class="t-dim">드리프트 없을 때만 문서·대시보드·슬라이드 갱신 승인</text>
+        <g transform="translate(708,182)">
+          <rect width="434" height="114" rx="12" fill="url(#ov4-tile)" stroke="#34d399" stroke-width="1.3"/>
+          <text x="217" y="24" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="12" font-weight="700">4. Single-Source-of-Truth &amp; 회귀 검증 게이트</text>
+          <text x="217" y="46" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">rpi_table1_bench_results.json · 3way_isp_results.json</text>
+          <text x="217" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">pytest (LSP · Lifting · Universal CFA · Comp-LSP)</text>
+          <text x="217" y="86" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">docs/build_spec_portal.py (자동 링크·수식·수치 검증)</text>
+          <text x="217" y="104" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">드리프트 없을 때만 문서·대시보드·슬라이드 갱신 승인</text>
         </g>
 
         <!-- Feedback Loop Arrow -->
-        <path d="M928 167 V184" class="s-line" stroke="var(--ok)" stroke-width="2" marker-end="url(#arr-ok)"/>
-        <path d="M712 292 H165 V318" class="s-line" stroke="var(--ok)" stroke-width="1.8" stroke-dasharray="5 3" fill="none"/>
+        <path d="M925 156 V180" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arr-ok)"/>
+        <path d="M708 268 H686 V318 H170 V298" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-ok)"/>
+        <text x="440" y="336" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10">CLOSED-LOOP VERIFICATION FEEDBACK</text>
       </svg>
       <figcaption><b>그림 1-4.</b> Antigravity 에이전트 기반 닫힌 루프(Closed-Loop) 연구·배포 아키텍처. 에이전트는 임의의 셸 스크립트를 추측해 실행하는 대신 MCP 서버(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>)와 원격 브리지(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/rpi_remote.py" title="tools/rpi_remote.py" target="_blank" rel="noopener">tools/rpi_remote.py</a>)의 결정론적 도구를 호출하고, 드리프트 감지기(<code>diff_bench</code>)와 회귀 테스트(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/tests/test_pipeline_workflows.py" title="lsp/tests/test_pipeline_workflows.py" target="_blank" rel="noopener">test_pipeline_workflows.py</a>)를 통과한 정본 JSON만 문서에 반영합니다.</figcaption>
     </figure>

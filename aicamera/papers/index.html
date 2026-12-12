@@ -78,8 +78,8 @@
       color: var(--text);
       font-family: var(--font);
       border-color: var(--border);
-      border-radius: var(--radius, 18px);
-      box-shadow: var(--shadow);
+      border-radius: 20px;
+      box-shadow: none;
       margin: 16px auto 32px;
     }
     body.paper-page #paper-body {
@@ -136,10 +136,10 @@
       margin-bottom: 24px;
     }
     .digest-card {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
       border-top: 3px solid var(--accent);
-      border-radius: var(--radius-md, 14px);
+      border-radius: 16px;
       padding: 17px 19px;
     }
     .digest-card-kicker {
@@ -182,9 +182,9 @@
       margin-bottom: 24px;
     }
     .digest-fig {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
-      border-radius: var(--radius-md, 14px);
+      border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -412,9 +412,9 @@
     }
 
     .kpi-card {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 15px 17px;
     }
 
@@ -442,11 +442,11 @@
 
     /* Unified Abstract Box */
     .abstract-box {
-      background: var(--bg);
+      background: var(--surface, var(--bg));
       border: 1px solid var(--surface-border);
       border-left: 4px solid var(--accent);
       padding: 18px 22px;
-      border-radius: 8px;
+      border-radius: 14px;
       margin-bottom: 30px;
       text-align: left;
       font-size: 15px;
@@ -908,18 +908,53 @@
       }
     }
 
+    .paper-hub-hero {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #222226;
+      border-radius: 20px;
+      padding: 36px 32px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .paper-hub-hero .header-badges {
+      justify-content: flex-start;
+      margin-bottom: 14px;
+    }
+    .paper-hub-hero .badge {
+      background: rgba(33, 137, 255, 0.14);
+      color: #60a5fa;
+      border-color: rgba(33, 137, 255, 0.4);
+    }
+    .paper-hub-hero .badge-green {
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .paper-hub-hero .paper-title {
+      color: #ffffff;
+      margin: 0 0 12px 0;
+      font-size: clamp(24px, 3vw, 32px);
+      max-width: none;
+    }
+    .paper-hub-hero .paper-authors {
+      color: #d4d4d8;
+    }
+    .paper-hub-hero .paper-affil {
+      color: #a1a1a6;
+    }
     .hub-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 22px;
-      margin-top: 24px;
+      gap: 20px;
+      margin-top: 20px;
     }
     .hub-card {
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--surface-border);
-      border-radius: 12px;
-      padding: 26px 30px;
-      transition: border-color 0.2s ease, transform 0.15s ease;
+      border-radius: 20px;
+      padding: 26px 28px;
+      transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -927,15 +962,17 @@
     .hub-card:hover {
       border-color: var(--accent);
       transform: translateY(-2px);
+      box-shadow: var(--shadow, 0 8px 24px rgba(0, 0, 0, 0.06));
     }
     .hub-card .header-badges {
       justify-content: flex-start;
       margin-bottom: 0;
     }
     .hub-card-title {
-      font-family: var(--font-ui);
-      font-size: 21px;
-      font-weight: 700;
+      font-family: var(--font-display, var(--font-ui));
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--text-bright);
       text-decoration: none;
       line-height: 1.35;
@@ -950,30 +987,41 @@
       margin-top: -4px;
     }
     .hub-card-desc {
-      font-size: 15px;
-      color: var(--text);
+      font-size: 14.8px;
+      color: var(--text-muted);
       line-height: 1.65;
       margin: 0;
     }
     .hub-kpis {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
     }
     .hub-kpi {
-      background: var(--surface);
+      background: var(--bg-elev, var(--bg));
       border: 1px solid var(--surface-border);
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 999px;
       color: var(--text-bright);
     }
     .hub-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+    }
+    .hub-actions .btn.active {
+      background: var(--text-bright);
+      border-color: var(--text-bright);
+      color: var(--bg-elev, var(--bg));
+      font-weight: 700;
+    }
+    .hub-actions .btn.active:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
     .hub-row {
       display: grid;
@@ -983,7 +1031,7 @@
     }
     .hub-fig {
       border: 1px solid var(--surface-border);
-      border-radius: 10px;
+      border-radius: 14px;
       background: #ffffff;
       padding: 8px;
       display: block;
@@ -996,6 +1044,7 @@
     }
     @media (max-width: 860px) {
       .hub-row { grid-template-columns: 1fr; }
+      .paper-hub-hero { padding: 26px 20px; }
     }
   </style>
 </head>
@@ -1016,7 +1065,7 @@
   </div>
 
   <div class="paper-container">
-<header class="paper-header">
+<header class="paper-hub-hero">
       <div class="header-badges">
         <span class="badge">AICAMERA Research Series</span>
         <span class="badge-green">Visual Digests · 2-Column Manuscripts · Interactive Simulators</span>

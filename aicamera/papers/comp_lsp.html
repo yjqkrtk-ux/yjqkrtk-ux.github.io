@@ -31,10 +31,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
   <style>
-    /* Map SensorBook tokens cleanly into unified paper reader scopes (no :root / body overrides) */
-    body.paper-page .paper-subbar,
-    body.paper-page .paper-container,
-    body.paper-page .paper-bottom-pager {
+    /* Map SensorBook tokens cleanly into unified paper pages (light & dark auto-sync) */
+    body.paper-page {
       --bg-soft: var(--surface);
       --surface-alt: var(--surface);
       --surface-border: var(--border);
@@ -52,22 +50,6 @@
 
     /* Unified Paper Sub-bar (non-sticky in-flow strip under SensorBook sticky topbar) */
     .paper-subbar {
-      --bg: #f6f8fa;
-      --bg-soft: #eef2f6;
-      --surface: #ffffff;
-      --surface-alt: #f0f3f6;
-      --surface-border: #d0d7de;
-      --text: #24292f;
-      --text-bright: #0d1117;
-      --text-muted: #57606a;
-      --accent: #0969da;
-      --accent-glow: color-mix(in srgb, var(--accent) 10%, transparent);
-      --green: #1a7f37;
-      --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
-      --orange: #bc4c00;
-      --purple: #8250df;
-      --font-ui: 'Pretendard Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
       max-width: 1320px;
       margin: 18px auto 0;
       background: var(--bg-elev, var(--surface));
@@ -82,24 +64,6 @@
       flex-wrap: wrap;
       gap: 10px;
       box-shadow: var(--shadow, none);
-    }
-
-    html[data-theme="dark"] body:not(.paper-page) .paper-subbar,
-    html[data-theme="dark"] body:not(.paper-page) .paper-container {
-      --bg: #0d1117;
-      --bg-soft: #161b22;
-      --surface: #161b22;
-      --surface-alt: #1f242d;
-      --surface-border: #30363d;
-      --text: #c9d1d9;
-      --text-bright: #f0f6fc;
-      --text-muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
-      --green: #3fb950;
-      --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
-      --orange: #f0883e;
-      --purple: #bc8cff;
     }
 
     @media (max-width: 1352px) {
@@ -280,44 +244,6 @@
       }
     }
 
-    /* Standalone Sticky Top Control Bar (used only by repo HTML files opened standalone) */
-    .top-bar {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-border: #d0d7de;
-      --text: #24292f;
-      --text-bright: #0d1117;
-      --text-muted: #57606a;
-      --accent: #0969da;
-      --accent-glow: color-mix(in srgb, var(--accent) 9%, transparent);
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: var(--surface);
-      border-bottom: 1px solid var(--surface-border);
-      backdrop-filter: blur(12px);
-      padding: 10px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-ui);
-      font-size: 13px;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    html[data-theme="dark"] .top-bar {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-border: #30363d;
-      --text: #c9d1d9;
-      --text-bright: #f0f6fc;
-      --text-muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
-    }
-
     .top-bar-left,
     .top-bar-right {
       display: flex;
@@ -355,14 +281,6 @@
       font-weight: 700;
     }
 
-    html[data-theme="dark"] body.paper-page {
-      background-color: #0b0f17;
-    }
-
-    html[data-theme="light"] body.paper-page {
-      background-color: #f6f8fa;
-    }
-
     .nav-sep {
       width: 1px;
       height: 18px;
@@ -396,27 +314,10 @@
 
     /* Unified Paper Container */
     .paper-container {
-      --bg: #f6f8fa;
-      --bg-soft: #eef2f6;
-      --surface: #ffffff;
-      --surface-alt: #f0f3f6;
-      --surface-border: #d0d7de;
-      --text: #24292f;
-      --text-bright: #0d1117;
-      --text-muted: #57606a;
-      --accent: #0969da;
-      --accent-glow: color-mix(in srgb, var(--accent) 9%, transparent);
-      --green: #1a7f37;
-      --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
-      --orange: #bc4c00;
-      --purple: #8250df;
-      --font-body: 'Newsreader', Georgia, serif;
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
       max-width: 1320px;
       margin: 24px auto 72px;
       padding: 44px 52px;
-      background: var(--surface);
+      background: var(--bg-elev, var(--surface));
       color: var(--text);
       font-family: var(--font-body);
       font-size: 16px;

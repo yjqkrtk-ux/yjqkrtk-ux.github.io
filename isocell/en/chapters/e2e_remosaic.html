@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=41354a2">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=41354a2">
-<script src="../js/glossary-data.js?v=41354a2"></script>
-<script src="../js/common.js?v=41354a2"></script>
-<script defer src="../js/glossary-tooltips.js?v=41354a2"></script>
+<link rel="stylesheet" href="../css/style.css?v=3950116">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=3950116">
+<script src="../js/glossary-data.js?v=3950116"></script>
+<script src="../js/common.js?v=3950116"></script>
+<script defer src="../js/glossary-tooltips.js?v=3950116"></script>
 </head>
 <body data-chapter="e2e_remosaic" data-root="../">
 <main class="chapter">
@@ -54,84 +54,98 @@
       </li>
     </ul>
 
+    <figure style="margin:16px 0 18px;background:#000;border:1px solid #23324d;border-radius:12px;overflow:hidden;">
+      <img src="https://image.semiconductor.samsung.com/image/samsung/p6/semiconductor/technologies/image-sensor/remosaic-technology/imagesensor-rmsc-f05-pc.png" alt="Samsung Official Conventional Remosaic vs E2E AI Remosaic Comparison" loading="lazy" style="width:100%;max-height:260px;object-fit:contain;display:block;background:#000;padding:10px 14px;" />
+      <figcaption style="padding:9px 16px;font-size:12.5px;color:#cbd5e1;border-top:1px solid #162238;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span><strong style="color:#57f287;">Samsung Official Comparison:</strong> Conventional Remosaic (Sequential DRAM Bottleneck) vs. <strong style="color:#4bb7ff;">E2E AI Remosaic</strong> (Parallel · &lt;2s Fast Capture)</span>
+        <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener" style="color:#4bb7ff;font-weight:600;text-decoration:none;">Samsung Semiconductor ↗</a>
+      </figcaption>
+    </figure>
+
     <figure class="diagram">
       <svg viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Conventional Serial Remosaic + ISP vs E2E AI Remosaic Heterogeneous Parallelization on the Camera ISP Pipeline">
         <defs>
+          <linearGradient id="e2e-hdr-grad-en" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f24c8b" />
+            <stop offset="50%" stop-color="#4bb7ff" />
+            <stop offset="100%" stop-color="#57f287" />
+          </linearGradient>
           <marker id="e2e-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#4bb7ff" />
           </marker>
         </defs>
-        <rect x="4" y="4" width="1072" height="302" rx="12" class="f-surface" />
+        <rect x="4" y="4" width="1072" height="302" rx="12" class="f-surface" style="fill:#090d16;stroke:#1e293b;stroke-width:1.2" />
+        <rect x="4" y="4" width="1072" height="3" rx="1.5" fill="url(#e2e-hdr-grad-en)" />
 
         <!-- Top: Conventional Serial Flow -->
-        <text x="24" y="28" class="t-warn">A. CONVENTIONAL SERIAL 200MP CAPTURE FLOW (SEQUENTIAL REMOSAIC → CAMERA ISP · ~3.0s LATENCY)</text>
-        <rect x="24" y="38" width="210" height="68" rx="8" class="f-elev" />
-        <text x="38" y="64" class="t" font-weight="700">1. 200MP Sensor RAW</text>
-        <text x="38" y="86" class="t-dim">4×4 Non-Bayer CFA in DRAM</text>
+        <text x="24" y="28" class="t-warn" style="fill:#f24c8b">A. CONVENTIONAL SERIAL 200MP CAPTURE FLOW (SEQUENTIAL REMOSAIC → CAMERA ISP · ~3.0s LATENCY)</text>
+        <rect x="24" y="38" width="210" height="68" rx="8" class="f-elev" style="fill:#141e33;stroke:#2a3b5c" />
+        <text x="38" y="64" class="t" font-weight="700" style="fill:#f8fafc">1. 200MP Sensor RAW</text>
+        <text x="38" y="86" class="t-dim" style="fill:#94a3b8">4×4 Non-Bayer CFA in DRAM</text>
 
-        <line x1="236" y1="72" x2="266" y2="72" class="s-acc" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="236" y1="72" x2="266" y2="72" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
 
-        <rect x="268" y="38" width="260" height="68" rx="8" class="f-warn-soft" />
-        <text x="284" y="64" class="t-warn">2. Standalone DL Remosaic</text>
-        <text x="284" y="86" class="t-dim">Waits for full 200MP frame completion</text>
+        <rect x="268" y="38" width="260" height="68" rx="8" class="f-warn-soft" style="fill:#1f111c;stroke:#f24c8b" />
+        <text x="284" y="64" class="t-warn" style="fill:#f24c8b">2. Standalone DL Remosaic</text>
+        <text x="284" y="86" class="t-dim" style="fill:#cbd5e1">Waits for full 200MP frame completion</text>
 
-        <line x1="530" y1="72" x2="560" y2="72" class="s-acc" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="530" y1="72" x2="560" y2="72" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
 
-        <rect x="562" y="38" width="260" height="68" rx="8" class="f-warn-soft" />
-        <text x="578" y="64" class="t-warn">3. Sequential Camera ISP</text>
-        <text x="578" y="86" class="t-dim">Starts only after Remosaic finishes</text>
+        <rect x="562" y="38" width="260" height="68" rx="8" class="f-warn-soft" style="fill:#1f111c;stroke:#f24c8b" />
+        <text x="578" y="64" class="t-warn" style="fill:#f24c8b">3. Sequential Camera ISP</text>
+        <text x="578" y="86" class="t-dim" style="fill:#cbd5e1">Starts only after Remosaic finishes</text>
 
-        <line x1="824" y1="72" x2="854" y2="72" class="s-acc" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="824" y1="72" x2="854" y2="72" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
 
-        <rect x="856" y="38" width="200" height="68" rx="8" class="f-elev" />
-        <text x="872" y="64" class="t" font-weight="700">4. 200MP YUV Out</text>
-        <text x="872" y="86" class="t-warn">Total cfa2yuv: ~3.0 sec</text>
+        <rect x="856" y="38" width="200" height="68" rx="8" class="f-elev" style="fill:#141e33;stroke:#2a3b5c" />
+        <text x="872" y="64" class="t" font-weight="700" style="fill:#f8fafc">4. 200MP YUV Out</text>
+        <text x="872" y="86" class="t-warn" style="fill:#f24c8b">Total cfa2yuv: ~3.0 sec</text>
 
         <!-- Divider -->
-        <line x1="24" y1="124" x2="1056" y2="124" class="s-border" stroke-dasharray="4 4" />
+        <line x1="24" y1="124" x2="1056" y2="124" stroke="#2a3b5c" stroke-dasharray="4 4" />
 
         <!-- Bottom: E2E AI Remosaic Parallel Flow -->
-        <text x="24" y="148" class="t-ok">B. E2E AI REMOSAIC · DISTRIBUTED ACROSS CPU / GPU / NPU / ISP &amp; MOUNTED ON THE CAMERA ISP PIPELINE (~1.0s · UP TO 3× FASTER)</text>
+        <text x="24" y="148" class="t-ok" style="fill:#57f287">B. E2E AI REMOSAIC · DISTRIBUTED ACROSS CPU / GPU / NPU / ISP &amp; MOUNTED ON THE CAMERA ISP PIPELINE (~1.0s · UP TO 3× FASTER)</text>
 
-        <rect x="24" y="160" width="210" height="126" rx="8" class="f-elev" />
-        <text x="38" y="192" class="t" font-weight="700">1. 200MP Sensor RAW</text>
-        <text x="38" y="214" class="t-dim">4×4 Non-Bayer CFA</text>
-        <text x="38" y="234" class="t-dim">Partitioned &amp; scheduled</text>
-        <text x="38" y="254" class="t-dim">into ISP pipeline stages</text>
+        <rect x="24" y="160" width="210" height="126" rx="8" class="f-elev" style="fill:#141e33;stroke:#2a3b5c" />
+        <text x="38" y="192" class="t" font-weight="700" style="fill:#f8fafc">1. 200MP Sensor RAW</text>
+        <text x="38" y="214" class="t-dim" style="fill:#cbd5e1">4×4 Non-Bayer CFA</text>
+        <text x="38" y="234" class="t-dim" style="fill:#94a3b8">Partitioned &amp; scheduled</text>
+        <text x="38" y="254" class="t-dim" style="fill:#94a3b8">into ISP pipeline stages</text>
 
-        <line x1="236" y1="223" x2="266" y2="223" class="s-acc" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="236" y1="223" x2="266" y2="223" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
 
         <!-- Mounted ISP Pipeline Container -->
-        <rect x="268" y="160" width="554" height="126" rx="10" class="f-acc-soft" />
-        <text x="284" y="182" class="t-acc">2. CAMERA ISP PIPELINE (JOINT DL REMOSAIC &amp; S/W ISP PARALLEL EXECUTION)</text>
+        <rect x="268" y="160" width="554" height="126" rx="10" class="f-acc-soft" style="fill:#0d192b;stroke:#4bb7ff;stroke-width:1.2" />
+        <text x="284" y="182" class="t-acc" style="fill:#4bb7ff">2. CAMERA ISP PIPELINE (JOINT DL REMOSAIC &amp; S/W ISP PARALLEL EXECUTION)</text>
 
-        <rect x="284" y="192" width="126" height="80" rx="6" class="f-surface" />
-        <text x="296" y="214" class="t-acc2">NPU Engine</text>
-        <text x="296" y="234" class="t-dim">DL Remosaic &amp;</text>
-        <text x="296" y="252" class="t-dim">MF Reconstruction</text>
+        <rect x="284" y="192" width="126" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#f24c8b" />
+        <text x="296" y="214" class="t-acc2" style="fill:#f24c8b">NPU Engine</text>
+        <text x="296" y="234" class="t-dim" style="fill:#cbd5e1">DL Remosaic &amp;</text>
+        <text x="296" y="252" class="t-dim" style="fill:#cbd5e1">MF Reconstruction</text>
 
-        <rect x="420" y="192" width="126" height="80" rx="6" class="f-surface" />
-        <text x="432" y="214" class="t-acc">GPU Engine</text>
-        <text x="432" y="234" class="t-dim">S/W ISP Color,</text>
-        <text x="432" y="252" class="t-dim">Denoise &amp; Blend</text>
+        <rect x="420" y="192" width="126" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#4bb7ff" />
+        <text x="432" y="214" class="t-acc" style="fill:#4bb7ff">GPU Engine</text>
+        <text x="432" y="234" class="t-dim" style="fill:#cbd5e1">S/W ISP Color,</text>
+        <text x="432" y="252" class="t-dim" style="fill:#cbd5e1">Denoise &amp; Blend</text>
 
-        <rect x="556" y="192" width="126" height="80" rx="6" class="f-surface" />
-        <text x="568" y="214" class="t-ok">H/W ISP</text>
-        <text x="568" y="234" class="t-dim">Demosaic, Tone</text>
-        <text x="568" y="252" class="t-dim">&amp; YUV Formatting</text>
+        <rect x="556" y="192" width="126" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#1fd178" />
+        <text x="568" y="214" class="t-ok" style="fill:#57f287">H/W ISP</text>
+        <text x="568" y="234" class="t-dim" style="fill:#cbd5e1">Demosaic, Tone</text>
+        <text x="568" y="252" class="t-dim" style="fill:#cbd5e1">&amp; YUV Formatting</text>
 
-        <rect x="692" y="192" width="116" height="80" rx="6" class="f-surface" />
-        <text x="704" y="214" class="t" font-weight="700">CPU Scheduler</text>
-        <text x="704" y="234" class="t-dim">Multi-thread</text>
-        <text x="704" y="252" class="t-dim">Sync &amp; Control</text>
+        <rect x="692" y="192" width="116" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#2a3b5c" />
+        <text x="704" y="214" class="t" font-weight="700" style="fill:#f8fafc">CPU Scheduler</text>
+        <text x="704" y="234" class="t-dim" style="fill:#cbd5e1">Multi-thread</text>
+        <text x="704" y="252" class="t-dim" style="fill:#cbd5e1">Sync &amp; Control</text>
 
-        <line x1="824" y1="223" x2="854" y2="223" class="s-acc" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="824" y1="223" x2="854" y2="223" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
 
-        <rect x="856" y="160" width="200" height="126" rx="8" class="f-ok-soft" />
-        <text x="872" y="192" class="t-ok">3. 200MP YUV Out</text>
-        <text x="872" y="216" class="t" font-weight="700">Up to 3× Faster</text>
-        <text x="872" y="238" class="t-dim">3s → 1s (@ SM8550)</text>
-        <text x="872" y="258" class="t-mono">Qualcomm &amp; MediaTek</text>
+        <rect x="856" y="160" width="200" height="126" rx="8" class="f-ok-soft" style="fill:#071a14;stroke:#1fd178;stroke-width:1.2" />
+        <text x="872" y="192" class="t-ok" style="fill:#57f287">3. 200MP YUV Out</text>
+        <text x="872" y="216" class="t" font-weight="700" style="fill:#f8fafc">Up to 3× Faster</text>
+        <text x="872" y="238" class="t-dim" style="fill:#cbd5e1">3s → 1s (@ SM8550)</text>
+        <text x="872" y="258" class="t-mono" style="fill:#4bb7ff">Qualcomm &amp; MediaTek</text>
       </svg>
       <figcaption><b>Figure 2-1.</b> Comparison between conventional serial 200MP processing (top) and <strong>E2E AI Remosaic</strong> parallel architecture (bottom), which distributes DL Remosaic and S/W ISP across <code>NPU</code>, <code>GPU</code>, <code>H/W ISP</code>, and <code>CPU</code> mounted directly on the Camera ISP pipeline.</figcaption>
     </figure>
@@ -258,9 +272,9 @@
       .crh-yr-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
       .crh-yr-cnt { font-family:var(--mono); font-size:11px; font-weight:700; color:var(--text); margin-bottom:4px; white-space:nowrap; }
       .crh-yr-stack { width:100%; max-width:44px; display:flex; flex-direction:column-reverse; border-radius:4px 4px 0 0; overflow:hidden; background:color-mix(in srgb,var(--border) 35%,transparent); transition:height .18s ease; }
-      .crh-seg-e2e { background:var(--accent); transition:height .18s ease; }
-      .crh-seg-dl { background:#2da44e; transition:height .18s ease; }
-      .crh-seg-qmsc { background:#e67e22; transition:height .18s ease; }
+      .crh-seg-e2e { background:#4bb7ff; transition:height .18s ease; }
+      .crh-seg-dl { background:#1fd178; transition:height .18s ease; }
+      .crh-seg-qmsc { background:#f24c8b; transition:height .18s ease; }
       .crh-yr-lbls { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:6px; text-align:center; }
       .crh-yr-lbls span { font-family:var(--mono); font-size:11.5px; color:var(--text-dim); font-weight:600; }
       .crh-yr-pct { display:block; font-size:10.5px; color:var(--accent); font-weight:700; }
@@ -304,9 +318,9 @@
         <div class="crh-yr-chart" id="crh-yr-chart"></div>
         <div class="crh-yr-lbls" id="crh-yr-lbls"></div>
         <div class="crh-legend">
-          <span><i class="crh-dot" style="background:var(--accent)"></i>E2E AI Remosaic</span>
-          <span><i class="crh-dot" style="background:#2da44e"></i>DL 16-Cell S/W</span>
-          <span><i class="crh-dot" style="background:#e67e22"></i>In-Sensor QMSC</span>
+          <span><i class="crh-dot" style="background:#4bb7ff"></i>E2E AI Remosaic</span>
+          <span><i class="crh-dot" style="background:#1fd178"></i>DL 16-Cell S/W</span>
+          <span><i class="crh-dot" style="background:#f24c8b"></i>In-Sensor QMSC</span>
         </div>
       </div>
       <div class="crh-panel">

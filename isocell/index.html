@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="css/style.css?v=41354a2">
-<link rel="stylesheet" href="css/glossary-tooltips.css?v=41354a2">
-<script src="js/glossary-data.js?v=41354a2"></script>
-<script src="js/common.js?v=41354a2"></script>
-<script defer src="js/glossary-tooltips.js?v=41354a2"></script>
+<link rel="stylesheet" href="css/style.css?v=3950116">
+<link rel="stylesheet" href="css/glossary-tooltips.css?v=3950116">
+<script src="js/glossary-data.js?v=3950116"></script>
+<script src="js/common.js?v=3950116"></script>
+<script defer src="js/glossary-tooltips.js?v=3950116"></script>
 </head>
 <body data-root="">
 
@@ -27,6 +27,9 @@
 .home-links-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.8px; color: var(--text-dim); }
 .home-links-bar a { color: var(--text-dim); text-decoration: none; font-weight: 600; white-space: nowrap; }
 .home-links-bar a:hover { color: var(--accent); text-decoration: underline; }
+.kv-die-banner { position: relative; border-radius: 10px; overflow: hidden; background: #000; border: 1px solid #23324d; }
+.kv-die-banner img { width: 100%; height: 112px; object-fit: cover; object-position: center 45%; display: block; }
+.kv-die-caption { position: absolute; left: 10px; bottom: 8px; padding: 3px 8px; border-radius: 5px; background: rgba(9, 13, 22, 0.82); border: 1px solid #2a3b5c; font-family: var(--mono); font-size: 10.5px; color: #57f287; font-weight: 700; }
 @media (max-width: 900px) {
   .numbers { grid-template-columns: repeat(2, 1fr); }
   .ch-grid { grid-template-columns: 1fr; }
@@ -41,26 +44,27 @@
       <h1>ISOCELL Remosaic &amp;<br><span class="grad">E2E AI ISP 가이드북</span></h1>
       <p class="lead">
         삼성전자 S.LSI에서 개발·리딩해 온 200MP ISOCELL Remosaic과 온디바이스 E2E AI ISP 양산 기술을 정리한 가이드북입니다.
-        삼성 공식 Remosaic 체계부터 2022–2026 상용 단말 이력까지 핵심만 담았습니다.
+        두 핵심 트랙의 원리부터 2022–2026 상용 단말 이력까지 한눈에 담았습니다.
       </p>
       <div class="cta">
         <a class="primary" href="chapters/isocell_sensors.html">Ch.01 · Remosaic &amp; 센서 →</a>
         <a class="ghost" href="chapters/e2e_remosaic.html">Ch.02 · E2E &amp; 양산 이력 →</a>
       </div>
     </div>
-    <div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:11px;">
-      <div style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase;">
-        삼성전자 S.LSI 경력 요약 (At a Glance)
+    <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+      <a class="kv-die-banner" href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener" title="Samsung Semiconductor Official Remosaic Technology">
+        <img src="https://image.semiconductor.samsung.com/image/samsung/p6/semiconductor/technologies/image-sensor/remosaic-technology/imagesensor-rmsc-kv-pc.png" alt="Samsung Official ISOCELL Remosaic Silicon Visual" />
+        <span class="kv-die-caption">Samsung Official · 200MP ISOCELL Silicon ↗</span>
+      </a>
+      <div style="border-left:3px solid var(--accent);padding-left:10px;">
+        <div style="font-weight:700;font-size:14px;color:var(--text);">2025.03 – 현재 · Technical Leader</div>
+        <div style="font-size:12.6px;color:var(--text-dim);margin-top:2px;">ISOCELL HP5 AI ISP 리딩 · E2E Gen 3–4 주도</div>
       </div>
-      <div style="border-left:3px solid var(--accent);padding-left:12px;">
-        <div style="font-weight:700;font-size:14.5px;color:var(--text);">2025.03 – 현재 · Technical Leader</div>
-        <div style="font-size:13px;color:var(--text-dim);margin-top:2px;">ISOCELL HP5 AI ISP 리딩 · E2E Gen 3–4 주도</div>
+      <div style="border-left:3px solid var(--accent-2);padding-left:10px;">
+        <div style="font-weight:700;font-size:14px;color:var(--text);">2021.04 – 2025.02 · Staff Engineer</div>
+        <div style="font-size:12.6px;color:var(--text-dim);margin-top:2px;">HP2 QMSC · 세계 최초 HP3/HP9 DL · E2E Gen 1–2</div>
       </div>
-      <div style="border-left:3px solid var(--accent-2);padding-left:12px;">
-        <div style="font-weight:700;font-size:14.5px;color:var(--text);">2021.04 – 2025.02 · Staff Engineer</div>
-        <div style="font-size:13px;color:var(--text-dim);margin-top:2px;">HP2 QMSC · 세계 최초 HP3/HP9 DL · E2E Gen 1–2</div>
-      </div>
-      <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12.6px;color:var(--text-dim);line-height:1.6;">
+      <div style="border-top:1px solid var(--border);padding-top:8px;font-size:12.2px;color:var(--text-dim);line-height:1.55;">
         <div>🏆 <strong>Samsung Best Paper '26 Silver</strong> · <strong>SEC '23 Silver</strong></div>
         <div>📜 <a href="chapters/isocell_sensors.html#sec-isocell-patents" style="color:var(--accent);text-decoration:none;font-weight:600;">US 12,574,659 B2 · 12,363,458 B2 · 2025-0363601 A1 →</a></div>
       </div>
@@ -68,7 +72,124 @@
   </div>
 </section>
 
-<section class="home-section" id="curriculum" style="padding-top:10px;">
+<section class="home-section" id="curriculum" style="padding-top:8px;">
+  
+    <figure class="diagram" style="margin:14px 0 20px;">
+      <svg viewBox="0 0 1080 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Samsung ISOCELL Dual-Track Architecture Overview">
+        <defs>
+          <linearGradient id="isocell-die-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#d826ff" />
+            <stop offset="50%" stop-color="#3b82f6" />
+            <stop offset="100%" stop-color="#4dffb8" />
+          </linearGradient>
+          <marker id="iso-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#4bb7ff" />
+          </marker>
+          <marker id="iso-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#e2e8f0" />
+          </marker>
+        </defs>
+
+        <!-- Obsidian Samsung Silicon Backdrop -->
+        <rect x="4" y="4" width="1072" height="412" rx="14" fill="#090d16" stroke="#1e293b" stroke-width="1.5" />
+        <rect x="4" y="4" width="1072" height="5" rx="3" fill="url(#isocell-die-grad)" />
+
+        <!-- ==================== TRACK 1: SENSOR & AI REMOSAIC ==================== -->
+        <rect x="22" y="24" width="500" height="374" rx="11" fill="#101726" stroke="#23324d" stroke-width="1.2" />
+        <text x="38" y="48" fill="#4bb7ff" font-family="var(--mono)" font-size="11.5px" font-weight="700">TRACK 1 (CH.01) · SENSOR &amp; AI REMOSAIC</text>
+
+        <!-- Low-light Moon & Bright-light Sun Icons -->
+        <path d="M 88 70 A 10 10 0 1 0 96 86 A 8 8 0 1 1 88 70 Z" fill="#f8fafc" />
+        <circle cx="334" cy="78" r="6" fill="#f8fafc" />
+        <line x1="334" y1="67" x2="334" y2="70" stroke="#f8fafc" stroke-width="1.6" />
+        <line x1="334" y1="86" x2="334" y2="89" stroke="#f8fafc" stroke-width="1.6" />
+        <line x1="323" y1="78" x2="326" y2="78" stroke="#f8fafc" stroke-width="1.6" />
+        <line x1="342" y1="78" x2="345" y2="78" stroke="#f8fafc" stroke-width="1.6" />
+
+        <!-- Three Official CFA Grids -->
+        <rect x="44" y="96" width="75" height="75" rx="4" fill="#05080f" stroke="#253552" stroke-width="1" /><rect x="46" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="55" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="64" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="73" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="82" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="91" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="100" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="109" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="46" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="55" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="64" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="73" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="82" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="91" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="100" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="109" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="46" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="55" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="64" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="73" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="82" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="91" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="100" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="109" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="46" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="55" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="64" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="73" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="82" y="125" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="91" y="125" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="100" y="125" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="109" y="125" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="46" y="134" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="55" y="134" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="64" y="134" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="73" y="134" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="82" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="91" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="100" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="109" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="46" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="55" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="64" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="73" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="82" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="91" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="100" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="109" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="46" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="55" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="64" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="73" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="82" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="91" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="100" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="109" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="46" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="55" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="64" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="73" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="82" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="91" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="100" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="109" y="161" width="8" height="8" rx="1.6" fill="#57f287" />
+        <line x1="126" y1="134" x2="164" y2="134" stroke="#e2e8f0" stroke-width="1.6" marker-start="url(#iso-arr-w)" marker-end="url(#iso-arr-w)" />
+        <rect x="170" y="96" width="75" height="75" rx="4" fill="#05080f" stroke="#253552" stroke-width="1" /><rect x="172" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="181" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="190" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="199" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="208" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="217" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="226" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="235" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="172" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="181" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="190" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="199" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="208" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="217" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="226" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="235" y="107" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="172" y="116" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="181" y="116" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="190" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="199" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="208" y="116" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="217" y="116" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="226" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="235" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="172" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="181" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="190" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="199" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="208" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="217" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="226" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="235" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="172" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="181" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="190" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="199" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="208" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="217" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="226" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="235" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="172" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="181" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="190" y="143" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="199" y="143" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="208" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="217" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="226" y="143" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="235" y="143" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="172" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="181" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="190" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="199" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="208" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="217" y="152" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="226" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="235" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="172" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="181" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="190" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="199" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="208" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="217" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="226" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="235" y="161" width="8" height="8" rx="1.6" fill="#57f287" />
+        <line x1="252" y1="134" x2="290" y2="134" stroke="#e2e8f0" stroke-width="1.6" marker-start="url(#iso-arr-w)" marker-end="url(#iso-arr-w)" />
+        <rect x="296" y="96" width="75" height="75" rx="4" fill="#05080f" stroke="#253552" stroke-width="1" /><rect x="298" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="307" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="316" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="325" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="334" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="343" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="352" y="98" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="361" y="98" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="298" y="107" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="307" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="316" y="107" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="325" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="334" y="107" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="343" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="352" y="107" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="361" y="107" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="298" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="307" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="316" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="325" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="334" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="343" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="352" y="116" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="361" y="116" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="298" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="307" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="316" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="325" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="334" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="343" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="352" y="125" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="361" y="125" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="298" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="307" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="316" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="325" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="334" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="343" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="352" y="134" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="361" y="134" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="298" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="307" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="316" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="325" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="334" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="343" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="352" y="143" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="361" y="143" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="298" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="307" y="152" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="316" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="325" y="152" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="334" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="343" y="152" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="352" y="152" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="361" y="152" width="8" height="8" rx="1.6" fill="#f24c8b" /><rect x="298" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="307" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="316" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="325" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="334" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="343" y="161" width="8" height="8" rx="1.6" fill="#57f287" /><rect x="352" y="161" width="8" height="8" rx="1.6" fill="#4bb7ff" /><rect x="361" y="161" width="8" height="8" rx="1.6" fill="#57f287" />
+
+        <text x="82" y="186" text-anchor="middle" fill="#f8fafc" font-family="var(--mono)" font-size="9.5px" font-weight="700">4×4 Bin · 12.5MP</text>
+        <text x="208" y="186" text-anchor="middle" fill="#cbd5e1" font-family="var(--mono)" font-size="9.5px" font-weight="700">2×2 · 50MP</text>
+        <text x="334" y="186" text-anchor="middle" fill="#57f287" font-family="var(--mono)" font-size="9.5px" font-weight="700">1×1 · 200MP</text>
+
+        <!-- AI / DL Remosaic Core Box -->
+        <rect x="386" y="96" width="122" height="74" rx="8" fill="#162238" stroke="#4bb7ff" stroke-width="1.2" />
+        <text x="447" y="118" text-anchor="middle" fill="#4bb7ff" font-family="var(--mono)" font-size="10.5px" font-weight="700">AI REMOSAIC</text>
+        <text x="447" y="137" text-anchor="middle" fill="#f8fafc" font-family="var(--sans)" font-size="11px" font-weight="700">2×/4× Lossless</text>
+        <text x="447" y="155" text-anchor="middle" fill="#57f287" font-family="var(--mono)" font-size="9.5px">In-Sensor Zoom</text>
+
+        <!-- 3-Generation Silicon Strip -->
+        <rect x="38" y="212" width="148" height="106" rx="8" fill="#141e33" stroke="#2a3b5c" stroke-width="1" />
+        <text x="50" y="234" fill="#4bb7ff" font-family="var(--mono)" font-size="10.5px" font-weight="700">HP2 · 0.60µm</text>
+        <text x="50" y="255" fill="#f8fafc" font-family="var(--sans)" font-size="11px" font-weight="700">In-Sensor QMSC</text>
+        <text x="50" y="274" fill="#94a3b8" font-family="var(--sans)" font-size="9.5px">4×4 AI HW Remosaic</text>
+        <text x="50" y="302" fill="#57f287" font-family="var(--mono)" font-size="9.5px">Galaxy S23 Ultra</text>
+
+        <rect x="196" y="212" width="152" height="106" rx="8" fill="#141e33" stroke="#2a3b5c" stroke-width="1" />
+        <text x="208" y="234" fill="#f24c8b" font-family="var(--mono)" font-size="10.5px" font-weight="700">HP3/HP9 · 0.56µm</text>
+        <text x="208" y="255" fill="#f8fafc" font-family="var(--sans)" font-size="11px" font-weight="700">1st DL 16-Cell SW</text>
+        <text x="208" y="274" fill="#94a3b8" font-family="var(--sans)" font-size="9.5px">Main &amp; Periscope Tele</text>
+        <text x="208" y="302" fill="#57f287" font-family="var(--mono)" font-size="9.5px">vivo · HONOR · Xiaomi</text>
+
+        <rect x="358" y="212" width="150" height="106" rx="8" fill="#141e33" stroke="#1fd178" stroke-width="1.2" />
+        <text x="370" y="234" fill="#57f287" font-family="var(--mono)" font-size="10.5px" font-weight="700">HP5 · 0.50µm</text>
+        <text x="370" y="255" fill="#f8fafc" font-family="var(--sans)" font-size="11px" font-weight="700">Technical Leader</text>
+        <text x="370" y="274" fill="#94a3b8" font-family="var(--sans)" font-size="9.5px">Smallest 200M AI ISP</text>
+        <text x="370" y="302" fill="#57f287" font-family="var(--mono)" font-size="9.5px">realme · iQOO · HONOR</text>
+
+        <!-- Bottom Taxonomy Pill -->
+        <rect x="38" y="332" width="470" height="50" rx="8" fill="#0b1220" stroke="#2a3b5c" stroke-width="1" />
+        <text x="273" y="353" text-anchor="middle" fill="#cbd5e1" font-family="var(--mono)" font-size="10px">Tetrapixel (50M) · Nonapixel (108M) · Tetra²pixel (200M)</text>
+        <text x="273" y="371" text-anchor="middle" fill="#4bb7ff" font-family="var(--mono)" font-size="10px" font-weight="700">Full-Stack Sensor ISP: DL BPC → DL QMSC</text>
+
+        <!-- ==================== BRIDGE ARROW ==================== -->
+        <line x1="524" y1="211" x2="552" y2="211" stroke="#4bb7ff" stroke-width="2.6" marker-end="url(#iso-arr-blue)" />
+
+        <!-- ==================== TRACK 2: E2E PARALLEL & TRACK RECORD ==================== -->
+        <rect x="558" y="24" width="500" height="374" rx="11" fill="#101726" stroke="#23324d" stroke-width="1.2" />
+        <text x="574" y="48" fill="#57f287" font-family="var(--mono)" font-size="11.5px" font-weight="700">TRACK 2 (CH.02) · E2E PARALLEL &amp; PRODUCTION</text>
+
+        <!-- Conventional Serial Row -->
+        <rect x="574" y="64" width="468" height="58" rx="8" fill="#171b24" stroke="#334155" stroke-width="1" />
+        <text x="590" y="84" fill="#f24c8b" font-family="var(--mono)" font-size="10px" font-weight="700">A. Serial: RAW → Remosaic → DRAM Buffer → ISP (~3.0s)</text>
+        <rect x="590" y="96" width="320" height="10" rx="5" fill="#293244" />
+        <rect x="590" y="96" width="160" height="10" rx="5" fill="#f24c8b" />
+        <text x="926" y="105" fill="#94a3b8" font-family="var(--mono)" font-size="10px" font-weight="700">DRAM Stall</text>
+
+        <!-- E2E AI Parallel Row -->
+        <rect x="574" y="132" width="468" height="76" rx="8" fill="#071a14" stroke="#1fd178" stroke-width="1.3" />
+        <text x="590" y="152" fill="#57f287" font-family="var(--mono)" font-size="10.5px" font-weight="700">B. E2E AI: NPU ∥ GPU ∥ ISP ∥ CPU (Zero DRAM Buffer)</text>
+        <rect x="590" y="164" width="320" height="10" rx="5" fill="#143527" />
+        <rect x="590" y="164" width="108" height="10" rx="5" fill="#1fd178" />
+        <circle cx="944" cy="169" r="10" fill="none" stroke="#1fd178" stroke-width="3.5" />
+        <text x="962" y="173" fill="#57f287" font-family="var(--mono)" font-size="10px" font-weight="700">3× Fast</text>
+        <text x="590" y="196" fill="#cbd5e1" font-family="var(--mono)" font-size="9.8px">&lt;2s Capture (3s → 1s @ SM8550) · SEC '23 &amp; Best Paper '26</text>
+
+        <!-- Gen 1 -> Gen 4 Sub-Card -->
+        <rect x="574" y="220" width="218" height="162" rx="8" fill="#141e33" stroke="#2a3b5c" stroke-width="1" />
+        <text x="588" y="242" fill="#4bb7ff" font-family="var(--mono)" font-size="10px" font-weight="700">E2E GENERATIONS (1 → 4)</text>
+        <text x="588" y="266" fill="#cbd5e1" font-family="var(--sans)" font-size="10.5px">G1 (22.09) Turn-Key S/W ISP</text>
+        <text x="588" y="289" fill="#cbd5e1" font-family="var(--sans)" font-size="10.5px">G2 (23–24) HetSoC 3× Parallel</text>
+        <text x="588" y="312" fill="#cbd5e1" font-family="var(--sans)" font-size="10.5px">G3 (2025) 4× In-Sensor Zoom</text>
+        <text x="588" y="335" fill="#57f287" font-family="var(--sans)" font-size="10.5px" font-weight="700">G4 (2026) AP NPU Multi-Frame</text>
+        <text x="588" y="366" fill="#94a3b8" font-family="var(--mono)" font-size="9.5px">30+ Commercial E2E Models</text>
+
+        <!-- 2022-2026 Bar Chart Sub-Card -->
+        <rect x="802" y="220" width="240" height="162" rx="8" fill="#141e33" stroke="#2a3b5c" stroke-width="1" />
+        <text x="922" y="242" text-anchor="middle" fill="#57f287" font-family="var(--mono)" font-size="10px" font-weight="700">2022–2026 E2E SHIFT</text>
+        <line x1="814" y1="334" x2="1030" y2="334" stroke="#334155" stroke-width="1" />
+        <rect x="820" y="326" width="22" height="8" rx="2" fill="#57f287" /><text x="831.0" y="322" text-anchor="middle" fill="#f8fafc" font-family="var(--mono)" font-size="9.5px" font-weight="700">2</text><text x="831.0" y="347" text-anchor="middle" fill="#cbd5e1" font-family="var(--mono)" font-size="9.5px">'22</text><text x="831.0" y="360" text-anchor="middle" fill="#4bb7ff" font-family="var(--mono)" font-size="9px" font-weight="700">0%</text><rect x="862" y="326" width="22" height="8" rx="2" fill="#4bb7ff" /><rect x="862" y="314" width="22" height="12" rx="2" fill="#57f287" /><rect x="862" y="310" width="22" height="4" rx="2" fill="#f24c8b" /><text x="873.0" y="306" text-anchor="middle" fill="#f8fafc" font-family="var(--mono)" font-size="9.5px" font-weight="700">6</text><text x="873.0" y="347" text-anchor="middle" fill="#cbd5e1" font-family="var(--mono)" font-size="9.5px">'23</text><text x="873.0" y="360" text-anchor="middle" fill="#4bb7ff" font-family="var(--mono)" font-size="9px" font-weight="700">33%</text><rect x="904" y="310" width="22" height="24" rx="2" fill="#4bb7ff" /><rect x="904" y="302" width="22" height="8" rx="2" fill="#57f287" /><text x="915.0" y="298" text-anchor="middle" fill="#f8fafc" font-family="var(--mono)" font-size="9.5px" font-weight="700">8</text><text x="915.0" y="347" text-anchor="middle" fill="#cbd5e1" font-family="var(--mono)" font-size="9.5px">'24</text><text x="915.0" y="360" text-anchor="middle" fill="#4bb7ff" font-family="var(--mono)" font-size="9px" font-weight="700">75%</text><rect x="946" y="290" width="22" height="44" rx="2" fill="#4bb7ff" /><rect x="946" y="278" width="22" height="12" rx="2" fill="#57f287" /><text x="957.0" y="274" text-anchor="middle" fill="#f8fafc" font-family="var(--mono)" font-size="9.5px" font-weight="700">14</text><text x="957.0" y="347" text-anchor="middle" fill="#cbd5e1" font-family="var(--mono)" font-size="9.5px">'25</text><text x="957.0" y="360" text-anchor="middle" fill="#4bb7ff" font-family="var(--mono)" font-size="9px" font-weight="700">79%</text><rect x="988" y="294" width="22" height="40" rx="2" fill="#4bb7ff" /><rect x="988" y="286" width="22" height="8" rx="2" fill="#57f287" /><text x="999.0" y="282" text-anchor="middle" fill="#f8fafc" font-family="var(--mono)" font-size="9.5px" font-weight="700">12</text><text x="999.0" y="347" text-anchor="middle" fill="#cbd5e1" font-family="var(--mono)" font-size="9.5px">'26</text><text x="999.0" y="360" text-anchor="middle" fill="#4bb7ff" font-family="var(--mono)" font-size="9px" font-weight="700">83%</text>
+        <text x="922" y="376" text-anchor="middle" fill="#94a3b8" font-family="var(--mono)" font-size="9px">50+ Shipped (42 Verified) · QCT/MTK</text>
+      </svg>
+      <figcaption><b>그림 0-1.</b> 삼성 ISOCELL 공식 비주얼 톤 기반 양대 핵심 트랙 한눈에 보기: <strong>Track 1 (Ch.01)</strong> 적응형 픽셀 비닝 &amp; Remosaic 센서 기술(<code>HP2 · HP3/HP9 · HP5</code>, <code>50M/100M+</code> 풀스택), <strong>Track 2 (Ch.02)</strong> 중간 버퍼를 제거한 <code>E2E AI Remosaic</code> 및 2022–2026 E2E 채택률 전환 추이(<code>0% → 83%</code>).</figcaption>
+    </figure>
+
+
   <div class="numbers">
     <div><b>50+ 양산 (42종 검증)</b><span>200MP 스마트폰 · HP2 · HP3 · HP9 · HP5</span></div>
     <div><b>30+ E2E (0→83%)</b><span>2022–2026 E2E AI Remosaic 전환 추이</span></div>
@@ -116,7 +237,7 @@
 </section>
 
 <footer class="sb-foot">
-  삼성전자 S.LSI 센서사업팀 — 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북 · 송용준 박사 (Yongjoon Song, Ph.D.) · Build 2026-11-30 (<code>41354a2</code>)
+  삼성전자 S.LSI 센서사업팀 — 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북 · 송용준 박사 (Yongjoon Song, Ph.D.) · Build 2026-12-12 (<code>3950116</code>)
 </footer>
 </body>
 </html>

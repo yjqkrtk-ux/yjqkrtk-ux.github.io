@@ -25,18 +25,39 @@
         이 챕터는 저장소 전체의 <strong>코드·데이터 대 문서 정합성 감사(Audit) 31개 항목</strong>을 투명하게 공개하고,
         가이드북 전 챕터(Ch.01 ~ Ch.06)에서 본문 툴팁으로 제공되는 <strong>53개 핵심 기술 용어 사전</strong>을 한눈에 검색할 수 있도록 정리합니다.
       </p>
-      <div class="meta-bar">
-        <span>정합성 감사 <b>31개 항목 (반영 완료 24 · 참고/확인 7)</b></span>
-        <span>빌드 검증 <b>JSON/C 자동 추출 · 깨진 링크/수식 차단</b></span>
-        <span>인터랙티브 사전 <b>53개 도메인 핵심 용어</b></span>
+      <div class="hero-actions">
+        <a class="brief-primary" href="../index.html">← 가이드북 홈</a>
+        <a href="../papers/index.html">📑 Technical Reports Hub</a>
       </div>
     </header>
+
+    <div class="digest-kpis">
+      <div class="digest-kpi">
+        <span class="digest-kpi-lbl">SSOT Audit Log</span>
+        <span class="digest-kpi-val">31개</span>
+        <span class="digest-kpi-sub">Py/C 코드 및 JSON 대사 완료</span>
+      </div>
+      <div class="digest-kpi">
+        <span class="digest-kpi-lbl">Audit Status</span>
+        <span class="digest-kpi-val">반영 24건</span>
+        <span class="digest-kpi-sub">참고·추적 7건</span>
+      </div>
+      <div class="digest-kpi">
+        <span class="digest-kpi-lbl">Domain Glossary</span>
+        <span class="digest-kpi-val">53 Terms</span>
+        <span class="digest-kpi-sub">한·영 정의 및 챕터 역링크</span>
+      </div>
+      <div class="digest-kpi">
+        <span class="digest-kpi-lbl">Build Gate</span>
+        <span class="digest-kpi-val">Zero Drift</span>
+        <span class="digest-kpi-sub">JSON/C 파싱 · SVG/링크 자동 차단</span>
+      </div>
+    </div>
 
     <section id="notes-audit">
       <h2>6.1 코드 ↔ 문서 정합성 감사 목록 (31개 항목)</h2>
       <p>
-        이 가이드북의 모든 챕터(Ch.01 ~ Ch.06)는 아래 표의 <strong>“코드 · 데이터의 실제”</strong> 열을 단일 정본(Single Source of Truth)으로 삼아 작성되었습니다.
-        영역 필터 칩을 클릭해 항목을 필터링해 보세요.
+        전체 챕터(Ch.01~Ch.06)는 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/docs/build_spec_portal.py" title="docs/build_spec_portal.py" target="_blank" rel="noopener">build_spec_portal.py</a>가 실측 JSON과 C 구조체(<code>openisp_params.h</code>·<code>openisp_3a.c</code>)를 직접 파싱해 생성합니다. 영역 필터 칩으로 세부 항목을 확인하세요.
       </p>
       <div class="card">
         <div class="filter-row" role="group" aria-label="영역 필터">
@@ -58,51 +79,25 @@
       </div>
     </section>
 
-    <section id="notes-policy">
-      <h2>6.2 Single-Source-of-Truth 빌드 원칙과 자동 검증</h2>
-      <p>
-        가이드북 전체(<code>docs/index.html</code>, <code>docs/aicamera_architecture_spec.html</code>, <code>docs/chapters/*.html</code>, <code>docs/css/*</code>, <code>docs/js/*</code>)는
-        수작업 HTML 편집이 아니라 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/docs/build_spec_portal.py" title="docs/build_spec_portal.py" target="_blank" rel="noopener">build_spec_portal.py</a> 스크립트에 의해 결정론적으로 생성됩니다.
-      </p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>1. 수치는 JSON에서 직접 로드</h3>
-          <p>
-            LSP 하드웨어 지연, DIV2K 화질, 12MP 4-Tier ISP 지연, Universal CFA 시뮬레이션 결과, 10종 카메라 화이트박스 잠재 ISP 벤치마크는 모두 빌드 시점에 정본 JSON 파일을 파싱해 표와 차트에 주입합니다.
-          </p>
-        </div>
-        <div class="card">
-          <h3>2. 레지스터 기본값은 C 소스 파싱</h3>
-          <p>
-            Ch.03의 <code>OpenISPParams</code>와 <code>OpenISP3AParams</code> 기본값 표는 <code>openisp_params.h</code>와 <code>openisp_3a.c</code>의 할당문을 정규식으로 직접 읽어 생성합니다.
-          </p>
-        </div>
-        <div class="card">
-          <h3>3. 빌드 타임 무결성 게이트</h3>
-          <p>
-            존재하지 않는 소스 파일 경로, 찾을 수 없는 함수/라인 앵커, 닫히지 않은 HTML 태그, 수식 내부의 괄호 불일치나 한글 혼입이 단 하나라도 발견되면 빌드가 즉시 실패합니다.
-          </p>
-        </div>
-      </div>
-    </section>
-
     <section id="glossary-sec">
-      <h2>6.3 AICAMERA 핵심 기술 용어집 (Interactive Glossary)</h2>
+      <h2>6.2 AICAMERA 핵심 기술 용어집 (Interactive Glossary)</h2>
       <p>
-        가이드북 본문에서 점선 밑줄로 표시되는 모든 핵심 용어(53개)의 정의와 영문 표기, 관련 챕터 링크입니다.
-        검색창에 한글·영문·약어 키워드를 입력하면 실시간으로 필터링됩니다.
+        Ch.01~Ch.06 본문에서 점선 밑줄로 제공되는 53개 핵심 용어의 정의와 관련 챕터 링크입니다. 키워드로 실시간 검색할 수 있습니다.
       </p>
       <input type="search" class="gl-search" id="gl-search-input" placeholder="용어 검색 (예: IMX500, QAT, Halide, Tetracell, ZSL, 3A, Simpson, Jacobian...)" aria-label="용어 검색">
       <div class="gl-list" id="gl-list-box"></div>
     </section>
 
-    <section class="keypoints" id="summary">
-      <h2>핵심 정리 · Chapter 06</h2>
-      <ol>
-        <li><strong>코드·데이터 우선 원칙</strong>: 논문이나 슬라이드 초안의 서술과 실제 구현이 다를 때는 언제나 실행 코드(<code>.py</code>, <code>.c</code>, <code>.yaml</code>)와 실측 JSON을 정본으로 삼습니다.</li>
-        <li><strong>전 트랙 교차 검증 완료</strong>: LSP(Ch.02), Software ISP(Ch.03), 16채널 Universal CFA(Ch.04), White-Box Comp-LSP 2.0(Ch.05) 전반의 31개 정합성 항목과 53개 핵심 용어를 단일 빌더(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/docs/build_spec_portal.py" title="docs/build_spec_portal.py" target="_blank" rel="noopener">build_spec_portal.py</a>)로 관리합니다.</li>
-        <li><strong>자동화된 정합성 보장</strong>: <code>~/py311_train/bin/python docs/build_spec_portal.py</code> 명령 하나로 전체 인터랙티브 가이드북과 논문 리더 허브가 재생성되며 수백 개의 소스 링크가 자동 검증됩니다.</li>
-      </ol>
+    <section class="digest-cta-strip" id="summary">
+      <div class="cta-copy">
+        <strong>31개 정합성 항목과 53개 핵심 용어가 빌드 시 단일 정본으로 검증됩니다.</strong>
+        <small>가이드북 홈으로 돌아가거나 실측 JSON 기반 Technical Reports 허브를 확인하세요.</small>
+      </div>
+      <div class="digest-cta-actions">
+        <a class="brief-primary" href="../index.html">← 가이드북 홈</a>
+        <a class="src" href="../papers/index.html">Reports Hub</a>
+        <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/docs/build_spec_portal.py" title="docs/build_spec_portal.py" target="_blank" rel="noopener">build_spec_portal.py</a>
+      </div>
     </section>
 </main>
 <script>

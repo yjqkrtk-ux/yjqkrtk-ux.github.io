@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AICAMERA · Heterogeneous Edge Camera Interactive Guidebook</title>
-<meta name="description" content="From photons to latent tensors and real-time ISP — An interactive architecture guidebook for heterogeneous edge cameras spanning Sony IMX500 in-sensor NPU, Hailo-8 host NPU, and Raspberry Pi 5.">
+<meta name="description" content="Heterogeneous edge camera architecture spanning Sony IMX500 in-sensor NPU, Hailo-8 host NPU, and Raspberry Pi 5.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -16,7 +16,6 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-  // Legacy portal hash redirect (#lsp, #isp/isp-3a, #ucfa, #notes, #overview)
   (function () {
     var h = location.hash.slice(1);
     if (!h) return;
@@ -27,6 +26,21 @@
     }
   })();
 </script>
+<style>
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 28px; }
+.numbers div { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 18px; box-shadow: none; }
+.numbers b { font-family: var(--mono); font-size: 18px; color: var(--text); display: block; white-space: nowrap; margin-bottom: 3px; }
+.numbers span { font-size: 12.8px; color: var(--text-dim); display: block; line-height: 1.45; }
+.home-links-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.8px; color: var(--text-dim); }
+.home-links-bar a { color: var(--text-dim); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.home-links-bar a:hover { color: var(--accent); text-decoration: underline; }
+@media (max-width: 900px) {
+  .numbers { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .numbers { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body data-root="">
 
@@ -36,34 +50,19 @@
       <div class="ss-eyebrow">AICAMERA · HETEROGENEOUS EDGE CAMERA ARCHITECTURE</div>
       <h1>From Sensor Pixels to<br><span>Latent Space &amp; Real-Time ISP</span></h1>
       <p class="ss-lead">
-        Across an in-sensor NPU (<code>Sony IMX500</code>), a host NPU (<code>Hailo-8</code>), and a multi-core CPU/GPU (<code>Raspberry Pi 5</code>), <strong>where and in what representation should visual signal processing be partitioned?</strong>
-        Explore hardware-measured benchmarks and C99, PyTorch, and Halide source code hands-on through 7 interactive simulators and 3D structures.
+        A unified heterogeneous edge camera architecture partitioning Latent Signal Processing (LSP) across an in-sensor NPU (<code>Sony IMX500</code>) and host NPU (<code>Hailo-8</code> + <code>RPi 5</code>) alongside fused Halide SW ISP.
+        Explore 6 concise chapters and 3 full working technical reports in one place.
       </p>
       <div class="ss-cta">
-        <a class="ss-btn-primary" href="chapters/overview.html">Start at Chapter 1 →</a>
-        <a class="ss-btn-ghost" href="../papers/index.html">Technical Reports (In Prep) →</a>
-      </div>
-      <div class="ss-quick-links">
-        <a href="chapters/lsp.html">Report I · LSP Split Encoder</a>
-        <a href="chapters/ucfa.html">Report II · 16-Ch Universal CFA</a>
-        <a href="chapters/comp_lsp.html">Report III · White-Box Latent ISP</a>
-        <a href="chapters/isp.html#isp-sim-sec">10-Stage ISP Simulator</a>
-      </div>
-      <div class="ss-hero-meta">
-        <span>6 Core Chapters</span>
-        <span>·</span>
-        <span>7 Interactive Simulators</span>
-        <span>·</span>
-        <span>Dual-NPU (.rpk/.hef) · Auto-Verified JSON/C99</span>
+        <a class="ss-btn-primary" href="chapters/overview.html">Ch.01 · Architecture Overview →</a>
+        <a class="ss-btn-ghost" href="../papers/index.html">Technical Reports Hub →</a>
       </div>
     </div>
-    <div class="hero-3d" id="hero3d"><span class="hint">Drag to rotate · Incident Photons → IMX500 On-Chip Compression → MIPI 64 KB → Hailo-8 Latent Decoding</span></div>
+    <div class="hero-3d" id="hero3d"><span class="hint">Drag: 3D Rotate · Scroll: Zoom</span></div>
   </div>
 </section>
 
-<section class="home-section">
-  <h2>What a Heterogeneous Edge Camera Partitions — and How</h2>
-  <p class="sub">In one sentence: <b>Compress bandwidth inside the sensor with the lightest operators, and perform high-dimensional reconstruction and generation on the host via NPUs and fused kernels.</b></p>
+<section class="home-section" id="curriculum" style="padding-top:22px;">
   <figure class="diagram chain">
     <svg class="studio-svg" viewBox="0 0 1150 270" role="img" aria-label="AICAMERA end-to-end signal chain">
       <defs>
@@ -73,7 +72,6 @@
         <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/></marker>
       </defs>
       <rect x="0" y="0" width="1150" height="270" rx="20" fill="#000000" stroke="#222226"/>
-      <!-- 1. Sensor Optics & CFA -->
       <g transform="translate(20,26)">
         <rect width="154" height="164" rx="14" fill="url(#h0-tile)" stroke="#27272a" stroke-width="1.2"/>
         <rect x="22" y="20" width="24" height="24" rx="3" fill="#e64c85"/><rect x="48" y="20" width="24" height="24" rx="3" fill="#49d47c"/>
@@ -85,150 +83,84 @@
         <text x="77" y="118" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">Bayer · Quad · Hexa</text>
         <line x1="18" y1="132" x2="136" y2="132" stroke="#242428" stroke-width="1"/>
         <text x="77" y="151" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.01 · Ch.04</text>
-        <text x="77" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="11.5" font-weight="600">Sensor Photodiode · CFA</text>
+        <text x="77" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="12" font-weight="600">Optics · CFA</text>
       </g>
       <path d="M180 108 H212" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
-      <!-- 2. In-Sensor NPU (Single-layer Samsung Blue tile, hairline divider) -->
       <g transform="translate(218,26)">
         <rect width="186" height="164" rx="14" fill="url(#h0-blue)" stroke="#2189ff" stroke-width="1.4"/>
         <text x="93" y="34" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="13" font-weight="700">Stage A (.rpk)</text>
         <text x="93" y="54" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">5.9K/9.59K · 2.59 ms</text>
         <line x1="18" y1="74" x2="168" y2="74" stroke="#1d3563" stroke-width="1"/>
-        <text x="93" y="98" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11.5" font-weight="600">PixelUnshuffle Compress</text>
+        <text x="93" y="98" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="600">PixelUnshuffle Compress</text>
         <text x="93" y="118" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">8.00 MB SRAM (&lt;59%)</text>
         <line x1="18" y1="132" x2="168" y2="132" stroke="#1d3563" stroke-width="1"/>
         <text x="93" y="151" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.02 · Ch.04</text>
-        <text x="93" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="11.5" font-weight="600">In-Sensor NPU Compress</text>
+        <text x="93" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="12" font-weight="600">In-Sensor NPU</text>
       </g>
       <path d="M410 108 H456" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
       <text x="433" y="94" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5" font-weight="700">64 KB</text>
       <text x="433" y="128" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">(48×↓)</text>
-      <!-- 3. MIPI CSI-2 Bus -->
       <g transform="translate(462,26)">
         <rect width="148" height="164" rx="14" fill="url(#h0-tile)" stroke="#27272a" stroke-width="1.2"/>
         <text x="74" y="38" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="13" font-weight="700">MIPI CSI-2</text>
         <text x="74" y="62" text-anchor="middle" fill="#2189ff" font-family="var(--mono)" font-size="12" font-weight="700">r: 2.90 ms</text>
         <line x1="18" y1="80" x2="130" y2="80" stroke="#242428" stroke-width="1"/>
-        <text x="74" y="102" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">vs Raw 3072 KB</text>
-        <text x="74" y="120" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">(52.91 ms stall)</text>
+        <text x="74" y="102" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">vs 3072 KB Raw</text>
+        <text x="74" y="120" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">(52.91 ms Stall)</text>
         <line x1="18" y1="132" x2="130" y2="132" stroke="#242428" stroke-width="1"/>
         <text x="74" y="151" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.01 · Ch.02</text>
-        <text x="74" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="11.5" font-weight="600">Bus Bottleneck Broken</text>
+        <text x="74" y="186" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="12" font-weight="600">Bus Unblocked</text>
       </g>
       <path d="M616 70 H656" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
       <path d="M616 146 H656" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
-      <!-- 4A. Hailo-8 Latent Path -->
       <g transform="translate(662,24)">
         <rect width="218" height="80" rx="14" fill="url(#h0-blue)" stroke="#2189ff" stroke-width="1.4"/>
         <text x="109" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">Hailo-8 Stage B + TAESD</text>
         <text x="109" y="48" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">0.97 ms + 16.44 ms → ẑ</text>
-        <text x="109" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">Ch.02 Latent Hub</text>
+        <text x="109" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">Ch.02 · Ch.04 · Ch.05 Latent</text>
       </g>
-      <!-- 4B. Software ISP Path -->
       <g transform="translate(662,116)">
         <rect width="218" height="80" rx="14" fill="url(#h0-tile)" stroke="#27272a" stroke-width="1.2"/>
-        <text x="109" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">10-Stage OpenISP · Halide</text>
+        <text x="109" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">10-Stage OpenISP · Halide</text>
         <text x="109" y="48" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5">12MP 128.78 ms (×3.68)</text>
-        <text x="109" y="66" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.03 Fused CPU / Vulkan</text>
+        <text x="109" y="66" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.03 Fused CPU / DMA-BUF</text>
       </g>
       <path d="M886 64 H920" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
-      <path d="M886 156 H920" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr2)"/>
-      <!-- 5. Outputs -->
+      <path d="M886 156 H920" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
       <g transform="translate(926,24)">
         <rect width="204" height="172" rx="14" fill="url(#h0-blue)" stroke="#2189ff" stroke-width="1.4"/>
-        <text x="102" y="36" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12" font-weight="700">30.0 FPS Live Viewfinder</text>
-        <text x="102" y="58" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">Camera Ceiling Reached</text>
+        <text x="102" y="36" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="13" font-weight="700">30.0 FPS Live Preview</text>
+        <text x="102" y="58" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">Camera Physical Ceiling</text>
         <line x1="20" y1="78" x2="184" y2="78" stroke="#1d3563" stroke-width="1"/>
-        <text x="102" y="106" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11.5" font-weight="700">ZSL Generative Capture &amp; 3A</text>
-        <text x="102" y="126" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">ControlNet · Bilateral Grid</text>
+        <text x="102" y="106" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">ZSL Capture &amp; 3A</text>
+        <text x="102" y="126" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">ControlNet · FluxSR · 3A</text>
         <text x="102" y="150" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.02 · Ch.03 · Ch.05</text>
       </g>
       <line x1="24" y1="228" x2="1126" y2="228" stroke="#242428" stroke-width="1"/>
-      <text x="575" y="250" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11.5">Unified platform spanning pixel pipelines (Ch.03 Software ISP) and latent signal processing (Ch.02 LSP · Ch.04 SE-Universal-CFA · Ch.05 Comp-LSP)</text>
+      <text x="575" y="250" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11.5">Unified heterogeneous camera platform combining in-sensor LSP / SE-Universal-CFA with White-Box Comp-LSP and Halide OpenISP</text>
     </svg>
-    <figcaption><b>Figure 0-1.</b> Four pillars of AICAMERA: (Top) Latent Signal Processing (LSP / 16-Ch SE-Universal-CFA / White-Box Comp-LSP), splitting the encoder across in-sensor and host NPUs or executing analytical ISP operators directly on 16-channel latents; and (Bottom) Software ISP, accelerating the 10-stage C99 reference pipeline via Halide kernel fusion and DMA-BUF zero-copy.</figcaption>
+    <figcaption><b>Figure 0-1.</b> End-to-end AICAMERA signal chain — IMX500 on-chip split compression, Hailo-8 latent decoding/white-box ISP, and 10-stage Halide fused SW ISP.</figcaption>
   </figure>
-</section>
 
-<section class="home-section" style="padding-top:0">
-  <h2>Key Figures Verified by Hardware Measurements &amp; Source Code</h2>
-  <p class="sub">Every number in this guidebook is extracted directly from repository benchmark JSONs and C99 headers at build time.</p>
   <div class="numbers">
-    <div><b>64 KB (48×↓)</b><span>SA8 MIPI bus payload — 48× vs. 3072 KB FP32 (12× vs. 8-bit RGB · 16 KB INT8), cutting 52.91 ms → 2.90 ms</span></div>
-    <div><b>30.0 FPS · 15.9×</b><span>Camera-sync preview (22.90 ms serial · 43.7 FPS headroom) &amp; 15.9× AP encoding offload (15.91 ms → 1.00 ms)</span></div>
-    <div><b>5,924 / 9.59K</b><span>In-sensor Stage A (SA8) Conv2d weights (5,924) / exported graph params (9.59K) — 0.122 GMACs in 2.76 / 8.00 MB SRAM (35%, &lt;41% across modes)</span></div>
-    <div><b>128.78 ms (×3.68)</b><span>12.3MP 10-stage ISP Halide fused CPU latency — 3.68× speedup over sequential C99 (474.04 ms)</span></div>
-    <div><b>13.8× Saved</b><span>Per-frame 12MP DRAM traffic reduction via kernel fusion — shrunk from 811 MB to 59 MB</span></div>
-    <div><b>16-Ch · 64 KB</b><span>16-Ch SE-Universal-CFA — Unifies Bayer (1×1), Tetracell (2×2), and Hexadecacell (4×4) onto a shared 100% z-only FLUX.1 / TAEF1 host (BJDD 29.03/28.57/27.29 dB · Kodak24 29.36 dB)</span></div>
-    <div><b>27.79 dB · 16.7×</b><span>White-Box Comp-LSP 2.0 — 0-Net (27.37 dB) + Pure 1-Step Zero-Encode FluxSR (27.79 dB · 0.8745 SSIM · 0.0987 LPIPS, 10/10 wins), 50.78 ms @ 12MP Halide (16.7× speedup), 290.8× Inv-3A</span></div>
+    <div><b>64 KB (48×↓)</b><span>IMX500 Stage A MIPI payload · 30.0 FPS Sync</span></div>
+    <div><b>16-Ch · 64 KB</b><span>Universal CFA · Bayer/Tetra/Hexa shared host</span></div>
+    <div><b>27.79 dB · 16.7×</b><span>Comp-LSP 2.0 · 0-Net + Pure 1-Step FluxSR (10/10)</span></div>
+    <div><b>128.78 ms (3.68×)</b><span>12.3MP 10-stage Halide fused ISP · 13.8× DRAM↓</span></div>
   </div>
-</section>
 
-<section class="home-section" style="padding-top:0">
-  <h2>Unified Research Roadmap (Concise Brief Chapters &amp; Working Drafts)</h2>
-  <p class="sub">Each research pillar flows cleanly from a <b>concise visual brief chapter → key equations &amp; verified benchmarks → Full Working Draft</b>.</p>
+  <h2>Guidebook Chapters</h2>
+  <p class="sub">Browse all 6 concise summary chapters or jump directly into the Full Working Drafts for Chapters 02, 04, and 05.</p>
   <div class="ch-grid" id="chgrid"></div>
-</section>
 
-<section class="home-section" style="padding-top:0">
-  <h2>Recommended Learning Paths</h2>
-  <p class="sub">Follow the sequence below based on your area of interest or engineering role, and experiment with each simulator hands-on.</p>
-  <div class="paths">
-    <div class="path">
-      <h3>System Architect · SW Stack &amp; Agents</h3>
-      <p>Master the MIPI bus bottleneck, IMX500 (.rpk) &amp; Hailo-8 (.hef) cross-compilation, MCP server, and closed-loop agent workflows.</p>
-      <div class="steps">
-        <a href="chapters/overview.html#s-paradigm">01 Bus Bottleneck</a>
-        <a href="chapters/overview.html#s-sw-stack">01 .rpk/.hef Compile</a>
-        <a href="chapters/overview.html#s-agent-flow">01 Agents &amp; MCP</a>
-        <a href="chapters/overview.html#sim-devops">01 Compile Simulator</a>
-        <a href="chapters/notes.html#notes-audit">06 Consistency Audit</a>
-      </div>
-    </div>
-    <div class="path">
-      <h3>Split Inference · White-Box Latent ISP</h3>
-      <p>Explore sensor-host split autoencoder design, 16-ch analytical latent ISP (1:4:1 quadrature &amp; Jacobians), and ZSL capture.</p>
-      <div class="steps">
-        <a href="chapters/lsp.html#lsp-arch">02 Split Architecture</a>
-        <a href="chapters/lsp.html#lsp-bench">02 HW Benchmarks</a>
-        <a href="chapters/comp_lsp.html#clsp-intuition">05 16-Ch Jet Split</a>
-        <a href="chapters/comp_lsp.html#clsp-math">05 Key Figures</a>
-        <a href="chapters/comp_lsp.html#clsp-bench">05 Benchmarks</a>
-      </div>
-    </div>
-    <div class="path">
-      <h3>Image Processing · Compiler Optimization (ISP)</h3>
-      <p>Follow the 10-stage C99 ISP math, 3A feedback loop, Verified Lifting, Halide tile fusion, and Vulkan DMA-BUF zero-copy.</p>
-      <div class="steps">
-        <a href="chapters/isp.html#isp-sim-sec">03 10-Stage Simulator</a>
-        <a href="chapters/isp.html#isp-stages">03 RAW/RGB Math</a>
-        <a href="chapters/isp.html#isp-3a">03 3A Control</a>
-        <a href="chapters/isp.html#isp-tiers">03 Halide Fusion</a>
-        <a href="chapters/isp.html#isp-vl">03 Verified Lifting</a>
-      </div>
-    </div>
-    <div class="path">
-      <h3>Sensor CFA · Edge Vision AI</h3>
-      <p>Examine 16-Ch phase-decomposed compression for clustered CFAs (Tetracell/Hexadecacell) and IMX500+Hailo-8 dual-NPU tracking &amp; segmentation.</p>
-      <div class="steps">
-        <a href="chapters/ucfa.html#ucfa-intro">04 Clustered CFA</a>
-        <a href="chapters/ucfa.html#ucfa-arch">04 Key Figures</a>
-        <a href="chapters/ucfa.html#ucfa-bench">04 INT8 Benchmarks</a>
-        <a href="chapters/isp.html#isp-ai">03 Dual-NPU AI</a>
-        <a href="chapters/notes.html#glossary-sec">06 Glossary</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="home-section" style="padding-top:0">
-  <h2>How This Guidebook Works</h2>
-  <div class="flow">
-    <div><b>Read · Tooltips</b>Hover over any dotted-underlined technical term in the prose to view its definition immediately.</div>
-    <div><b>Click Diagrams</b>Click any node in the architecture SVGs to inspect hardware constraints and source code locations.</div>
-    <div><b>Manipulate Simulators</b>Experiment live in Ch.01 &amp; Ch.03 interactive hardware/ISP simulators with sliders and stage toggles.</div>
-    <div><b>Full Working Draft</b>Jump directly from concise Ch.02/04/05 briefs into full 2-column/1-column working drafts anytime.</div>
-    <div><b>Verify Consistency</b>Chapter 06 transparently documents 31 audit items comparing prose claims against actual C/PyTorch code and JSONs.</div>
+  <div class="home-links-bar" role="region" aria-label="AICAMERA Reports and Portfolio Links">
+    <span style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);">QUICK LINKS</span>
+    <a href="../papers/index.html">Technical Reports Hub →</a> ·
+    <a href="../papers/lsp.html">Report I · LSP</a> ·
+    <a href="../papers/universal_cfa.html">Report II · Universal CFA</a> ·
+    <a href="../papers/comp_lsp.html">Report III · Comp-LSP</a> ·
+    <a href="https://yjqkrtk-ux.github.io/isocell/en/" target="_blank" rel="noopener">ISOCELL Guidebook ↗</a> ·
+    <a href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener">Web Portfolio ↗</a>
   </div>
 </section>
 
@@ -265,7 +197,6 @@
   if (!T) return;
   const { THREE, scene } = T;
 
-  // Left: IMX500 Stacked Sensor (-4.2, y, 0)
   const sx = -4.2;
   const N = 4, P = 0.72, off = -((N - 1) * P) / 2;
   const colors = { R: 0xe0443e, G: 0x2da44e, B: 0x2f6fe0 };
@@ -279,28 +210,22 @@
     const ml = new THREE.Mesh(lensGeo, new THREE.MeshPhysicalMaterial({ color: 0xdfefff, transparent: true, opacity: 0.55, roughness: 0.08, clearcoat: 1 }));
     ml.scale.set(0.95, 0.65, 0.95); ml.position.set(x, 1.26, z); scene.add(ml);
   }
-  // Silicon Photodiode Die
   const siDie = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.75, 3.2), T.material(0x3b485e, { roughness: 0.4, metalness: 0.3 }));
   siDie.position.set(sx, 0.6, 0); scene.add(siDie);
-  // Cu-Cu Hybrid Bonding Layer
   const bond = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 3.2), T.material(0xd98a00, { roughness: 0.25, metalness: 0.8 }));
   bond.position.set(sx, 0.14, 0); scene.add(bond);
-  // Logic + In-Sensor NPU Die (.rpk)
   const npuDie = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 3.2), new THREE.MeshStandardMaterial({ color: 0x123524, emissive: 0x1f9d55, emissiveIntensity: 0.25, roughness: 0.35, metalness: 0.4 }));
   npuDie.position.set(sx, -0.32, 0); scene.add(npuDie);
 
-  // Center: MIPI CSI-2 Bus Bridge
   const busBridge = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 0.9), T.material(0x28354a, { roughness: 0.5, metalness: 0.4 }));
   busBridge.position.set(-0.1, -0.32, 0); scene.add(busBridge);
 
-  // Right: Raspberry Pi 5 Board + Hailo-8 NPU + Latent Cube (3.8, y, 0)
   const hx = 3.8;
   const rpiPcb = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.24, 3.4), T.material(0x1b5e3a, { roughness: 0.5, metalness: 0.2 }));
   rpiPcb.position.set(hx, -0.65, 0); scene.add(rpiPcb);
   const hailoChip = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 2.4), new THREE.MeshStandardMaterial({ color: 0x0f1f3d, emissive: 0x2189ff, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.5 }));
   hailoChip.position.set(hx, -0.22, 0); scene.add(hailoChip);
 
-  // Floating 4-channel Latent Tensor ẑ above Hailo-8
   const latGroup = new THREE.Group();
   latGroup.position.set(hx, 1.15, 0);
   const latColors = [0x2189ff, 0x60a5fa, 0x34d399, 0xfbbf24];
@@ -311,7 +236,6 @@
   }
   scene.add(latGroup);
 
-  // Animated Photons (falling into IMX500) & Compressed Latent Packets (traveling along MIPI bus)
   const photons = [], packets = [];
   const pGeo = new THREE.SphereGeometry(0.08, 10, 8);
   const pktGeo = new THREE.BoxGeometry(0.28, 0.22, 0.45);

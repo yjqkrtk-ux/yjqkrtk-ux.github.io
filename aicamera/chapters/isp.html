@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.03 Software ISP &amp; Halide/NPU 최적화 · AICAMERA Guidebook</title>
-<meta name="description" content="10단계 C99 레퍼런스 ISP(DPC·BLC·LSC·ANF·AWB·Demosaic·CCM·Gamma·CSC·EEH), 3A 루프, Verified Lifting, 4-Tier Halide/GPU, Dual-NPU 엣지 AI.">
+<meta name="description" content="10단계 C99 레퍼런스 OpenISP, 3A 자동제어, Verified Lifting, 4-Tier Halide/Vulkan 최적화(128.78 ms · 13.8× DRAM↓) 및 Dual-NPU 엣지 AI 통합 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -15,949 +15,106 @@
 <script defer src="../js/glossary-tooltips.js"></script>
 </head>
 <body data-chapter="isp" data-root="../">
-
 <main class="chapter">
-    <header class="chapter-hero">
-      <div class="eyebrow">CHAPTER 03 · SOFTWARE ISP &amp; HALIDE/NPU OPTIMIZATION (hdrnet/)</div>
-      <h1>Software ISP — C99 레퍼런스에서 융합 Halide &amp; 엣지 AI까지</h1>
-      <p class="lead">
-        센서가 출력한 <code>uint16</code> Bayer RGGB RAW 배열은 그 자체로는 어둡고 초록빛이 도는 모자이크 격자일 뿐입니다.
-        이 챕터에서는 ① 10단계 C99 레퍼런스 OpenISP 파이프라인과 3A 자동 제어의 정확한 수학적 명세를 해부하고,
-        ② 12MP 프레임당 단계별 DRAM 왕복으로 <strong>811.4 MB/frame</strong>을 소모하던 파이프라인을 <strong>Verified Lifting</strong>과 <strong>Halide 커널 융합 + DMA-BUF Zero-Copy</strong>로
-        <strong>58.8 MB/frame (13.8× 절감)</strong>까지 압축하는 시스템 최적화 과정(3MP 뷰파인더 <strong>32.76 ms · 30.5 FPS</strong>, 12MP <strong>128.78 ms</strong>)을 인터랙티브 시뮬레이터로 실습합니다.
-      </p>
-      <div class="meta-bar">
-        <span>파이프라인 <b>10-Stage C99 + 3A (AWB·CCM·AE)</b></span>
-        <span>12MP DRAM 절감 <b>811.4 MB → 58.8 MB (13.8×)</b></span>
-        <span>CPU 가속 <b>474.04 ms → 128.78 ms (3.68× · 3MP 30.5 FPS)</b></span>
-        <span>엣지 AI <b>IMX500 SSD + Hailo Grid/Seg + ZAP</b></span>
+  <header class="chapter-hero">
+    <div class="eyebrow">CHAPTER 03 · SOFTWARE ISP &amp; HALIDE/NPU BRIEF (hdrnet/)</div>
+    <h1>Software ISP &amp; Halide/NPU 최적화</h1>
+    <p class="lead">
+      12.3MP(<code>4056×3040</code>) 풀해상도 영상을 10단계 C99 OpenISP로 순차 실행하면 단계 간 중간 버퍼 왕복으로 프레임당 <strong>811.4 MB</strong>의 DRAM 트래픽이 발생해 <strong>474.04 ms</strong>에 묶입니다.
+      <strong>4-Tier Halide 커널 융합</strong>과 <strong>Verified Lifting</strong>으로 중간 버퍼를 레지스터에 묶고, <code>IMX500 + Hailo-8</code> Dual-NPU 시맨틱 AI 및 <code>ZAP</code> 자동 프레이밍까지 통합한 실시간 소프트웨어 ISP 파이프라인을 요약합니다.
+    </p>
+    <div class="hero-actions">
+      <a class="brief-primary" href="ucfa.html">Ch.04 · Universal CFA 보기 →</a>
+      <a href="../papers/index.html">📑 Technical Reports Hub</a>
+    </div>
+  </header>
+
+  <div class="digest-kpis">
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">12.3MP Fused CPU</span>
+      <span class="digest-kpi-val">128.78 ms (3.68×)</span>
+      <span class="digest-kpi-sub">vs. C99 474.04 ms · 7.77 FPS 실시간 융합 처리</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">DRAM Traffic Cut</span>
+      <span class="digest-kpi-val">13.8× (58.8 MB)</span>
+      <span class="digest-kpi-sub">811.4 MB 순차 왕복 → 단일 타일 레지스터 융합</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">GPU DMA-BUF Zero-Copy</span>
+      <span class="digest-kpi-val">229.40 ms</span>
+      <span class="digest-kpi-sub">Staging 289.56 ms 대비 60.16 ms 복사 오버헤드 제거</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Verified Lifting Parity</span>
+      <span class="digest-kpi-val">149.80 / 43.53 dB</span>
+      <span class="digest-kpi-sub">JIT MAE 0.000000 · 12MP 전체 체인 수치 동치성</span>
+    </div>
+  </div>
+
+  <section id="isp-pipe">
+    <h2>3.1 핵심 구조 및 최적화 원리 (Problem · Method · Key Results)</h2>
+    <div class="digest-story">
+      <div class="digest-card">
+        <div class="digest-card-kicker">01 · Problem</div>
+        <h3>10단계 순차 C99의 DRAM 병목</h3>
+        <p>DPC·BLC·LSC·ANF·AWB·Demosaic·CCM·Gamma·CSC·EEH를 개별 패스로 돌리면 픽셀당 102 B의 DRAM 읽고 쓰기가 발생해 지연이 474.04 ms까지 커집니다.</p>
       </div>
-    </header>
-
-    <section id="isp-pipe">
-      <h2>3.1 왜 선형 보정이 먼저인가 — 10단계 파이프라인 도메인 구조</h2>
-      <p>
-        ISP의 단계 순서는 임의로 정해진 것이 아니라 <strong>광전 변환의 물리적 선형성(Linearity)</strong>에 의해 엄격히 결정됩니다.
-        광자 수에 비례하는 선형 Bayer RAW 영역(Stage 1~5)에서 흑레벨(BLC)을 빼고 렌즈 주변부 광량 저하(LSC)와 화이트밸런스(AWB)를 곱해야만
-        비율 계산이 왜곡되지 않습니다. 이후 디모자이킹(Stage 6)과 색보정 행렬(Stage 7)까지 선형 RGB에서 마친 뒤에야 비선형 감마 곡선(Stage 8)과 YUV 색공간 변환(Stage 9), 휘도 윤곽선 강조(Stage 10)가 적용됩니다.
-      </p>
-      <figure class="figure">
-        <svg class="diagram studio-svg" id="isp-svg" viewBox="0 0 1300 236" role="img" aria-label="Software ISP 10단계 파이프라인"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="0" width="1300" height="236" rx="20" fill="#000000" stroke="#222226"/><g class="lane lane-sensor"><line x1="14" y1="30" x2="614" y2="30" stroke="#2189ff" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="14" y="48" style="fill:#2189ff">Bayer RAW 도메인 · float32 [0,1]</text></g><g class="lane lane-host"><line x1="644" y1="30" x2="1000" y2="30" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="644" y="48" style="fill:#60a5fa">RGB 도메인 · float32</text></g><g class="lane lane-ws"><line x1="1030" y1="30" x2="1264" y2="30" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="1030" y="48" style="fill:#34d399">YUV420 · uint8</text></g><line x1="629.0" y1="30" x2="629.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="1015.0" y1="30" x2="1015.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="16" y1="168" x2="1284" y2="168" stroke="#242428" stroke-width="1"/><g class="node n-isp n-off" data-stage="1" tabindex="0" role="button" aria-label="Stage 1 DPC"><rect x="14" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="70.0" y="90">1</text><text class="n-title" x="70.0" y="110">DPC</text><text class="n-sub" x="70.0" y="126">4 B/px · 기본 off</text></g><path class="edge" d="M127,103.0 L134,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="2" tabindex="0" role="button" aria-label="Stage 2 BLC"><rect x="136" y="70" width="112" height="66" rx="10"/><text class="n-num" x="192.0" y="90">2</text><text class="n-title" x="192.0" y="110">BLC</text><text class="n-sub" x="192.0" y="126">6 B/px</text></g><path class="edge" d="M249,103.0 L256,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="3" tabindex="0" role="button" aria-label="Stage 3 LSC"><rect x="258" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="314.0" y="90">3</text><text class="n-title" x="314.0" y="110">LSC</text><text class="n-sub" x="314.0" y="126">8 B/px · 기본 off</text></g><path class="edge" d="M371,103.0 L378,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="4" tabindex="0" role="button" aria-label="Stage 4 ANF"><rect x="380" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="436.0" y="90">4</text><text class="n-title" x="436.0" y="110">ANF</text><text class="n-sub" x="436.0" y="126">8 B/px · 기본 off</text></g><path class="edge" d="M493,103.0 L500,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="5" tabindex="0" role="button" aria-label="Stage 5 AWB · Gain"><rect x="502" y="70" width="112" height="66" rx="10"/><text class="n-num" x="558.0" y="90">5</text><text class="n-title" x="558.0" y="110">AWB · Gain</text><text class="n-sub" x="558.0" y="126">8 B/px</text></g><path class="edge" d="M615,103.0 L642,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="6" tabindex="0" role="button" aria-label="Stage 6 Demosaic"><rect x="644" y="70" width="112" height="66" rx="10"/><text class="n-num" x="700.0" y="90">6</text><text class="n-title" x="700.0" y="110">Demosaic</text><text class="n-sub" x="700.0" y="126">16 B/px</text></g><path class="edge" d="M757,103.0 L764,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="7" tabindex="0" role="button" aria-label="Stage 7 CCM"><rect x="766" y="70" width="112" height="66" rx="10"/><text class="n-num" x="822.0" y="90">7</text><text class="n-title" x="822.0" y="110">CCM</text><text class="n-sub" x="822.0" y="126">24 B/px</text></g><path class="edge" d="M879,103.0 L886,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="8" tabindex="0" role="button" aria-label="Stage 8 Gamma"><rect x="888" y="70" width="112" height="66" rx="10"/><text class="n-num" x="944.0" y="90">8</text><text class="n-title" x="944.0" y="110">Gamma</text><text class="n-sub" x="944.0" y="126">24 B/px</text></g><path class="edge" d="M1001,103.0 L1028,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="9" tabindex="0" role="button" aria-label="Stage 9 CSC (YUV)"><rect x="1030" y="70" width="112" height="66" rx="10"/><text class="n-num" x="1086.0" y="90">9</text><text class="n-title" x="1086.0" y="110">CSC (YUV)</text><text class="n-sub" x="1086.0" y="126">13.5 B/px</text></g><path class="edge" d="M1143,103.0 L1150,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="10" tabindex="0" role="button" aria-label="Stage 10 EEH (Y)"><rect x="1152" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="1208.0" y="90">10</text><text class="n-title" x="1208.0" y="110">EEH (Y)</text><text class="n-sub" x="1208.0" y="126">2 B/px · 기본 off</text></g><text class="svg-foot" x="14" y="196">입력: uint16 Bayer RGGB (10-bit 값을 16-bit MSB 정렬) → 출력: planar YUV420 uint8 · B/px = 코드 주석의 단계별 DRAM read+write 바이트 (합계 102 B/px)</text><text class="svg-foot" x="14" y="216">점선 = openisp_default_params()에서 기본 비활성. 라이브 데모(sw_isp_demo.py)는 DPC·LSC·ANF·EEH를 켜고, 3-way 벤치마크는 끈 상태로 측정.</text></svg>
-      </figure>
-      <p class="note">
-        다이어그램의 각 단계 블록을 클릭하면 아래 3.3절의 해당 단계 수식 및 C99 소스 코드 카드로 즉시 스크롤됩니다.
-        정본 C 구현: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c" title="hdrnet/c_src/openisp_procedural.c" target="_blank" rel="noopener">openisp_procedural.c</a> · 기본 파라미터 헤더: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_params.h" title="hdrnet/c_src/openisp_params.h" target="_blank" rel="noopener">openisp_params.h</a>
-      </p>
-    </section>
-
-    <section id="isp-sim-sec">
-      <h2>3.2 인터랙티브 10단계 OpenISP 파이프라인 시뮬레이터</h2>
-      <div class="sim" id="sim-isp">
-        <div class="sim-head">
-          <div class="sim-title">SIMULATOR 01 · 10-Stage OpenISP 단계별 토글 · 파라미터 튜닝 · 돋보기 &amp; 히스토그램</div>
-          <span class="badge b-isp">C99 수식 1:1 브라우저 구현</span>
-        </div>
-        <div class="sim-body">
-          <p style="margin-top:0;">
-            아래 칩 버튼을 클릭해 <strong>각 ISP 단계를 개별적으로 켜고 끄거나(Toggle)</strong>, 슬라이더로 핵심 레지스터(DPC 임계값, Black Level, LSC, AWB 이득, Gamma, EEH 샤프닝)를 조절해 보세요.
-            왼쪽 캔버스 위에서 마우스를 움직이면 우측에 <strong>픽셀 격자 돋보기(7×7 이웃 격자)</strong>와 <strong>실시간 RGB/Y 히스토그램</strong>이 갱신됩니다.
-          </p>
-          <div class="isp-chips" id="isp-stage-chips"></div>
-          <div class="sim-controls" id="isp-sim-ctrl"></div>
-          <div class="sim-grid-2">
-            <div>
-              <canvas id="isp-main-cv" data-w="520" data-h="310" style="cursor:crosshair"></canvas>
-            </div>
-            <div>
-              <canvas id="isp-side-cv" data-w="400" data-h="310"></canvas>
-            </div>
-          </div>
-          <div class="sim-stats" id="isp-sim-stats"></div>
-        </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">02 · Method</div>
+        <h3>Verified Lifting + Halide 타일 융합</h3>
+        <p>C99 AST를 Halide IR로 자동 리프팅해 수치 오차 없이 타일 단위로 Producer–Consumer 융합하고, Vulkan DMA-BUF 제로카피와 3A 제어 루프를 결합합니다.</p>
       </div>
-    </section>
-
-    <section id="isp-stages">
-      <h2>3.3 단계별 수식과 C99 구현 상세</h2>
-      <p>
-        아래 10개 카드는 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c" title="hdrnet/c_src/openisp_procedural.c" target="_blank" rel="noopener">openisp_procedural.c</a>에 구현된 실제 C 함수와 1:1로 대응하는 수학적 정의 및 기본 레지스터 값입니다.
-      </p>
-      <div class="stage-grid"><article class="card stage" id="stage-1"><div class="stage-head"><span class="stage-num">1</span><div><h3 id="isp-s1">Defective Pixel Correction (DPC)</h3><div class="stage-meta"><span class="badge b-off">기본 off</span> · DRAM 4 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L42" title="hdrnet/c_src/openisp_procedural.c (line 42)" target="_blank" rel="noopener">openisp_procedural.c:42</a></div></div></div><div class="eq">\[ \hat p=\begin{cases}\tfrac12\big(n_{(4)}+n_{(5)}\big) & p \gt n_{(8)}+T\ \ \lor\ \ p \lt n_{(1)}-T\\ p & \text{otherwise}\end{cases} \]</div><p>같은 색 8-이웃(±2 px)을 정렬한 \(n_{(1)}\le\dots\le n_{(8)}\). 범위를 \(T\)=<code>dpc_threshold</code>(30.0) 이상 벗어나면 가운데 두 값의 평균으로 대체합니다. \(T\)는 uint16 저장값 단위(10-bit×64)라 10-bit 기준으로는 약 0.47 DN입니다.</p></article><article class="card stage" id="stage-2"><div class="stage-head"><span class="stage-num">2</span><div><h3 id="isp-s2">Black Level Compensation (BLC)</h3><div class="stage-meta"><span class="badge b-on">항상 활성</span> · DRAM 6 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L98" title="hdrnet/c_src/openisp_procedural.c (line 98)" target="_blank" rel="noopener">openisp_procedural.c:98</a></div></div></div><div class="eq">\[ x=\operatorname{clip}_{[0,1]}\!\left(\frac{I-64B}{64W-64B}\right) \]</div><p>\(B\)=<code>black_level</code>(64.0), \(W\)=<code>white_level</code>(1023.0). <code>is_16bit_input</code>이면 10-bit 값이 16-bit에 MSB 정렬된 것으로 보고 ×64 스케일링 후 [0,1] 선형 부동소수점으로 정규화합니다.</p></article><article class="card stage" id="stage-3"><div class="stage-head"><span class="stage-num">3</span><div><h3 id="isp-s3">Lens Shading Correction (LSC)</h3><div class="stage-meta"><span class="badge b-off">기본 off</span> · DRAM 8 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L124" title="hdrnet/c_src/openisp_procedural.c (line 124)" target="_blank" rel="noopener">openisp_procedural.c:124</a></div></div></div><div class="eq">\[ x'=\operatorname{clip}_{[0,1]}\!\big(x\,(1+a_1 r^2+a_2 r^4)\big),\qquad r^2=(u-c_x)^2+(v-c_y)^2 \]</div><p>픽셀 단위 반경 제곱 \(r^2\), 광학 중심 \(c=((W-1)/2,(H-1)/2)\). \(a_1\)=1.5e-7, \(a_2\)=2.0e-14. 색 채널별 구분 없이 방사 대칭 이득을 곱합니다.</p></article><article class="card stage" id="stage-4"><div class="stage-head"><span class="stage-num">4</span><div><h3 id="isp-s4">Anti-Noise Filter (Bayer Bilateral ANF)</h3><div class="stage-meta"><span class="badge b-off">기본 off</span> · DRAM 8 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L160" title="hdrnet/c_src/openisp_procedural.c (line 160)" target="_blank" rel="noopener">openisp_procedural.c:160</a></div></div></div><div class="eq">\[ x'(p)=\frac{\sum_{q} w_{pq}\,x(q)}{\sum_{q} w_{pq}},\qquad w_{pq}=\exp\!\Big(-\frac{\lVert d_{pq}\rVert^2}{2\sigma_s^2}-\frac{(x(q)-x(p))^2}{2\sigma_r^2}\Big) \]</div><p>같은 색 3×3 격자(물리 거리 ±2 px)에서 윤곽선을 보존하며 노이즈만 억제합니다. \(d\)는 격자 단위(−1,0,1). \(\sigma_s\)=1.0, \(\sigma_r\)=0.05.</p></article><article class="card stage" id="stage-5"><div class="stage-head"><span class="stage-num">5</span><div><h3 id="isp-s5">White Balance &amp; Digital Gain (AWB)</h3><div class="stage-meta"><span class="badge b-on">항상 활성</span> · DRAM 8 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L214" title="hdrnet/c_src/openisp_procedural.c (line 214)" target="_blank" rel="noopener">openisp_procedural.c:214</a></div></div></div><div class="eq">\[ x'=x\cdot g_c\cdot g_d,\qquad g_c\in\{g_R,\ g_G,\ g_B\} \]</div><p>\(g_c\)는 RGGB 2×2 위상에 따라 선택됩니다. 기본 \(g_R\)=2.20, \(g_G\)=1.00, \(g_B\)=1.80, \(g_d\)=1.00. 이 단계에서는 클리핑하지 않으며, 3A 루프가 켜져 있으면 매 프레임 3A 출력 이득으로 갱신됩니다.</p></article><article class="card stage" id="stage-6"><div class="stage-head"><span class="stage-num">6</span><div><h3 id="isp-s6">Demosaic (Branchless Bilinear, RGGB 고정)</h3><div class="stage-meta"><span class="badge b-on">항상 활성</span> · DRAM 16 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L265" title="hdrnet/c_src/openisp_procedural.c (line 265)" target="_blank" rel="noopener">openisp_procedural.c:265</a></div></div></div><div class="eq">\[ \begin{aligned} G_{@R}&=\tfrac14\big(G_N+G_S+G_W+G_E\big)\\ B_{@R}&=\tfrac14\big(B_{NW}+B_{NE}+B_{SW}+B_{SE}\big)\\ R_{@G_r}&=\tfrac12\big(R_W+R_E\big) \end{aligned} \]</div><p>2×2 매크로 픽셀 단위의 분기 없는(branchless) 양선형 보간입니다. 출력은 [0,1]로 클리핑된 인터리브드 RGB float32입니다. (일부 초기 문서의 Malvar-He-Cutler 서술은 실제 C 코드와 다릅니다.)</p></article><article class="card stage" id="stage-7"><div class="stage-head"><span class="stage-num">7</span><div><h3 id="isp-s7">Color Correction Matrix (CCM)</h3><div class="stage-meta"><span class="badge b-on">항상 활성</span> · DRAM 24 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L382" title="hdrnet/c_src/openisp_procedural.c (line 382)" target="_blank" rel="noopener">openisp_procedural.c:382</a></div></div></div><div class="eq">\[ \begin{bmatrix}R'\\G'\\B'\end{bmatrix}=\operatorname{clip}_{[0,1]}\!\left(M\begin{bmatrix}R\\G\\B\end{bmatrix}\right) \]\[ M_{\mathrm{D65}}=\begin{bmatrix}1.6605 & -0.5876 & -0.0728\\-0.1245 & 1.3038 & -0.1793\\-0.0181 & -0.5055 & 1.5236\end{bmatrix} \]</div><p>센서 분광 감도를 표준 sRGB 색역으로 회전·정렬합니다. 3A가 켜져 있으면 \(M\)은 추정 색온도(CCT)에 따라 3000K~7500K 프리셋 사이에서 선형 보간됩니다. <code>saturation</code> 필드는 C 경로에서 사용되지 않습니다.</p></article><article class="card stage" id="stage-8"><div class="stage-head"><span class="stage-num">8</span><div><h3 id="isp-s8">Gamma Tone Mapping (Pure Power Law LUT)</h3><div class="stage-meta"><span class="badge b-on">항상 활성</span> · DRAM 24 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L415" title="hdrnet/c_src/openisp_procedural.c (line 415)" target="_blank" rel="noopener">openisp_procedural.c:415</a></div></div></div><div class="eq">\[ \begin{aligned} y&=\mathrm{LUT}\big[\operatorname{round}(1023\,x)\big]\\ \mathrm{LUT}[i]&=\Big(\frac{i}{1023}\Big)^{1/\gamma} \end{aligned} \]</div><p>1024-엔트리 룩업 테이블, \(\gamma\)=<code>gamma</code>(2.2). 어두운 선형 구간이 있는 sRGB 조각별 OETF가 아닌 순수 거듭제곱 함수입니다.</p></article><article class="card stage" id="stage-9"><div class="stage-head"><span class="stage-num">9</span><div><h3 id="isp-s9">Color Space Conversion (BT.601 Limited YUV420)</h3><div class="stage-meta"><span class="badge b-on">항상 활성</span> · DRAM 13.5 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L445" title="hdrnet/c_src/openisp_procedural.c (line 445)" target="_blank" rel="noopener">openisp_procedural.c:445</a></div></div></div><div class="eq">\[ \begin{aligned} Y&=16+65.481\,R'+128.553\,G'+24.966\,B'\\ C_b&=128-37.797\,\bar R'-74.203\,\bar G'+112\,\bar B'\\ C_r&=128+112\,\bar R'-93.786\,\bar G'-18.214\,\bar B' \end{aligned} \]</div><p>\(\bar R',\bar G',\bar B'\)은 2×2 블록 평균(4:2:0 크로마 서브샘플링)입니다. 스튜디오 범위(Y 16–235)를 따르며 OpenCV <code>COLOR_YUV2BGR_I420</code>과 정확히 일치합니다. 출력은 planar YUV420 uint8입니다.</p></article><article class="card stage" id="stage-10"><div class="stage-head"><span class="stage-num">10</span><div><h3 id="isp-s10">Edge Enhancement (EEH on Y Luma, 정수 연산)</h3><div class="stage-meta"><span class="badge b-off">기본 off</span> · DRAM 2 B/px · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L513" title="hdrnet/c_src/openisp_procedural.c (line 513)" target="_blank" rel="noopener">openisp_procedural.c:513</a></div></div></div><div class="eq">\[ \begin{aligned} h&=\operatorname{clip}_{[-c,\,c]}\!\Big(Y-\Big\lfloor\tfrac19\textstyle\sum_{3\times3}Y\Big\rfloor\Big)\\ Y'&=\operatorname{clip}_{[0,255]}\!\big(Y+((h\cdot g_{fp})\gg 8)\big) \end{aligned} \]</div><p>\(g_{fp}=\operatorname{round}(256k)\), \(c=\operatorname{round}(255\cdot\text{clip})\); 기본 \(k\)=<code>eeh_gain</code>(0.8), clip=<code>eeh_clip</code>(0.15). uint8 휘도(Y) 평면에서 고정소수점 연산으로 직접 처리합니다.</p></article></div>
-
-      <h3 id="isp-params">ISP 기본 파라미터 레지스터 — <code>OpenISPParams</code></h3>
-      <p>
-        빌드 시 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_params.h" title="hdrnet/c_src/openisp_params.h" target="_blank" rel="noopener">openisp_params.h</a>의 <code>openisp_default_params()</code> 함수에서 직접 파싱한 기본 설정값입니다(Python 바인딩: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_backend.py" title="hdrnet/c_backend.py" target="_blank" rel="noopener">c_backend.py</a>).
-      </p>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th>필드 이름</th><th>C 기본값</th><th>역할 및 단위</th></tr></thead>
-          <tbody><tr><td><code>dpc_enabled</code></td><td>false</td><td>DPC 사용</td></tr><tr><td><code>dpc_threshold</code></td><td>30.0</td><td>DPC 임계값 (uint16 단위)</td></tr><tr><td><code>black_level</code></td><td>64.0</td><td>10-bit black level</td></tr><tr><td><code>white_level</code></td><td>1023.0</td><td>10-bit white level</td></tr><tr><td><code>is_16bit_input</code></td><td>true</td><td>10-bit→16-bit MSB 정렬 입력</td></tr><tr><td><code>lsc_enabled</code></td><td>false</td><td>LSC 사용</td></tr><tr><td><code>lsc_a1</code></td><td>1.5e-7</td><td>r² 계수</td></tr><tr><td><code>lsc_a2</code></td><td>2.0e-14</td><td>r⁴ 계수</td></tr><tr><td><code>anf_enabled</code></td><td>false</td><td>ANF 사용</td></tr><tr><td><code>anf_sigma_spatial</code></td><td>1.0</td><td>σs</td></tr><tr><td><code>anf_sigma_range</code></td><td>0.05</td><td>σr</td></tr><tr><td><code>r_gain</code></td><td>2.20</td><td>R gain</td></tr><tr><td><code>g_gain</code></td><td>1.00</td><td>G gain</td></tr><tr><td><code>b_gain</code></td><td>1.80</td><td>B gain</td></tr><tr><td><code>digital_gain</code></td><td>1.00</td><td>digital gain</td></tr><tr><td><code>cfa_pattern</code></td><td>0</td><td>CFA 코드 (C 경로에서 미사용 — RGGB 고정)</td></tr><tr><td><code>saturation</code></td><td>1.0</td><td>C 경로에서 미사용</td></tr><tr><td><code>gamma</code></td><td>2.2</td><td>감마 지수</td></tr><tr><td><code>use_fast_lut</code></td><td>true</td><td>LUT 사용</td></tr><tr><td><code>eeh_enabled</code></td><td>false</td><td>EEH 사용</td></tr><tr><td><code>eeh_gain</code></td><td>0.8</td><td>EEH gain k</td></tr><tr><td><code>eeh_clip</code></td><td>0.15</td><td>EEH clip (×255)</td></tr><tr><td><code>num_threads</code></td><td>0</td><td>OpenMP 스레드 (0=auto)</td></tr></tbody>
-        </table>
+      <div class="digest-card">
+        <div class="digest-card-kicker">03 · Key Results</div>
+        <h3>3.68× 가속 &amp; 13.8× DRAM 절감</h3>
+        <p>Tier 3 융합 CPU는 12.3MP를 128.78 ms에 처리해 DRAM 트래픽을 58.8 MB로 줄이며, IMX500 얼굴 검출 + Hailo-8 시맨틱 + ZAP을 동시 구동합니다.</p>
       </div>
-    </section>
+    </div>
 
-    <section id="isp-3a">
-      <h2>3.4 3A 자동 제어 루프 — AWB · 색온도별 CCM 보간 · AE</h2>
-      <p>
-        카메라가 다양한 조명 환경(백열등 3000K ~ 흐린 날 7500K)과 조도 변화를 만났을 때 색과 밝기를 일정하게 유지하는 피드백 제어기가 <strong>3A 루프</strong>(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_3a.c" title="hdrnet/c_src/openisp_3a.c" target="_blank" rel="noopener">openisp_3a.c</a>)입니다.
-        우리 구현은 매 프레임 <code>stats_stride</code>(8 px) 간격의 RGGB 쿼드를 BLC 직후 선형 영역에서 샘플링하여 채널 평균 \((\bar{R}, \bar{G}, \bar{B})\)과
-        Rec.709 휘도 \(L = 0.2126\bar{R} + 0.7152\bar{G} + 0.0722\bar{B}\)를 계산합니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_3a.c#L35" title="hdrnet/c_src/openisp_3a.c (line 35)" target="_blank" rel="noopener">openisp_3a.c:35</a>).
-      </p>
-      <div class="grid-2">
-        <div class="card">
-          <h3 id="isp-3a-awb">1) Gray-World AWB &amp; 적응형 EMA</h3>
-          <div class="eq">
-            \[ \begin{aligned}
-              \hat g_R &= \operatorname{clip}_{[0.5,\,4]}\!\Big(\frac{\bar G}{\bar R}\Big),\qquad
-              \hat g_B = \operatorname{clip}_{[0.5,\,4]}\!\Big(\frac{\bar G}{\bar B}\Big)\\
-              g_t &= \alpha\,\hat g + (1-\alpha)\,g_{t-1}
-            \end{aligned} \]
-          </div>
-          <p>
-            장면 변화가 클 때(\(|\hat{g} - g_{t-1}| \gt 0.3\))는 \(\alpha = 0.40\)으로 빠르게 수렴하고, 평소에는 <code>awb_speed</code>(0.15)로 부드럽게 추적합니다.
-            평균 휘도 \(L\)이 <code>dark_luma_threshold</code>(0.02) 미만이면 노이즈 증폭을 막기 위해 AWB 이득을 동결합니다.
-          </p>
-
-          <h3 id="isp-3a-ccm">2) 추정 색온도(CCT) 기반 CCM 선형 보간</h3>
-          <div class="eq">
-            \[ T_{cc} = \operatorname{clip}_{[2400,\,8500]}\!\big(5500\cdot g_R / g_B\big) \]
-          </div>
-          <p>
-            추정된 상관 색온도 \(T_{cc}\)를 이용해 3000K · 4000K · 6500K(D65) · 7500K 4개 표준 색보정 행렬 프리셋 사이를 구간 선형 보간합니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_3a.c#L327" title="hdrnet/c_src/openisp_3a.c (line 327)" target="_blank" rel="noopener">openisp_3a.c:327</a>).
-          </p>
-
-          <h3 id="isp-3a-ae">3) 디지털 이득 AE &amp; 적응형 EMA</h3>
-          <div class="eq">
-            \[ \begin{aligned}
-              \hat d &= \operatorname{clip}_{[0.25,\,8]}\!\Big(\frac{0.18\cdot 2^{\mathrm{EV}}}{\max(10^{-3},\,L)}\Big)\\
-              d_t &= \beta\,\hat d + (1-\beta)\,d_{t-1}
-            \end{aligned} \]
-          </div>
-          <p>
-            오차가 클 때(\(|\hat{d} - d_{t-1}| \gt 0.4\))는 \(\beta = 0.45\), 평상시에는 <code>ae_speed</code>(0.20)를 사용합니다.
-            (참고: C 3A 코드는 디지털 이득만 갱신하며 센서 셔터 노출 시간·아날로그 게인 제어나 AF는 포함하지 않습니다.)
-          </p>
-        </div>
-        <div class="card">
-          <h3 id="isp-3a-params">3A 기본값 — <code>OpenISP3AParams</code></h3>
-          <div class="tbl-wrap">
-            <table class="tbl">
-              <thead><tr><th>필드</th><th>기본값</th><th>의미</th></tr></thead>
-              <tbody><tr><td><code>awb_speed</code></td><td>0.15</td><td>AWB EMA 계수 (|Δ|&gt;0.3이면 0.40 고정)</td></tr><tr><td><code>min_rg</code></td><td>0.5</td><td>R gain 하한</td></tr><tr><td><code>max_rg</code></td><td>4.0</td><td>R gain 상한</td></tr><tr><td><code>min_bg</code></td><td>0.5</td><td>B gain 하한</td></tr><tr><td><code>max_bg</code></td><td>4.0</td><td>B gain 상한</td></tr><tr><td><code>dark_luma_threshold</code></td><td>0.015</td><td>이보다 어두우면 AWB 동결</td></tr><tr><td><code>ae_speed</code></td><td>0.20</td><td>AE EMA 계수 (|Δ|&gt;0.4이면 0.45 고정)</td></tr><tr><td><code>target_luma</code></td><td>0.18</td><td>목표 평균 휘도</td></tr><tr><td><code>ev_comp</code></td><td>0.0</td><td>노출 보정 (EV)</td></tr><tr><td><code>min_digital_gain</code></td><td>0.25</td><td>digital gain 하한</td></tr><tr><td><code>max_digital_gain</code></td><td>8.0</td><td>digital gain 상한</td></tr><tr><td><code>stats_stride</code></td><td>8</td><td>통계 샘플링 간격 (px)</td></tr></tbody>
-            </table>
-          </div>
-          <p class="note"><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_3a.c" title="hdrnet/c_src/openisp_3a.c" target="_blank" rel="noopener">openisp_3a.c</a>의 <code>openisp_3a_default_params()</code>에서 빌드 시 자동 추출</p>
-        </div>
+    <div class="digest-principles">
+      <h3>10단계 신호 체인 · 3A 루프 · Verified Lifting · 엣지 AI 요약</h3>
+      <ul>
+        <li><strong>선형 RAW → 비선형 RGB → YUV420 &amp; 3A 루프</strong>: RAW 1–5단계에서 흑레벨·렌즈쉐이딩·AWB를 선형 처리한 뒤 Demosaic·CCM·Gamma(<code>x^(1/γ)</code>)·YUV 변환을 수행하며, AE 디지털 게인 EMA와 색온도(CCT) 보간 3A가 실시간 노출·화이트밸런스를 제어합니다.</li>
+        <li><strong>Verified Lifting 자동 검증</strong>: C99 함수(<code>openisp_procedural.c</code>)를 Halide 스케줄로 자동 리프팅해 JIT tier0–2(<code>149.80 dB / MAE 0.000000</code>)와 12MP 전체 체인(<code>43.53 dB</code>) 동치성을 보장합니다.</li>
+        <li><strong>Dual-NPU 엣지 AI &amp; ZAP 자동 프레이밍</strong>: IMX500 얼굴 SSD(<code>.rpk</code>), Hailo-8 HDRNet 양방향 그리드(<code>.hef</code>)·MediaPipe ONNX(<code>~3.4 ms</code>) 및 <code>ZAP</code> 크롭(<code>viewport_smoothing=0.08</code>)이 프리뷰와 연동됩니다.</li>
+      </ul>
+      <div class="formula">
+        $$Y_{\mathrm{out}} = \mathrm{EEH}\!\left(\mathrm{CSC}\!\left(\left(\mathbf{M}_{\mathrm{CCM}}\,\mathcal{D}\!\left(\mathbf{g}_{\mathrm{AWB}} \odot L(r)\,(X_{\mathrm{RAW}} - B)\right)\right)^{1/\gamma}\right)\right)$$
       </div>
+    </div>
+  </section>
 
-      <div class="sim" id="sim-3a">
-        <div class="sim-head">
-          <div class="sim-title">SIMULATOR 02 · 3A 폐루프 수렴 시뮬레이터 (조명 색온도 · 조도 계단 변화 &amp; 적응형 EMA)</div>
-          <span class="badge b-isp">openisp_3a.c 수식 연동</span>
-        </div>
-        <div class="sim-body">
-          <p style="margin-top:0;">
-            프레임 \(t=10\)에서 갑자기 조명이 바뀌었을 때(예: 주광 6500K → 백열등 2800K, 또는 암실 진입),
-            AWB 이득 \((g_R, g_B)\)과 AE 디지털 이득 \(d_t\)가 <strong>적응형 EMA(큰 변화 시 고속 모드 \(\alpha=0.40, \beta=0.45\))</strong>를 통해 몇 프레임 만에 목표치에 안착하는지 확인해 보세요.
-          </p>
-          <div class="sim-controls" id="a3-ctrl"></div>
-          <canvas id="a3-cv" data-w="920" data-h="250"></canvas>
-          <div class="sim-stats" id="a3-stats"></div>
-        </div>
-      </div>
-    </section>
+  <section id="isp-diagram">
+    <h2>3.2 OpenISP 10단계 도메인 파이프라인</h2>
+    <figure class="diagram">
+      <svg class="diagram studio-svg" id="isp-svg" viewBox="0 0 1300 236" role="img" aria-label="Software ISP 10단계 파이프라인"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="0" width="1300" height="236" rx="20" fill="#000000" stroke="#222226"/><g class="lane lane-sensor"><line x1="14" y1="30" x2="614" y2="30" stroke="#2189ff" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="14" y="48" style="fill:#2189ff">Bayer RAW 도메인 · float32 [0,1]</text></g><g class="lane lane-host"><line x1="644" y1="30" x2="1000" y2="30" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="644" y="48" style="fill:#60a5fa">RGB 도메인 · float32</text></g><g class="lane lane-ws"><line x1="1030" y1="30" x2="1264" y2="30" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="1030" y="48" style="fill:#34d399">YUV420 · uint8</text></g><line x1="629.0" y1="30" x2="629.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="1015.0" y1="30" x2="1015.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="16" y1="168" x2="1284" y2="168" stroke="#242428" stroke-width="1"/><g class="node n-isp n-off" data-stage="1" tabindex="0" role="button" aria-label="Stage 1 DPC"><rect x="14" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="70.0" y="90">1</text><text class="n-title" x="70.0" y="110">DPC</text><text class="n-sub" x="70.0" y="126">4 B/px · 기본 off</text></g><path class="edge" d="M127,103.0 L134,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="2" tabindex="0" role="button" aria-label="Stage 2 BLC"><rect x="136" y="70" width="112" height="66" rx="10"/><text class="n-num" x="192.0" y="90">2</text><text class="n-title" x="192.0" y="110">BLC</text><text class="n-sub" x="192.0" y="126">6 B/px</text></g><path class="edge" d="M249,103.0 L256,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="3" tabindex="0" role="button" aria-label="Stage 3 LSC"><rect x="258" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="314.0" y="90">3</text><text class="n-title" x="314.0" y="110">LSC</text><text class="n-sub" x="314.0" y="126">8 B/px · 기본 off</text></g><path class="edge" d="M371,103.0 L378,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="4" tabindex="0" role="button" aria-label="Stage 4 ANF"><rect x="380" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="436.0" y="90">4</text><text class="n-title" x="436.0" y="110">ANF</text><text class="n-sub" x="436.0" y="126">8 B/px · 기본 off</text></g><path class="edge" d="M493,103.0 L500,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="5" tabindex="0" role="button" aria-label="Stage 5 AWB · Gain"><rect x="502" y="70" width="112" height="66" rx="10"/><text class="n-num" x="558.0" y="90">5</text><text class="n-title" x="558.0" y="110">AWB · Gain</text><text class="n-sub" x="558.0" y="126">8 B/px</text></g><path class="edge" d="M615,103.0 L642,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="6" tabindex="0" role="button" aria-label="Stage 6 Demosaic"><rect x="644" y="70" width="112" height="66" rx="10"/><text class="n-num" x="700.0" y="90">6</text><text class="n-title" x="700.0" y="110">Demosaic</text><text class="n-sub" x="700.0" y="126">16 B/px</text></g><path class="edge" d="M757,103.0 L764,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="7" tabindex="0" role="button" aria-label="Stage 7 CCM"><rect x="766" y="70" width="112" height="66" rx="10"/><text class="n-num" x="822.0" y="90">7</text><text class="n-title" x="822.0" y="110">CCM</text><text class="n-sub" x="822.0" y="126">24 B/px</text></g><path class="edge" d="M879,103.0 L886,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="8" tabindex="0" role="button" aria-label="Stage 8 Gamma"><rect x="888" y="70" width="112" height="66" rx="10"/><text class="n-num" x="944.0" y="90">8</text><text class="n-title" x="944.0" y="110">Gamma</text><text class="n-sub" x="944.0" y="126">24 B/px</text></g><path class="edge" d="M1001,103.0 L1028,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="9" tabindex="0" role="button" aria-label="Stage 9 CSC (YUV)"><rect x="1030" y="70" width="112" height="66" rx="10"/><text class="n-num" x="1086.0" y="90">9</text><text class="n-title" x="1086.0" y="110">CSC (YUV)</text><text class="n-sub" x="1086.0" y="126">13.5 B/px</text></g><path class="edge" d="M1143,103.0 L1150,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="10" tabindex="0" role="button" aria-label="Stage 10 EEH (Y)"><rect x="1152" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="1208.0" y="90">10</text><text class="n-title" x="1208.0" y="110">EEH (Y)</text><text class="n-sub" x="1208.0" y="126">2 B/px · 기본 off</text></g><text class="svg-foot" x="14" y="196">입력: uint16 Bayer RGGB → 출력: planar YUV420 uint8 · 단계별 DRAM read+write 합계 102 B/px (Halide 융합 시 58.8 MB/frame)</text><text class="svg-foot" x="14" y="216">점선 = openisp_default_params() 기본 비활성(DPC·LSC·ANF·EEH). Verified Lifting으로 C99→Halide 수치 동치성 자동 검증.</text></svg>
+      <figcaption><b>그림 3-1.</b> Bayer RAW 선형 영역(1–5) → RGB(6–8) → YUV420(9–10)으로 이어지는 OpenISP 10단계 구조와 단계별 DRAM 대역폭 비용.</figcaption>
+    </figure>
+  </section>
 
-    <section id="isp-tiers">
-      <h2>3.5 4-Tier 실행 엔진과 Halide 커널 융합 · DMA-BUF Zero-Copy</h2>
-      <p>
-        12.33 MP (<code>4056×3040</code>) 고해상도 프레임을 C99 레퍼런스처럼 단계마다 메모리에 쓰고 읽으면(Tier 1),
-        6단계 코어 파이프라인 기준 한 프레임당 약 <strong>65.8 B/px (811.4 MB)</strong>의 DRAM 트래픽이 발생하여 CPU 캐시가 매 단계 무효화됩니다.
-        이를 해결하기 위해 동일한 수식을 4단계 실행 계층(Tier 1~4)으로 점진 최적화했습니다:
-      </p>
-      <div class="tier-grid" style="margin:14px 0;">
-        <div class="tier"><b>Tier 1 · C99 Baseline</b><span>단일 스레드 · 단계마다 전체 프레임 DRAM 왕복 (811.4 MB)</span><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c#L567" title="hdrnet/c_src/openisp_procedural.c (line 567)" target="_blank" rel="noopener">openisp_procedural.c:567</a></div>
-        <div class="tier"><b>Tier 2 · Halide Block-wise</b><span>단계별 개별 Halide 함수 · ARM NEON SIMD 벡터화 (298.28 ms)</span><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_halide_wrapper.c" title="hdrnet/c_src/openisp_halide_wrapper.c" target="_blank" rel="noopener">openisp_halide_wrapper.c</a></div>
-        <div class="tier"><b>Tier 3 · Halide Fused CPU</b><span>전 단계를 단일 타일 루프로 융합 · L2 캐시 상주 (58.8 MB · 128.78 ms)</span><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/build_openisp_halide.py" title="hdrnet/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a></div>
-        <div class="tier"><b>Tier 4 · Halide GPU (V3D)</b><span>VideoCore VII Vulkan Compute · Staged / DMA-BUF / FP16</span><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_halide_gpu_wrapper.c" title="hdrnet/c_src/openisp_halide_gpu_wrapper.c" target="_blank" rel="noopener">openisp_halide_gpu_wrapper.c</a></div>
-      </div>
+  <section id="isp-tiers">
+    <h2>3.3 12.3MP 4-Tier 실행 엔진 벤치마크 (Verified)</h2>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>실행 엔진 Tier</th><th>평균 지연</th><th>처리량</th><th>가속 배율</th><th>DRAM 트래픽</th><th>아키텍처 비고</th></tr>
+        </thead>
+        <tbody><tr><td><strong>Tier 1 · C99 (1-Thread)</strong></td><td class='mono'>474.04 ms</td><td class='mono'>2.11 FPS</td><td class='mono'>1.00×</td><td class='mono'>811.4 MB</td><td>811.4 MB DRAM · 순차 기준선 (PSNR 43.09 dB)</td></tr><tr><td><strong>Tier 2 · Halide Block-Wise</strong></td><td class='mono'>298.28 ms</td><td class='mono'>3.35 FPS</td><td class='mono'>1.59×</td><td class='mono'>811.4 MB</td><td>벡터화 타일 (중간 버퍼 유지) (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 3 · Halide Fused CPU</strong></td><td class='mono'>128.78 ms</td><td class='mono'>7.77 FPS</td><td class='mono'>3.68×</td><td class='mono'>58.8 MB</td><td>단일 융합 커널 · 13.8× DRAM 절감 (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · Vulkan GPU Staged</strong></td><td class='mono'>289.56 ms</td><td class='mono'>3.45 FPS</td><td class='mono'>1.64×</td><td class='mono'>58.8 MB</td><td>Staging copy 60.16 ms 포함 (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · GPU DMA-BUF Zero-Copy</strong></td><td class='mono'>229.40 ms</td><td class='mono'>4.36 FPS</td><td class='mono'>2.07×</td><td class='mono'>58.8 MB</td><td>Staging 복사 제거 직접 연산 (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · Vulkan GPU FP16</strong></td><td class='mono'>327.81 ms</td><td class='mono'>3.05 FPS</td><td class='mono'>1.45×</td><td class='mono'>58.8 MB</td><td>반정밀도 Vulkan 셰이더 (PSNR 43.53 dB)</td></tr></tbody>
+      </table>
+    </div>
+  </section>
 
-      <figure class="figure figure-chart">
-        <svg class="chart studio-svg" viewBox="0 0 860 306" role="img" aria-label="12MP ISP 엔진별 지연"><rect x="0" y="0" width="860" height="306" rx="20" fill="#000000" stroke="#222226"/><line class="grid" x1="215.0" y1="26" x2="215.0" y2="270"/><text class="tick" x="215.0" y="288">0</text><line class="grid" x1="315.0" y1="26" x2="315.0" y2="270"/><text class="tick" x="315.0" y="288">100</text><line class="grid" x1="415.0" y1="26" x2="415.0" y2="270"/><text class="tick" x="415.0" y="288">200</text><line class="grid" x1="515.0" y1="26" x2="515.0" y2="270"/><text class="tick" x="515.0" y="288">300</text><line class="grid" x1="615.0" y1="26" x2="615.0" y2="270"/><text class="tick" x="615.0" y="288">400</text><line class="grid" x1="715.0" y1="26" x2="715.0" y2="270"/><text class="tick" x="715.0" y="288">500</text><text class="tick" x="755" y="288">ms</text><text class="bar-label" x="203" y="49.0">Tier 1 · C (1 thread)</text><rect class="seg-cpu" x="215" y="32" width="474.0" height="24" rx="3"><title>Tier 1 · C (1 thread): compute 474.04 ms</title></rect><text class="bar-total" x="697.0" y="49.0">474.04 ms · ×1.00</text><text class="bar-label" x="203" y="87.0">Tier 2 · Halide block-wise</text><rect class="seg-cpu" x="215" y="70" width="298.3" height="24" rx="3"><title>Tier 2 · Halide block-wise: compute 298.28 ms</title></rect><text class="bar-total" x="521.3" y="87.0">298.28 ms · ×1.59</text><text class="bar-label" x="203" y="125.0">Tier 3 · Halide fused CPU</text><rect class="seg-cpu" x="215" y="108" width="128.8" height="24" rx="3"><title>Tier 3 · Halide fused CPU: compute 128.78 ms</title></rect><text class="bar-total" x="351.8" y="125.0">128.78 ms · ×3.68</text><text class="bar-label" x="203" y="163.0">Tier 4 · GPU staged</text><rect class="seg-gpu" x="215" y="146" width="229.4" height="24" rx="3"><title>Tier 4 · GPU staged: compute 229.40 ms</title></rect><rect class="seg-stage" x="444.4" y="146" width="60.2" height="24" rx="3"><title>staging copy 60.16 ms</title></rect><text class="bar-total" x="512.6" y="163.0">289.56 ms · ×1.64</text><text class="bar-label" x="203" y="201.0">Tier 4 · GPU DMA-BUF</text><rect class="seg-gpu" x="215" y="184" width="229.4" height="24" rx="3"><title>Tier 4 · GPU DMA-BUF: compute 229.40 ms</title></rect><text class="bar-total" x="452.4" y="201.0">229.40 ms · ×2.07</text><text class="bar-label" x="203" y="239.0">Tier 4 · GPU FP16</text><rect class="seg-gpu" x="215" y="222" width="268.2" height="24" rx="3"><title>Tier 4 · GPU FP16: compute 268.18 ms</title></rect><rect class="seg-stage" x="483.2" y="222" width="59.6" height="24" rx="3"><title>staging copy 59.63 ms</title></rect><text class="bar-total" x="550.8" y="239.0">327.81 ms · ×1.45</text></svg>
-        <figcaption>12.33 MP (4056×3040), 5회 평균 지연 시간. 회색 막대는 GPU staging 버퍼 복사 오버헤드입니다. 출처: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/3way_isp_results.json" title="hdrnet/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a></figcaption>
-      </figure>
-
-      <div class="tbl-wrap">
-        <table class="tbl tbl-num">
-          <thead>
-            <tr><th>엔진 (Tier)</th><th>평균 ms</th><th>FPS</th><th>가속비 (vs C)</th><th>DRAM 트래픽 (MB)</th><th>PSNR vs ref (dB)</th><th>MAE vs ref</th></tr>
-          </thead>
-          <tbody><tr><td><b>Baseline: Pure Raw C (Single-Thread)</b></td><td>474.04</td><td>2.11</td><td>×1.00</td><td>811.4</td><td>43.09</td><td>1.16</td></tr><tr><td><b>Tier 2: Block-Wise Vectorized Halide</b></td><td>298.28</td><td>3.35</td><td>×1.59</td><td>811.4</td><td>43.53</td><td>1.29</td></tr><tr><td><b>Tier 3: Monolithic Fused Halide (CPU NEON)</b></td><td>128.78</td><td>7.77</td><td>×3.68</td><td>58.8</td><td>43.53</td><td>1.29</td></tr><tr><td><b>Tier 4: GPU Pattern-Aware (FP32 Staged)</b></td><td>289.56</td><td>3.45</td><td>×1.64</td><td>58.8</td><td>43.53</td><td>1.29</td></tr><tr><td><b>Tier 4: GPU + DMA-BUF Zero-Copy (Direct Compute)</b></td><td>229.40</td><td>4.36</td><td>×2.07</td><td>58.8</td><td>43.53</td><td>1.29</td></tr><tr><td><b>Tier 4: GPU FP16 Precision Scaling</b></td><td>327.81</td><td>3.05</td><td>×1.45</td><td>58.8</td><td>43.53</td><td>1.29</td></tr></tbody>
-        </table>
-      </div>
-
-      <div class="callout warn">
-        <div class="callout-title">12MP 벤치마크 해석 시 주의사항</div>
-        <ul>
-          <li><strong>활성 단계 조건</strong>: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/bench_3way_isp.py#L77" title="hdrnet/scripts/bench_3way_isp.py (line 77)" target="_blank" rel="noopener">bench_3way_isp.py:77</a> 벤치마크는 공정한 코어 파이프라인 비교를 위해 <code>DPC · LSC · ANF · EEH</code>를 끈 상태(<strong>BLC · AWB · Demosaic · CCM · Gamma · CSC 6단계</strong>)로 측정되었습니다(3MP <code>2028×1520</code> 뷰파인더 모드에서는 Tier 3가 <strong>32.76 ms · 30.5 FPS</strong>로 센서 30 FPS 상한을 포화시킵니다).</li>
-          <li><strong>수치 근사 일치</strong>: 12MP 6단계 AOT 파이프라인(Halide Tier 2~4)은 부동소수점 결합 순서 및 고속 LUT 근사 차이로 C 레퍼런스 대비 <strong>PSNR 43.53 dB / 8-bit MAE 1.29</strong>를 기록하며, 개별 C99→Halide 자동 리프팅(<code>tier0..tier2</code> JIT)은 <strong>PSNR 149.80 dB / MAE 0.000000</strong>, AOT Stage 4 양방향 <code>ANF</code>는 10-bit·16-bit RAW 모두 <strong>&gt;44.1 dB</strong>를 달성합니다.</li>
-          <li><strong>DMA-BUF Zero-Copy 효과</strong>: Tier 4 GPU Staged(289.56 ms)에서 호스트↔GPU 메모리 복사(60.16 ms)를 <code>DMA-BUF</code> 공유로 제거하면 <strong>229.40 ms (2.07×)</strong>로 단축됩니다.</li>
-        </ul>
-      </div>
-
-      <div class="sim" id="sim-halide">
-        <div class="sim-head">
-          <div class="sim-title">SIMULATOR 03 · Halide 타일 커널 융합(Loop Fusion) &amp; DRAM 트래픽 시뮬레이터</div>
-          <span class="badge b-ok">65.8 B/px → 4.8 B/px</span>
-        </div>
-        <div class="sim-body">
-          <p style="margin-top:0;">
-            실행 Tier와 타일 크기(\(T_x \times T_y\))를 선택해 보세요.
-            <strong>비융합(Unfused)</strong> 모드에서는 각 단계가 12MP 전체 프레임을 DRAM에 기록(<strong>811.4 MB</strong>)하지만,
-            <strong>단일 커널 융합(Fused)</strong> 모드에서는 타일 하나가 L2 캐시(최대 2 MB) 안에서 6단계를 연속 통과하여
-            외부 DRAM 접근이 <strong>최초 RAW 읽기(2.0 B/px) + 최종 출력 쓰기(2.8 B/px) = 4.8 B/px (58.8 MB, 13.8× 절감)</strong>로 수축합니다.
-          </p>
-          <div class="sim-controls" id="hal-ctrl"></div>
-          <canvas id="hal-cv" data-w="920" data-h="230"></canvas>
-          <div class="sim-stats" id="hal-stats"></div>
-        </div>
-      </div>
-
-      <details class="details">
-        <summary>이전 측정 캠페인 — 12MP C 파이프라인 5단계 분해 기록 (참고용)</summary>
-        <div class="tbl-wrap">
-          <table class="tbl tbl-num"><thead><tr><th>단계</th><th>지연 (ms)</th></tr></thead><tbody><tr><td>blc</td><td>63.12</td></tr><tr><td>awb</td><td>72.15</td></tr><tr><td>demosaic</td><td>540.83</td></tr><tr><td>ccm</td><td>253.86</td></tr><tr><td>gamma_procedural</td><td>898.52</td></tr><tr><td>gamma_lut</td><td>348.17</td></tr></tbody></table>
-        </div>
-        <p class="note">procedural 합계 1828.48 ms, LUT 합계 1278.13 ms. 출처: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/rpi_12mp_bench_results.json" title="hdrnet/benchmarks/rpi_12mp_bench_results.json" target="_blank" rel="noopener">rpi_12mp_bench_results.json</a> (20260919_222021) — 현재 4-Tier 통합 이전 측정본입니다.</p>
-      </details>
-    </section>
-
-    <section id="isp-vl">
-      <h2>3.6 Verified Lifting — C99에서 Halide로의 자동 변환과 수치 검증</h2>
-      <p>
-        수작업으로 C 루프를 Halide DSL로 재작성하면 인덱스 오프셋이나 경계 조건 실수가 발생하기 쉽습니다.
-        <code>hdrnet/verified_lifting/</code> 모듈은 C99 레퍼런스 소스를 파싱해 연산 패턴을 분류하고 Halide 코드와 스케줄을 자동 생성한 뒤 수치 동등성을 검증합니다:
-      </p>
-      <div class="grid-2">
-        <div class="card">
-          <h3>4단계 자동 변환 파이프라인</h3>
-          <ol class="steps">
-            <li><strong>C AST 파싱</strong>: 정규식 및 구문 분석기가 C 단계 함수 시그니처와 중첩 루프 경계를 추출합니다 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/verified_lifting/src/ast_parser.py" title="hdrnet/verified_lifting/src/ast_parser.py" target="_blank" rel="noopener">ast_parser.py</a>).</li>
-            <li><strong>연산자 패턴 분류</strong>: 루프 본문을 <code>Pointwise</code>, <code>Stencil</code>(이웃 참조), <code>Reduction</code>, <code>LUT</code> 중간 표현(IR)으로 정규화합니다 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/verified_lifting/src/patterns.py" title="hdrnet/verified_lifting/src/patterns.py" target="_blank" rel="noopener">patterns.py</a>).</li>
-            <li><strong>Halide 코드 &amp; 스케줄 생성</strong>: <code>Halide::Func</code>/<code>Var</code> C++ 코드를 방출(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/verified_lifting/src/halide_emitter.py" title="hdrnet/verified_lifting/src/halide_emitter.py" target="_blank" rel="noopener">halide_emitter.py</a>)하고 타겟 하드웨어(CPU NEON / GPU Vulkan) 스케줄(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/verified_lifting/src/schedule_library.py" title="hdrnet/verified_lifting/src/schedule_library.py" target="_blank" rel="noopener">schedule_library.py</a>)을 결합합니다.</li>
-            <li><strong>수치 Parity 검증기</strong>: 실제 컴파일된 <code>libopenisp_c.so</code> C99 출력과 리프팅된 Halide 출력을 대조하여 <strong>PSNR ≥ 40.0 dB 및 MAE ≤ 10⁻³</strong> 기준 통과 여부를 판정합니다 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/verified_lifting/src/verifier.py#L42" title="hdrnet/verified_lifting/src/verifier.py (line 42)" target="_blank" rel="noopener">verifier.py:42</a>). CPU JIT <code>tier0..tier2</code> 스케줄에서 <strong>PSNR 149.80 dB · MAE 0.000000</strong> 정밀 일치(GPU <code>tier3</code> IR 하강 검증 포함)를 달성하며, AOT Stage 4 양방향 <code>ANF</code> 커널 또한 10-bit·16-bit RAW 모두 <strong>&gt;44.1 dB</strong>로 통과합니다.</li>
-          </ol>
-        </div>
-        <div class="callout warn">
-          <div class="callout-title">검증 범위 명확화 (실제 Halide C++ JIT/AOT 수치 Parity vs 형식 증명)</div>
-          <p>
-            현재 저장소의 <code>verifier.py</code>(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/verified_lifting/src/verifier.py#L42" title="hdrnet/verified_lifting/src/verifier.py (line 42)" target="_blank" rel="noopener">verifier.py:42</a>)와 <code>run_lift_openisp.py</code>는 실제 Halide C++ 방출 코드를 컴파일해 <code>libopenisp_c.so</code> C99 레퍼런스와 대조하는 <strong>자동 수치 동등성(Numerical Parity: JIT 149.80 dB / MAE 0.000000, AOT ANF &gt;44.1 dB) 검증</strong>을 수행합니다.
-            Z3 SMT 솔버나 SyGuS 기반의 기호적 형식 증명(Formal Proof) 엔진 코드는 저장소에 포함되어 있지 않으므로,
-            관련 문서의 “Verified Lifting”은 <strong>C99 AST 패턴 기반 Halide 자동 생성 + 다계층 수치 회귀 검증 파이프라인</strong>으로 이해해야 합니다.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section id="isp-ai">
-      <h2>3.7 Dual-NPU 엣지 AI 레이어 (검출 · 분할 · ZAP 자동 프레이밍)</h2>
-      <p>
-        실시간 SW ISP 웹 데모(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py" title="hdrnet/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>, 포트 5001)는 ISP 영상 처리와 동시에 <strong>IMX500 센서 NPU</strong>와 <strong>Hailo-8 호스트 NPU</strong>를 비동기로 구동하여
-        얼굴 검출, 양방향 그리드(Bilateral Grid) 톤 매핑, 인물 세그멘테이션, 그리고 부드러운 <strong>ZAP (Zoom &amp; Auto-Pan) 추적</strong>을 수행합니다.
-      </p>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th>엣지 AI 기능</th><th>실행 위치</th><th>모델 / 구현 상세</th><th>소스 및 비고</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><strong>센서 내 객체/얼굴 검출</strong></td>
-              <td>IMX500 NPU</td>
-              <td><code>.rpk</code> 탐색 순서: 시스템 SSD MobileNetV2-FPNLite 320×320 → <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/imx500_face_ssd_320x320.rpk" title="lsp/aicamera-models/imx500_face_ssd_320x320.rpk" target="_blank" rel="noopener">imx500_face_ssd_320x320.rpk</a></td>
-              <td>시스템 기본 모델이 설치되어 있으면 먼저 선택됨 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py#L1007" title="hdrnet/scripts/sw_isp_demo.py (line 1007)" target="_blank" rel="noopener">sw_isp_demo.py:1007</a>)</td>
-            </tr>
-            <tr>
-              <td><strong>얼굴 검출 보조</strong></td>
-              <td>Host CPU</td>
-              <td>OpenCV Haar Cascade (<code>frontal_alt2</code> → <code>default</code> → <code>profile</code>)</td>
-              <td>센서 메타데이터 미수신 시 자동 폴백 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py#L1094" title="hdrnet/scripts/sw_isp_demo.py (line 1094)" target="_blank" rel="noopener">sw_isp_demo.py:1094</a>)</td>
-            </tr>
-            <tr>
-              <td><strong>HDRNet Bilateral Grid</strong></td>
-              <td>Hailo-8 NPU</td>
-              <td>저해상도 입력에서 3D 아핀 양방향 그리드 계수 추론 → <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/hailo-models/hdrnet_bilateral_grid_h8.hef" title="lsp/hailo-models/hdrnet_bilateral_grid_h8.hef" target="_blank" rel="noopener">hdrnet_bilateral_grid_h8.hef</a></td>
-              <td>비동기 추론 워커 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/src/hailo_ai_engine.py" title="hdrnet/src/hailo_ai_engine.py" target="_blank" rel="noopener">hailo_ai_engine.py</a>)</td>
-            </tr>
-            <tr>
-              <td><strong>인물 시맨틱 분할</strong></td>
-              <td>Hailo-8 / CPU</td>
-              <td>YOLOv5n-seg (<code>.hef</code>, Hailo-8) 또는 MediaPipe Selfie Segmentation (ONNX, CPU)</td>
-              <td>배경 보케(Bokeh) 합성 지원 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/src/semantic_processor.py" title="hdrnet/src/semantic_processor.py" target="_blank" rel="noopener">semantic_processor.py</a>)</td>
-            </tr>
-            <tr>
-              <td><strong>ZAP 추적 · 자동 프레이밍</strong></td>
-              <td>Host CPU</td>
-              <td>IoU 매칭 + 지수이동평균 뷰포트 스무딩 (<code>smoothing=0.08</code>, <code>margin=1.8</code>, 4:3 고정)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/src/zap_tracker.py" title="hdrnet/src/zap_tracker.py" target="_blank" rel="noopener">zap_tracker.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py#L1057" title="hdrnet/scripts/sw_isp_demo.py (line 1057)" target="_blank" rel="noopener">sw_isp_demo.py:1057</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">
-        참고: 데모 웹 UI 상단에 표시되는 일부 배지 문자열(예: <code>grid 1.29 ms</code>, <code>Face SSD 4.7 ms</code>)은 실시간 타이머가 아니라 UI 템플릿에 하드코딩된 표시값입니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py" title="hdrnet/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>).
-      </p>
-
-      <div class="sim" id="sim-zap">
-        <div class="sim-head">
-          <div class="sim-title">SIMULATOR 04 · ZAP (Zoom &amp; Auto-Pan) 뷰포트 EMA 추적 시뮬레이터</div>
-          <span class="badge b-ok">zap_tracker.py 로직 연동</span>
-        </div>
-        <div class="sim-body">
-          <p style="margin-top:0;">
-            캔버스 안에서 마우스를 움직여 피사체(노란색 얼굴 타겟)를 이동시켜 보세요.
-            검출 박스(점선)에는 센서 지터 노이즈가 섞여 있지만, <strong>ZAP 트래커의 EMA 필터(\(v_t = \alpha \hat{v}_t + (1-\alpha) v_{t-1}\), 기본 \(\alpha = 0.08\))</strong>와
-            여백 배율(<code>margin=1.8</code>)이 카메라 팬/줌 뷰포트(청록색 4:3 프레임)의 급격한 흔들림을 어떻게 제어하는지 실시간으로 확인할 수 있습니다.
-          </p>
-          <div class="sim-controls" id="zap-ctrl"></div>
-          <canvas id="zap-cv" data-w="920" data-h="240" style="cursor:pointer"></canvas>
-          <div class="sim-stats" id="zap-stats"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="keypoints" id="summary">
-      <h2>핵심 정리 · Chapter 03</h2>
-      <ol>
-        <li><strong>선형 도메인 우선 원칙</strong>: BLC, LSC, ANF, AWB(Stage 2~5)와 Demosaic, CCM(Stage 6~7)은 광자 수에 비례하는 선형 영역에서 수행되어야 색 비율과 주변부 광량 보정이 왜곡되지 않으며, 비선형 Gamma(Stage 8)와 YUV 변환(Stage 9)은 후반부에 배치됩니다.</li>
-        <li><strong>적응형 3A 피드백 루프</strong>: Gray-World AWB와 디지털 이득 AE는 평상시 낮은 EMA 계수(\(\alpha=0.15, \beta=0.20\))로 화면 깜빡임을 억제하다가, 급격한 조명 변화(\(|\Delta| \gt 0.3 / 0.4\)) 감지 시 고속 계수(\(0.40 / 0.45\))로 즉시 전환합니다.</li>
-        <li><strong>Halide 커널 융합과 DMA-BUF</strong>: 단계별 DRAM 왕복으로 <strong>811.4 MB</strong>를 소모하던 12MP 파이프라인을 단일 타일 루프로 융합(Tier 3)하여 DRAM 트래픽을 <strong>58.8 MB (13.8× 절감)</strong>로 줄이고, CPU 지연을 <strong>474.04 ms → 128.78 ms (3.68× 가속, 3MP 뷰파인더 32.76 ms · 30.5 FPS)</strong>로 단축했습니다.</li>
-        <li><strong>Dual-NPU 비동기 엣지 AI</strong>: IMX500(센서 내 검출)과 Hailo-8(Bilateral Grid / 분할)을 ISP 루프와 분리된 비동기 스레드로 구동하고 ZAP EMA 뷰포트 추적을 결합해 프레임 드롭 없는 지능형 카메라 UX를 구현합니다.</li>
-      </ol>
-    </section>
+  <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
+    <div class="cta-copy">
+      <strong>다음 장에서는 군집형 CFA를 64 KB INT8 단일 스트림으로 통합하는 Universal CFA를 확인하세요.</strong>
+      <small>OpenISP C99 커널·3A 제어기·Halide 빌더·3-way 벤치마크 JSON 및 라이브 데모 소스 링크입니다.</small>
+    </div>
+    <div class="digest-cta-actions">
+      <a class="brief-primary" href="ucfa.html">Ch.04 · Universal CFA →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c" title="hdrnet/c_src/openisp_procedural.c" target="_blank" rel="noopener">openisp_procedural.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_3a.c" title="hdrnet/c_src/openisp_3a.c" target="_blank" rel="noopener">openisp_3a.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/build_openisp_halide.py" title="hdrnet/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/3way_isp_results.json" title="hdrnet/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py" title="hdrnet/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>
+    </div>
+  </section>
 </main>
-<script>
-(function(){
-  // 0. Clickable SVG pipeline nodes -> scroll to stage card
-  document.querySelectorAll('#isp-svg .node[data-stage]').forEach(g => {
-    const go = () => {
-      const c = document.getElementById('stage-' + g.dataset.stage);
-      if(!c) return;
-      c.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      c.classList.add('flash');
-      setTimeout(() => c.classList.remove('flash'), 1400);
-    };
-    g.addEventListener('click', go);
-    g.addEventListener('keydown', e => {
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); }
-    });
-  });
-
-  // 1. Simulator 01: 10-Stage OpenISP Interactive Canvas
-  const stageList = [
-    { id: 'dpc', label: '1 DPC', on: true },
-    { id: 'blc', label: '2 BLC', on: true },
-    { id: 'lsc', label: '3 LSC', on: true },
-    { id: 'anf', label: '4 ANF', on: true },
-    { id: 'awb', label: '5 AWB', on: true },
-    { id: 'dem', label: '6 Demosaic', on: true },
-    { id: 'ccm', label: '7 CCM', on: true },
-    { id: 'gam', label: '8 Gamma', on: true },
-    { id: 'csc', label: '9 CSC(YUV)', on: true },
-    { id: 'eeh', label: '10 EEH', on: true }
-  ];
-  const chipBox = document.getElementById('isp-stage-chips');
-  if(chipBox){
-    stageList.forEach(st => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'isp-chip' + (st.on ? ' on' : '');
-      btn.textContent = st.label;
-      btn.addEventListener('click', () => {
-        st.on = !st.on;
-        btn.classList.toggle('on', st.on);
-        drawIspSim();
-      });
-      chipBox.appendChild(btn);
-    });
-  }
-
-  let pBlack = 64, pLsc = 0.35, pRgain = 1.65, pBgain = 1.45, pGamma = 2.2, pEeh = 0.8;
-  let probeX = 0.45, probeY = 0.48;
-  const ispCtrl = document.getElementById('isp-sim-ctrl');
-  const ispStats = document.getElementById('isp-sim-stats');
-  if(ispCtrl){
-    ispCtrl.appendChild(SB.range({ label: 'Black Level (10b)', min: 0, max: 128, step: 4, value: pBlack, onInput: v => { pBlack = v; drawIspSim(); } }));
-    ispCtrl.appendChild(SB.range({ label: 'LSC 주변부 보정 강도', min: 0, max: 0.8, step: 0.05, value: pLsc, fmt: v => v.toFixed(2), onInput: v => { pLsc = v; drawIspSim(); } }));
-    ispCtrl.appendChild(SB.range({ label: 'AWB R Gain', min: 0.8, max: 2.5, step: 0.05, value: pRgain, fmt: v => v.toFixed(2), onInput: v => { pRgain = v; drawIspSim(); } }));
-    ispCtrl.appendChild(SB.range({ label: 'AWB B Gain', min: 0.8, max: 2.5, step: 0.05, value: pBgain, fmt: v => v.toFixed(2), onInput: v => { pBgain = v; drawIspSim(); } }));
-    ispCtrl.appendChild(SB.range({ label: 'Gamma γ', min: 1.0, max: 2.8, step: 0.1, value: pGamma, fmt: v => v.toFixed(1), onInput: v => { pGamma = v; drawIspSim(); } }));
-    ispCtrl.appendChild(SB.range({ label: 'EEH Gain k', min: 0.0, max: 2.0, step: 0.1, value: pEeh, fmt: v => v.toFixed(1), onInput: v => { pEeh = v; drawIspSim(); } }));
-  }
-
-  const mainCvEl = document.getElementById('isp-main-cv');
-  if(mainCvEl){
-    mainCvEl.addEventListener('mousemove', e => {
-      const r = mainCvEl.getBoundingClientRect();
-      probeX = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
-      probeY = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
-      drawIspSim();
-    });
-  }
-
-  // Synthesize low-res ground truth scene (80x50) for fast real-time per-pixel ISP simulation
-  const SW = 88, SH = 56;
-  const gtScene = new Float32Array(SW * SH * 3);
-  (function initScene(){
-    const patches = [
-      [0.75, 0.22, 0.18], [0.18, 0.65, 0.25], [0.15, 0.35, 0.82],
-      [0.85, 0.78, 0.15], [0.72, 0.25, 0.75], [0.15, 0.75, 0.78],
-      [0.92, 0.92, 0.92], [0.45, 0.45, 0.45], [0.12, 0.12, 0.12]
-    ];
-    for(let y = 0; y < SH; y++){
-      for(let x = 0; x < SW; x++){
-        const u = x / SW, v = y / SH;
-        let r = 0.22 + 0.35 * (1 - v), g = 0.35 + 0.35 * (1 - v), b = 0.55 + 0.38 * (1 - v);
-        // Color checker grid on bottom-left
-        if(u > 0.08 && u < 0.52 && v > 0.42 && v < 0.88){
-          const cx = Math.min(2, Math.floor(((u - 0.08) / 0.44) * 3));
-          const cy = Math.min(2, Math.floor(((v - 0.42) / 0.46) * 3));
-          const p = patches[cy * 3 + cx];
-          r = p[0]; g = p[1]; b = p[2];
-        }
-        // Bright sun/sphere on right
-        const dx = u - 0.74, dy = (v - 0.48) * (SH / SW);
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if(dist < 0.14){
-          const sh = Math.cos((dist / 0.14) * 1.3);
-          r = 0.95 * sh; g = 0.62 * sh; b = 0.20 * sh;
-        }
-        const idx = (y * SW + x) * 3;
-        gtScene[idx] = r; gtScene[idx + 1] = g; gtScene[idx + 2] = b;
-      }
-    }
-  })();
-
-  function isOn(id){
-    const f = stageList.find(s => s.id === id);
-    return f ? f.on : false;
-  }
-
-  function drawIspSim(){
-    const { ctx, w, h } = SB.canvas('#isp-main-cv');
-    const side = SB.canvas('#isp-side-cv');
-    const sctx = side.ctx, sw = side.w, sh = side.h;
-    ctx.clearRect(0, 0, w, h);
-    sctx.clearRect(0, 0, sw, sh);
-    const dk = SB.isDark();
-    const tx = dk ? '#e6edf6' : '#12161f';
-    const tx3 = dk ? '#6e7e97' : '#7b8494';
-
-    const outRGB = new Float32Array(SW * SH * 3);
-    const histR = new Int32Array(32), histG = new Int32Array(32), histB = new Int32Array(32);
-    let mseSum = 0, hotPixelsLeft = 0;
-
-    for(let y = 0; y < SH; y++){
-      for(let x = 0; x < SW; x++){
-        const idx = (y * SW + x) * 3;
-        let r = gtScene[idx], g = gtScene[idx + 1], b = gtScene[idx + 2];
-
-        // Simulate sensor optical falloff (vignetting) + illuminant tint (green-heavy RAW) + black level pedestal
-        const ux = (x / SW) - 0.5, uy = (y / SH) - 0.5;
-        const r2 = (ux * ux + uy * uy) * 2.2;
-        const vig = 1.0 / (1.0 + 0.42 * r2);
-        r = (r * vig) / 1.65 + (64 / 1023);
-        g = (g * vig) * 1.00 + (64 / 1023);
-        b = (b * vig) / 1.45 + (64 / 1023);
-
-        // Deterministic defective hot/cold pixels + read noise
-        const hash = ((x * 73856093) ^ (y * 19349663)) & 1023;
-        if(hash < 12){
-          if(!isOn('dpc')){
-            r = 1.0; g = 1.0; b = 1.0;
-            hotPixelsLeft++;
-          }
-        }
-        if(!isOn('anf')){
-          const n = (((hash & 31) - 15) / 15.0) * 0.035;
-          r += n; g += n; b += n;
-        }
-
-        // Stage 2: BLC
-        if(isOn('blc')){
-          const ped = pBlack / 1023.0;
-          const span = Math.max(0.1, (1023 - pBlack) / 1023.0);
-          r = Math.max(0, Math.min(1, (r - ped) / span));
-          g = Math.max(0, Math.min(1, (g - ped) / span));
-          b = Math.max(0, Math.min(1, (b - ped) / span));
-        }
-
-        // Stage 3: LSC
-        if(isOn('lsc')){
-          const gainLsc = 1.0 + pLsc * r2 + 0.15 * pLsc * r2 * r2;
-          r = Math.min(1, r * gainLsc);
-          g = Math.min(1, g * gainLsc);
-          b = Math.min(1, b * gainLsc);
-        }
-
-        // Stage 5: AWB
-        if(isOn('awb')){
-          r *= pRgain;
-          b *= pBgain;
-        }
-
-        // Stage 6: Demosaic (if off, show Bayer RGGB mosaic pattern!)
-        if(!isOn('dem')){
-          const isEvenY = (y & 1) === 0, isEvenX = (x & 1) === 0;
-          if(isEvenY && isEvenX){ g = 0; b = 0; }
-          else if(!isEvenY && !isEvenX){ r = 0; g = 0; }
-          else { r = 0; b = 0; }
-        } else {
-          // Stage 7: CCM
-          if(isOn('ccm')){
-            const nr = 1.65 * r - 0.50 * g - 0.15 * b;
-            const ng = -0.22 * r + 1.40 * g - 0.18 * b;
-            const nb = -0.06 * r - 0.44 * g + 1.50 * b;
-            r = nr; g = ng; b = nb;
-          }
-          // Stage 8: Gamma
-          if(isOn('gam')){
-            const invG = 1.0 / Math.max(0.5, pGamma);
-            r = Math.pow(Math.max(0, Math.min(1, r)), invG);
-            g = Math.pow(Math.max(0, Math.min(1, g)), invG);
-            b = Math.pow(Math.max(0, Math.min(1, b)), invG);
-          }
-          // Stage 9: CSC BT.601 studio range effect
-          if(isOn('csc')){
-            r = (16 / 255) + r * (219 / 255);
-            g = (16 / 255) + g * (219 / 255);
-            b = (16 / 255) + b * (219 / 255);
-          }
-        }
-
-        r = Math.max(0, Math.min(1, r));
-        g = Math.max(0, Math.min(1, g));
-        b = Math.max(0, Math.min(1, b));
-        outRGB[idx] = r; outRGB[idx + 1] = g; outRGB[idx + 2] = b;
-      }
-    }
-
-    // Stage 10: EEH (3x3 unsharp on luma) + stats
-    const cellW = w / SW, cellH = h / SH;
-    for(let y = 0; y < SH; y++){
-      for(let x = 0; x < SW; x++){
-        const idx = (y * SW + x) * 3;
-        let r = outRGB[idx], g = outRGB[idx + 1], b = outRGB[idx + 2];
-        if(isOn('eeh') && isOn('dem') && x > 0 && x < SW - 1 && y > 0 && y < SH - 1){
-          const cY = 0.299 * r + 0.587 * g + 0.114 * b;
-          const nIdx = ((y - 1) * SW + x) * 3, sIdx = ((y + 1) * SW + x) * 3;
-          const wIdx = (y * SW + (x - 1)) * 3, eIdx = (y * SW + (x + 1)) * 3;
-          const avgY = (
-            (0.299 * outRGB[nIdx] + 0.587 * outRGB[nIdx + 1] + 0.114 * outRGB[nIdx + 2]) +
-            (0.299 * outRGB[sIdx] + 0.587 * outRGB[sIdx + 1] + 0.114 * outRGB[sIdx + 2]) +
-            (0.299 * outRGB[wIdx] + 0.587 * outRGB[wIdx + 1] + 0.114 * outRGB[wIdx + 2]) +
-            (0.299 * outRGB[eIdx] + 0.587 * outRGB[eIdx + 1] + 0.114 * outRGB[eIdx + 2])
-          ) * 0.25;
-          const hp = Math.max(-0.15, Math.min(0.15, cY - avgY)) * pEeh;
-          r = Math.max(0, Math.min(1, r + hp));
-          g = Math.max(0, Math.min(1, g + hp));
-          b = Math.max(0, Math.min(1, b + hp));
-        }
-        histR[Math.min(31, Math.floor(r * 31))]++;
-        histG[Math.min(31, Math.floor(g * 31))]++;
-        histB[Math.min(31, Math.floor(b * 31))]++;
-
-        // Compare against ideal gamma-mapped GT
-        const gr = Math.pow(gtScene[idx], 1 / 2.2);
-        const gg = Math.pow(gtScene[idx + 1], 1 / 2.2);
-        const gb = Math.pow(gtScene[idx + 2], 1 / 2.2);
-        mseSum += ((r - gr) * (r - gr) + (g - gg) * (g - gg) + (b - gb) * (b - gb)) / 3;
-
-        ctx.fillStyle = 'rgb(' + Math.round(r * 255) + ',' + Math.round(g * 255) + ',' + Math.round(b * 255) + ')';
-        ctx.fillRect(x * cellW, y * cellH, Math.ceil(cellW), Math.ceil(cellH));
-      }
-    }
-
-    // Draw probe reticle on main canvas
-    const px = probeX * w, py = probeY * h;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(px - 18, py - 18, 36, 36);
-
-    // Side panel top: 7x7 Magnifier Loupe
-    sctx.fillStyle = tx;
-    sctx.font = '700 12px "Pretendard", sans-serif';
-    sctx.fillText('돋보기 확대 뷰 (7×7 픽셀 격자)', 14, 20);
-    const gxCenter = Math.floor(probeX * SW), gyCenter = Math.floor(probeY * SH);
-    const loupeSize = 118, lx0 = 14, ly0 = 30, lCell = loupeSize / 7;
-    for(let dy = -3; dy <= 3; dy++){
-      for(let dx = -3; dx <= 3; dx++){
-        const sx = Math.max(0, Math.min(SW - 1, gxCenter + dx));
-        const sy = Math.max(0, Math.min(SH - 1, gyCenter + dy));
-        const id = (sy * SW + sx) * 3;
-        sctx.fillStyle = 'rgb(' + Math.round(outRGB[id] * 255) + ',' + Math.round(outRGB[id + 1] * 255) + ',' + Math.round(outRGB[id + 2] * 255) + ')';
-        sctx.fillRect(lx0 + (dx + 3) * lCell, ly0 + (dy + 3) * lCell, lCell - 1, lCell - 1);
-      }
-    }
-    const cId = (gyCenter * SW + gxCenter) * 3;
-    const cR = Math.round(outRGB[cId] * 255), cG = Math.round(outRGB[cId + 1] * 255), cB = Math.round(outRGB[cId + 2] * 255);
-    sctx.fillStyle = tx;
-    sctx.font = '600 11.5px "JetBrains Mono", monospace';
-    sctx.fillText('Coord: (' + gxCenter + ', ' + gyCenter + ')', 148, 54);
-    sctx.fillText('RGB  : (' + cR + ', ' + cG + ', ' + cB + ')', 148, 76);
-    const cY = Math.round(16 + 0.257 * cR + 0.504 * cG + 0.098 * cB);
-    sctx.fillText('Y(601): ' + cY + ' DN', 148, 98);
-    sctx.fillStyle = tx3;
-    sctx.font = '11px "Pretendard", sans-serif';
-    sctx.fillText(isOn('dem') ? '인터리브드 RGB 복원됨' : 'Bayer RGGB 모자이크 노출 상태', 148, 122);
-
-    // Side panel bottom: RGB Histogram
-    sctx.fillStyle = tx;
-    sctx.font = '700 12px "Pretendard", sans-serif';
-    sctx.fillText('실시간 RGB 채널 히스토그램', 14, 174);
-    const hx0 = 14, hy0 = 184, hgw = sw - 28, hgh = sh - hy0 - 16;
-    sctx.strokeStyle = dk ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
-    sctx.strokeRect(hx0, hy0, hgw, hgh);
-
-    const maxBin = Math.max(1, ...histR, ...histG, ...histB);
-    [
-      { arr: histR, col: 'rgba(239,68,68,0.75)' },
-      { arr: histG, col: 'rgba(16,185,129,0.75)' },
-      { arr: histB, col: 'rgba(59,130,246,0.75)' }
-    ].forEach(ch => {
-      sctx.strokeStyle = ch.col;
-      sctx.lineWidth = 1.8;
-      sctx.beginPath();
-      for(let b = 0; b < 32; b++){
-        const bx = hx0 + (b / 31) * hgw;
-        const by = hy0 + hgh - (ch.arr[b] / maxBin) * (hgh - 8);
-        if(b === 0) sctx.moveTo(bx, by); else sctx.lineTo(bx, by);
-      }
-      sctx.stroke();
-    });
-
-    const mse = mseSum / (SW * SH);
-    const psnr = 10 * Math.log10(1.0 / Math.max(1e-6, mse));
-    const activeCount = stageList.filter(s => s.on).length;
-    const bppMap = { dpc: 4, blc: 6, lsc: 8, anf: 8, awb: 8, dem: 16, ccm: 24, gam: 24, csc: 13.5, eeh: 2 };
-    const activeBpp = stageList.reduce((acc, s) => acc + (s.on ? bppMap[s.id] : 0), 0);
-
-    if(ispStats){
-      ispStats.innerHTML = [
-        SB.stat({ label: '활성 단계 수', value: activeCount + ' / 10 단계' }),
-        SB.stat({ label: '비융합 DRAM 트래픽', value: activeBpp.toFixed(1) + ' B/px' }),
-        SB.stat({ label: '기준 영상 대비 PSNR', value: psnr.toFixed(1) + ' dB' }),
-        SB.stat({ label: '미보정 잔존 결함 화소', value: hotPixelsLeft + ' 개' })
-      ].join('');
-    }
-  }
-  drawIspSim();
-
-  // 2. Simulator 02: 3A Closed-Loop Convergence Simulator
-  const a3Ctrl = document.getElementById('a3-ctrl');
-  const a3Stats = document.getElementById('a3-stats');
-  let targetCct = 3200;
-  let sceneLuma = 0.06;
-  let evComp = 0.0;
-
-  if(a3Ctrl){
-    a3Ctrl.appendChild(SB.range({
-      label: '조명 색온도 변화 (K)', min: 2500, max: 8000, step: 100, value: targetCct,
-      fmt: v => v + ' K',
-      onInput: v => { targetCct = v; draw3aSim(); }
-    }));
-    a3Ctrl.appendChild(SB.range({
-      label: '입사 조도 평균 휘도 L', min: 0.01, max: 0.45, step: 0.01, value: sceneLuma,
-      fmt: v => v.toFixed(2),
-      onInput: v => { sceneLuma = v; draw3aSim(); }
-    }));
-    a3Ctrl.appendChild(SB.range({
-      label: '노출 보정 (EV)', min: -1.5, max: 1.5, step: 0.25, value: evComp,
-      fmt: v => (v >= 0 ? '+' : '') + v.toFixed(2) + ' EV',
-      onInput: v => { evComp = v; draw3aSim(); }
-    }));
-  }
-
-  function draw3aSim(){
-    const { ctx, w, h } = SB.canvas('#a3-cv');
-    ctx.clearRect(0, 0, w, h);
-    const dk = SB.isDark();
-    const tx = dk ? '#e6edf6' : '#12161f';
-    const tx3 = dk ? '#6e7e97' : '#7b8494';
-    const gridCol = dk ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)';
-
-    // Target gains derived from CCT (T_cc = 5500 * gR / gB)
-    const ratio = targetCct / 5500.0;
-    const tgtGr = Math.max(0.5, Math.min(4.0, 1.45 * Math.sqrt(ratio)));
-    const tgtGb = Math.max(0.5, Math.min(4.0, 1.45 / Math.sqrt(ratio)));
-    const tgtAe = Math.max(0.25, Math.min(8.0, (0.18 * Math.pow(2, evComp)) / Math.max(1e-3, sceneLuma)));
-    const frozenAwb = sceneLuma < 0.02;
-
-    const T_FRAMES = 40;
-    const grHist = [], gbHist = [], aeHist = [];
-    let curGr = 1.65, curGb = 1.45, curAe = 1.25;
-    let settleFrame = 10;
-
-    for(let f = 0; f <= T_FRAMES; f++){
-      if(f >= 10){
-        if(!frozenAwb){
-          const aR = Math.abs(tgtGr - curGr) > 0.3 ? 0.40 : 0.15;
-          const aB = Math.abs(tgtGb - curGb) > 0.3 ? 0.40 : 0.15;
-          curGr = aR * tgtGr + (1 - aR) * curGr;
-          curGb = aB * tgtGb + (1 - aB) * curGb;
-        }
-        const bAe = Math.abs(tgtAe - curAe) > 0.4 ? 0.45 : 0.20;
-        curAe = bAe * tgtAe + (1 - bAe) * curAe;
-        if(Math.abs(curAe - tgtAe) > 0.05 || (!frozenAwb && Math.abs(curGr - tgtGr) > 0.04)){
-          settleFrame = f;
-        }
-      }
-      grHist.push(curGr);
-      gbHist.push(curGb);
-      aeHist.push(curAe);
-    }
-
-    const x0 = 56, y0 = 28, gw = w - x0 - 24, gh = h - y0 - 38;
-    ctx.strokeStyle = gridCol;
-    ctx.strokeRect(x0, y0, gw, gh);
-
-    const maxY = Math.max(4.2, tgtAe * 1.15);
-    const mapX = f => x0 + (f / T_FRAMES) * gw;
-    const mapY = v => y0 + gh - (v / maxY) * gh;
-
-    // Step event line at Frame 10
-    const sx = mapX(10);
-    ctx.strokeStyle = 'rgba(245,158,11,0.5)';
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + gh); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#f59e0b';
-    ctx.font = '600 10.5px "JetBrains Mono", monospace';
-    ctx.fillText('Frame 10: 조명 급변', sx + 6, y0 + 14);
-
-    // Plot curves
-    [
-      { arr: grHist, col: '#ef4444', name: 'AWB g_R' },
-      { arr: gbHist, col: '#3b82f6', name: 'AWB g_B' },
-      { arr: aeHist, col: '#10b981', name: 'AE digital_gain' }
-    ].forEach((s, idx) => {
-      ctx.strokeStyle = s.col;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      s.arr.forEach((v, f) => {
-        const cx = mapX(f), cy = mapY(v);
-        if(f === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
-      });
-      ctx.stroke();
-
-      ctx.fillStyle = s.col;
-      ctx.font = '600 11.5px "Pretendard", sans-serif';
-      ctx.fillText('● ' + s.name + ' (' + s.arr[T_FRAMES].toFixed(2) + '×)', x0 + 14 + idx * 185, y0 + gh + 24);
-    });
-
-    const estCct = Math.round(Math.max(2400, Math.min(8500, 5500 * (curGr / curGb))));
-    if(a3Stats){
-      a3Stats.innerHTML = [
-        SB.stat({ label: '수렴 AWB 이득 (g_R / g_B)', value: frozenAwb ? '동결됨 (Dark Luma < 0.02)' : curGr.toFixed(2) + ' / ' + curGb.toFixed(2) }),
-        SB.stat({ label: '추정 색온도 T_cc (CCM 보간)', value: estCct + ' K' }),
-        SB.stat({ label: '수렴 AE 디지털 이득', value: curAe.toFixed(2) + ' ×' }),
-        SB.stat({ label: '95% 안정화 소요 프레임', value: Math.max(1, settleFrame - 10) + ' frames' })
-      ].join('');
-    }
-  }
-  draw3aSim();
-
-  // 3. Simulator 03: Halide Loop Fusion & DRAM Traffic
-  const halCtrl = document.getElementById('hal-ctrl');
-  const halStats = document.getElementById('hal-stats');
-  let halTier = 't3';
-  let tileSize = 128;
-
-  const TIER_SIM = {
-    t1: { name: 'Tier 1 · C99 Unfused', ms: 474.04, dram: 811.4, bpp: 65.8, fused: false, gpu: false },
-    t2: { name: 'Tier 2 · Halide Block-wise', ms: 298.28, dram: 811.4, bpp: 65.8, fused: false, gpu: false },
-    t3: { name: 'Tier 3 · Halide Fused CPU', ms: 128.78, dram: 58.8, bpp: 4.8, fused: true, gpu: false },
-    t4s: { name: 'Tier 4 · GPU Staged', ms: 289.56, dram: 117.6, bpp: 9.5, fused: true, gpu: true },
-    t4z: { name: 'Tier 4 · GPU DMA-BUF Zero-Copy', ms: 229.40, dram: 58.8, bpp: 4.8, fused: true, gpu: true }
-  };
-
-  if(halCtrl){
-    halCtrl.appendChild(SB.seg({
-      label: '실행 엔진 Tier',
-      options: [
-        ['t1', 'Tier 1 (C99)'],
-        ['t2', 'Tier 2 (SIMD)'],
-        ['t3', 'Tier 3 (Fused CPU)'],
-        ['t4s', 'Tier 4 (GPU Staged)'],
-        ['t4z', 'Tier 4 (GPU DMA-BUF)']
-      ],
-      value: 't3',
-      onChange: v => { halTier = v; drawHalSim(); }
-    }));
-    halCtrl.appendChild(SB.seg({
-      label: '타일 크기 (Fused)',
-      options: [['64', '64×64'], ['128', '128×128 (정본)'], ['256', '256×256'], ['512', '512×512']],
-      value: '128',
-      onChange: v => { tileSize = parseInt(v, 10); drawHalSim(); }
-    }));
-  }
-
-  function drawHalSim(){
-    const t = TIER_SIM[halTier];
-    const { ctx, w, h } = SB.canvas('#hal-cv');
-    ctx.clearRect(0, 0, w, h);
-    const dk = SB.isDark();
-    const tx = dk ? '#e6edf6' : '#12161f';
-    const tx3 = dk ? '#6e7e97' : '#7b8494';
-
-    // Working set in L2 cache for a tile across 6 float32 intermediate stages (4 bytes * 3 channels = 12 B/px)
-    const tileKb = t.fused ? Math.round((tileSize * tileSize * 12 * 2) / 1024) : 12330 * 4;
-    const fitsL2 = tileKb <= 2048;
-
-    ctx.fillStyle = tx;
-    ctx.textAlign = 'left';
-    ctx.font = '700 12.5px "Pretendard", sans-serif';
-    ctx.fillText(t.name + ' — 메모리 계층 데이터 이동 경로 (12.33 MP 프레임 기준)', 16, 24);
-
-    // Draw DRAM vs L2 Cache / Register pipeline diagram
-    const stNames = ['BLC', 'AWB', 'Demosaic', 'CCM', 'Gamma', 'CSC'];
-    const xStart = 34, yBox = 62, bw = 112, bh = 54, gap = 28;
-
-    stNames.forEach((sn, idx) => {
-      const bx = xStart + idx * (bw + gap);
-      ctx.fillStyle = t.fused ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.10)';
-      ctx.strokeStyle = t.fused ? '#10b981' : '#ef4444';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.roundRect(bx, yBox, bw, bh, 8); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = tx;
-      ctx.textAlign = 'center';
-      ctx.font = '700 12px "Pretendard", sans-serif';
-      ctx.fillText(sn, bx + bw / 2, yBox + 24);
-      ctx.fillStyle = tx3;
-      ctx.font = '10.5px "JetBrains Mono", monospace';
-      ctx.fillText(t.fused ? 'L2 Tile 내 전달' : 'DRAM 왕복 기록', bx + bw / 2, yBox + 42);
-
-      if(idx < stNames.length - 1){
-        ctx.strokeStyle = t.fused ? '#10b981' : '#ef4444';
-        ctx.beginPath();
-        ctx.moveTo(bx + bw + 2, yBox + bh / 2);
-        ctx.lineTo(bx + bw + gap - 2, yBox + bh / 2);
-        ctx.stroke();
-      }
-    });
-
-    // Bottom DRAM bar
-    const dy = 148;
-    ctx.fillStyle = dk ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.06)';
-    ctx.beginPath(); ctx.roundRect(34, dy, w - 68, 52, 8); ctx.fill();
-    const barW = (t.dram / 811.4) * (w - 88);
-    ctx.fillStyle = t.fused ? '#10b981' : '#ef4444';
-    ctx.beginPath(); ctx.roundRect(44, dy + 12, Math.max(18, barW), 28, 6); ctx.fill();
-    ctx.fillStyle = tx;
-    ctx.textAlign = 'left';
-    ctx.font = '700 12px "JetBrains Mono", monospace';
-    ctx.fillText('외부 DRAM 트래픽: ' + t.dram.toFixed(1) + ' MB / frame (' + t.bpp.toFixed(1) + ' B/px)', 54, dy + 30);
-
-    if(halStats){
-      halStats.innerHTML = [
-        SB.stat({ label: '12MP 프레임 평균 지연', value: t.ms.toFixed(2) + ' ms (' + (474.04 / t.ms).toFixed(2) + '× 가속)' }),
-        SB.stat({ label: '프레임당 DRAM 트래픽', value: t.dram.toFixed(1) + ' MB (' + t.bpp.toFixed(1) + ' B/px)' }),
-        SB.stat({ label: '타일 워킹셋 크기', value: t.fused ? tileKb + ' KB (' + (fitsL2 ? 'RPi5 2MB L2 적중' : 'L2 초과 스필') + ')' : '49,320 KB (L2 초과)' }),
-        SB.stat({ label: '수치 동등성 (vs C99)', value: halTier === 't1' ? 'Ref (기준)' : 'JIT 149.80 dB · AOT >44.1 / 43.53 dB' })
-      ].join('');
-    }
-  }
-  drawHalSim();
-
-  // 4. Simulator 04: ZAP (Zoom & Auto-Pan) Viewport EMA Tracker
-  const zapCtrl = document.getElementById('zap-ctrl');
-  const zapStats = document.getElementById('zap-stats');
-  let zapAlpha = 0.08;
-  let zapMargin = 1.8;
-  let tgtX = 0.62, tgtY = 0.46;
-  let vpX = 0.50, vpY = 0.50;
-
-  if(zapCtrl){
-    zapCtrl.appendChild(SB.range({
-      label: 'viewport_smoothing (EMA α)', min: 0.02, max: 0.40, step: 0.02, value: zapAlpha,
-      fmt: v => v.toFixed(2),
-      onInput: v => { zapAlpha = v; }
-    }));
-    zapCtrl.appendChild(SB.range({
-      label: '프레이밍 여백 배율 (margin)', min: 1.2, max: 2.6, step: 0.1, value: zapMargin,
-      fmt: v => v.toFixed(1) + '×',
-      onInput: v => { zapMargin = v; }
-    }));
-  }
-
-  const zapCvEl = document.getElementById('zap-cv');
-  const zapCanvas = zapCvEl ? SB.canvas(zapCvEl) : null;
-  if(zapCvEl){
-    zapCvEl.addEventListener('mousemove', e => {
-      const r = zapCvEl.getBoundingClientRect();
-      tgtX = Math.max(0.15, Math.min(0.85, (e.clientX - r.left) / r.width));
-      tgtY = Math.max(0.20, Math.min(0.80, (e.clientY - r.top) / r.height));
-    });
-  }
-
-  function stepZap(){
-    if(!zapCanvas) return;
-    vpX = zapAlpha * tgtX + (1 - zapAlpha) * vpX;
-    vpY = zapAlpha * tgtY + (1 - zapAlpha) * vpY;
-    const { ctx, w, h } = zapCanvas;
-    ctx.clearRect(0, 0, w, h);
-    const dk = SB.isDark();
-    const tx = dk ? '#e6edf6' : '#12161f';
-
-    // Sensor full frame background
-    ctx.fillStyle = dk ? '#0d1322' : '#eef2f9';
-    ctx.fillRect(0, 0, w, h);
-
-    // Jittery raw detector box around target
-    const jx = (Math.sin(performance.now() * 0.025) * 6);
-    const jy = (Math.cos(performance.now() * 0.031) * 5);
-    const faceR = 26;
-    const fx = tgtX * w + jx, fy = tgtY * h + jy;
-
-    // Target subject
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath(); ctx.arc(tgtX * w, tgtY * h, faceR, 0, Math.PI * 2); ctx.fill();
-
-    // Raw SSD detector bbox (dashed red)
-    ctx.strokeStyle = '#ef4444';
-    ctx.setLineDash([4, 4]);
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(fx - faceR, fy - faceR, faceR * 2, faceR * 2);
-    ctx.setLineDash([]);
-
-    // Smoothed 4:3 ZAP viewport (cyan)
-    const vpH = Math.min(h - 20, faceR * 2 * zapMargin * 1.4);
-    const vpW = vpH * (4 / 3);
-    const vx = Math.max(8, Math.min(w - vpW - 8, vpX * w - vpW / 2));
-    const vy = Math.max(8, Math.min(h - vpH - 8, vpY * h - vpH / 2));
-
-    ctx.strokeStyle = '#0ea5e9';
-    ctx.lineWidth = 2.6;
-    ctx.strokeRect(vx, vy, vpW, vpH);
-    ctx.fillStyle = 'rgba(14,165,233,0.08)';
-    ctx.fillRect(vx, vy, vpW, vpH);
-
-    ctx.fillStyle = tx;
-    ctx.font = '700 11.5px "JetBrains Mono", monospace';
-    ctx.fillText('ZAP 4:3 Viewport (EMA α=' + zapAlpha.toFixed(2) + ', margin=' + zapMargin.toFixed(1) + ')', vx + 8, vy + 18);
-
-    if(zapStats){
-      const lagPx = Math.hypot((tgtX - vpX) * w, (tgtY - vpY) * h);
-      zapStats.innerHTML = [
-        SB.stat({ label: '뷰포트 중심 ( 정규화 )', value: '(' + vpX.toFixed(2) + ', ' + vpY.toFixed(2) + ')' }),
-        SB.stat({ label: '지터 감쇠율', value: Math.round((1 - zapAlpha) * 100) + ' % 억제' }),
-        SB.stat({ label: '순간 추적 지연 거리', value: lagPx.toFixed(1) + ' px' }),
-        SB.stat({ label: '출력 종횡비', value: '4:3 고정 크롭' })
-      ].join('');
-    }
-  }
-  if(zapCvEl && zapCanvas) SB.loop(zapCvEl, stepZap);
-
-  window.addEventListener('sb:theme', () => { drawIspSim(); draw3aSim(); drawHalSim(); });
-})();
-</script>
 </body>
 </html>

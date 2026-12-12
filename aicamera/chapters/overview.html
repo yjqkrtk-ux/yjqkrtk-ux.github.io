@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.01 — 이종 엣지 카메라와 시스템 병목 · AICAMERA Guidebook</title>
-<meta name="description" content="MIPI CSI-2 직렬화 병목, IMX500 센서 NPU와 Hailo-8 호스트 NPU의 메모리·대역폭 계층, Dual-NPU 크로스 컴파일(.rpk/.hef) 및 에이전트 기반 개발 워크플로.">
+<meta name="description" content="MIPI CSI-2 직렬화 병목(52.91 ms → 2.90 ms), IMX500·Hailo-8·RPi 5 이종 토폴로지, .rpk/.hef 크로스 컴파일 및 4대 연구 트랙 핵심 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -17,24 +17,76 @@
 <body data-chapter="overview" data-root="../">
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">Chapter 01 · System Architecture, 4 Research Pillars &amp; Agent Flow</div>
+    <div class="eyebrow">CHAPTER 01 · SYSTEM ARCHITECTURE &amp; STACK BRIEF</div>
     <h1>이종 엣지 카메라와 시스템 병목</h1>
-    <p class="lead">현대 엣지 카메라 시스템에서 뉴럴 ISP와 생성형 비전 모델을 실시간으로 구동할 때 가장 먼저 마주치는 벽은 연산기(NPU)의 TOPS 부족이 아니라 <strong>칩 간 데이터 이동과 메모리 대역폭</strong>입니다. 이 장에서는 왜 센서–호스트 경계에서 신호 표현을 바꿔야 하는지, 본 저장소의 4대 연구 트랙(<strong>LSP · Software ISP · Universal CFA · Comp-LSP 2.0</strong>)이 이 문제를 어떻게 해결하는지, 그리고 <strong>IMX500(<code>.rpk</code>) · Hailo-8(<code>.hef</code>) 크로스 컴파일 파이프라인과 Antigravity 에이전트 워크플로</strong>가 어떻게 동작하는지 살펴봅니다.</p>
-    <ul class="objectives">
-      <li>비압축 프레임 전송 시 발생하는 MIPI CSI-2 DMA 직렬화 지연(52.91 ms)과 메모리 경합이 전체 처리량(14.9 FPS)을 제한하는 메커니즘을 수식과 시뮬레이터로 확인한다.</li>
-      <li>Sony IMX500(센서 NPU, <code>.rpk</code>) → MIPI CSI-2 → Raspberry Pi 5(CPU/Vulkan GPU) + Hailo-8(호스트 NPU, <code>.hef</code>) → Workstation(RTX 5060 Ti)으로 이어지는 하드웨어 토폴로지와 메모리 제약을 이해한다.</li>
-      <li>픽셀 도메인 최적화(Software ISP · Halide 커널 융합), 센서–호스트 잠재 분할 추론(LSP · 16채널 Universal CFA), 그리고 16채널 화이트박스 잠재 신호 처리(Comp-LSP 2.0)의 구조적 차이를 비교한다.</li>
-      <li>4-Tier Python 가상환경 격리 구조 위에서 PyTorch 모델을 IMX500 <code>.rpk</code>(NCHW→NHWC 전치, 실측 프레임 MCT 양자화)와 Hailo-8 <code>.hef</code>(ONNX 패치, 실분포 텐서 PTQ)로 변환하는 SW 스택을 마스터한다.</li>
-      <li>FastMCP 서버(<code>aicamera_mcp_server.py</code>), 원격 브리지(<code>rpi_remote.py</code>), 7개 슬래시 스킬 및 10개 전문 역할로 구성된 닫힌 루프 에이전트 워크플로를 익힌다.</li>
-    </ul>
+    <p class="lead">
+      엣지 카메라의 실시간 한계는 NPU TOPS가 아니라 <strong>센서–호스트 MIPI 직렬 전송(52.91 ms)과 메모리 대역폭</strong>에서 발생합니다.
+      AICAMERA는 <code>Sony IMX500(.rpk)</code>·<code>Hailo-8(.hef)</code>·<code>Raspberry Pi 5(Halide/Vulkan)</code> 3계층 위에서 잠재 신호 처리(LSP·UCFA·Comp-LSP)와 10단계 Halide SW ISP를 통합해 <strong>30.0 FPS 실시간 동기</strong>와 <strong>13.8× DRAM 절감</strong>을 동시에 달성합니다.
+    </p>
+    <div class="hero-actions">
+      <a class="brief-primary" href="lsp.html">Ch.02 · LSP 분할 인코더 보기 →</a>
+      <a href="../papers/index.html">📑 Technical Reports Hub</a>
+    </div>
   </header>
 
-  <!-- ============================================================ 01 -->
-  <section id="s-paradigm">
-    <h2>왜 센서–호스트 분할인가: MIPI CSI-2 대역폭과 직렬화 병목</h2>
-    <p>전통적인 카메라 파이프라인은 센서가 빛을 디지털 값으로 바꾼 뒤, <strong>비압축 픽셀 프레임 전체</strong>를 MIPI CSI-2 직렬 버스를 통해 호스트 SoC의 DRAM으로 넘기는 것에서 출발합니다. 호스트에 아무리 빠른 NPU(예: 26 TOPS급 Hailo-8)를 달아도, 프레임이 호스트 메모리에 도착하고 드라이버가 이를 추출하는 시간이 길면 전체 프레임레이트는 버스 지연에 묶입니다.</p>
-    <p>우리의 물리 테스트베드(Sony IMX500 + Raspberry Pi 5 + Hailo-8)에서 \(512\times 512\) 해상도의 3채널 post-ISP RGB(FP32 API 출력, <strong>3072 KB</strong>)를 가공 없이 메타데이터 경로로 전달하는 비압축 기준선을 측정하면, 호스트 측 텐서 추출 시간(<code>bus_ms</code>)만 <strong>52.91 ms</strong>가 걸려 카메라 동기 처리량이 <strong>14.9 FPS</strong>에 머뭅니다. 반면 센서 내부 NPU에서 공간 해상도를 \(s_A=8\)배 줄인 4채널 잠재 특징 \(r\)(<strong>64 KB</strong> FP32 · 48× 축소 · 표준 8-bit RGB 768 KB 대비 12× · INT8 시 16 KB)만 내보내면 버스 추출 시간이 <strong>2.90 ms</strong>로 줄어 카메라 물리 상한인 <strong>30.0 FPS</strong>(AP 인코딩 15.9× 오프로드: 15.91 ms → 1.00 ms)에 도달합니다.</p>
+  <div class="digest-kpis">
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">MIPI Bus Bottleneck</span>
+      <span class="digest-kpi-val">52.91 → 2.90 ms</span>
+      <span class="digest-kpi-sub">3072 → 64 KB FP32 · 48×↓ · 14.9 → 30.0 FPS</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">In-Sensor SRAM</span>
+      <span class="digest-kpi-val">2.76 / 8.00 MB</span>
+      <span class="digest-kpi-sub">Sony IMX500 SA8 · 35% 점유 (전 모드 &lt;41%)</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Host NPU &amp; Edge SoC</span>
+      <span class="digest-kpi-val">Hailo-8 + RPi 5</span>
+      <span class="digest-kpi-sub">26 TOPS (.hef) · Stage B 0.97 ms (15.9× 오프로드)</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">12MP Fused SW ISP</span>
+      <span class="digest-kpi-val">128.78 ms (3.68×)</span>
+      <span class="digest-kpi-sub">vs. C99 474.04 ms · 13.8× DRAM 트래픽 절감</span>
+    </div>
+  </div>
 
+  <section id="s-paradigm">
+    <h2>1.1 핵심 구조 및 이종 계층 원리 (Problem · Method · Key Results)</h2>
+    <div class="digest-story">
+      <div class="digest-card">
+        <div class="digest-card-kicker">01 · Problem</div>
+        <h3>MIPI 직렬화 &amp; DRAM 왕복 정체</h3>
+        <p>비압축 3,072 KB RGB 전송은 버스에서 52.91 ms를 점유해 14.9 FPS에 묶이고, 순차 C99 ISP는 12MP당 811.4 MB DRAM 트래픽을 소모합니다.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">02 · Method</div>
+        <h3>칩 경계 재설계 (.rpk · .hef · Halide)</h3>
+        <p>센서 내 Stage A(<code>.rpk</code>)가 64 KB 잠재 표현으로 압축하고, 호스트에서는 Hailo-8 Stage B(<code>.hef</code>)와 Halide 융합 ISP가 병렬·제로카피로 실행됩니다.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">03 · Key Results</div>
+        <h3>4대 트랙 단일 테스트베드 실증</h3>
+        <p>LSP(30.0 FPS), SW ISP(128.78 ms @ 12MP), Universal CFA(64 KB INT8 통합), White-Box Comp-LSP(27.79 dB, 10/10 승리)를 실측으로 검증했습니다.</p>
+      </div>
+    </div>
+
+    <div class="digest-principles">
+      <h3>시스템 계층 · 컴파일 스택 · 에이전트 워크플로 요약</h3>
+      <ul>
+        <li><strong>3계층 하드웨어 토폴로지</strong>: Sony IMX500(8.00 MB 온칩 SRAM) → MIPI CSI-2 → Raspberry Pi 5(ARM CPU · VideoCore VII Vulkan DMA-BUF) + Hailo-8 M.2(26 TOPS PCIe) → Workstation(학습·양자화).</li>
+        <li><strong>Dual-NPU 크로스 컴파일 &amp; 4-Tier 격리</strong>: PyTorch 모델을 Sony MCT(<code>.rpk</code>)와 Hailo DFC W8A8 PTQ(<code>.hef</code>)로 내보내며, 학습·IMX 변환·Hailo 변환·RPi 런타임 환경을 4계층으로 격리합니다.</li>
+        <li><strong>닫힌 루프 에이전트 워크플로</strong>: FastMCP(<code>aicamera_mcp_server.py</code>)와 SSH 원격 브리지(<code>rpi_remote.py</code>)를 통해 RPi 5 실측·벤치마크·포털 검증을 자동 루프로 수행합니다.</li>
+      </ul>
+      <div class="formula">
+        $$\mathrm{FPS}_{\mathrm{pipe}} = \frac{1000}{\max(T_{\mathrm{cap}},\, T_{\mathrm{bus}},\, T_{\mathrm{host}})},\qquad T_{\mathrm{bus}}(\mathrm{SA8}) = 2.90\,\mathrm{ms}\;\;(18.2\times\downarrow)$$
+      </div>
+    </div>
+  </section>
+
+  <section id="s-hardware">
+    <h2>1.2 비압축 기준선 vs. 인센서 분할 압축 지연 비교</h2>
     <figure class="diagram" id="fig-ov-paradigm">
       <svg class="studio-svg" viewBox="0 0 860 285" role="img" aria-label="전통적 비압축 픽셀 전송 vs 인센서 분할 압축 전송 비교">
         <defs>
@@ -44,7 +96,6 @@
           <marker id="oa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
         </defs>
         <rect x="0" y="0" width="860" height="285" rx="20" fill="#000000" stroke="#222226"/>
-        <!-- Row 1: Conventional -->
         <text x="28" y="34" fill="#f87171" font-family="var(--font)" font-size="12.5" font-weight="700">① 기존 비압축 전송 (IDENTITY 기준선) — 버스 직렬화가 병목 (Bandwidth-Bound)</text>
         <rect x="28" y="52" width="152" height="62" rx="12" fill="url(#ov1-tile)" stroke="#27272a" stroke-width="1.2"/>
         <text x="104" y="78" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">IMX500 센서</text>
@@ -58,10 +109,7 @@
         <rect x="676" y="52" width="156" height="62" rx="12" fill="#1f0e10" stroke="#f87171" stroke-width="1.3"/>
         <text x="754" y="78" text-anchor="middle" fill="#f87171" font-family="var(--font)" font-size="13" font-weight="700">14.9 FPS</text>
         <text x="754" y="98" text-anchor="middle" fill="#fca5a5" font-family="var(--mono)" font-size="10.5">serial 57.21 ms</text>
-
         <line x1="28" y1="142" x2="832" y2="142" stroke="#242428" stroke-width="1"/>
-
-        <!-- Row 2: Split LSP -->
         <text x="28" y="170" fill="#2189ff" font-family="var(--font)" font-size="12.5" font-weight="700">② 센서–호스트 비대칭 분할 (LSP SA8) — 48× 페이로드 축소로 30 FPS 상한 달성</text>
         <rect x="28" y="190" width="194" height="68" rx="12" fill="url(#ov1-blue)" stroke="#2189ff" stroke-width="1.3"/>
         <text x="125" y="217" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">IMX500 + Stage A (.rpk)</text>
@@ -78,1139 +126,35 @@
       </svg>
       <figcaption><b>그림 1-1.</b> 비압축 픽셀 스트리밍(상단)과 인센서 분할 압축(하단)의 지연 구조 비교. 수치 출처: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a>.</figcaption>
     </figure>
-
-    <div class="sim" id="sim-bus">
-      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>해상도 · 표현 포맷 · 분할 배율(s_A)에 따른 MIPI 버스 병목 시뮬레이터</h3></div>
-      <div class="sim-body side">
-        <div class="sim-view"><canvas id="cv-bus"></canvas></div>
-        <div class="sim-controls">
-          <div class="ctrl"><span>입력 해상도</span>
-            <div class="seg" id="bus-res">
-              <button data-value="512" class="on">512×512</button>
-              <button data-value="640">640×480</button>
-              <button data-value="1520">3MP (2028×1520)</button>
-              <button data-value="3040">12MP (4056×3040)</button>
-            </div>
-          </div>
-          <div class="ctrl"><span>전송 모드 / s_A</span>
-            <div class="seg" id="bus-mode">
-              <button data-value="id">IDENTITY (RGB)</button>
-              <button data-value="raw16">RAW16</button>
-              <button data-value="sa2">SA2 (↓2)</button>
-              <button data-value="sa4">SA4 (↓4)</button>
-              <button data-value="sa8" class="on">SA8 (↓8)</button>
-            </div>
-          </div>
-          <label class="ctrl"><span>유효 추출 대역폭 (호스트 DMA) <output id="bus-bw-out"></output></span>
-            <input type="range" id="bus-bw" min="20" max="160" step="5" value="58">
-          </label>
-          <label class="ctrl"><span>호스트 디코더 지연 (TAESD/ISP) <output id="bus-dec-out"></output></span>
-            <input type="range" id="bus-dec" min="5" max="60" step="0.5" value="16.5">
-          </label>
-        </div>
-      </div>
-      <div class="sim-readout">
-        <div class="stat"><span class="k">버스 페이로드</span><span class="v" id="o-bus-kb">—</span></div>
-        <div class="stat"><span class="k">추정 버스 추출 시간</span><span class="v" id="o-bus-ms">—</span></div>
-        <div class="stat"><span class="k">지배적 병목 단계</span><span class="v" id="o-bus-bot" style="font-size:15px">—</span></div>
-        <div class="stat"><span class="k">카메라 동기 FPS</span><span class="v" id="o-bus-fps">—</span></div>
-      </div>
-      <div class="sim-note">해볼 것: ① 512×512에서 <b>IDENTITY</b>와 <b>SA8</b>을 번갈아 눌러 버스 지연(빨간 막대)이 52.9 ms에서 2.9 ms로 줄며 병목이 디코더(보라 막대)로 이동하는 것을 확인하세요. ② 해상도를 <b>3MP</b>나 <b>12MP</b>로 올리면 비압축 전송 시 왜 실시간(30 FPS) 뷰파인더가 불가능해지는지 즉시 나타납니다.</div>
-    </div>
   </section>
 
-  <!-- ============================================================ 02 -->
   <section id="s-projects">
-    <h2>4대 연구 트랙 아키텍처 비교 (LSP · Software ISP · Universal CFA · Comp-LSP 2.0)</h2>
-    <p>이 저장소는 이종 엣지 카메라의 병목을 서로 다른 층위에서 돌파하는 네 가지 연구 프로젝트로 구성됩니다. 각 프로젝트는 동일한 하드웨어 테스트베드와 원격 제어 체인을 공유하지만, <strong>센서에서 무엇을 내보내고 호스트에서 어떻게 연산·복원하는가</strong>에서 뚜렷한 차이를 가집니다.</p>
-
-    <div class="grid-2">
-      <article class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="eyebrow">Project 1 · lsp/</span><span class="badge b-measured">HW 실측</span>
-        </div>
-        <h3>Latent Signal Processing</h3>
-        <p>인코더를 센서 NPU(Stage A, <code>.rpk</code>, 5.92K Conv2d / 9.59K 그래프 params)와 호스트 NPU(Stage B, <code>.hef</code>, 1.00 ms @ 300 runs)로 비대칭 분할해 64 KB FP32 텐서 <code>r</code>만 전송(48× FP32 / 12× vs 8-bit RGB / 16 KB INT8 · 15.9× AP 오프로드)하고, 표준 SD 2.1 잠재 공간 <code>ẑ</code>로 실시간 프리뷰(30.0 FPS, W8A8 PTQ 23.21–24.15 dB)와 오프루프 25-step 생성형 캡처(2.44 s)를 동시에 구동합니다.</p>
-        <p class="note">정본: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/README.md" title="lsp/README.md" target="_blank" rel="noopener">lsp/README.md</a> · <a href="lsp.html"><b>Chapter 02 이동 →</b></a></p>
-      </article>
-      <article class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="eyebrow">Project 2 · hdrnet/</span><span class="badge b-measured">HW 실측</span>
-        </div>
-        <h3>Software ISP &amp; Halide</h3>
-        <p>10단계 C99 레퍼런스 ISP + 3A 제어 루프를 구현하고, Verified Lifting과 Halide 커널 융합(Tier 3 CPU NEON · Tier 4 Vulkan DMA-BUF)으로 12.3MP 프레임당 DRAM 트래픽을 13.8×(811.4 → 58.8 MB) 줄여 128.78 ms(3.68× 가속)에 처리합니다.</p>
-        <p class="note">정본: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/README.md" title="hdrnet/README.md" target="_blank" rel="noopener">hdrnet/README.md</a> · <a href="isp.html"><b>Chapter 03 이동 →</b></a></p>
-      </article>
-      <article class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="eyebrow">Project 3 · universal_cfa/</span><span class="badge b-sim">16-Ch 단일 스트림</span>
-        </div>
-        <h3>Universal CFA (<code>SE-Universal-CFA</code>)</h3>
-        <p>고화소 모바일 센서의 군집형 CFA(Bayer 1×1 · Tetracell 2×2 · Hexadecacell 4×4)에서 리모자이킹과 RAW 전송 없이 <code>PixelUnshuffle(p)</code> + <code>SE-ResBlock</code> 압축기만으로 단일 16채널 <code>FLUX.1</code> / <code>TAEF1</code> 버스 텐서(<code>64 KB</code> INT8, RAW 대비 5~8× · RGB 대비 48× 축소)와 센서 불변 호스트 번역기(\(\mathcal{T}_B: 16\to 16\), 1.36M) 및 100% <code>z</code>-단독 디코더(<code>BJDD_CVPR21</code> <strong>29.03 / 28.57 / 27.29 dB</strong> · <code>Kodak24</code> <strong>29.36 dB</strong>)에 직결합니다.</p>
-        <svg viewBox="0 0 272 68" role="img" aria-label="센서 마이크로렌즈 단면 및 Bayer·Tetracell·Hexadecacell CFA 격자 요약" style="margin:6px 0;border-radius:10px;display:block;width:100%">
-          <rect x="0" y="0" width="272" height="68" rx="10" fill="#000000" stroke="#222226"/>
-          <!-- Mini Sensor Cross-Section -->
-          <path d="M18,20 Q27,10 36,20 Q45,10 54,20 Q63,10 72,20 Z" fill="rgba(33,137,255,0.28)" stroke="#2189ff" stroke-width="1.2"/>
-          <rect x="18" y="21" width="18" height="8" fill="#e64c85"/><rect x="36" y="21" width="18" height="8" fill="#49d47c"/><rect x="54" y="21" width="18" height="8" fill="#42a5f5"/>
-          <rect x="18" y="30" width="54" height="12" rx="2" fill="#1e232e"/>
-          <rect x="18" y="44" width="54" height="10" rx="2" fill="#0d1a33" stroke="#2189ff" stroke-width="1"/>
-          <text x="45" y="62" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">BSI Sensor+NPU</text>
-          <!-- Bayer 2x2 -->
-          <g transform="translate(92,10)">
-            <rect x="0" y="0" width="16" height="16" fill="#e64c85"/><rect x="17" y="0" width="16" height="16" fill="#49d47c"/>
-            <rect x="0" y="17" width="16" height="16" fill="#2db865"/><rect x="17" y="17" width="16" height="16" fill="#42a5f5"/>
-            <text x="16.5" y="48" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">Bayer 2×2</text>
-          </g>
-          <!-- Tetracell 4x4 -->
-          <g transform="translate(148,10)">
-            <rect x="0" y="0" width="7.5" height="7.5" fill="#e64c85"/><rect x="8.5" y="0" width="7.5" height="7.5" fill="#e64c85"/><rect x="17" y="0" width="7.5" height="7.5" fill="#49d47c"/><rect x="25.5" y="0" width="7.5" height="7.5" fill="#49d47c"/>
-            <rect x="0" y="8.5" width="7.5" height="7.5" fill="#e64c85"/><rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#e64c85"/><rect x="17" y="8.5" width="7.5" height="7.5" fill="#49d47c"/><rect x="25.5" y="8.5" width="7.5" height="7.5" fill="#49d47c"/>
-            <rect x="0" y="17" width="7.5" height="7.5" fill="#2db865"/><rect x="8.5" y="17" width="7.5" height="7.5" fill="#2db865"/><rect x="17" y="17" width="7.5" height="7.5" fill="#42a5f5"/><rect x="25.5" y="17" width="7.5" height="7.5" fill="#42a5f5"/>
-            <rect x="0" y="25.5" width="7.5" height="7.5" fill="#2db865"/><rect x="8.5" y="25.5" width="7.5" height="7.5" fill="#2db865"/><rect x="17" y="25.5" width="7.5" height="7.5" fill="#42a5f5"/><rect x="25.5" y="25.5" width="7.5" height="7.5" fill="#42a5f5"/>
-            <text x="16.5" y="48" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">Tetra 4×4</text>
-          </g>
-          <!-- Hexadecacell 8x8 -->
-          <g transform="translate(204,10)">
-            <rect x="0" y="0" width="16" height="16" fill="#e64c85"/>
-            <rect x="17" y="0" width="16" height="16" fill="#49d47c"/>
-            <rect x="0" y="17" width="16" height="16" fill="#2db865"/>
-            <rect x="17" y="17" width="16" height="16" fill="#42a5f5"/>
-            <line x1="0" y1="8" x2="33" y2="8" stroke="#000" stroke-width="0.6" opacity="0.5"/><line x1="0" y1="25" x2="33" y2="25" stroke="#000" stroke-width="0.6" opacity="0.5"/>
-            <line x1="8" y1="0" x2="8" y2="33" stroke="#000" stroke-width="0.6" opacity="0.5"/><line x1="25" y1="0" x2="25" y2="33" stroke="#000" stroke-width="0.6" opacity="0.5"/>
-            <text x="16.5" y="48" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="8.5">Hexa 8×8</text>
-          </g>
-        </svg>
-        <p class="note">정본: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/README.md" title="universal_cfa/README.md" target="_blank" rel="noopener">universal_cfa/README.md</a> · <a href="ucfa.html"><b>Chapter 04 이동 →</b></a></p>
-      </article>
-      <article class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span class="eyebrow">Project 4 · comp_lsp/</span><span class="badge b-comp">화이트박스 수리</span>
-        </div>
-        <h3>White-Box Comp-LSP 2.0</h3>
-        <p>16채널 VAE(<code>FLUX.1</code> / <code>TAEF1</code>, \(\mathbf{z}_0 \in \mathcal{S}_{\mathrm{DC}}^3 \oplus \mathcal{S}_{\mathrm{AC}}^{13}\)) 잠재 공간 위에서 7단계 물리 ISP(BLC · WB · 3×3 CCM · <code>1:4:1</code> 심슨 구적법 감마 &amp; 할선 야코비안 · 클래스 III 공간 커널 · 0-Net \(\mathbf{z}_4\) 직결 Pure 1-Step Zero-Encode <code>FluxSR</code>)를 픽셀 복원 없이 직접 실행해 512² 10대 미학습 카메라 전 지표(PSNR·SSIM·LPIPS) <strong>10/10 만장일치 승리 — 27.37 → 27.79 dB · 0.8745 SSIM · 0.0987 LPIPS (스크래치 4S 대비 −3.0%, 318.1 ms VAE IO 생략)</strong>, 12MP Halide SIMD <strong>16.7× (50.78 ms · 1MP 6.24 ms · 128.4 dB 정합)</strong> 및 역방향 3A <strong>290.8×</strong> 가속을 달성합니다.</p>
-        <p class="note">정본: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/README.md" title="comp_lsp/README.md" target="_blank" rel="noopener">comp_lsp/README.md</a> · <a href="comp_lsp.html"><b>Chapter 05 이동 →</b></a></p>
-      </article>
-    </div>
-
+    <h2>1.3 AICAMERA 4대 연구 트랙 비교 (Research Pillars)</h2>
     <div class="table-wrap">
-      <table>
+      <table class="tbl">
         <thead>
-          <tr><th>비교 항목</th><th>Project 1: LSP (<code>lsp/</code>)</th><th>Project 2: Software ISP (<code>hdrnet/</code>)</th><th>Project 3: Universal CFA (<code>universal_cfa/</code>)</th><th>Project 4: Comp-LSP 2.0 (<code>comp_lsp/</code>)</th></tr>
+          <tr><th>트랙 · 챕터</th><th>핵심 문제</th><th>제안 아키텍처</th><th>실측 핵심 성과</th></tr>
         </thead>
         <tbody>
-          <tr><td><b>센서 입력 도메인</b></td><td>IMX500 온칩 ISP 출력 RGB (512×512×3)</td><td>10-bit Bayer RGGB RAW (3MP / 12.3MP uint16)</td><td>1채널 군집형 CFA RAW (Bayer 1×1 · Tetra 2×2 · Hexa 4×4)</td><td>10대 카메라 14-bit Bayer RAW → 16-Ch 잠재 \(\mathbf{z}_0\)</td></tr>
-          <tr><td><b>센서 NPU (.rpk) 역할</b></td><td>Stage A 압축기 (<code>EncoderStageA</code>, 5,924 Conv2d / 9.59K params · 2.37~3.24 MB SRAM)</td><td>센서 내 얼굴 검출 (SSD MobileNetV2 / BlazeFace)</td><td>위상 인식 SE 압축 + 암묵적 리모자이킹 (16.3K~17.1K b16 · 413.7K~582.5K b64 · 0.84~4.65 MB SRAM)</td><td>16-Ch 잠재 인코더 (\(\mathcal{S}_{\mathrm{DC}}^3 \oplus \mathcal{S}_{\mathrm{AC}}^{13}\) 분해)</td></tr>
-          <tr><td><b>MIPI 전송 데이터</b></td><td>메타데이터 텐서 \(r \in \mathbb{R}^{64\times 64\times 4}\) (64 KB FP32 · 12× vs 8-bit · 16 KB INT8)</td><td>비압축 Bayer RAW 프레임 (12MP 기준 ~24.6 MB)</td><td>단일 버스 텐서 \(r \in \mathbb{R}^{16\times 64\times 64}\) (64 KB INT8 · RAW 대비 5~8× 축소)</td><td>16채널 잠재 텐서 \(\mathbf{z}_0 \in \mathbb{R}^{\frac{H}{8}\times\frac{W}{8}\times 16}\) (64 KB INT8)</td></tr>
-          <tr><td><b>호스트 NPU (.hef) 역할</b></td><td>Stage B 번역기 (0.97 ms · 15.9× AP 오프로드) + TAESD_ft 디코더 (16.44 ms)</td><td>HDRnet Bilateral Grid 계수 추론 + YOLOv5n 인물 분할</td><td>100% 센서 불변 통합 번역기 (\(\mathcal{T}_B: 16\to 16\), 1.36M)</td><td>Stage 6 Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code> (\(\tau_c=0.05\) directly on \(\mathbf{z}_4\), 879.5 ms, 27.79 dB / 0.0987 LPIPS)</td></tr>
-          <tr><td><b>호스트 CPU / GPU 역할</b></td><td>MJPEG 뷰파인더 서빙 + ZSL 캡처 트리거</td><td>Halide 4-Tier 10단계 ISP + 3A EMA 제어 + ZAP 추적</td><td>동결 <code>TAEF1</code> + <code>DemosaicPixelShuffleDecoder</code> (3.21M, 100% <code>z</code>-단독) / ZSL</td><td>Class I–III 화이트박스 연산자 (Halide SIMD 6.24 ms @ 1MP · 2.15 ms @ 512² · 0.79 ms @ 256²)</td></tr>
-          <tr><td><b>핵심 병목 해결</b></td><td>MIPI 버스 직렬화 지연 52.91 ms → 2.90 ms (18.2× 단축)</td><td>단계 간 DRAM 왕복 811.4 MB → 58.8 MB (13.8× 절감, 128.78 ms · 3.68×)</td><td>군집형 CFA 리모자이킹·RAW 재전송 제거 (BJDD 29.03/28.57/27.29 dB · Kodak24 29.36 dB)</td><td>잠재 공간 물리 ISP 투명성 · 12MP 16.7× SIMD (50.78 ms) · 역방향 3A 290.8×</td></tr>
+          <tr><td><a href="lsp.html"><strong>Ch.02 · LSP</strong></a></td><td>MIPI 버스 정체 (52.91 ms)</td><td>IMX500 Stage A(5.92K) + Hailo-8 Stage B</td><td>64 KB(48×↓) · 30.0 FPS · 15.9× 오프로드</td></tr>
+          <tr><td><a href="isp.html"><strong>Ch.03 · SW ISP</strong></a></td><td>12MP 10단계 DRAM 왕복</td><td>C99 → Verified Lifting → Halide 타일 융합</td><td>128.78 ms(3.68×↑) · 13.8× DRAM↓</td></tr>
+          <tr><td><a href="ucfa.html"><strong>Ch.04 · UCFA</strong></a></td><td>이종 CFA · 원시 RAW 노출</td><td>PixelUnshuffle(p) + SE-ResNet 16-Ch</td><td>64 KB INT8 · 100% z 복원(29.03 dB)</td></tr>
+          <tr><td><a href="comp_lsp.html"><strong>Ch.05 · Comp-LSP</strong></a></td><td>잠재 편집 VAE 왕복 (318.1 ms)</td><td>1:4:1 Jet 0-Net + Pure 1-Step FluxSR</td><td>27.79 dB(10/10승) · 16.7× Halide · 290.8× 3A</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <!-- ============================================================ 03 -->
-  <section id="s-hardware">
-    <h2>이종 하드웨어 토폴로지와 메모리 계층</h2>
-    <p>실험 플랫폼은 네 개의 연산 노드가 직렬·병렬로 결합된 이종(heterogeneous) 구조입니다. 각 칩은 허용하는 연산자 집합, 정밀도(INT8 vs FP16/FP32), 온칩 메모리 크기가 완전히 다르므로 <strong>하드웨어 제약을 먼저 이해해야 모델과 컴파일 스케줄을 설계</strong>할 수 있습니다.</p>
-
-    <figure class="diagram" id="fig-ov-hw">
-      <svg class="studio-svg" viewBox="0 0 960 230" role="img" aria-label="4단계 이종 하드웨어 신호 및 메모리 계층">
-        <defs>
-          <linearGradient id="ov2-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
-          <linearGradient id="ov2-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
-          <marker id="oha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2189ff"/></marker>
-        </defs>
-        <rect x="0" y="0" width="960" height="230" rx="20" fill="#000000" stroke="#222226"/>
-        <g transform="translate(18,22)">
-          <rect width="214" height="186" rx="14" fill="url(#ov2-blue)" stroke="#2189ff" stroke-width="1.3"/>
-          <text x="107" y="28" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12.5" font-weight="700">① Sony IMX500 센서 다이</text>
-          <line x1="16" y1="42" x2="198" y2="42" stroke="#1d3563" stroke-width="1"/>
-          <text x="107" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">12.3 MP RGGB 픽셀</text>
-          <text x="107" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">4056×3040 · 1.55 µm</text>
-          <line x1="16" y1="96" x2="198" y2="96" stroke="#1d3563" stroke-width="1"/>
-          <text x="107" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">On-chip ISP + NPU</text>
-          <text x="107" y="136" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">.rpk (INT8) · 8.00 MB SRAM</text>
-          <line x1="16" y1="150" x2="198" y2="150" stroke="#1d3563" stroke-width="1"/>
-          <text x="107" y="170" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">제약: BN·GroupConv·Residual 금지</text>
-        </g>
-        <line x1="234" y1="115" x2="258" y2="115" stroke="#2189ff" stroke-width="2" marker-end="url(#oha)"/>
-        <g transform="translate(262,22)">
-          <rect width="212" height="186" rx="14" fill="url(#ov2-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="106" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">② Raspberry Pi 5 호스트</text>
-          <line x1="16" y1="42" x2="196" y2="42" stroke="#242428" stroke-width="1"/>
-          <text x="106" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">BCM2712 Cortex-A76 ×4</text>
-          <text x="106" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">2.4 GHz · ARM NEON SIMD</text>
-          <line x1="16" y1="96" x2="196" y2="96" stroke="#242428" stroke-width="1"/>
-          <text x="106" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">VideoCore VII GPU</text>
-          <text x="106" y="136" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">Vulkan 1.2 · DMA-BUF 공유</text>
-          <line x1="16" y1="150" x2="196" y2="150" stroke="#242428" stroke-width="1"/>
-          <text x="106" y="170" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10.5">LPDDR4X-4267 공유 DRAM</text>
-        </g>
-        <line x1="476" y1="115" x2="500" y2="115" stroke="#2189ff" stroke-width="2" marker-end="url(#oha)"/>
-        <g transform="translate(504,22)">
-          <rect width="208" height="186" rx="14" fill="url(#ov2-blue)" stroke="#2189ff" stroke-width="1.3"/>
-          <text x="104" y="28" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12.5" font-weight="700">③ Hailo-8 AI HAT+</text>
-          <line x1="16" y1="42" x2="192" y2="42" stroke="#1d3563" stroke-width="1"/>
-          <text x="104" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">26 TOPS 데이터플로 NPU</text>
-          <text x="104" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">PCIe Gen 2/3 · .hef</text>
-          <line x1="16" y1="96" x2="192" y2="96" stroke="#1d3563" stroke-width="1"/>
-          <text x="104" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">Power-of-2 양자화</text>
-          <text x="104" y="136" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">Stage B · TAESD · Grid</text>
-          <line x1="16" y1="150" x2="192" y2="150" stroke="#1d3563" stroke-width="1"/>
-          <text x="104" y="170" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">Hailo DFC 컴파일러 타깃</text>
-        </g>
-        <line x1="714" y1="115" x2="738" y2="115" stroke="#2189ff" stroke-width="2" marker-end="url(#oha)"/>
-        <g transform="translate(742,22)">
-          <rect width="200" height="186" rx="14" fill="url(#ov2-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="100" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">④ Workstation</text>
-          <line x1="16" y1="42" x2="184" y2="42" stroke="#242428" stroke-width="1"/>
-          <text x="100" y="64" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">RTX 5060 Ti GPU</text>
-          <text x="100" y="82" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">Blackwell sm_120 · cu130</text>
-          <line x1="16" y1="96" x2="184" y2="96" stroke="#242428" stroke-width="1"/>
-          <text x="100" y="118" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">학습 · 컴파일 · 확산</text>
-          <text x="100" y="136" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">SD 2.1 + ControlNet</text>
-          <line x1="16" y1="150" x2="184" y2="150" stroke="#242428" stroke-width="1"/>
-          <text x="100" y="170" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10.5">SSH / SCP 원격 오케스트레이션</text>
-        </g>
-      </svg>
-      <figcaption><b>그림 1-2.</b> AICAMERA의 4계층 하드웨어 아키텍처. 센서 내부 8.00 MB 온칩 SRAM(Stage A 2.37~3.24 MB, &lt;41% 점유)부터 호스트 공유 DRAM, PCIe NPU, 워크스테이션 VRAM까지 메모리와 정밀도 제약이 계층화되어 있다.</figcaption>
-    </figure>
-
-    <div class="sim" id="sim-sram">
-      <div class="sim-head"><span class="sim-tag">SIMULATOR</span><h3>IMX500 센서 내장 NPU 8.00 MB 온칩 SRAM 점유율 및 Stage A 복잡도 계산기</h3></div>
-      <div class="sim-body side">
-        <div class="sim-view"><canvas id="cv-sram"></canvas></div>
-        <div class="sim-controls">
-          <div class="ctrl"><span>다운샘플 단계 수 (s_A = 2^K)</span>
-            <div class="seg" id="sr-sa">
-              <button data-value="2">SA2 (1단)</button>
-              <button data-value="4">SA4 (2단)</button>
-              <button data-value="8" class="on">SA8 (3단 · 정본)</button>
-            </div>
-          </div>
-          <label class="ctrl"><span>은닉 채널 수 C_mid (정본 16) <output id="sr-ch-out"></output></span>
-            <input type="range" id="sr-ch" min="8" max="64" step="4" value="16">
-          </label>
-          <label class="ctrl"><span>커널 크기 k (정본 4×4) <output id="sr-k-out"></output></span>
-            <input type="range" id="sr-k" min="2" max="6" step="2" value="4">
-          </label>
-          <label class="ctrl"><span>입력 해상도 H=W <output id="sr-res-out"></output></span>
-            <input type="range" id="sr-res" min="256" max="1024" step="128" value="512">
-          </label>
-        </div>
-      </div>
-      <div class="sim-readout">
-        <div class="stat"><span class="k">Stage A 파라미터 수</span><span class="v" id="o-sr-params">—</span></div>
-        <div class="stat"><span class="k">연산량 (MACs)</span><span class="v" id="o-sr-macs">—</span></div>
-        <div class="stat"><span class="k">피크 활성화 + 가중치 SRAM</span><span class="v" id="o-sr-mem">—</span></div>
-        <div class="stat"><span class="k">IMX500 배포 가능 여부</span><span class="v" id="o-sr-ok" style="font-size:15px">—</span></div>
-      </div>
-      <div class="sim-note">해볼 것: 정본 설정(<code>SA8, C_mid=16, k=4, 512×512</code>)에서 합성곱 가중치 파라미터 수는 정확히 <b>5,924개</b>(내보낸 그래프 기준 <b>9.59K</b>), 연산량은 <b>0.122 GMACs</b>(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py#L44" title="lsp/src/train/models/encoder.py (line 44)" target="_blank" rel="noopener">encoder.py:44</a>)이며, Sony 컴파일러 리포트(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/model_quantized_MemoryReport.json" title="lsp/aicamera-models/model_quantized_MemoryReport.json" target="_blank" rel="noopener">model_quantized_MemoryReport.json</a>) 기준 <b>8.00 MB</b> 온칩 SRAM 중 <b>2.76 MB (35%, SA2/SA4/SA8 전체 2.37~3.24 MB · &lt;41%)</b>를 점유합니다. 입력 해상도를 <b>1024</b>로 올리거나 은닉 채널을 <b>64</b>로 키우면 첫 층의 피크 활성화 + 타일 런타임 버퍼 때문에 8.00 MB 온칩 SRAM 한계를 초과하는 것을 볼 수 있습니다.</div>
+  <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
+    <div class="cta-copy">
+      <strong>다음 챕터에서 IMX500 + Hailo-8 비대칭 분할 구조를 바로 확인하세요.</strong>
+      <small>저장소 아키텍처 정본, 하드웨어 벤치마크 JSON 및 ISP 측정 로그 링크가 빌드 시 자동 검증됩니다.</small>
     </div>
-  </section>
-
-  <!-- ============================================================ 04 -->
-  <section id="s-sw-stack">
-    <h2>SW 스택 &amp; Dual-NPU 크로스 컴파일 파이프라인 (<code>.rpk</code> / <code>.hef</code>)</h2>
-    <p>이종 엣지 카메라 파이프라인을 실제로 구동하려면 단일 PyTorch 체크포인트에서 학습된 분할 모델을 <strong>Sony IMX500 센서 NPU 펌웨어(<code>.rpk</code>)</strong>와 <strong>Hailo-8 호스트 NPU 실행 바이너리(<code>.hef</code>)</strong>라는 전혀 다른 두 하드웨어 타깃으로 각각 크로스 컴파일해야 합니다. 또한 Software ISP 트랙은 C99 레퍼런스 코드를 <strong>Halide AOT 정적 라이브러리(<code>.so</code>)</strong> 및 Vulkan 셰이더로 컴파일합니다.</p>
-
-    <h3>4-Tier Python 가상환경 격리 아키텍처</h3>
-    <p>PyTorch 최신 GPU 휠, Sony IMX500 변환기(Keras 2 전용), Hailo 데이터플로 컴파일러(Python 3.10 C-확장 고정)는 프레임워크 버전과 Protobuf/ONNX 의존성이 서로 충돌합니다. 따라서 본 프로젝트는 <strong>Workstation(WSL2, RTX 5060 Ti)의 3개 격리 가상환경</strong>과 <strong>Raspberry Pi 5의 시스템 환경</strong>을 명확히 분리하고, 환경 간 데이터 교환은 프레임워크 독립적인 순수 NumPy 아카이브(<code>.npz</code> / <code>.npy</code>)와 표준 <code>.onnx</code> 파일로만 수행합니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_stagea_weights.py" title="lsp/src/train/export_stagea_weights.py" target="_blank" rel="noopener">export_stagea_weights.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generate_hailo_calib.py" title="lsp/src/train/generate_hailo_calib.py" target="_blank" rel="noopener">generate_hailo_calib.py</a>).</p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>계층 / 위치</th><th>가상환경 경로</th><th>핵심 프레임워크 · 컴파일러</th><th>담당 역할 및 버전 격리 이유</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><b>Tier 1 · 학습·오케스트레이션</b><br><span class="t-dim">Workstation (WSL2)</span></td>
-            <td><code>~/py311_train</code><br><span class="t-dim">Python 3.11</span></td>
-            <td>PyTorch + <b>CUDA 13.0 (<code>cu130</code>)</b>, Keras 3, Diffusers, FastMCP, pytest</td>
-            <td>분할 오토인코더(AsymAE) 지식증류 학습, Power-of-2 QAT, 가중치 추출(<code>.npz</code> / <code>.onnx</code>), ZSL 캡처 데몬(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generative_capture_service.py" title="lsp/src/train/generative_capture_service.py" target="_blank" rel="noopener">generative_capture_service.py</a>), MCP 서버(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>), 가이드북 빌드(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/docs/build_spec_portal.py" title="docs/build_spec_portal.py" target="_blank" rel="noopener">docs/build_spec_portal.py</a>).<br>※ RTX 5060 Ti(Blackwell <code>sm_120</code>)에서는 <code>cu126</code> 휠 실행 시 커널 크래시가 발생하므로 반드시 <code>cu130</code> 휠을 사용합니다.</td>
-          </tr>
-          <tr>
-            <td><b>Tier 2 · 센서 NPU 컴파일</b><br><span class="t-dim">Workstation (WSL2)</span></td>
-            <td><code>~/aicamera/venv</code><br><span class="t-dim">Python 3.10</span></td>
-            <td>TensorFlow 2.15, <b>tf-keras (Keras 2)</b>, Sony MCT, <code>imx500-converter</code> (<code>imxconv-tf</code>)</td>
-            <td>Stage A <code>.npz</code> 가중치를 로드해 Keras 2(NHWC) 모델로 재구축 후 Sony <code>model_compression_toolkit</code>(MCT) INT8 PTQ 및 <code>imxconv-tf</code> 패키징(<code>packerOut.zip</code>) 수행(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/convert_v2_imx500.py" title="lsp/src/server/convert_v2_imx500.py" target="_blank" rel="noopener">convert_v2_imx500.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_imx500.py" title="lsp/src/server/compile_all_imx500.py" target="_blank" rel="noopener">compile_all_imx500.py</a>).<br>※ <code>imxconv-tf</code>가 Keras 3 포맷을 역직렬화하지 못하므로 Tier 1과 격리합니다.</td>
-          </tr>
-          <tr>
-            <td><b>Tier 3 · 호스트 NPU 컴파일</b><br><span class="t-dim">Workstation (WSL2)</span></td>
-            <td><code>~/aicamera/py310</code><br><span class="t-dim">Python 3.10</span></td>
-            <td><code>hailo_dataflow_compiler</code> (<code>hailo_sdk_client.ClientRunner</code>)</td>
-            <td>Stage B(<code>enc_stgb_sa*_c4.onnx</code>) 및 프리뷰 디코더(<code>taesd_decoder_ft.onnx</code>)를 파싱해 실분포 <code>.npy</code> 텐서로 INT8 양자화·최적화 후 <code>.hef</code> 바이너리 생성(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_stgb_hef.py" title="lsp/src/server/compile_all_stgb_hef.py" target="_blank" rel="noopener">compile_all_stgb_hef.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_taesd_hef.py" title="lsp/src/server/compile_taesd_hef.py" target="_blank" rel="noopener">compile_taesd_hef.py</a>).</td>
-          </tr>
-          <tr>
-            <td><b>Tier 4 · 엣지 런타임</b><br><span class="t-dim">Raspberry Pi 5</span></td>
-            <td>시스템 Python 3.13<br><span class="t-dim">Debian Bookworm/Trixie</span></td>
-            <td><code>picamera2</code>, <code>imx500-all</code> (<code>rpk_packager</code>), <code>hailo-all</code> (HailoRT), <code>libcamera 0.7.0+</code></td>
-            <td>온디바이스 <code>.rpk</code> 최종 펌웨어 패키징, IMX500 CSI-2 메타데이터 텐서 추출, HailoRT 비동기 추론, 실시간 웹 뷰파인더(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/v2_demo.py" title="lsp/src/rpi/v2_demo.py" target="_blank" rel="noopener">v2_demo.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py" title="hdrnet/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>) 및 물리 벤치마크(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/run_hardware_benchmark.py" title="lsp/src/rpi/run_hardware_benchmark.py" target="_blank" rel="noopener">run_hardware_benchmark.py</a>) 실행.</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="digest-cta-actions">
+      <a class="brief-primary" href="lsp.html">Ch.02 · LSP 요약 →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/README.md" title="README.md" target="_blank" rel="noopener">README.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/3way_isp_results.json" title="hdrnet/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a>
     </div>
-
-    <figure class="diagram" id="fig-ov-compile">
-      <svg class="studio-svg" viewBox="0 0 1160 390" role="img" aria-label="Dual-NPU 크로스 컴파일 파이프라인 도해">
-        <defs>
-          <linearGradient id="ov3-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
-          <linearGradient id="ov3-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
-          <marker id="arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#2189ff"/>
-          </marker>
-          <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
-          </marker>
-        </defs>
-        <rect x="0" y="0" width="1160" height="390" rx="20" fill="#000000" stroke="#222226"/>
-
-        <!-- Source Checkpoint (Left) -->
-        <g transform="translate(18,116)">
-          <rect width="212" height="158" rx="14" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="106" y="28" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">Tier 1 · ~/py311_train</text>
-          <text x="106" y="52" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="13" font-weight="700">AsymAE 체크포인트</text>
-          <text x="106" y="72" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">last.pt (PyTorch NCHW)</text>
-          <line x1="18" y1="88" x2="194" y2="88" stroke="#242428" stroke-width="1"/>
-          <text x="106" y="108" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">• Stage A: Conv×3 + LeakyReLU</text>
-          <text x="106" y="126" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">• Stage B: _hailo_fq PoT QAT</text>
-          <text x="106" y="144" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">CUDA 13.0 (sm_120)</text>
-        </g>
-
-        <!-- Branch arrows from Checkpoint -->
-        <path d="M230 156 C248 156, 248 98, 270 98" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr-c)"/>
-        <path d="M230 232 C248 232, 248 292, 270 292" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arr-p)"/>
-
-        <!-- Open Track 1 Header (No giant wrapper box) -->
-        <text x="274" y="34" fill="#2189ff" font-family="var(--mono)" font-size="11.5" font-weight="700">상단 경로 · SONY IMX500 센서 NPU 크로스 컴파일 (~/aicamera/venv → RPi 5)</text>
-
-        <!-- Step A1: NPZ Export -->
-        <g transform="translate(274,48)">
-          <rect width="194" height="110" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="97" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">1. 가중치·스펙 분리</text>
-          <text x="97" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">export_stagea_weights.py</text>
-          <text x="97" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">stageA_sa8_c4_weights.npz</text>
-          <text x="97" y="84" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">w0..w2 [Cout,Cin,kH,kW]</text>
-          <text x="97" y="100" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">+ JSON 레이어 메타데이터</text>
-        </g>
-        <path d="M468 103 H490" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-c)"/>
-
-        <!-- Step A2: Keras NHWC + MCT PTQ -->
-        <g transform="translate(494,48)">
-          <rect width="236" height="110" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="118" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">2. NHWC 전치 &amp; MCT PTQ</text>
-          <text x="118" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">convert_v2_imx500.py</text>
-          <text x="118" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">transpose(w, (2,3,1,0)) → Keras 2</text>
-          <text x="118" y="82" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">imx500_calib_frames/ (실측 30장)</text>
-          <text x="118" y="100" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">Sony MCT INT8 양자화</text>
-        </g>
-        <path d="M730 103 H752" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-c)"/>
-
-        <!-- Step A3: imxconv-tf -->
-        <g transform="translate(756,48)">
-          <rect width="194" height="110" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="97" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">3. IMX500 컴파일러</text>
-          <text x="97" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">imxconv-tf -c cfg</text>
-          <text x="97" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">packerOut.zip 생성</text>
-          <text x="97" y="82" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5">Model: 2.22 KB</text>
-          <text x="97" y="100" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10">SRAM: 2.76 / 8.00 MB (35%)</text>
-        </g>
-        <path d="M950 103 H972" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-c)"/>
-
-        <!-- Step A4: RPi rpk_packager (Highlighted Samsung Blue) -->
-        <g transform="translate(976,48)">
-          <rect width="164" height="110" rx="12" fill="url(#ov3-blue)" stroke="#2189ff" stroke-width="1.4"/>
-          <text x="82" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">4. RPi 펌웨어 패킹</text>
-          <text x="82" y="44" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">rpk_packager</text>
-          <text x="82" y="68" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="12" font-weight="700">network.rpk</text>
-          <text x="82" y="86" text-anchor="middle" fill="#d4d4d8" font-family="var(--font)" font-size="10.5">IMX500 센서 로드</text>
-          <text x="82" y="102" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10">캡처 2.59 ms</text>
-        </g>
-
-        <!-- Open Track Divider Hairline -->
-        <line x1="274" y1="186" x2="1140" y2="186" stroke="#242428" stroke-width="1"/>
-
-        <!-- Open Track 2 Header -->
-        <text x="274" y="214" fill="#60a5fa" font-family="var(--mono)" font-size="11.5" font-weight="700">하단 경로 · HAILO-8 호스트 NPU 크로스 컴파일 (~/py311_train → ~/aicamera/py310)</text>
-
-        <!-- Step B1: ONNX + Calib Export -->
-        <g transform="translate(274,230)">
-          <rect width="234" height="122" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="117" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">1. ONNX 패치 &amp; 실분포 추출</text>
-          <text x="117" y="46" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">export_decoder_onnx.py</text>
-          <text x="117" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">opset=11, kernel_shape 주입</text>
-          <text x="117" y="86" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">generate_hailo_calib.py</text>
-          <text x="117" y="106" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">calib_bus(r) · calib_latent(z) .npy</text>
-        </g>
-        <path d="M508 291 H530" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr-p)"/>
-
-        <!-- Step B2: ClientRunner Translate & Optimize -->
-        <g transform="translate(534,230)">
-          <rect width="252" height="122" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="126" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">2. DFC 변환 &amp; INT8 PTQ</text>
-          <text x="126" y="46" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">ClientRunner(hw_arch="hailo8")</text>
-          <text x="126" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">translate_onnx_model(net_input_shapes)</text>
-          <text x="126" y="86" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">compiler_optimization_level = max</text>
-          <text x="126" y="106" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5">runner.optimize(calib_npy)</text>
-        </g>
-        <path d="M786 291 H808" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr-p)"/>
-
-        <!-- Step B3: runner.compile() -> .hef -->
-        <g transform="translate(812,230)">
-          <rect width="166" height="122" rx="12" fill="url(#ov3-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="83" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">3. 데이터플로 컴파일</text>
-          <text x="83" y="46" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">runner.compile()</text>
-          <text x="83" y="68" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">enc_stgb_sa8_c4.hef</text>
-          <text x="83" y="88" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">taesd_decoder_ft.hef</text>
-          <text x="83" y="108" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10.5">Hailo-8 컨텍스트 매핑</text>
-        </g>
-        <path d="M978 291 H996" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arr-p)"/>
-
-        <!-- Step B4: HailoRT Edge Execution (Highlighted Samsung Blue) -->
-        <g transform="translate(1000,230)">
-          <rect width="140" height="122" rx="12" fill="url(#ov3-blue)" stroke="#2189ff" stroke-width="1.4"/>
-          <text x="70" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">4. 엣지 추론</text>
-          <text x="70" y="46" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">HailoRT PCIe</text>
-          <text x="70" y="68" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">Stage B: 0.97 ms</text>
-          <text x="70" y="88" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">TAESD: 16.44 ms</text>
-          <text x="70" y="108" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="10.5" font-weight="700">30.0 FPS 뷰파인더</text>
-        </g>
-      </svg>
-      <figcaption><b>그림 1-3.</b> 단일 PyTorch 체크포인트에서 분기되는 Dual-NPU 크로스 컴파일 파이프라인. 센서 측(상단)은 <code>.npz</code> 가중치 전치와 실측 카메라 프레임 캘리브레이션을 거쳐 <code>.rpk</code>로 패키징되며, 호스트 측(하단)은 <code>kernel_shape</code>가 패치된 ONNX와 중간 텐서(<code>r</code>, <code>z</code>) 실분포 <code>.npy</code>를 이용해 Hailo-8 <code>.hef</code>로 컴파일됩니다.</figcaption>
-    </figure>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3>1) Sony IMX500 <code>.rpk</code> 변환 핵심 디테일</h3>
-        <p>센서 내장 NPU에 올라가는 Stage A는 <code>Conv2d(k=4, s=2) → LeakyReLU(0.1)</code>의 순수 피드포워드 구조입니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py#L44" title="lsp/src/train/models/encoder.py (line 44)" target="_blank" rel="noopener">encoder.py:44</a>). 크로스 컴파일 시 다음 세 가지 엔지니어링 규칙을 반드시 지켜야 합니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_stagea_weights.py" title="lsp/src/train/export_stagea_weights.py" target="_blank" rel="noopener">export_stagea_weights.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/convert_v2_imx500.py" title="lsp/src/server/convert_v2_imx500.py" target="_blank" rel="noopener">convert_v2_imx500.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_imx500.py" title="lsp/src/server/compile_all_imx500.py" target="_blank" rel="noopener">compile_all_imx500.py</a>):</p>
-        <ol class="steps">
-          <li><strong>Keras 버전 브리지 (<code>.npz</code>)</strong>: <code>py311_train</code>의 Keras 3에서 저장한 <code>.keras</code> 파일은 <code>~/aicamera/venv</code>의 Keras 2(<code>tf-keras</code>)에서 열리지 않습니다. 따라서 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_stagea_weights.py" title="lsp/src/train/export_stagea_weights.py" target="_blank" rel="noopener">export_stagea_weights.py</a>가 순수 NumPy 배열(<code>w0..w2</code>, <code>b0..b2</code>)과 JSON 레이어 스펙으로 덤프합니다.</li>
-          <li><strong>NCHW → NHWC 4차원 커널 전치</strong>: PyTorch 합성곱 가중치 텐서 \(\mathbf{W}_{\text{PyTorch}} \in \mathbb{R}^{C_{\text{out}} \times C_{\text{in}} \times k_H \times k_W}\)를 Keras 2의 NHWC 합성곱 커널 규격으로 주입할 때 축 순서를 반드시 <code>(2, 3, 1, 0)</code>으로 전치해야 합니다.</li>
-          <li><strong>도메인 정렬 실측 캘리브레이션</strong>: Sony MCT(<code>mct.ptq.keras_post_training_quantization</code>) 실행 시 합성 DIV2K 이미지를 넣으면 실제 IMX500 센서 ISP의 노출·블랙레벨 분포와 어긋나 양자화 포화(saturation)가 발생합니다. 반드시 <code>docs/imx500_calib_frames/*.png</code>에 수집된 실제 실내 카메라 캡처 프레임을 사용합니다.</li>
-        </ol>
-        <div class="eq">
-          $$\mathbf{W}_{\text{Keras}}[k_H, k_W, c_{\text{in}}, c_{\text{out}}] = \mathbf{W}_{\text{PyTorch}}[c_{\text{out}}, c_{\text{in}}, k_H, k_W], \qquad \text{np.transpose}(\mathbf{W},\; (2, 3, 1, 0))$$
-          <span class="eq-label">(1.4) PyTorch→Keras 커널 전치</span>
-        </div>
-        <p class="note">컴파일 결과 리포트(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/model_quantized_MemoryReport.json" title="lsp/aicamera-models/model_quantized_MemoryReport.json" target="_blank" rel="noopener">model_quantized_MemoryReport.json</a>): SA8 모델 가중치 물리 크기는 <b>2.22KB</b>, 런타임 피크 메모리는 <b>2.76MB / 8.00MB (35%)</b>로 <code>Fit In Chip: true</code>를 달성합니다.</p>
-<pre class="cmd"><code># [Step 1 · ~/py311_train] PyTorch 체크포인트 → 버전 독립 .npz 추출
-~/py311_train/bin/python lsp/src/train/export_stagea_weights.py \
-  --ckpt lsp/src/train/runs/enc_sa8_c4_div2k_20k/last.pt \
-  --out  lsp/aicamera-models/stageA_sa8_c4_weights.npz
-
-# [Step 2 · ~/aicamera/venv] Keras 2 재구축 + MCT PTQ + imxconv-tf 패키징 (SA8·SA4·SA2 일괄)
-~/aicamera/venv/bin/python lsp/src/server/compile_all_imx500.py --height 512 --width 512</code></pre>
-      </div>
-
-      <div class="card">
-        <h3>2) Hailo-8 <code>.hef</code> 및 Halide <code>.so</code> 컴파일 디테일</h3>
-        <p>호스트의 Hailo-8 NPU에서 동작하는 Stage B와 <code>TAESD_ft</code> 디코더는 <code>hailo_dataflow_compiler</code>의 <code>ClientRunner(hw_arch="hailo8")</code>로 컴파일합니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_decoder_onnx.py" title="lsp/src/train/export_decoder_onnx.py" target="_blank" rel="noopener">export_decoder_onnx.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generate_hailo_calib.py" title="lsp/src/train/generate_hailo_calib.py" target="_blank" rel="noopener">generate_hailo_calib.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_stgb_hef.py" title="lsp/src/server/compile_all_stgb_hef.py" target="_blank" rel="noopener">compile_all_stgb_hef.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_taesd_hef.py" title="lsp/src/server/compile_taesd_hef.py" target="_blank" rel="noopener">compile_taesd_hef.py</a>):</p>
-        <ol class="steps">
-          <li><strong>ONNX Legacy Export &amp; <code>kernel_shape</code> 패치</strong>: PyTorch의 신규 <code>dynamo=True</code> 내보내기는 일부 연산자 속성을 누락하며, <code>padding="same"</code> 사용 시 레거시 내보내기가 <code>auto_pad</code>만 기록하고 <code>kernel_shape</code>를 생략합니다. <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_decoder_onnx.py" title="lsp/src/train/export_decoder_onnx.py" target="_blank" rel="noopener">export_decoder_onnx.py</a>는 <code>dynamo=False, opset=11</code>로 내보낸 뒤 ONNX 그래프의 모든 <code>Conv</code> 노드를 순회하며 가중치 텐서 차원에서 <code>kernel_shape=[kH, kW]</code> 속성을 직접 패치합니다.</li>
-          <li><strong>네트워크별 실분포 캘리브레이션 텐서 생성</strong>: Stage B의 입력은 0~255 이미지가 아니라 Stage A가 출력한 버스 텐서 \(\mathbf{r} = \mathcal{E}_A(\mathbf{x})\)이며, <code>TAESD_ft</code>의 입력은 잠재 텐서 \(\hat{\mathbf{z}} = \mathcal{E}_B(\mathbf{r})\)입니다. <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generate_hailo_calib.py" title="lsp/src/train/generate_hailo_calib.py" target="_blank" rel="noopener">generate_hailo_calib.py</a>가 각 네트워크가 실제로 보게 될 NHWC FP32 텐서(<code>calib_bus_*.npy</code>, <code>calib_latent_*.npy</code>)를 추출해 <code>runner.optimize()</code>에 공급합니다.</li>
-          <li><strong>Halide AOT 크로스 컴파일 (Software ISP)</strong>: 3장 Software ISP의 10단계 파이프라인은 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/build_openisp_halide.py" title="hdrnet/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a>가 Halide 생성기를 실행해 C99 호출 규격의 <code>libopenisp_halide.so</code>와 Vulkan Compute 백엔드로 컴파일합니다.</li>
-        </ol>
-<pre class="cmd"><code># [Step 1 · ~/py311_train] Stage B ONNX 내보내기 및 실분포 캘리브레이션 텐서(.npy) 생성
-~/py311_train/bin/python lsp/src/train/export_decoder_onnx.py \
-  --ckpt lsp/src/train/runs/enc_sa8_c4_div2k_20k/last.pt \
-  --out  lsp/hailo-models/enc_stgb_sa8_c4.onnx --height 64 --width 64
-~/py311_train/bin/python lsp/src/train/generate_hailo_calib.py \
-  --ckpt lsp/src/train/runs/enc_sa8_c4_div2k_20k/last.pt --height 512 --width 512 \
-  --out-bus lsp/hailo-models/calib_bus_sa8_c4.npy --out-latent lsp/hailo-models/calib_latent_sa8_c4.npy
-
-# [Step 2 · ~/aicamera/py310] Hailo DFC 최적화(INT8 PTQ) 및 .hef 컴파일
-~/aicamera/py310/bin/python lsp/src/server/compile_all_stgb_hef.py
-~/aicamera/py310/bin/python lsp/src/server/compile_taesd_hef.py</code></pre>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================ 05 -->
-  <section id="s-agent-flow">
-    <h2>에이전트 워크플로 (Agent Flow) · MCP 서버 · 원격 엣지 오케스트레이션</h2>
-    <p>이 저장소는 연구자와 AI 에이전트(Antigravity)가 <strong>모델 학습 → 양자화·컴파일 → Raspberry Pi 5 원격 배포 및 물리 벤치마크 → 드리프트 검증 → 문서·슬라이드 동기화</strong>의 전 과정을 닫힌 루프(closed-loop)로 자동 수행하도록 설계되어 있습니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/rpi_remote.py" title="tools/rpi_remote.py" target="_blank" rel="noopener">tools/rpi_remote.py</a>).</p>
-
-    <figure class="diagram" id="fig-ov-agent">
-      <svg class="studio-svg" viewBox="0 0 1160 350" role="img" aria-label="Antigravity 에이전트 및 원격 엣지 실행 워크플로 도해">
-        <defs>
-          <linearGradient id="ov4-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient>
-          <linearGradient id="ov4-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient>
-          <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#2189ff"/>
-          </marker>
-          <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
-          </marker>
-        </defs>
-        <rect x="0" y="0" width="1160" height="350" rx="20" fill="#000000" stroke="#222226"/>
-
-        <!-- Vertical column dividers (No nested outer boxes) -->
-        <line x1="336" y1="22" x2="336" y2="328" stroke="#242428" stroke-width="1"/>
-        <line x1="686" y1="22" x2="686" y2="328" stroke="#242428" stroke-width="1"/>
-
-        <!-- 1. Agent & Skills Column -->
-        <text x="170" y="34" text-anchor="middle" fill="#2189ff" font-family="var(--mono)" font-size="11" font-weight="700">1. ANTIGRAVITY 에이전트 계층</text>
-        <g transform="translate(22,48)">
-          <rect width="296" height="72" rx="12" fill="url(#ov4-blue)" stroke="#2189ff" stroke-width="1.3"/>
-          <text x="148" y="23" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">7개 슬래시 스킬 (.agents/skills/)</text>
-          <text x="148" y="44" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">/bench · /train · /hp-sweep · /demo</text>
-          <text x="148" y="61" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">/design · /verify-figures · /patent</text>
-        </g>
-        <g transform="translate(22,132)">
-          <rect width="296" height="86" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="148" y="23" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11.5" font-weight="700">10개 전문 페르소나 (specialist_roles)</text>
-          <text x="148" y="44" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">pipeline-verifier · bench-runner</text>
-          <text x="148" y="61" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">keras-transpiler · algorithm-engineer</text>
-          <text x="148" y="77" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">workflow/optimize/edge-ai-engineer</text>
-        </g>
-        <g transform="translate(22,230)">
-          <rect width="296" height="66" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="148" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">하드 가드레일 (project_rules.md)</text>
-          <text x="148" y="46" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">드리프트 게이트 · 수치 정본 동기화</text>
-        </g>
-
-        <path d="M320 96 H358" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
-        <path d="M320 242 H358" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
-
-        <!-- 2. Deterministic Bridge Column -->
-        <text x="511" y="34" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">2. DETERMINISTIC BRIDGE LAYER</text>
-        <g transform="translate(362,48)">
-          <rect width="298" height="122" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="149" y="23" text-anchor="middle" fill="#2189ff" font-family="var(--font)" font-size="12" font-weight="700">2A. FastMCP 도구 서버</text>
-          <text x="149" y="42" text-anchor="middle" fill="#ffffff" font-family="var(--mono)" font-size="10.5">tools/aicamera_mcp_server.py</text>
-          <text x="149" y="63" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• detect_environment / list_train_configs</text>
-          <text x="149" y="80" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• launch_training / read_train_csv</text>
-          <text x="149" y="97" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• run_benchmark / read_status_table</text>
-          <text x="149" y="114" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">• diff_bench (|ΔFPS|≥0.3 감지)</text>
-        </g>
-        <g transform="translate(362,182)">
-          <rect width="298" height="114" rx="12" fill="url(#ov4-tile)" stroke="#27272a" stroke-width="1.2"/>
-          <text x="149" y="23" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12" font-weight="700">2B. 원격 SSH &amp; ZSL 워처 브리지</text>
-          <text x="149" y="42" text-anchor="middle" fill="#ffffff" font-family="var(--mono)" font-size="10.5">tools/rpi_remote.py</text>
-          <text x="149" y="62" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• start / stop / status / logs (:5000)</text>
-          <text x="149" y="79" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">• start-isp / stop-isp (:5001)</text>
-          <text x="149" y="96" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">generative_capture_service.py --watch</text>
-        </g>
-
-        <path d="M662 108 H704" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
-        <path d="M662 242 H704" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#arr-a)"/>
-        <text x="683" y="96" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10" font-weight="700">SSH</text>
-        <text x="683" y="230" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10" font-weight="700">SCP</text>
-
-        <!-- 3. Physical Edge & Verification Column -->
-        <text x="925" y="34" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">3. 물리 엣지 테스트벤치 (RPi 5 · IMX500 + Hailo-8)</text>
-        <g transform="translate(708,48)">
-          <rect width="212" height="106" rx="12" fill="url(#ov4-blue)" stroke="#2189ff" stroke-width="1.3"/>
-          <text x="106" y="26" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">실시간 웹 데모</text>
-          <line x1="16" y1="40" x2="196" y2="40" stroke="#1d3563" stroke-width="1"/>
-          <text x="106" y="62" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11">v2_demo.py (:5000)</text>
-          <text x="106" y="84" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11">sw_isp_demo.py (:5001)</text>
-        </g>
-        <g transform="translate(932,48)">
-          <rect width="210" height="106" rx="12" fill="url(#ov4-blue)" stroke="#2189ff" stroke-width="1.3"/>
-          <text x="105" y="26" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">하드웨어 벤치마크</text>
-          <line x1="16" y1="40" x2="194" y2="40" stroke="#1d3563" stroke-width="1"/>
-          <text x="105" y="62" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">run_hardware_benchmark</text>
-          <text x="105" y="84" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">ID · SA2 · SA4 · SA8 실측</text>
-        </g>
-
-        <g transform="translate(708,182)">
-          <rect width="434" height="114" rx="12" fill="url(#ov4-tile)" stroke="#34d399" stroke-width="1.3"/>
-          <text x="217" y="24" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="12" font-weight="700">4. Single-Source-of-Truth &amp; 회귀 검증 게이트</text>
-          <text x="217" y="46" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">rpi_table1_bench_results.json · 3way_isp_results.json</text>
-          <text x="217" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">pytest (LSP · Lifting · Universal CFA · Comp-LSP)</text>
-          <text x="217" y="86" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">docs/build_spec_portal.py (자동 링크·수식·수치 검증)</text>
-          <text x="217" y="104" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">드리프트 없을 때만 문서·대시보드·슬라이드 갱신 승인</text>
-        </g>
-
-        <!-- Feedback Loop Arrow -->
-        <path d="M925 156 V180" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arr-ok)"/>
-        <path d="M708 268 H686 V318 H170 V298" fill="none" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-ok)"/>
-        <text x="440" y="336" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10">CLOSED-LOOP VERIFICATION FEEDBACK</text>
-      </svg>
-      <figcaption><b>그림 1-4.</b> Antigravity 에이전트 기반 닫힌 루프(Closed-Loop) 연구·배포 아키텍처. 에이전트는 임의의 셸 스크립트를 추측해 실행하는 대신 MCP 서버(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>)와 원격 브리지(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/rpi_remote.py" title="tools/rpi_remote.py" target="_blank" rel="noopener">tools/rpi_remote.py</a>)의 결정론적 도구를 호출하고, 드리프트 감지기(<code>diff_bench</code>)와 회귀 테스트(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/tests/test_pipeline_workflows.py" title="lsp/tests/test_pipeline_workflows.py" target="_blank" rel="noopener">test_pipeline_workflows.py</a>)를 통과한 정본 JSON만 문서에 반영합니다.</figcaption>
-    </figure>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3>MCP 서버 (<code>aicamera_mcp_server.py</code>) 노출 도구</h3>
-        <p>에이전트가 학습 실행이나 하드웨어 측정 시 경로·인자 오류를 일으키지 않도록, <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>는 표준 Model Context Protocol(FastMCP) 위에서 <strong>7개의 결정론적 도구</strong>를 노출합니다:</p>
-        <div class="table-wrap" style="margin:8px 0">
-          <table>
-            <thead><tr><th>MCP 도구 이름</th><th>동작 및 안전 게이트</th></tr></thead>
-            <tbody>
-              <tr><td><code>detect_environment()</code></td><td>호스트가 <code>rpi</code>(IMX500 + <code>hailortcli</code> 존재)인지 <code>server</code>(GPU/WSL2)인지 자동 판별</td></tr>
-              <tr><td><code>run_benchmark(modes, n_frames)</code></td><td>물리 벤치마크 실행 후 <code>rpi_table1_bench_results.json</code>과 자동 비교</td></tr>
-              <tr><td><code>read_status_table()</code></td><td>정본 벤치마크 JSON(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a>)의 전체 모드 측정치를 즉시 반환</td></tr>
-              <tr><td><code>diff_bench(fresh, canonical)</code></td><td>\(\lvert\Delta\text{FPS}\rvert \ge 0.3\) 또는 \(\lvert\Delta t_{\text{total}}\rvert \ge 1.0\text{ ms}\) 드리프트 발생 시 <code>drifted=true</code> 경고</td></tr>
-              <tr><td><code>list_train_configs()</code></td><td><code>lsp/src/train/configs/*.yaml</code>의 유효한 학습 설정 목록 조회</td></tr>
-              <tr><td><code>launch_training(config, gpus)</code></td><td><code>accelerate launch</code>로 백그라운드 학습 시작 및 로그·PID 추적</td></tr>
-              <tr><td><code>read_train_csv(run_dir, tail)</code></td><td><code>training_log.csv</code>의 최근 손실(L1, LPIPS) 추이를 파싱해 수렴 상태 점검</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>슬래시 스킬(<code>/skill</code>) &amp; 전문 에이전트 역할</h3>
-        <p>반복되는 연구·엔지니어링 작업은 <code>.agents/skills/</code> 아래의 7개 표준 레시피와 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/rules/specialist_roles.md" title=".agents/rules/specialist_roles.md" target="_blank" rel="noopener">specialist_roles.md</a>에 정의된 10개 전문 역할로 구조화되어 있습니다:</p>
-        <div class="table-wrap" style="margin:8px 0">
-          <table>
-            <thead><tr><th>슬래시 명령</th><th>연결된 스킬 및 핵심 역할</th></tr></thead>
-            <tbody>
-              <tr><td><code>/bench</code></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/skills/run-benchmark/SKILL.md" title=".agents/skills/run-benchmark/SKILL.md" target="_blank" rel="noopener">run-benchmark</a> · <code>bench-runner</code>: RPi 5 원격 벤치마크 실행 및 정본 대비 드리프트 감사</td></tr>
-              <tr><td><code>/train</code></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/skills/launch-training/SKILL.md" title=".agents/skills/launch-training/SKILL.md" target="_blank" rel="noopener">launch-training</a> · CUDA 13.0 환경·데이터셋 검증 후 <code>accelerate</code> 학습 시작 및 초기 손실 모니터링</td></tr>
-              <tr><td><code>/hp-sweep</code></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/skills/hp-sweep/SKILL.md" title=".agents/skills/hp-sweep/SKILL.md" target="_blank" rel="noopener">hp-sweep</a> · \(s_A \in \{8, 4, 2\}\) 분할 지점 스윕(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/eval_sa_grid.py" title="lsp/src/train/eval_sa_grid.py" target="_blank" rel="noopener">eval_sa_grid.py</a>) 및 대역폭–화질 파레토 프런티어 갱신</td></tr>
-              <tr><td><code>/demo</code></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/skills/edge-demo/SKILL.md" title=".agents/skills/edge-demo/SKILL.md" target="_blank" rel="noopener">edge-demo</a> · <code>edge-ai-engineer</code>: RPi 5 실시간 뷰파인더(<code>:5000</code> / <code>:5001</code>) 및 워크스테이션 ZSL 캡처 데몬 제어</td></tr>
-              <tr><td><code>/design</code></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/skills/design/SKILL.md" title=".agents/skills/design/SKILL.md" target="_blank" rel="noopener">design</a> · 정본 벤치마크 상수를 연구 대시보드 및 시각화 에셋에 동기화</td></tr>
-              <tr><td><code>/verify-figures</code></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/skills/verify-figures/SKILL.md" title=".agents/skills/verify-figures/SKILL.md" target="_blank" rel="noopener">verify-figures</a> · 아키텍처 도해 스타일 통일(<code>fig1_style.py</code>) 및 SVG 텍스트 겹침·경계 자동 검사</td></tr>
-              <tr><td><code>/patent</code></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/skills/patent-deck/SKILL.md" title=".agents/skills/patent-deck/SKILL.md" target="_blank" rel="noopener">patent-deck</a> · <code>patent-helper</code>: 발명신고서용 블록도 및 10장 발표자료 자동 생성</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">주요 전문 페르소나(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/rules/specialist_roles.md" title=".agents/rules/specialist_roles.md" target="_blank" rel="noopener">specialist_roles.md</a>): <code>pipeline-verifier</code>(전체 pytest 회귀 검증), <code>keras-transpiler</code>(PyTorch→Keras 수치 동치성 및 8.00 MB 온칩 SRAM 감시), <code>algorithm-engineer</code>(10단계 ISP 및 3A 수렴), <code>workflow-engineer</code>(Verified Lifting), <code>optimize-engineer</code>(Halide 융합 및 DMA-BUF 제로카피).</p>
-      </div>
-    </div>
-
-    <!-- ==================== Simulator 3: Dual-NPU Compile & Agent Drift Gate ==================== -->
-    <div class="sim" id="sim-devops">
-      <div class="sim-head">
-        <span class="sim-tag">SIMULATOR</span>
-        <h3>Dual-NPU 크로스 컴파일 &amp; 에이전트 벤치마크 드리프트 게이트</h3>
-      </div>
-      <div class="sim-controls">
-        <div class="ctrl">
-          <span>컴파일 타깃 파이프라인</span>
-          <div class="seg" id="dv-target">
-            <button type="button" data-value="rpk" class="on">IMX500 Stage A (.rpk)</button>
-            <button type="button" data-value="stgb">Hailo-8 Stage B (.hef)</button>
-            <button type="button" data-value="taesd">Hailo-8 TAESD_ft (.hef)</button>
-            <button type="button" data-value="halide">Halide 10-Stage ISP (.so)</button>
-          </div>
-        </div>
-        <div class="ctrl">
-          <span>양자화 캘리브레이션 데이터</span>
-          <div class="seg" id="dv-calib">
-            <button type="button" data-value="aligned" class="on">도메인 정렬 (실측 카메라 / r·z 텐서)</button>
-            <button type="button" data-value="mismatch">분포 불일치 (합성 DIV2K / 0~255 픽셀)</button>
-          </div>
-        </div>
-        <div class="ctrl">
-          <span>커널 전치 · ONNX 패치</span>
-          <div class="seg" id="dv-patch">
-            <button type="button" data-value="ok" class="on">정상 적용 ((2,3,1,0) / kernel_shape)</button>
-            <button type="button" data-value="bug">누락 (축 불일치 / auto_pad 오류)</button>
-          </div>
-        </div>
-        <label class="ctrl">
-          <span>원격 벤치마크 측정 변동 시뮬레이션 (\(\Delta t\)) <output id="dv-jitter-out">+0.2 ms</output></span>
-          <input type="range" id="dv-jitter" min="-2.0" max="3.0" step="0.1" value="0.2">
-        </label>
-      </div>
-      <div class="sim-view"><canvas id="cv-devops" data-w="860" data-h="250"></canvas></div>
-      <div class="sim-readout">
-        <div class="stat"><span class="k">실행 가상환경 (Tier)</span><span class="v" id="o-dv-venv" style="font-size:14px">—</span></div>
-        <div class="stat"><span class="k">산출물 크기 · 지연</span><span class="v" id="o-dv-art" style="font-size:15px">—</span></div>
-        <div class="stat"><span class="k">양자화 복원 화질 (PSNR)</span><span class="v" id="o-dv-psnr">—</span></div>
-        <div class="stat"><span class="k">MCP diff_bench 판정</span><span class="v" id="o-dv-gate" style="font-size:14.5px">—</span></div>
-      </div>
-      <div class="sim-note">해볼 것: <b>양자화 캘리브레이션 데이터</b>를 <code>분포 불일치</code>로 바꾸면 컴파일 자체는 성공하지만 센서/잠재 공간의 활성화 클리핑 범위가 어긋나 PSNR이 <b>4~6 dB</b> 급락합니다. 또한 <b>원격 벤치마크 측정 변동(\(\Delta t\))</b> 슬라이더를 <b>±1.0 ms</b> 이상으로 움직이면 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>의 <code>diff_bench</code> 게이트가 <code>DRIFT DETECTED</code> 경고를 발생시켜 자동 문서 갱신을 차단하는 것을 확인할 수 있습니다.</div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3>원격 엣지 제어 및 전체 회귀 테스트 명령어</h3>
-<pre class="cmd"><code># Raspberry Pi 5 원격 제어 (tools/rpi_remote.py)
-python tools/rpi_remote.py status
-python tools/rpi_remote.py start      # LSP 실시간 뷰파인더 (:5000)
-python tools/rpi_remote.py start-isp  # 4-Tier SW ISP 데모 (:5001)
-python tools/rpi_remote.py bench      # 물리 하드웨어 벤치마크 실행
-
-# 4대 트랙 전체 파이프라인 회귀 테스트 (Workstation WSL2)
-~/py311_train/bin/pytest lsp/tests/test_pipeline_workflows.py
-~/py311_train/bin/pytest hdrnet/verified_lifting/tests/test_lifting.py
-~/py311_train/bin/pytest universal_cfa/tests/ -o testpaths=universal_cfa/tests
-PYTHONPATH=. ~/py311_train/bin/pytest comp_lsp/tests/ -o testpaths=comp_lsp/tests
-
-# 인터랙티브 가이드북 재생성 및 정합성 자기 검증
-~/py311_train/bin/python docs/build_spec_portal.py</code></pre>
-      </div>
-
-      <div class="card">
-        <h3>주제별 정본 파일 지도</h3>
-        <div class="table-wrap" style="margin:6px 0">
-          <table>
-            <thead><tr><th>주제</th><th>정본 파일 링크</th></tr></thead>
-            <tbody>
-              <tr><td>저장소 마스터 개요 · 에이전트 헌장</td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/README.md" title="README.md" target="_blank" rel="noopener">README.md</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a></td></tr>
-              <tr><td>LSP 구조·학습·하드웨어 측정</td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/README.md" title="lsp/README.md" target="_blank" rel="noopener">lsp/README.md</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/README.md" title="lsp/benchmarks/README.md" target="_blank" rel="noopener">lsp/benchmarks/README.md</a></td></tr>
-              <tr><td>IMX500 / Hailo-8 크로스 컴파일러</td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/convert_v2_imx500.py" title="lsp/src/server/convert_v2_imx500.py" target="_blank" rel="noopener">convert_v2_imx500.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_imx500.py" title="lsp/src/server/compile_all_imx500.py" target="_blank" rel="noopener">compile_all_imx500.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_stgb_hef.py" title="lsp/src/server/compile_all_stgb_hef.py" target="_blank" rel="noopener">compile_all_stgb_hef.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_taesd_hef.py" title="lsp/src/server/compile_taesd_hef.py" target="_blank" rel="noopener">compile_taesd_hef.py</a></td></tr>
-              <tr><td>Software ISP · Verified Lifting</td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/README.md" title="hdrnet/README.md" target="_blank" rel="noopener">hdrnet/README.md</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/verified_lifting/README.md" title="hdrnet/verified_lifting/README.md" target="_blank" rel="noopener">hdrnet/verified_lifting/README.md</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/build_openisp_halide.py" title="hdrnet/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a></td></tr>
-              <tr><td>Universal CFA 제안서·벤치마크</td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/README.md" title="universal_cfa/README.md" target="_blank" rel="noopener">universal_cfa/README.md</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/docs/architecture_proposal.md" title="universal_cfa/docs/architecture_proposal.md" target="_blank" rel="noopener">architecture_proposal.md</a></td></tr>
-              <tr><td>Comp-LSP 2.0 화이트박스 잠재 ISP</td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/README.md" title="comp_lsp/README.md" target="_blank" rel="noopener">comp_lsp/README.md</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/tests/test_comp_lsp_pipeline.py" title="comp_lsp/tests/test_comp_lsp_pipeline.py" target="_blank" rel="noopener">test_comp_lsp_pipeline.py</a></td></tr>
-              <tr><td>MCP 서버 · 원격 브리지 · 역할 규칙</td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/rpi_remote.py" title="tools/rpi_remote.py" target="_blank" rel="noopener">tools/rpi_remote.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/rules/specialist_roles.md" title=".agents/rules/specialist_roles.md" target="_blank" rel="noopener">specialist_roles.md</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/.agents/rules/project_rules.md" title=".agents/rules/project_rules.md" target="_blank" rel="noopener">.agents/rules/project_rules.md</a></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>저장소 디렉토리 트리</h3>
-<pre class="tree">aicamera/
-├── README.md                  # 모노레포 랜딩 페이지 및 4대 트랙 요약
-├── GEMINI.md                  # 에이전트 마스터 컨텍스트 및 운영 규칙
-├── .agents/                   # Antigravity 에이전트 커스터마이징
-│   ├── rules/                 # project_rules.md, specialist_roles.md (10개 전문 역할)
-│   └── skills/                # /bench, /train, /hp-sweep, /demo, /design, /verify-figures, /patent
-├── docs/                      # 인터랙티브 가이드북 (build_spec_portal.py 생성)
-│   ├── index.html             # 가이드북 홈 (3D 하드웨어 파이프라인 + 로드맵)
-│   ├── chapters/              # Ch.01~06 심층 챕터 및 인터랙티브 시뮬레이터
-│   ├── imx500_calib_frames/   # IMX500 MCT INT8 PTQ용 실측 실내 카메라 캘리브레이션 프레임
-│   └── aicamera_architecture_spec.html
-├── lsp/                       # [Project 1] Latent Signal Processing
-│   ├── src/train/             # AsymAE 지식증류 학습, QAT, ONNX/NPZ/Calib 내보내기, ZSL 워처
-│   ├── src/server/            # convert_v2_imx500.py (.rpk) 및 compile_*_hef.py (.hef) 컴파일러
-│   ├── src/rpi/               # v2_demo.py 실시간 뷰파인더 &amp; run_hardware_benchmark.py
-│   ├── aicamera-models/       # 검증된 IMX500 .rpk 펌웨어, .npz 가중치, MemoryReport.json
-│   ├── hailo-models/          # 검증된 Hailo-8 .hef 바이너리 (Stage B, TAESD_ft) 및 calib_*.npy
-│   └── benchmarks/            # Table 1 물리 하드웨어 측정 JSON 정본
-├── hdrnet/                    # [Project 2] 10-Stage Software ISP &amp; Halide/NPU
-│   ├── c_src/                 # C99 레퍼런스 ISP, 3A 루프, Halide CPU/Vulkan/DMA-BUF 빌더
-│   ├── verified_lifting/      # C99 → Halide 자동 리프팅 및 수치 parity 검증기
-│   ├── src/  scripts/         # Dual-NPU 엣지 AI (ZAP 추적, 인물 분할) &amp; sw_isp_demo.py
-│   └── benchmarks/            # 12MP 6-엔진 벤치마크 JSON 정본
-├── universal_cfa/             # [Project 3] 16-Ch SE-Universal-CFA (Bayer / Tetracell / Hexadeca)
-│   ├── src/                   # PixelUnshuffle + SE 위상 압축기, 통합 번역기(16→16), TAEF1 디코더
-│   └── experiments/           # 64 KB INT8 단일 스트림 vs 리모자이킹 기준선 정량 평가 JSON
-├── comp_lsp/                  # [Project 4] White-Box Computational LSP 2.0 (16-Ch FLUX.1 / TAEF1)
-│   ├── src/                   # Class I–III 수리 잠재 연산자, 1:4:1 구적법, Halide SIMD, Zero-Encode Pure 1-Step FluxSR
-│   └── tests/                 # 단위 분할·쌍직교 불변량 및 10대 카메라 RAW 파이프라인 회귀 검증
-└── tools/                     # aicamera_mcp_server.py (FastMCP), rpi_remote.py (SSH 브리지)</pre>
-    </div>
-  </section>
-
-  <!-- ============================================================ summary -->
-  <section class="keypoints" id="summary">
-    <h2>핵심 정리</h2>
-    <ol>
-      <li>엣지 카메라에서 고해상도 비압축 프레임을 그대로 전송하면 <strong>MIPI CSI-2 DMA 직렬화 지연(52.91 ms @ 512²)</strong>이 지배적 병목이 되어 호스트 NPU 성능과 무관하게 프레임레이트가 14.9 FPS에 묶인다.</li>
-      <li><strong>LSP(Project 1)</strong>는 인코더를 센서 NPU(Stage A, 5,924 Conv2d / 9.59K 그래프 params)와 호스트 NPU(Stage B, 595K params)로 비대칭 분할해 버스 페이로드를 <strong>48×(64 KB, 2.90 ms)</strong> 줄이고 30.0 FPS 실시간 뷰파인더와 ZSL 생성형 캡처를 달성한다.</li>
-      <li><strong>Software ISP(Project 2)</strong>는 10단계 C99 파이프라인을 Halide 단일 커널로 융합(Tier 3, 128.78 ms · 3.68× 가속)하고 VideoCore VII DMA-BUF 제로카피(Tier 4)를 적용해 12.3MP 프레임당 DRAM 트래픽을 <strong>13.8×(811.4 → 58.8 MB)</strong> 절감한다.</li>
-      <li><strong>Universal CFA(Project 3)</strong>는 Bayer(1×1)·Tetracell(2×2)·Hexadecacell(4×4) 군집형 CFA를 센서 내 위상 인식 <code>PixelUnshuffle</code> + <code>SE-ResBlock</code> 압축기(0.84~4.65 / 8.00 MB SRAM)로 처리해 단일 16채널 버스 텐서(<code>64 KB</code> INT8, RAW 대비 5~8× 절감)와 센서 불변 <code>FLUX.1</code> / <code>TAEF1</code> 100% <code>z</code>-단독 호스트 파이프라인(<code>BJDD_CVPR21</code> <strong>29.03 / 28.57 / 27.29 dB</strong> · <code>Kodak24</code> <strong>29.36 dB</strong>)을 공유한다.</li>
-      <li><strong>Comp-LSP 2.0(Project 4)</strong>은 16채널 VAE 잠재 공간(\(\mathcal{S}_{\mathrm{DC}}^3 \oplus \mathcal{S}_{\mathrm{AC}}^{13}\)) 위에서 7단계 물리 ISP를 Class I–III 화이트박스 수리 연산자 및 <code>0-Net</code> \(\mathbf{z}_4\) 직결 Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code>(\(\tau_c=0.05\), 보조망·사영·게이팅 0)로 직접 실행해 512² 10대 미학습 카메라 전 지표 <strong>10/10 만장일치 승리 — 27.37 → 27.79 dB · 0.8745 SSIM · 0.0987 LPIPS (스크래치 4S 대비 −3.0%, 318.1 ms VAE IO 생략, R²=0.9936/0.9914)</strong>, 12MP Halide SIMD <strong>16.7× (50.78 ms · 1MP 6.24 ms · 128.4 dB 정합)</strong> 가속, 미분가능 역방향 3A <strong>290.8×</strong> 가속을 달성한다.</li>
-      <li><strong>Dual-NPU SW 스택 &amp; 에이전트 워크플로</strong>는 4-Tier Python 가상환경 격리(<code>py311_train</code>, <code>venv</code>, <code>py310</code>, RPi 5) 위에서 NCHW→NHWC 커널 전치와 실분포 캘리브레이션으로 <code>.rpk</code>/<code>.hef</code>를 컴파일하고, FastMCP 서버(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/aicamera_mcp_server.py" title="tools/aicamera_mcp_server.py" target="_blank" rel="noopener">tools/aicamera_mcp_server.py</a>)와 원격 브리지(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/tools/rpi_remote.py" title="tools/rpi_remote.py" target="_blank" rel="noopener">tools/rpi_remote.py</a>)를 통해 물리 벤치마크 및 드리프트 감시를 자동화한다.</li>
-    </ol>
   </section>
 </main>
-
-<script>
-(function () {
-  "use strict";
-
-  // ==================== Simulator 1: MIPI Bus Bottleneck ====================
-  const resSeg = SB.seg("bus-res", () => cvBus.redraw());
-  const modeSeg = SB.seg("bus-mode", () => cvBus.redraw());
-  const bwRange = SB.range("bus-bw", (v) => v + " MB/s", () => cvBus.redraw());
-  const decRange = SB.range("bus-dec", (v) => v.toFixed(1) + " ms", () => cvBus.redraw());
-
-  const RES_MAP = {
-    "512": { w: 512, h: 512, label: "512×512" },
-    "640": { w: 640, h: 480, label: "640×480" },
-    "1520": { w: 2028, h: 1520, label: "2028×1520 (3MP)" },
-    "3040": { w: 4056, h: 3040, label: "4056×3040 (12MP)" },
-  };
-
-  function calcMetrics(w, h, mode, bwMBs, decMs) {
-    let kb = 0, capMs = 2.0, stgbMs = 0, dMs = decMs;
-    const pxScale = (w * h) / (512 * 512);
-    if (mode === "id") {
-      kb = (w * h * 3 * 4) / 1024;
-      capMs = 2.0; stgbMs = 0; dMs = 0;
-    } else if (mode === "raw16") {
-      kb = (w * h * 2) / 1024;
-      capMs = 2.0; stgbMs = 0; dMs = decMs * Math.min(4, Math.sqrt(pxScale));
-    } else {
-      const sa = mode === "sa2" ? 2 : mode === "sa4" ? 4 : 8;
-      kb = ((w / sa) * (h / sa) * 4 * 4) / 1024;
-      capMs = (sa === 8 ? 2.59 : sa === 4 ? 1.75 : 0.61) * Math.sqrt(pxScale);
-      stgbMs = (sa === 8 ? 0.97 : sa === 4 ? 5.64 : 18.51) * pxScale;
-      dMs = decMs * Math.sqrt(pxScale);
-    }
-    const busMs = 0.72 + (kb / 1024) / (bwMBs / 1000);
-    const serialMs = capMs + busMs + stgbMs + dMs;
-    const maxStage = Math.max(capMs, busMs, stgbMs, dMs);
-    const botName = maxStage === busMs ? "MIPI 버스 추출" : maxStage === stgbMs ? "Stage B (NPU)" : maxStage === dMs ? "디코더 / ISP" : "센서 캡처";
-    const syncFps = Math.min(30.0, 1000 / Math.max(maxStage, 1));
-    return { kb, capMs, busMs, stgbMs, dMs, serialMs, maxStage, botName, syncFps };
-  }
-
-  const cvBus = SB.canvas("#cv-bus", (ctx, W, H) => {
-    const P = SB.palette();
-    const rInfo = RES_MAP[resSeg()] || RES_MAP["512"];
-    const curMode = modeSeg();
-    const bw = bwRange();
-    const dec = decRange();
-
-    const modes = [
-      { k: "id", lb: "IDENTITY (RGB)" },
-      { k: "raw16", lb: "RAW16" },
-      { k: "sa2", lb: "LSP · SA2" },
-      { k: "sa4", lb: "LSP · SA4" },
-      { k: "sa8", lb: "LSP · SA8" },
-    ];
-    const items = modes.map((m) => ({ ...m, ...calcMetrics(rInfo.w, rInfo.h, m.k, bw, dec) }));
-    const cur = items.find((x) => x.k === curMode) || items[4];
-
-    SB.stat("o-bus-kb", cur.kb >= 1024 ? (cur.kb / 1024).toFixed(2) + "<small>MB</small>" : cur.kb.toFixed(0) + "<small>KB</small>");
-    SB.stat("o-bus-ms", cur.busMs.toFixed(2) + "<small>ms</small>");
-    SB.stat("o-bus-bot", cur.botName);
-    SB.stat("o-bus-fps", cur.syncFps.toFixed(1) + "<small>FPS</small>");
-
-    const maxX = Math.max(65, ...items.map((x) => x.serialMs * 1.12));
-    const x0 = 118, y0 = 28, bh = 28, gap = 18;
-    const plotW = W - x0 - 95;
-    const scale = plotW / maxX;
-
-    ctx.font = "600 12px " + SB.color("font");
-    ctx.fillStyle = P.dim;
-    ctx.fillText(`해상도 ${rInfo.label} · 단계별 직렬 지연 분해 (점선 = 33.3 ms / 30 FPS 예산)`, 16, 18);
-
-    // 33.3ms budget line
-    const x30 = x0 + 33.33 * scale;
-    if (x30 < W - 20) {
-      ctx.save();
-      ctx.strokeStyle = P.ok; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x30, y0); ctx.lineTo(x30, y0 + items.length * (bh + gap) - 6); ctx.stroke();
-      ctx.fillStyle = P.ok; ctx.font = "11px " + SB.color("mono");
-      ctx.fillText("33.3 ms (30 FPS)", x30 + 4, y0 + 10);
-      ctx.restore();
-    }
-
-    const segDefs = [
-      { k: "capMs", nm: "센서 캡처", col: "#64748b" },
-      { k: "busMs", nm: "MIPI 버스", col: P.bad },
-      { k: "stgbMs", nm: "Stage B", col: P.warn },
-      { k: "dMs", nm: "디코더/ISP", col: P.accent2 },
-    ];
-
-    items.forEach((it, idx) => {
-      const y = y0 + 12 + idx * (bh + gap);
-      const isSel = it.k === curMode;
-      if (isSel) {
-        ctx.fillStyle = P.surface;
-        ctx.fillRect(6, y - 5, W - 12, bh + 10);
-      }
-      ctx.fillStyle = isSel ? P.accent : P.text;
-      ctx.font = (isSel ? "700 " : "500 ") + "12.5px " + SB.color("font");
-      ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.fillText(it.lb, x0 - 10, y + bh / 2);
-
-      let cx = x0;
-      segDefs.forEach((sg) => {
-        const val = it[sg.k];
-        if (val <= 0) return;
-        const wpx = Math.max(2, val * scale);
-        ctx.fillStyle = sg.col;
-        ctx.fillRect(cx, y, wpx, bh);
-        if (wpx > 36) {
-          ctx.fillStyle = "#fff";
-          ctx.font = "600 10.5px " + SB.color("mono");
-          ctx.textAlign = "center";
-          ctx.fillText(val.toFixed(1), cx + wpx / 2, y + bh / 2 + 1);
-        }
-        cx += wpx;
-      });
-
-      ctx.fillStyle = P.text;
-      ctx.font = "600 11.5px " + SB.color("mono");
-      ctx.textAlign = "left";
-      ctx.fillText(`${it.serialMs.toFixed(1)} ms (${it.syncFps.toFixed(1)} FPS)`, cx + 8, y + bh / 2);
-    });
-
-    // Legend
-    let lx = x0;
-    const ly = H - 16;
-    segDefs.forEach((sg) => {
-      ctx.fillStyle = sg.col;
-      ctx.fillRect(lx, ly - 9, 12, 10);
-      ctx.fillStyle = P.dim;
-      ctx.font = "11.5px " + SB.color("font");
-      ctx.textAlign = "left";
-      ctx.fillText(sg.nm, lx + 16, ly - 3);
-      lx += 110;
-    });
-  }, { height: 290 });
-
-  // ==================== Simulator 2: IMX500 SRAM Budget ====================
-  const srSa = SB.seg("sr-sa", () => cvSram.redraw());
-  const srCh = SB.range("sr-ch", (v) => v + " ch", () => cvSram.redraw());
-  const srK = SB.range("sr-k", (v) => v + "×" + v, () => cvSram.redraw());
-  const srRes = SB.range("sr-res", (v) => v + "×" + v, () => cvSram.redraw());
-
-  const cvSram = SB.canvas("#cv-sram", (ctx, W, H) => {
-    const P = SB.palette();
-    const sa = Number(srSa());
-    const ch = srCh();
-    const k = srK();
-    const res = srRes();
-    const stages = Math.round(Math.log2(sa)); // 1, 2, or 3
-
-    let params = 0, macs = 0, curH = res, inC = 3, peakActBytes = 0;
-    const layerInfo = [];
-    for (let s = 1; s <= stages; s++) {
-      const outC = s === stages ? 4 : ch;
-      const outH = curH / 2;
-      const lParams = inC * outC * k * k + outC;
-      const lMacs = outH * outH * inC * outC * k * k;
-      const actBytes = (curH * curH * inC + outH * outH * outC); // INT8 ping-pong buffer
-      params += lParams;
-      macs += lMacs;
-      peakActBytes = Math.max(peakActBytes, actBytes);
-      layerInfo.push({ name: `Conv${s} (${inC}→${outC}, s2)`, lParams, actKB: actBytes / 1024, outH, outC });
-      curH = outH;
-      inC = outC;
-    }
-    const weightKB = params / 1024;
-    const runtimeKB = 1028; // IMX500 compiler tile/DMA runtime reserve (calibrated to MemoryReport.json 2.76 MB)
-    const totalSramKB = weightKB + peakActBytes / 1024 + runtimeKB;
-    const totalSramMB = totalSramKB / 1024;
-    const limitMB = 8.0;
-    const maxGaugeMB = 10.0;
-    const ok = totalSramMB <= limitMB;
-
-    SB.stat("o-sr-params", params.toLocaleString());
-    SB.stat("o-sr-macs", (macs / 1e9).toFixed(3) + "<small>GMACs</small>");
-    SB.stat("o-sr-mem", totalSramMB.toFixed(2) + "<small>MB / 8.0 MB</small>");
-    SB.stat("o-sr-ok", ok ? '<span style="color:var(--ok)">통과 (SRAM 적합)</span>' : '<span style="color:var(--bad)">초과 (컴파일 불가)</span>');
-
-    ctx.font = "600 12.5px " + SB.color("font");
-    ctx.fillStyle = P.text;
-    ctx.fillText(`IMX500 온칩 SRAM 점유율 (${totalSramKB.toFixed(0)} KB / 8,192 KB 예산 · ${Math.round((totalSramMB / limitMB) * 100)}%)`, 18, 26);
-
-    // Gauge bar
-    const gx = 18, gy = 40, gw = W - 36, gh = 30;
-    ctx.fillStyle = P.surface;
-    ctx.fillRect(gx, gy, gw, gh);
-    const limX = gx + (limitMB / maxGaugeMB) * gw;
-
-    const wFrac = (weightKB / 1024 / maxGaugeMB) * gw;
-    const aFrac = ((peakActBytes / 1024) / 1024 / maxGaugeMB) * gw;
-    const fFrac = (runtimeKB / 1024 / maxGaugeMB) * gw;
-
-    ctx.fillStyle = P.accent;
-    ctx.fillRect(gx, gy, Math.min(gw, aFrac), gh);
-    ctx.fillStyle = P.accent2;
-    ctx.fillRect(gx + aFrac, gy, Math.min(gw - aFrac, wFrac), gh);
-    ctx.fillStyle = P.warn;
-    ctx.fillRect(gx + aFrac + wFrac, gy, Math.min(gw - aFrac - wFrac, fFrac), gh);
-
-    ctx.strokeStyle = P.bad; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-    ctx.beginPath(); ctx.moveTo(limX, gy - 6); ctx.lineTo(limX, gy + gh + 6); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = P.bad; ctx.font = "600 11px " + SB.color("mono");
-    ctx.fillText("8.0 MB 한계선", limX - 40, gy - 9);
-
-    // Layer breakdown cards
-    let ly = 98;
-    layerInfo.forEach((l, i) => {
-      const bx = 18 + i * ((W - 36) / stages);
-      const bw = (W - 36) / stages - 10;
-      ctx.fillStyle = P.surface;
-      ctx.fillRect(bx, ly, bw, 92);
-      ctx.strokeStyle = P.border;
-      ctx.strokeRect(bx, ly, bw, 92);
-      ctx.fillStyle = P.accent;
-      ctx.font = "700 12px " + SB.color("mono");
-      ctx.fillText(l.name, bx + 10, ly + 22, bw - 18);
-      ctx.fillStyle = P.text;
-      ctx.font = "12px " + SB.color("font");
-      ctx.fillText(`출력 텐서: ${l.outH}×${l.outH}×${l.outC}`, bx + 10, ly + 44, bw - 18);
-      ctx.fillStyle = P.dim;
-      ctx.font = "11.5px " + SB.color("mono");
-      ctx.fillText(`가중치: ${l.lParams.toLocaleString()} params`, bx + 10, ly + 64, bw - 18);
-      ctx.fillText(`입출력 버퍼: ${l.actKB.toFixed(0)} KB`, bx + 10, ly + 82, bw - 18);
-    });
-
-    ctx.fillStyle = P.dim; ctx.font = "11.5px " + SB.color("font");
-    ctx.fillText("■ 파랑: 피크 활성화 버퍼(Ping-Pong)   ■ 보라: 양자화 가중치   ■ 주황: 런타임 펌웨어 오버헤드", 18, H - 14, W - 36);
-  }, { height: 225 });
-
-  // ==================== Simulator 3: Dual-NPU Cross-Compile & Drift Gate ====================
-  const dvTarget = SB.seg("dv-target", () => cvDevops.redraw());
-  const dvCalib = SB.seg("dv-calib", () => cvDevops.redraw());
-  const dvPatch = SB.seg("dv-patch", () => cvDevops.redraw());
-  const dvJitter = SB.range("dv-jitter", (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + " ms", () => cvDevops.redraw());
-
-  const TARGET_SPEC = {
-    rpk: {
-      venv: "~/py311_train → ~/aicamera/venv → RPi 5",
-      art: "network.rpk (2.22 KB · 2.59 ms)",
-      basePsnr: 23.21,
-      baseMs: 22.90,
-      baseFps: 30.0,
-      stages: [
-        { t: "1. PyTorch Stage A", s: "NCHW [16,3,4,4]", env: "py311_train" },
-        { t: "2. NPZ & NHWC 전치", s: "transpose(2,3,1,0)", env: "venv (Keras 2)" },
-        { t: "3. Sony MCT PTQ", s: "imx500_calib (30장)", env: "venv (INT8)" },
-        { t: "4. imxconv-tf", s: "packerOut.zip", env: "SRAM 2.76 MB" },
-        { t: "5. RPi rpk_packager", s: "network.rpk", env: "IMX500 2.59 ms" },
-      ],
-    },
-    stgb: {
-      venv: "~/py311_train → ~/aicamera/py310 → RPi 5",
-      art: "enc_stgb_sa8_c4.hef (0.97 ms)",
-      basePsnr: 23.21,
-      baseMs: 22.90,
-      baseFps: 30.0,
-      stages: [
-        { t: "1. Stage B (_hailo_fq)", s: "PoT QAT [64,64,4]", env: "py311_train" },
-        { t: "2. ONNX 내보내기", s: "opset=11 + kernel_shape", env: "export_decoder_onnx" },
-        { t: "3. 실분포 텐서 추출", s: "calib_bus_sa8.npy (r)", env: "generate_hailo_calib" },
-        { t: "4. Hailo ClientRunner", s: "optimize(opt_level=max)", env: "py310 (DFC)" },
-        { t: "5. runner.compile()", s: "enc_stgb_sa8_c4.hef", env: "Hailo-8 0.97 ms" },
-      ],
-    },
-    taesd: {
-      venv: "~/py311_train → ~/aicamera/py310 → RPi 5",
-      art: "taesd_decoder_ft.hef (16.44 ms)",
-      basePsnr: 24.28,
-      baseMs: 22.90,
-      baseFps: 30.0,
-      stages: [
-        { t: "1. TAESD_ft 파인튜닝", s: "z(64×64×4) → RGB", env: "py311_train" },
-        { t: "2. ONNX 내보내기", s: "taesd_decoder_ft.onnx", env: "opset=11" },
-        { t: "3. 잠재 캘리브레이션", s: "calib_latent_sa8.npy (z)", env: "generate_hailo_calib" },
-        { t: "4. Hailo ClientRunner", s: "INT8 PTQ 최적화", env: "py310 (DFC)" },
-        { t: "5. runner.compile()", s: "taesd_decoder_ft.hef", env: "Hailo-8 16.44 ms" },
-      ],
-    },
-    halide: {
-      venv: "WSL2 clang/Halide → RPi 5 Cortex-A76 / V3D",
-      art: "libopenisp_halide.so (128.78 ms @ 12MP · 3.68×)",
-      basePsnr: 43.53,
-      baseMs: 128.78,
-      baseFps: 7.8,
-      stages: [
-        { t: "1. C99 10-Stage ISP", s: "openisp_ref.c", env: "C99 레퍼런스" },
-        { t: "2. Verified Lifting", s: "Stencil IR → Halide", env: "PSNR ≥ 40 dB 검증" },
-        { t: "3. 타일 스케줄 융합", s: "811.4 → 58.8 MB", env: "DRAM 13.8× 절감" },
-        { t: "4. AOT 크로스 컴파일", s: "build_openisp_halide.py", env: "libopenisp_halide.so" },
-        { t: "5. DMA-BUF 제로카피", s: "V3D Vulkan / ARM NEON", env: "12MP 128.78 ms" },
-      ],
-    },
-  };
-
-  const cvDevops = SB.canvas("#cv-devops", (ctx, W, H) => {
-    const P = SB.palette();
-    const tgt = TARGET_SPEC[dvTarget()] || TARGET_SPEC.rpk;
-    const calibOk = dvCalib() === "aligned";
-    const patchOk = dvPatch() === "ok";
-    const jitter = dvJitter();
-
-    let psnr = tgt.basePsnr;
-    if (!calibOk) psnr -= (dvTarget() === "halide" ? 1.8 : 5.4);
-    if (!patchOk) psnr = 9.1; // Broken spatial axes or compile failure
-
-    const measMs = tgt.baseMs + jitter;
-    const drifted = Math.abs(jitter) >= 1.0;
-
-    SB.stat("o-dv-venv", tgt.venv);
-    SB.stat("o-dv-art", patchOk ? tgt.art : '<span style="color:var(--bad)">컴파일/텐서 축 오류</span>');
-    SB.stat("o-dv-psnr", (patchOk ? psnr.toFixed(2) : "9.10 (손상)") + "<small>dB</small>");
-    SB.stat(
-      "o-dv-gate",
-      !patchOk
-        ? '<span style="color:var(--bad)">빌드 차단 (pytest 실패)</span>'
-        : drifted
-        ? `<span style="color:var(--warn)">DRIFT 경고 (Δt=${jitter >= 0 ? "+" : ""}${jitter.toFixed(1)} ms)</span>`
-        : `<span style="color:var(--ok)">PASS (Δt=${jitter >= 0 ? "+" : ""}${jitter.toFixed(1)} ms &lt; 1.0 ms)</span>`
-    );
-
-    // Draw 5 pipeline stages across top half
-    const n = tgt.stages.length;
-    const padX = 16, gap = 12;
-    const boxW = (W - padX * 2 - gap * (n - 1)) / n;
-    const boxY = 22, boxH = 104;
-
-    tgt.stages.forEach((st, i) => {
-      const x = padX + i * (boxW + gap);
-      const isErr = (!patchOk && i === 1) || (!calibOk && i === 2);
-      ctx.fillStyle = isErr ? "rgba(214,69,69,0.14)" : P.surface;
-      ctx.fillRect(x, boxY, boxW, boxH);
-      ctx.strokeStyle = isErr ? P.bad : P.accent;
-      ctx.lineWidth = isErr ? 2 : 1.2;
-      ctx.strokeRect(x, boxY, boxW, boxH);
-
-      ctx.fillStyle = isErr ? P.bad : P.accent;
-      ctx.font = "700 11.5px " + SB.color("font");
-      ctx.textAlign = "left";
-      ctx.fillText(st.t, x + 8, boxY + 22, boxW - 14);
-
-      ctx.fillStyle = P.text;
-      ctx.font = "600 11px " + SB.color("mono");
-      ctx.fillText(isErr ? (i === 1 ? "축/속성 불일치!" : "도메인 클리핑!") : st.s, x + 8, boxY + 52, boxW - 14);
-
-      ctx.fillStyle = P.dim;
-      ctx.font = "11px " + SB.color("mono");
-      ctx.fillText(st.env, x + 8, boxY + 82, boxW - 14);
-
-      if (i < n - 1) {
-        ctx.strokeStyle = P.axis;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(x + boxW + 2, boxY + boxH / 2);
-        ctx.lineTo(x + boxW + gap - 2, boxY + boxH / 2);
-        ctx.stroke();
-      }
-    });
-
-    // Bottom half: MCP diff_bench Drift Gate meter
-    const gy = 154, gx = 16, gw = W - 32, gh = 64;
-    ctx.fillStyle = P.surface;
-    ctx.fillRect(gx, gy, gw, gh);
-    ctx.strokeStyle = P.border;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(gx, gy, gw, gh);
-
-    ctx.fillStyle = P.text;
-    ctx.font = "700 12px " + SB.color("font");
-    ctx.fillText(
-      `MCP diff_bench() 드리프트 게이트: 정본 ${tgt.baseMs.toFixed(2)} ms vs 실측 ${measMs.toFixed(2)} ms (허용 오차 ±1.0 ms)`,
-      gx + 12,
-      gy + 20
-    );
-
-    // Draw center-zero drift scale (-3.0 ms to +3.0 ms)
-    const barX = gx + 12, barY = gy + 32, barW = gw - 24, barH = 18;
-    ctx.fillStyle = P.bg;
-    ctx.fillRect(barX, barY, barW, barH);
-
-    // Safe zone (-1.0 to +1.0 ms)
-    const mapX = (v) => barX + ((v + 3.0) / 6.0) * barW;
-    ctx.fillStyle = "rgba(31,157,85,0.22)";
-    ctx.fillRect(mapX(-1.0), barY, mapX(1.0) - mapX(-1.0), barH);
-
-    // Threshold lines at -1.0 and +1.0
-    [-1.0, 0, 1.0].forEach((tv) => {
-      const tx = mapX(tv);
-      ctx.strokeStyle = tv === 0 ? P.axis : P.warn;
-      ctx.lineWidth = tv === 0 ? 1.2 : 1.8;
-      ctx.beginPath();
-      ctx.moveTo(tx, barY - 3);
-      ctx.lineTo(tx, barY + barH + 3);
-      ctx.stroke();
-    });
-
-    // Marker for current jitter
-    const curX = mapX( Math.max(-2.9, Math.min(2.9, jitter)) );
-    ctx.fillStyle = drifted ? P.bad : P.ok;
-    ctx.beginPath();
-    ctx.arc(curX, barY + barH / 2, 7, 0, Math.PI * 2);
-    ctx.fill();
-  }, { height: 240 });
-})();
-</script>
 </body>
 </html>

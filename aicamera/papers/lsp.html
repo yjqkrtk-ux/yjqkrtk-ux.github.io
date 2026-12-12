@@ -88,150 +88,6 @@
       font-family: var(--font-body);
     }
 
-    /* Accessible Visual Digest vs Full Paper Switcher & Digest Cards */
-    .paper-tablist {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--surface-border);
-      background: var(--bg);
-    }
-    .paper-tab {
-      border: 0;
-      border-bottom: 2px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-ui);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 5px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-    .paper-tab:hover {
-      color: var(--text-bright);
-    }
-    .paper-tab[aria-selected="true"] {
-      background: var(--accent-glow);
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-      font-weight: 700;
-    }
-    .panel-full-inner {
-      margin-top: 8px;
-    }
-    .paper-digest {
-      margin-top: 8px;
-      font-family: var(--font-ui);
-      text-align: left;
-    }
-    .digest-story {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-    .digest-card {
-      background: var(--surface, var(--bg));
-      border: 1px solid var(--surface-border);
-      border-top: 3px solid var(--accent);
-      border-radius: 16px;
-      padding: 17px 19px;
-    }
-    .digest-card-kicker {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    .digest-card h3 {
-      font-family: var(--font-display, var(--font-ui));
-      font-size: 15.5px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--text-bright);
-      margin: 0 0 6px 0 !important;
-    }
-    .digest-card p {
-      font-size: 13.8px;
-      line-height: 1.58;
-      color: var(--text-muted);
-      margin: 0 !important;
-    }
-    .digest-sec-title {
-      font-family: var(--font-display, var(--font-ui));
-      font-size: 17.5px !important;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-bright);
-      margin: 22px 0 12px 0 !important;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--surface-border);
-    }
-    .digest-fig-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-    .digest-fig {
-      background: var(--surface, var(--bg));
-      border: 1px solid var(--surface-border);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .digest-fig img {
-      width: 100%;
-      height: 210px;
-      object-fit: contain;
-      background: #ffffff;
-      border-radius: 8px;
-      border: 1px solid var(--surface-border);
-      display: block;
-    }
-    .digest-fig strong {
-      font-size: 13px;
-      color: var(--text-bright);
-      line-height: 1.35;
-    }
-    .digest-fig span {
-      font-size: 12.5px;
-      line-height: 1.48;
-      color: var(--text-muted);
-    }
-    .digest-cta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-top: 20px;
-      padding: 18px 20px;
-      border-radius: var(--radius-md, 14px);
-      background: var(--accent-glow);
-      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--surface-border));
-    }
-    .digest-cta-strip .cta-copy {
-      flex: 1 1 260px;
-      font-size: 13.5px;
-      color: var(--text-bright);
-    }
-    .digest-cta-strip .cta-copy small {
-      display: block;
-      color: var(--text-muted);
-      font-size: 12px;
-    }
     .paper-bottom-pager {
       max-width: 1320px;
       margin: 0 auto 32px;
@@ -242,20 +98,20 @@
       padding: 0;
     }
     @media (max-width: 980px) {
-      .digest-story, .digest-fig-grid {
-        grid-template-columns: 1fr;
-      }
       .paper-bottom-pager {
         margin: 0 12px 28px;
       }
     }
     @media (max-width: 780px) {
+      html, body.paper-page { overflow-x: clip; }
+      .paper-container { overflow-x: clip; max-width: 100%; }
+      .paper-body { max-width: 100%; overflow-wrap: anywhere; }
       .paper-subbar { padding: 10px 12px; gap: 8px; }
       .paper-title { font-size: clamp(20px, 5.8vw, 30px) !important; }
-      .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .table-container, .table-card, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
       .paper-container table, .paper-container table.academic-table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
-      .digest-cta-strip { flex-direction: column; align-items: stretch; }
-      .paper-tablist { max-width: 100%; flex-wrap: wrap; }
+      .paper-container .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding-bottom: 4px; }
+      .paper-container pre { overflow-x: auto; max-width: 100%; }
     }
 
     .top-bar-left,
@@ -530,7 +386,13 @@
       .paper-body.two-col,
       .two-col,
       .two-column-layout {
-        column-count: 1;
+        column-count: auto;
+        columns: auto;
+      }
+      .span-all,
+      .full-width {
+        column-span: none;
+        max-width: 100%;
       }
     }
 
@@ -609,6 +471,10 @@
       overflow-x: auto;
       overflow-y: hidden;
       max-width: 100%;
+    }
+
+    .paper-container .katex {
+      position: relative;
     }
 
     /* Figures & Tables */
@@ -925,7 +791,7 @@
   <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
   <div class="paper-subbar" role="navigation" aria-label="Technical report reader controls">
     <div class="top-bar-left">
-      <a class="nav-pill paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">← Ch.02 Interactive Guide</a>
+      <a class="nav-pill paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">← Ch.02 Concise Summary</a>
       <span class="nav-sep"></span>
       <a class="nav-pill" href="index.html">📑 Hub</a>
       <a class="nav-pill active" aria-current="page" href="lsp.html">Report I · LSP</a>
@@ -933,10 +799,7 @@
       <a class="nav-pill" href="comp_lsp.html">Report III · Comp-LSP</a>
     </div>
     <div class="top-bar-right">
-      <div class="paper-tablist" role="tablist" aria-label="Reading mode">
-        <button class="paper-tab" role="tab" id="tab-digest" aria-controls="panel-digest" aria-selected="true" type="button" onclick="setPaperView('digest')">✨ Visual Digest</button>
-        <button class="paper-tab" role="tab" id="tab-full" aria-controls="panel-full" aria-selected="false" type="button" onclick="setPaperView('full')">📄 Full Draft</button>
-      </div>
+      <span class="nav-pill">Full Working Draft</span>
       <span class="nav-sep"></span>
       <button class="btn active" id="btn-2col" type="button" onclick="setPaperCols(2)">2-Col</button>
       <button class="btn" id="btn-1col" type="button" onclick="setPaperCols(1)">1-Col</button>
@@ -979,71 +842,7 @@
       </div>
     </div>
 
-    <section id="panel-digest" class="paper-digest" role="tabpanel" aria-labelledby="tab-digest">
-      <div class="digest-story">
-
-          <div class="digest-card">
-            <div class="digest-card-kicker">01 · Problem</div>
-            <h3>MIPI Bus Stalls Edge Inference</h3>
-            <p>Sending uncompressed 3,072 KB FP32 frames across the sensor-host link consumes 52.91 ms (±8.7 ms jitter), locking throughput at 14.9 FPS even with a 26 TOPS Hailo-8 host NPU.</p>
-          </div>
-          <div class="digest-card">
-            <div class="digest-card-kicker">02 · Method</div>
-            <h3>Asymmetric Sensor–AP Split</h3>
-            <p>A 5.92K-param Stage A compressor runs inside Sony IMX500 SRAM (2.76 MB / 8.00 MB) to shrink payload 48× to 64 KB FP32 (2.90 ms DMA), while Hailo-8 Stage B translates directly onto the SD 2.1 latent hub.</p>
-          </div>
-          <div class="digest-card">
-            <div class="digest-card-kicker">03 · Key Results</div>
-            <h3>30.0 FPS Sync + ZSL Capture</h3>
-            <p>Saturates the 30.0 FPS camera ceiling (22.90 ms serial, 43.7 FPS compute headroom, 15.9× AP offload), holds W8A8 PTQ within &le;0.14 dB on Kodak-24, and powers 25-step ControlNet capture (2.44 s) without re-exposure.</p>
-          </div>
-      </div>
-
-      <h2 class="digest-sec-title">Key Figures Visual Spotlight</h2>
-      <div class="digest-fig-grid">
-
-          <div class="digest-fig">
-            <img src="../assets/img/fig1_network_topology.webp" alt="Figure 1: Asymmetric Sensor-AP Split Architecture" loading="lazy">
-            <strong>Fig. 1 · Sensor–Host Partition Topology</strong>
-            <span>Stage A (5.92K conv / 9.59K packaged params) runs on sensor SRAM without an entropy coder; Stage B translates 64 KB metadata to SD 2.1 latents in 0.97–1.00 ms.</span>
-          </div>
-          <div class="digest-fig">
-            <img src="../assets/img/fig2_sr_floor.webp" alt="Figure 2: Bandwidth vs Quality & SR Floor" loading="lazy">
-            <strong>Fig. 2 · Bandwidth–Quality &amp; SR Floor</strong>
-            <span>Contraction to 64 KB (SA8) breaks the 52.91 ms MIPI stall to 2.90 ms, reaching 30.0 FPS live sync while preserving Canny edges (0.578 vs. 0.355 F1).</span>
-          </div>
-          <div class="digest-fig">
-            <img src="../assets/img/fig3_capture_controlnet.webp" alt="Figure 3: Off-Loop ZSL Generative Capture" loading="lazy">
-            <strong>Fig. 3 · Zero-Secondary-Exposure Capture</strong>
-            <span>Resident latent ẑ feeds off-loop 25-step ControlNet capture directly on the workstation GPU (2.44 s on RTX 5060 Ti, lowering output LPIPS from 0.50 to 0.33).</span>
-          </div>
-      </div>
-
-      <h2 class="digest-sec-title">Headline Verified Benchmarks</h2>
-      <div class="table-container">
-        <table class="academic-table">
-          <thead><tr><th>Mode</th><th>Bus Payload</th><th>MIPI DMA</th><th>Rate / Quality</th><th>Highlight</th></tr></thead>
-          <tbody>
-          <tr><td>Identity (Uncomp. FP32)</td><td>3,072 KB</td><td>52.91 ms</td><td>14.9 FPS</td><td>Baseline full-frame stall</td></tr>
-          <tr class="highlight-row"><td><strong>SA8 Split LSP (Deployed)</strong></td><td><strong>64 KB FP32 (16 KB INT8)</strong></td><td><strong>2.90 ms</strong></td><td><strong>30.0 FPS (43.7 compute)</strong></td><td><strong>48× FP32 / 12× vs 8b RGB · 15.9× AP offload</strong></td></tr>
-          <tr><td>SA4 Split LSP</td><td>256 KB FP32</td><td>4.41 ms</td><td>28.5 FPS</td><td>Sharper thin-edge ControlNet LPIPS (0.29)</td></tr>
-          <tr><td>Deployed Preview W8A8 PTQ</td><td>64 / 256 / 1024 KB</td><td>22.90 ms serial</td><td>23.21 / 23.92 / 24.15 dB</td><td>&lt;0.10 dB PTQ drop · &le;0.14 dB Kodak-24</td></tr></tbody>
-        </table>
-      </div>
-
-      <div class="digest-cta-strip">
-        <div class="cta-copy">
-          <strong>Want every derivation, ablation table, and reference?</strong>
-          <small>Switch to the Full Draft view anytime (Ctrl+F also reveals matching sections automatically).</small>
-        </div>
-        <button class="btn active" type="button" onclick="setPaperView('full')">📄 Read Full Working Draft</button>
-        <a class="btn paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">🧪 Open Ch.02 Interactive Simulator →</a>
-      </div>
-    </section>
-
-    <div id="panel-full" role="tabpanel" aria-labelledby="tab-full" hidden="until-found">
-      <div class="panel-full-inner">
-<div class="abstract-box">
+    <div class="abstract-box">
       <div class="abstract-title">Abstract</div>
       <p>
         Physical inter-chip communication presents a key bottleneck in deploying neural Image Signal Processing (ISP) and generative vision models on edge devices. Transmitting uncompressed sensor frames across camera serial buses incurs heavy driver serialization and memory contention, bottlenecking throughput regardless of Application Processor (AP) compute capacity. We propose transitioning edge cameras from classical ISP to Latent Signal Processing (LSP) via a Sensor-AP collaborative inference framework powered by asymmetric split-encoder latent distillation. We bifurcate the neural encoder across the sensor-AP boundary: a lightweight <em>in-sensor Compressor</em> (Stage A) maps post-ISP red-green-blue (RGB) frames into a compact intermediate feature tensor ($48\times$ payload reduction to $64\text{ KB}$ 32-bit Floating-Point, FP32, or $12\times$ vs. 8-bit RGB), and an on-AP <em>Latent Translator</em> (Stage B) projects it onto the canonical $64\times 64\times 4$ Stable Diffusion (SD) latent manifold. Standardizing sensing on this public latent representation allows a single hardware-mapped pipeline to concurrently power two decoupled modes without dedicated codec encoders: continuous real-time viewfinder preview ($30.0$ Frames Per Second, FPS) via a compact fine-tuned decoder, and off-loop server generative capture via off-the-shelf foundation diffusion models with zero secondary exposure or encoder re-execution. Physical edge experiments coupling the Raspberry Pi AI Camera and a Hailo-8 Neural Processing Unit (NPU) with Raspberry Pi 5 confirm $15.9\times$ AP encoding offload alongside sustained $30.0\text{ FPS}$ preview.
@@ -1364,13 +1163,11 @@
         </ol>
       </section>
     </div>
-      </div>
-    </div>
   </div>
 
   <nav class="paper-bottom-pager" aria-label="Chapter and paper navigation">
     <div class="sb-pager">
-      <a class="prev paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html"><small>← Back to Interactive Guide</small>Ch.02 · Latent Signal Processing (LSP)</a>
+      <a class="prev paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html"><small>← Back to Concise Summary</small>Ch.02 · Latent Signal Processing (LSP)</a>
       <a class="next paper-chapter-link" data-ch-slug="isp" href="../chapters/isp.html"><small>Continue Research Roadmap →</small>Ch.03 · Software ISP & Halide</a>
     </div>
   </nav>
@@ -1382,47 +1179,6 @@
       var isDark = root.getAttribute('data-theme') === 'dark';
       btn.textContent = isDark ? '🌙 Theme: Dark' : '☀️ Theme: Light';
       btn.setAttribute('title', 'Toggle Light / Dark theme');
-    }
-
-    function setPanelHidden(el, shouldHide) {
-      if (!el) return;
-      if (shouldHide) {
-        if ('onbeforematch' in document.body) {
-          el.setAttribute('hidden', 'until-found');
-        } else {
-          el.hidden = true;
-        }
-      } else {
-        el.removeAttribute('hidden');
-        el.hidden = false;
-      }
-    }
-
-    function setPaperView(viewMode, persist) {
-      var digest = document.getElementById('panel-digest');
-      var full = document.getElementById('panel-full');
-      var tDig = document.getElementById('tab-digest');
-      var tFull = document.getElementById('tab-full');
-      if (!digest || !full) return;
-      var next = (viewMode === 'full') ? 'full' : 'digest';
-      setPanelHidden(digest, next !== 'digest');
-      setPanelHidden(full, next !== 'full');
-      if (tDig) {
-        tDig.setAttribute('aria-selected', String(next === 'digest'));
-        tDig.tabIndex = next === 'digest' ? 0 : -1;
-      }
-      if (tFull) {
-        tFull.setAttribute('aria-selected', String(next === 'full'));
-        tFull.tabIndex = next === 'full' ? 0 : -1;
-      }
-      if (persist !== false) {
-        try {
-          localStorage.setItem('sb-paper-view', next);
-        } catch (e) {}
-      }
-      if (next === 'full') {
-        renderPaperMath();
-      }
     }
 
     function setPaperCols(n, persist) {
@@ -1443,7 +1199,6 @@
       if (b2) b2.classList.toggle('active', cols === 2);
       if (b1) b1.classList.toggle('active', cols === 1);
       if (persist !== false) {
-        setPaperView('full', true);
         try {
           localStorage.setItem('sb-paper-cols', String(cols));
         } catch (e) {}
@@ -1502,50 +1257,6 @@
         if (c === '1' || c === '2') savedCols = c;
       } catch (e) {}
       setPaperCols(Number(savedCols), false);
-
-      var digest = document.getElementById('panel-digest');
-      var full = document.getElementById('panel-full');
-      if (digest && full) {
-        var initialView = 'digest';
-        try {
-          var qv = new URLSearchParams(location.search).get('view');
-          var sv = localStorage.getItem('sb-paper-view');
-          if (qv === 'full' || qv === 'digest') {
-            initialView = qv;
-          } else if (location.hash && document.querySelector('#panel-full ' + (location.hash.match(/^#[A-Za-z0-9_-]+$/) ? location.hash : ''))) {
-            initialView = 'full';
-          } else if (sv === 'full' || sv === 'digest') {
-            initialView = sv;
-          }
-        } catch (e) {}
-        setPaperView(initialView, false);
-
-        full.addEventListener('beforematch', function() {
-          setPaperView('full', false);
-        });
-        digest.addEventListener('beforematch', function() {
-          setPaperView('digest', false);
-        });
-
-        var tablist = document.querySelector('.paper-tablist[role="tablist"]');
-        if (tablist) {
-          var tabs = [document.getElementById('tab-digest'), document.getElementById('tab-full')].filter(Boolean);
-          tablist.addEventListener('keydown', function(e) {
-            var idx = tabs.indexOf(document.activeElement);
-            if (idx < 0) return;
-            var nextIdx = idx;
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
-            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
-            else if (e.key === 'Home') nextIdx = 0;
-            else if (e.key === 'End') nextIdx = tabs.length - 1;
-            else return;
-            e.preventDefault();
-            tabs[nextIdx].focus();
-            tabs[nextIdx].click();
-          });
-        }
-      }
-
       renderPaperMath();
     }
 
@@ -1557,7 +1268,6 @@
     window.addEventListener('load', renderPaperMath);
 
     // Legacy aliases for backward compatibility
-    window.setPaperView = setPaperView;
     window.setCols = setPaperCols;
     window.toggleCols = function() {
       var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');

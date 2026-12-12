@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.04 Universal CFA — 위상 인식 인센서 압축 · AICAMERA Guidebook</title>
-<meta name="description" content="적층형 CMOS 센서 단면 구조, Bayer(1×1)·Tetracell(2×2)·Hexadecacell(4×4) 군집형 컬러 필터, PixelUnshuffle 위상 분해와 고정 호스트 번역기.">
+<title>Ch.04 Universal CFA — 16채널 단일 스트림 위상 인식 인센서 압축 · AICAMERA Guidebook</title>
+<meta name="description" content="Bayer(1×1), Tetracell(2×2), Hexadecacell(4×4) 이종 모바일 센서 CFA를 위상 보존 PixelUnshuffle(p)와 SELayer로 64.0 KB INT8 단일 스트림에 통합해 No-Raw-Retention 조건에서 100% z-단독 복원하는 핵심 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -13,809 +13,130 @@
 <script src="../js/glossary-data.js"></script>
 <script src="../js/common.js"></script>
 <script defer src="../js/glossary-tooltips.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body data-chapter="ucfa" data-root="../">
 
 <main class="chapter">
-    <header class="chapter-hero">
-      <div class="eyebrow">CHAPTER 04 · UNIVERSAL CFA (universal_cfa/ · SIMULATION TRACK)</div>
-      <h1>Universal CFA — 위상 인식 인센서 압축과 고정 호스트 번역기</h1>
-      <p class="lead">
-        최신 50MP ~ 200MP 모바일 이미지 센서는 서브미크론 픽셀의 수광량 한계를 극복하기 위해 \(2\times 2\) Bayer 대신
-        같은 색 필터를 \(2\times 2\) 또는 \(4\times 4\)씩 묶어 배치하는 <strong>Tetracell (\(4\times 4\) 주기)</strong> 및 <strong>Hexadecacell (\(8\times 8\) 주기)</strong> 컬러 필터 배열(CFA)을 채택합니다.
-        <strong>Universal CFA (<code>SE-Universal-CFA</code>)</strong> 연구 트랙은 고비용 리모자이킹(Remosaicing)과 RAW 전송을 생략하고,
-        센서별 <strong>위상 인식 SE-ResNet 압축기(\(\mathcal{E}_A^{\mathrm{CFA}}\))</strong>가 1채널 CFA 모자이크를 곧바로 호스트의 <strong>센서 불변 통합 번역기(\(\mathcal{T}_B: 16\to 16\))</strong>와 <strong>16채널 <code>FLUX.1</code> / <code>TAEF1</code> 디코더(\(\mathcal{D}_{\mathrm{rec}}\))</strong>가 공유하는
-        단일 16채널 버스 텐서 \(r \in \mathbb{R}^{16\times 64\times 64}\) (<code>64 KB</code> INT8)로 매핑하는 아키텍처를 탐구합니다.
-      </p>
-      <div class="meta-bar">
-        <span>지원 CFA <b>Bayer (2×2) · Tetracell (4×4) · Hexadecacell (8×8)</b></span>
-        <span>센서 구조 <b>3D 적층형 BSI CMOS + 인센서 NPU</b></span>
-        <span>핵심 연산자 <b>PixelUnshuffle(r) + SE-ResBlock</b></span>
-        <span>호스트 파이프라인 <b>16-Ch FLUX.1 / TAEF1 단일 스트림 통합</b></span>
-        <span>논문 <a class="src" href="/aicamera/papers/universal_cfa.html" title="universal_cfa/paper/universal_cfa_paper.html" target="_blank" rel="noopener">📄 Paper II (Universal CFA HTML)</a></span>
-      </div>
-    </header>
+  <header class="chapter-hero">
+    <div class="eyebrow">CHAPTER 04 · REPORT II BRIEF &amp; PRINCIPLES (universal_cfa/)</div>
+    <h1>Universal CFA — 이종 센서 CFA 통합을 위한 16채널 잠재 스트림</h1>
+    <p class="lead">
+      고화소 모바일 센서는 <code>2×2 Tetracell</code>과 <code>4×4 Hexadecacell</code> 같은 군집형 CFA를 사용하지만,
+      일반 strided conv는 컬러 위상을 뒤섞고 비압축 RAW 전송(<code>320–512 KB</code>)은 단일 호스트 파이프라인 공유를 가로막습니다.
+      <strong>SE-Universal-CFA</strong>는 센서별 <code>PixelUnshuffle(p)</code>와 <code>SELayer</code> 압축기로
+      모든 CFA를 <strong>64.0 KB INT8 (16×64×64)</strong> 단일 스트림에 수렴시켜 공유된
+      <code>FLUX.1 / TAEF1</code> 호스트와 <strong>100% z-단독 복원(No-Raw-Retention)</strong>을 달성합니다.
+    </p>
+    <div class="hero-actions">
+      <a class="brief-primary" href="../papers/universal_cfa.html">📄 Report II Full Working Draft 보기 →</a>
+      <a href="../papers/index.html">📑 Technical Reports Hub</a>
+    </div>
+  </header>
 
-    <section class="paper-brief" data-nonum="1" aria-label="60초 리포트 핵심 브리프">
-      <div class="paper-brief-head">
-        <span class="brief-title">60초 그림 브리프 · Report II (16-Ch SE-Universal-CFA · 초고)</span>
-        <span class="brief-kicker">64 KB INT8 Bus · 0.84–4.65 MB SRAM · 100% z-Only</span>
-      </div>
-      <div class="paper-brief-grid">
-        <div class="paper-brief-card">
-          <strong>Problem</strong>
-          <p>Tetracell(2×2)·Hexadecacell(4×4) 군집형 CFA에 일반 합성곱을 쓰면 색상 위상이 깨지고, 320–512 KB 전체 RAW 전송은 호스트 통합을 막습니다.</p>
-        </div>
-        <div class="paper-brief-card">
-          <strong>Method</strong>
-          <p>센서별 PixelUnshuffle(p)+SE 압축기(0.84–4.65 MB SRAM)가 모든 CFA를 16채널 64.0 KB INT8 텐서로 압축해 100% 공유 FLUX.1/TAEF1 호스트로 보냅니다.</p>
-        </div>
-        <div class="paper-brief-card">
-          <strong>Result</strong>
-          <p>No-Raw-Retention 하 z 단독으로 BJDD 29.03/28.57/27.29 dB, Kodak24 29.36 dB를 달성해 4-Ch LSP(+6.14 dB↑)와 SVD-16 상한을 능가합니다.</p>
-        </div>
-      </div>
-      <div class="paper-brief-figs">
-        <div class="paper-brief-fig">
-          <img src="../assets/img/universal_cfa_architecture.webp" alt="Universal 16-Ch CFA 통합 아키텍처" loading="lazy">
-          <span><b>위상 인식 분할 구조</b> — 이종 CFA 센서를 단일 16채널 호스트로 통합</span>
-        </div>
-        <div class="paper-brief-fig">
-          <img src="../assets/img/fig2_bjdd_all_scenes_comparison.webp" alt="BJDD_CVPR21 다중 CFA 복원 화질 비교" loading="lazy">
-          <span><b>BJDD 100% z-단독 복원</b> — Bayer · Tetracell · Hexadecacell 정성 비교</span>
-        </div>
-      </div>
-      <div class="paper-brief-actions">
-        <a class="brief-primary" href="../papers/universal_cfa.html">✨ Report II 그림 요약 (Visual Digest) →</a>
-        <a href="../papers/universal_cfa.html?view=full">📄 작성 중 초고 전문 보기</a>
-        <a href="#ucfa-sim-cfa">🧪 PixelUnshuffle 위상 시뮬레이터</a>
-      </div>
-    </section>
+  <div class="digest-kpis">
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Unified Bus Stream</span>
+      <span class="digest-kpi-val">64.0 KB INT8</span>
+      <span class="digest-kpi-sub">16×64×64 INT8 · packed RAW 대비 5–8× 절감</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">BJDD_CVPR21 (B/T/H)</span>
+      <span class="digest-kpi-val">29.03 / 28.57 / 27.29 dB</span>
+      <span class="digest-kpi-sub">SE-Universal-CFA b64 INT8 · +6.14~6.70 dB vs 4-Ch</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Kodak24 (B/T/H)</span>
+      <span class="digest-kpi-val">29.36 / 29.13 / 28.30 dB</span>
+      <span class="digest-kpi-sub">단일 공유 호스트 가중치 · 27.86 dB SVD-16 상한 돌파</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">In-Sensor SRAM &amp; Privacy</span>
+      <span class="digest-kpi-val">0.84–4.65 MB</span>
+      <span class="digest-kpi-sub">IMX500 8.00 MB 내 컴파일 · 엄격한 No-Raw-Retention</span>
+    </div>
+  </div>
 
-    <section id="ucfa-intro">
-      <h2>4.1 적층형 센서 구조와 군집형 CFA (Bayer · Tetracell · Hexadecacell)</h2>
-      <p>
-        픽셀 피치가 \(0.56\ \mu\text{m}\sim 0.7\ \mu\text{m}\) 수준으로 작아지면 개별 포토다이오드가 모으는 광자 수가 급감하여 저조도에서 샷 노이즈가 폭발합니다.
-        이를 해결하기 위해 현대 고화소 센서는 인접한 \(2\times 2\) 픽셀(Tetracell / Quad-Bayer, 전체 주기 \(4\times 4\))이나 \(4\times 4\) 픽셀(Hexadecacell / 16-Cell, 전체 주기 \(8\times 8\))에
-        <strong>동일한 색상의 컬러 필터</strong>를 씌우고, 픽셀 다이 바로 아래에 Cu-Cu 하이브리드 본딩으로 로직 및 인센서 NPU 다이를 적층합니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/cfa_physics.py" title="universal_cfa/src/cfa_physics.py" target="_blank" rel="noopener">cfa_physics.py</a>).
-      </p>
-
-      <figure class="diagram" id="fig-ucfa-sensor-stack"><svg class="studio-svg" viewBox="0 0 1080 355" role="img" aria-label="적층형 CMOS 이미지 센서 단면 구조와 Bayer·Tetracell·Hexadecacell 컬러 필터 배열 비교"><defs><linearGradient id="uc1-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1a1f"/><stop offset="100%" stop-color="#111114"/></linearGradient><linearGradient id="uc1-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f1f3d"/><stop offset="100%" stop-color="#091120"/></linearGradient><marker id="ua1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2189ff"/></marker></defs><rect x="0" y="0" width="1080" height="355" rx="20" fill="#000000" stroke="#222226"/><line x1="488" y1="22" x2="488" y2="334" stroke="#242428" stroke-width="1"/><text x="248" y="34" text-anchor="middle" fill="#2189ff" font-family="var(--font)" font-size="12.5" font-weight="700">A. 적층형 BSI CMOS 이미지 센서 물리 단면 (Cross-Section)</text><text x="86" y="56" fill="#e64c85" font-family="var(--mono)" font-size="10.5" font-weight="700">hν (R 650nm) ↓</text><text x="208" y="56" fill="#49d47c" font-family="var(--mono)" font-size="10.5" font-weight="700">hν (G 530nm) ↓</text><text x="330" y="56" fill="#42a5f5" font-family="var(--mono)" font-size="10.5" font-weight="700">hν (B 460nm) ↓</text><path d="M36,84 Q60,60 84,84 Q108,60 132,84 Q156,60 180,84 Q204,60 228,84 Q252,60 276,84 Q300,60 324,84 Q348,60 372,84 Q396,60 420,84 Z" fill="rgba(33,137,255,0.24)" stroke="#2189ff" stroke-width="1.5"/><text x="428" y="80" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">① OCL</text><g transform="translate(36,88)"><rect x="0" y="0" width="94" height="26" rx="3" fill="#e64c85"/><line x1="47" y1="0" x2="47" y2="26" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><rect x="96" y="0" width="94" height="26" rx="3" fill="#49d47c"/><line x1="143" y1="0" x2="143" y2="26" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><rect x="192" y="0" width="94" height="26" rx="3" fill="#2db865"/><line x1="239" y1="0" x2="239" y2="26" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><rect x="288" y="0" width="94" height="26" rx="3" fill="#42a5f5"/><line x1="335" y1="0" x2="335" y2="26" stroke="rgba(0,0,0,0.35)" stroke-width="1"/><text x="47" y="17" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="10" font-weight="700">R 클러스터</text><text x="143" y="17" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="10" font-weight="700">Gr 클러스터</text><text x="239" y="17" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="10" font-weight="700">Gb 클러스터</text><text x="335" y="17" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="10" font-weight="700">B 클러스터</text></g><text x="428" y="105" fill="#a1a1a6" font-family="var(--mono)" font-size="10.5">② CFA</text><rect x="36" y="120" width="382" height="58" rx="6" fill="#181c24" stroke="#2c3342"/><line x1="84" y1="120" x2="84" y2="178" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="3 2"/><line x1="131" y1="120" x2="131" y2="178" stroke="#facc15" stroke-width="2.0"/><line x1="179" y1="120" x2="179" y2="178" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="3 2"/><line x1="227" y1="120" x2="227" y2="178" stroke="#facc15" stroke-width="2.0"/><line x1="275" y1="120" x2="275" y2="178" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="3 2"/><line x1="323" y1="120" x2="323" y2="178" stroke="#facc15" stroke-width="2.0"/><line x1="370" y1="120" x2="370" y2="178" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="3 2"/><text x="227" y="145" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11" font-weight="700">③ BSI 실리콘 포토다이오드 (0.56~0.70 µm 피치) + DTI 격리벽</text><text x="227" y="165" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10">저조도: 인접 동색 PD 전하 합산(Binning) · 주광: 풀해상도 개별 판독</text><text x="424" y="152" fill="#a1a1a6" font-family="var(--mono)" font-size="10">③ PD/DTI</text><rect x="36" y="184" width="382" height="24" rx="5" fill="#1f1608" stroke="#f59e0b" stroke-width="1.1"/><text x="227" y="200" text-anchor="middle" fill="#fbbf24" font-family="var(--mono)" font-size="10">④ Cu-Cu 하이브리드 본딩 (웨이퍼 간 초고밀도 수직 배선 + ADC)</text><rect x="36" y="216" width="382" height="110" rx="12" fill="url(#uc1-blue)" stroke="#2189ff" stroke-width="1.4"/><text x="227" y="238" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="12" font-weight="700">⑤ 적층형 인센서 NPU 로직 다이 (0.84~4.65 / 8 MB SRAM)</text><line x1="52" y1="248" x2="402" y2="248" stroke="#1d3563" stroke-width="1"/><text x="130" y="270" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">PixelUnshuffle(r)</text><text x="130" y="288" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">1×H×W → r²×(H/r)×(W/r)</text><text x="130" y="308" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">무손실 위상 평면 정렬</text><path d="M214 282 H242" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#ua1)"/><text x="326" y="270" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">압축기 E_A^CFA</text><text x="326" y="288" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">r ∈ R^(16×64×64)</text><text x="326" y="308" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10.5">MIPI 64 KB INT8 전송</text><text x="780" y="34" text-anchor="middle" fill="#2189ff" font-family="var(--font)" font-size="12.5" font-weight="700">B. 3종 컬러 필터 배열(CFA) 8×8 평면 격자 및 기본 주기(r×r) 비교</text><g><text x="586.0" y="60" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">① Bayer (1×1)</text><text x="586.0" y="76" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">p=2 · 1×1 단색</text><rect x="518" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="525.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="535" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="542.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="552" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="559.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="569" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="576.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="586" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="593.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="603" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="610.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="620" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="627.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="637" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="644.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="518" y="101" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="525.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="535" y="101" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="542.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="552" y="101" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="559.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="569" y="101" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="576.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="586" y="101" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="593.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="603" y="101" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="610.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="620" y="101" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="627.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="637" y="101" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="644.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="518" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="525.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="535" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="542.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="552" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="559.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="569" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="576.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="586" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="593.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="603" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="610.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="620" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="627.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="637" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="644.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="518" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="525.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="535" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="542.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="552" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="559.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="569" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="576.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="586" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="593.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="603" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="610.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="620" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="627.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="637" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="644.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="518" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="525.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="535" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="542.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="552" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="559.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="569" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="576.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="586" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="593.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="603" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="610.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="620" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="627.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="637" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="644.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="518" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="525.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="535" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="542.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="552" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="559.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="569" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="576.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="586" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="593.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="603" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="610.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="620" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="627.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="637" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="644.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="518" y="186" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="525.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="535" y="186" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="542.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="552" y="186" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="559.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="569" y="186" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="576.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="586" y="186" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="593.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="603" y="186" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="610.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="620" y="186" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="627.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="637" y="186" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="644.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="518" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="525.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="535" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="542.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="552" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="559.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="569" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="576.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="586" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="593.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="603" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="610.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="620" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="627.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="637" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="644.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="517" y="83" width="34.5" height="34.5" rx="3" fill="none" stroke="#facc15" stroke-width="2.2" stroke-dasharray="4 2"/><text x="586.0" y="236" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10">점선: 2×2 RGGB 주기 (4위상)</text></g><g><text x="780.0" y="60" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">② Tetracell (2×2)</text><text x="780.0" y="76" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">p=4 · 2×2 클러스터</text><rect x="712" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="719.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="729" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="736.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="746" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="753.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="763" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="770.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="780" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="787.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="797" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="804.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="814" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="821.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="831" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="838.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="712" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="719.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="729" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="736.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="746" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="753.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="763" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="770.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="780" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="787.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="797" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="804.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="814" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="821.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="831" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="838.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="712" y="118" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="719.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="729" y="118" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="736.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="746" y="118" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="753.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="763" y="118" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="770.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="780" y="118" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="787.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="797" y="118" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="804.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="814" y="118" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="821.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="831" y="118" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="838.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="712" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="719.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="729" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="736.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="746" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="753.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="763" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="770.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="780" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="787.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="797" y="135" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="804.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="814" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="821.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="831" y="135" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="838.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="712" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="719.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="729" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="736.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="746" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="753.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="763" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="770.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="780" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="787.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="797" y="152" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="804.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="814" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="821.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="831" y="152" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="838.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="712" y="169" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="719.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="729" y="169" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="736.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="746" y="169" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="753.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="763" y="169" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="770.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="780" y="169" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="787.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="797" y="169" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="804.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="814" y="169" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="821.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="831" y="169" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="838.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="712" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="719.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="729" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="736.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="746" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="753.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="763" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="770.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="780" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="787.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="797" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="804.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="814" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="821.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="831" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="838.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="712" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="719.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="729" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="736.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="746" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="753.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="763" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="770.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="780" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="787.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="797" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="804.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="814" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="821.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="831" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="838.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="711" y="83" width="68.5" height="68.5" rx="3" fill="none" stroke="#facc15" stroke-width="2.2" stroke-dasharray="4 2"/><text x="780.0" y="236" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10">점선: 4×4 RGGB 주기 (16위상)</text></g><g><text x="974.0" y="60" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">③ Hexadecacell (4×4)</text><text x="974.0" y="76" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">p=8 · 4×4 클러스터</text><rect x="906" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="913.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="923" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="930.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="940" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="947.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="957" y="84" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="964.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="974" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="981.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="991" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="998.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1008" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1015.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1025" y="84" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1032.8" y="95.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="906" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="913.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="923" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="930.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="940" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="947.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="957" y="101" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="964.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="974" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="981.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="991" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="998.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1008" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1015.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1025" y="101" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1032.8" y="112.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="906" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="913.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="923" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="930.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="940" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="947.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="957" y="118" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="964.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="974" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="981.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="991" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="998.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1008" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1015.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1025" y="118" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1032.8" y="129.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="906" y="135" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="913.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="923" y="135" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="930.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="940" y="135" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="947.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="957" y="135" width="15.5" height="15.5" rx="2.5" fill="#e64c85"/><text x="964.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">R</text><rect x="974" y="135" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="981.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="991" y="135" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="998.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1008" y="135" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1015.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="1025" y="135" width="15.5" height="15.5" rx="2.5" fill="#49d47c"/><text x="1032.8" y="146.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gr</text><rect x="906" y="152" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="913.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="923" y="152" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="930.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="940" y="152" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="947.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="957" y="152" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="964.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="974" y="152" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="981.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="991" y="152" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="998.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1008" y="152" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1015.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1025" y="152" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1032.8" y="163.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="906" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="913.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="923" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="930.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="940" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="947.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="957" y="169" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="964.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="974" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="981.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="991" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="998.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1008" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1015.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1025" y="169" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1032.8" y="180.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="906" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="913.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="923" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="930.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="940" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="947.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="957" y="186" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="964.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="974" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="981.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="991" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="998.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1008" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1015.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1025" y="186" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1032.8" y="197.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="906" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="913.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="923" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="930.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="940" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="947.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="957" y="203" width="15.5" height="15.5" rx="2.5" fill="#2db865"/><text x="964.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">Gb</text><rect x="974" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="981.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="991" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="998.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1008" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1015.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="1025" y="203" width="15.5" height="15.5" rx="2.5" fill="#42a5f5"/><text x="1032.8" y="214.2" text-anchor="middle" fill="#fff" style="font-size:7.5px;font-weight:700;font-family:var(--mono)">B</text><rect x="905" y="83" width="136.5" height="136.5" rx="3" fill="none" stroke="#facc15" stroke-width="2.2" stroke-dasharray="4 2"/><text x="974.0" y="236" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10">점선: 8×8 RGGB 주기 (64위상)</text></g><rect x="510" y="246" width="540" height="82" rx="12" fill="url(#uc1-tile)" stroke="#27272a" stroke-width="1.2"/><text x="780" y="268" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">왜 군집형 CFA(r=4, 8)에서는 리모자이킹 대신 PixelUnshuffle(r)을 쓰는가?</text><text x="780" y="290" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">• 표준 Stride-2 합성곱은 이동 시 커널 내 R/G/B 비율이 뒤바뀌어 이동 등변성(Equivariance)이 깨짐</text><text x="780" y="311" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="10.5">• PixelUnshuffle(r)은 r×r 주기 내 각 위상을 독립 채널로 분리해 100% 단일 색상·단일 위상을 유지함</text></svg><figcaption><b>그림 4-1.</b> (좌) 적층형 BSI CMOS 이미지 센서의 수직 단면 구조(마이크로렌즈 → 컬러 필터 → DTI 포토다이오드 → Cu-Cu 본딩 → 인센서 NPU 다이)와 (우) Bayer(2×2)·Tetracell(4×4)·Hexadecacell(8×8) 컬러 필터 배열의 8×8 평면 모자이크 비교.</figcaption></figure>
-
-      <div class="sim" id="sim-ucfa-3d">
-        <div class="sim-head">
-          <div class="sim-title">3D EXPLORER · 적층형 CMOS 센서 픽셀 스택 &amp; Bayer · Tetracell · Hexadecacell 입체 분해기</div>
-          <span class="badge b-ucfa">3D 인터랙티브</span>
-        </div>
-        <div class="sim-body">
-          <p style="margin-top:0;">
-            마우스로 드래그해 3D 센서 스택을 회전시켜 보세요. <b>CFA 패턴</b>을 바꾸면 \(8\times 8\) 컬러 필터 어레이가 \(1\times 1\)(Bayer), \(2\times 2\)(Tetracell), \(4\times 4\)(Hexadecacell) 동색 클러스터로 즉시 재구성되며,
-            <b>적층 레이어 분해 간격</b> 슬라이더를 올리면 <strong>① 마이크로렌즈 → ② 컬러 필터(CFA) → ③ DTI 실리콘 포토다이오드 → ④ Cu-Cu 하이브리드 본딩 → ⑤ 인센서 NPU 다이</strong>의 5계층 수직 구조를 펼쳐서 관찰할 수 있습니다.
-          </p>
-          <div class="sim-controls" id="ucfa-3d-ctrl"></div>
-          <div class="sim-view three" id="ucfa-3d-view" style="height:360px;border-radius:10px;border:1px solid var(--border);position:relative;overflow:hidden"></div>
-          <div class="sim-stats" id="ucfa-3d-stats"></div>
-        </div>
+  <section id="ucfa-intro">
+    <h2>4.1 핵심 구조 및 위상 보존 원리 (Problem · Method · Key Results)</h2>
+    <div class="digest-story">
+      <div class="digest-card">
+        <div class="digest-card-kicker">01 · Problem</div>
+        <h3>군집형 CFA 위상 교란 &amp; RAW 병목</h3>
+        <p>군집 크기가 다른 Bayer(1×1), Tetracell(2×2), Hexadecacell(4×4) 센서는 고정 스트라이드 연산 시 색 왜곡이 생기며 센서마다 별도 호스트 모델이 필요했습니다.</p>
       </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>기존 파이프라인의 이중 부담: Remosaic + Demosaic</h3>
-          <p>
-            저조도에서는 동색 픽셀을 합산(Binning)해 일반 Bayer처럼 읽지만, 주광에서 전체 해상도를 살리려면
-            군집형 모자이크를 다시 표준 \(2\times 2\) Bayer 배열로 재배치하는 <strong>리모자이킹(Remosaicing)</strong>과
-            이를 다시 3채널 RGB로 바꾸는 <strong>디모자이킹(Demosaicing)</strong>을 연달아 수행해야 합니다.
-            특히 Hexadecacell에서는 같은 색 클러스터의 폭이 4픽셀에 달해 고주파 에지에서 심각한 의사색(False Color)과 지퍼 아티팩트가 발생합니다.
-          </p>
-        </div>
-        <div class="card">
-          <h3>표준 Stride-2 합성곱의 위상 혼란 (Phase Shift)</h3>
-          <p>
-            1채널 CFA RAW에 곧바로 <code>stride=2, kernel=4×4</code> 합성곱을 적용하면 어떻게 될까요?
-            Bayer(\(2\times 2\) 주기)에서는 커널이 2칸씩 이동할 때마다 항상 동일한 <code>[R, Gr; Gb, B]</code> 위상을 봅니다.
-            반면 Tetracell(\(4\times 4\))이나 Hexadecacell(\(8\times 8\))에서는 스트라이드 2 이동 시 커널이 <strong>위치는 달라도 전혀 다른 색 조합</strong>을 스캔하게 되어
-            단일 합성곱 필터가 공간 이동 불변성(Translation Equivariance)을 잃어버립니다.
-          </p>
-        </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">02 · Method</div>
+        <h3>PixelUnshuffle(p) + 16-Ch 단일 호스트</h3>
+        <p>주기 \(p \in \{2,4,8\}\)에 맞춘 <code>PixelUnshuffle(p)</code>로 R/Gr/Gb/B 위상을 직교 채널로 분리하고 SE-ResNet 압축기(0.84–4.65 MB SRAM)가 단일 64 KB INT8 스트림을 송출합니다.</p>
       </div>
-    </section>
+      <div class="digest-card">
+        <div class="digest-card-kicker">03 · Key Results</div>
+        <h3>단일 가중치 · RAW 보존 없는 고화질 복원</h3>
+        <p>원시 RAW 전송 없이(No-Raw-Retention) 100% 잠재 \(\hat{z}\)만으로 BJDD 29.03/28.57/27.29 dB, 코사인 정렬도 0.877–0.912를 달성합니다.</p>
+      </div>
+    </div>
 
-    <section id="ucfa-sim-cfa">
-      <h2>4.2 인터랙티브 CFA 격자 &amp; PixelUnshuffle 위상 분해 시뮬레이터</h2>
-      <p>
-        위상 불일치를 근본적으로 해결하는 연산이 <strong><code>PixelUnshuffle(r)</code> (Space-to-Depth)</strong>입니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a>).
-        CFA의 기본 주기 \(r \in \{2, 4, 8\}\)에 맞춰 입력 텐서 \(y_{\mathrm{CFA}} \in \mathbb{R}^{1\times H\times W}\)를
-        \(r^2\)개의 서브 위상 평면으로 분해하면, 각 채널은 오직 단일 색상·단일 위상의 샘플만 담게 되어 완벽한 공간 정렬이 이루어집니다:
-      </p>
+    <div class="digest-principles">
+      <h3>핵심 작동 원리 &amp; 수식 요약</h3>
+      <ul>
+        <li><strong>주기 일치 위상 분리 (<code>p=2, 4, 8</code>)</strong>: Bayer(<code>p=2</code> → 4ch), Tetracell(<code>p=4</code> → 16ch), Hexadecacell(<code>p=8</code> → 64ch)을 각 CFA 주기에 맞춰 무손실 재배열함으로써 컬러 혼선 없이 특징을 추출합니다.</li>
+        <li><strong>단일 16채널 FLUX.1 / TAEF1 다양체 정렬</strong>: 모든 센서의 압축 출력이 동일한 \(16\times 64\times 64\) INT8 텐서로 정규화되므로, 호스트 NPU의 번역기(<code>1.36M</code>)와 디코더(<code>3.21M</code>) 가중치를 100% 공유합니다.</li>
+        <li><strong>엄격한 No-Raw-Retention &amp; 원패스 ZSL</strong>: 센서 바깥으로 픽셀 RAW를 내보내지 않고도 호스트가 즉시 FLUX.1 기반 ZSL 생성 합성을 1-pass로 실행할 수 있습니다.</li>
+      </ul>
       <div class="formula">
-        $$\operatorname{PixelUnshuffle}_r : \mathbb{R}^{1\times H\times W} \;\longrightarrow\; \mathbb{R}^{r^2 \times \frac{H}{r} \times \frac{W}{r}}, \qquad r \in \{2\ (\text{Bayer}),\; 4\ (\text{Tetracell}),\; 8\ (\text{Hexadecacell})\}$$
+        $$r = Q_8\!\left(E_A^{(p)}\!\left(\mathrm{PixelUnshuffle}_p(X_{\mathrm{RAW}})\right)\right) \in \mathbb{Z}_8^{16\times 64\times 64}\;\;(64.0\,\mathrm{KB}), \qquad p \in \{2, 4, 8\}$$
       </div>
+    </div>
+  </section>
 
-      <div class="sim" id="sim-ucfa-phase">
-        <div class="sim-head">
-          <div class="sim-title">SIMULATOR 01 · Bayer(2×2) · Tetracell(4×4) · Hexadecacell(8×8) 격자 &amp; PixelUnshuffle 위상 분해기</div>
-          <span class="badge b-ucfa">위상 정렬 시각화</span>
-        </div>
-        <div class="sim-body">
-          <p style="margin-top:0;">
-            CFA 패턴과 커널 스캔 위치를 바꿔 보세요.
-            왼쪽은 \(8\times 8\) 센서 포토다이오드 격자 위에서 <code>stride=2</code> 커널이 어떤 색상 위상을 보는지 보여주며,
-            오른쪽은 <code>PixelUnshuffle(r)</code> 적용 후 생성되는 \(r^2\)개의 동색 위상 채널 구성을 보여줍니다.
-          </p>
-          <div class="sim-controls" id="ucfa-phase-ctrl"></div>
-          <canvas id="ucfa-phase-cv" data-w="920" data-h="260"></canvas>
-          <div class="sim-stats" id="ucfa-phase-stats"></div>
-        </div>
+  <section id="ucfa-arch">
+    <h2>4.2 대표 도해 요약 (Key Figures Visual Spotlight)</h2>
+    <div class="digest-fig-grid">
+      <div class="digest-fig">
+        <img src="../assets/img/universal_cfa_architecture.webp" alt="Universal 16-Ch In-Sensor CFA Architecture" loading="lazy">
+        <strong>Fig. 1 · 16채널 통합 센서–호스트 구조</strong>
+        <span>Bayer(p=2), Tetracell(p=4), Hexadecacell(p=8) 압축기가 모두 하나의 16×64×64 INT8 스트림으로 모이는 통합 토폴로지입니다.</span>
       </div>
-    </section>
-
-    <section id="ucfa-arch">
-      <h2>4.3 단일 16채널 호스트 번역기(\(\mathcal{T}_B: 16\to 16\))와 센서별 위상 인식 압축기(\(\mathcal{E}_A^{\mathrm{CFA}}\))</h2>
-      <p>
-        스마트폰이나 엣지 제품군에서 카메라 센서 모듈(Bayer, Tetracell, Hexadecacell)이 바뀔 때마다 호스트 SoC의 대규모 번역기(\(\mathcal{T}_B\))와 다운스트림 디코더/확산 모델을 재학습·재컴파일하는 것은 막대한 엔지니어링 비용을 초래합니다.
-        <code>SE-Universal-CFA</code>는 <strong>호스트의 16채널 번역기(\(\mathcal{T}_B: 16\to 16\))와 디코더(\(\mathcal{D}_{\mathrm{rec}}\))를 100% 센서 불변(Shared)으로 통합</strong>하고,
-        센서 다이 내부의 위상 인식 압축기 \(\mathcal{E}_A^{\mathrm{CFA}}\)만 해당 CFA의 주기 \(r\)에 맞춰 배치합니다:
-      </p>
-      <div class="formula">
-        $$r = \mathcal{E}_A^{\mathrm{CFA}}\!\big(y_{\mathrm{CFA}}\big) \in \mathbb{R}^{16\times 64\times 64}, \qquad
-          \hat{z} = r + \mathcal{T}_B(r) \in \mathbb{R}^{16\times 64\times 64}$$
-        <div class="f-Note">Ch.02의 LSP Stage A는 온칩 ISP가 만든 3채널 RGB(\(512\times 512\times 3\))를 입력받지만, Universal CFA의 \(\mathcal{E}_A^{\mathrm{CFA}}\)는 온칩 디모자이킹/리모자이킹 이전의 <strong>1채널 CFA 모자이크(\(512\times 512\times 1\))</strong>를 직접 입력받아 <code>HDRNet</code> / <code>Comp-LSP</code>와 동일한 <strong>16채널 <code>FLUX.1</code> / <code>TAEF1</code> 잠재 공간</strong>으로 직행합니다.</div>
+      <div class="digest-fig">
+        <img src="../assets/img/fig2_bjdd_all_scenes_comparison.webp" alt="BJDD_CVPR21 Multi-CFA Visual Reconstruction" loading="lazy">
+        <strong>Fig. 2 · 100% z-단독 다중 CFA 정성 비교</strong>
+        <span>BJDD_CVPR21 전 패턴에서 packed RAW 대비 5–8× 작은 64 KB 페이로드만으로 앨리어싱 없는 미세 디테일을 복원합니다.</span>
       </div>
-
-      <figure class="figure" id="fig-ucfa-arch">
-        <svg id="ucfa-arch-svg" class="diagram studio-svg" viewBox="0 0 1160 390" role="img" aria-label="Universal In-Sensor LSP 코드 기반 아키텍처 다이어그램">
-          <defs>
-            <marker id="uc-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#2189ff"/>
-            </marker>
-            <marker id="uc-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
-            </marker>
-            <marker id="uc-arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
-            </marker>
-          </defs>
-          <rect x="0" y="0" width="1160" height="390" rx="20" fill="#000000" stroke="#222226"/>
-
-          <!-- Open Zone Dividers (No giant outer wrapper boxes) -->
-          <line x1="402" y1="22" x2="402" y2="368" stroke="#242428" stroke-width="1"/>
-          <line x1="604" y1="22" x2="604" y2="368" stroke="#242428" stroke-width="1"/>
-
-          <!-- 1. Left Zone: Sony IMX500 In-Sensor NPU -->
-          <text x="204" y="34" text-anchor="middle" fill="#2189ff" font-family="var(--mono)" font-size="11" font-weight="700">SONY IMX500 NPU (0.84–4.65 / 8MB SRAM) · 16-CH</text>
-
-          <!-- Node: Bayer Phase Compressor -->
-          <g class="node n-sensor" data-key="bayer" tabindex="0" role="button" transform="translate(24,50)">
-            <rect width="356" height="94" rx="12"/>
-            <!-- Mini 1x1 icon -->
-            <rect x="14" y="18" width="14" height="14" fill="#e64c85"/><rect x="29" y="18" width="14" height="14" fill="#49d47c"/>
-            <rect x="14" y="33" width="14" height="14" fill="#2db865"/><rect x="29" y="33" width="14" height="14" fill="#42a5f5"/>
-            <text x="28" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="9">Bayer 1×1</text>
-            <text x="206" y="26" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11.5" font-weight="700">BayerPhaseCompressor (E_A^Bayer)</text>
-            <text x="206" y="46" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">PixelUnshuffle(2) + SE-Res → 16×64²</text>
-            <text x="206" y="65" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">17.1K (b16) · 62.4K (b32) · 582.5K (b64)</text>
-            <text x="206" y="83" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="10.5" font-weight="700">센서별 경량 학습 (.rpk)</text>
-          </g>
-
-          <!-- Node: Tetracell Phase Compressor -->
-          <g class="node n-sensor" data-key="tetra" tabindex="0" role="button" transform="translate(24,156)">
-            <rect width="356" height="94" rx="12"/>
-            <!-- Mini 2x2 icon -->
-            <rect x="14" y="18" width="14" height="14" fill="#e64c85"/><rect x="29" y="18" width="14" height="14" fill="#49d47c"/>
-            <rect x="14" y="33" width="14" height="14" fill="#2db865"/><rect x="29" y="33" width="14" height="14" fill="#42a5f5"/>
-            <line x1="21" y1="18" x2="21" y2="47" stroke="#000" stroke-width="0.7"/><line x1="36" y1="18" x2="36" y2="47" stroke="#000" stroke-width="0.7"/>
-            <line x1="14" y1="25" x2="43" y2="25" stroke="#000" stroke-width="0.7"/><line x1="14" y1="40" x2="43" y2="40" stroke="#000" stroke-width="0.7"/>
-            <text x="28" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="9">Tetra 2×2</text>
-            <text x="206" y="26" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11.5" font-weight="700">TetracellPhaseCompressor (E_A^Tetra)</text>
-            <text x="206" y="46" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">PixelUnshuffle(4) + SE-Res → 16×64²</text>
-            <text x="206" y="65" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">16.5K (b16) · 56.6K (b32) · 572.1K (b64)</text>
-            <text x="206" y="83" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="10.5" font-weight="700">암묵적 리모자이킹 내장</text>
-          </g>
-
-          <!-- Node: Hexadecacell Phase Compressor -->
-          <g class="node n-sensor" data-key="hexa" tabindex="0" role="button" transform="translate(24,262)">
-            <rect width="356" height="98" rx="12"/>
-            <!-- Mini 4x4 icon -->
-            <rect x="14" y="18" width="14" height="14" fill="#e64c85"/><rect x="29" y="18" width="14" height="14" fill="#49d47c"/>
-            <rect x="14" y="33" width="14" height="14" fill="#2db865"/><rect x="29" y="33" width="14" height="14" fill="#42a5f5"/>
-            <text x="28" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="9">Hexa 4×4</text>
-            <text x="206" y="26" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11.5" font-weight="700">HexadecaPhaseCompressor (E_A^Hexa)</text>
-            <text x="206" y="46" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">PixelUnshuffle(8) + 80ch SE → 16×64²</text>
-            <text x="206" y="65" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">16.3K (b16) · 61.2K (b32) · 413.7K (b64)</text>
-            <text x="206" y="84" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="10.5" font-weight="700">64×64 직행 (최저 연산량)</text>
-          </g>
-
-          <!-- Arrows to MIPI Bus -->
-          <path d="M380 97 C402 97, 402 195, 420 195" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#uc-arr)"/>
-          <path d="M380 203 H420" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#uc-arr)"/>
-          <path d="M380 311 C402 311, 402 211, 420 211" fill="none" stroke="#2189ff" stroke-width="1.8" marker-end="url(#uc-arr)"/>
-
-          <!-- 2. Middle-Left: MIPI CSI-2 Bus (No-Raw-Retention) -->
-          <text x="506" y="34" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="11" font-weight="700">MIPI CSI-2 BUS</text>
-          <g class="node n-bus" data-key="bus" tabindex="0" role="button" transform="translate(424,118)">
-            <rect width="164" height="170" rx="12"/>
-            <text x="82" y="26" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">MIPI CSI-2 버스</text>
-            <text x="82" y="48" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">단일 버스 텐서 r</text>
-            <text x="82" y="68" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">16 × 64 × 64 (64 KB INT8)</text>
-            <line x1="16" y1="82" x2="148" y2="82" stroke="#242428" stroke-width="1"/>
-            <text x="82" y="102" text-anchor="middle" fill="#34d399" font-family="var(--mono)" font-size="10.5" font-weight="700">RAW 5~8× · RGB 48×↓</text>
-            <text x="82" y="120" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">30.0 FPS 실시간 전송</text>
-            <text x="82" y="142" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10.5">No-Raw-Retention</text>
-            <text x="82" y="158" text-anchor="middle" fill="#71717a" font-family="var(--font)" font-size="10">(원본 RAW 센서 내 폐기)</text>
-          </g>
-
-          <path d="M588 203 H628" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#uc-arr)"/>
-
-          <!-- 3. Right Zone: Host RPi 5 + Hailo-8 & Dual-Path Decoding -->
-          <text x="883" y="34" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="11" font-weight="700">RASPBERRY PI 5 + HAILO-8 (26 TOPS) · 16-CH FLUX.1 / TAEF1 HUB</text>
-
-          <!-- Node: Shared Stage B Translator -->
-          <g class="node n-blue" data-key="tb" tabindex="0" role="button" transform="translate(632,126)">
-            <rect width="208" height="154" rx="12"/>
-            <text x="104" y="24" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="11" font-weight="700">100% Shared · Frozen</text>
-            <text x="104" y="44" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">Unified Translator (T_B)</text>
-            <text x="104" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">16 → 16 Residual ResNet</text>
-            <text x="104" y="84" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">1.36M params · 8× ResBlock(96ch)</text>
-            <text x="104" y="104" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="11" font-weight="700">모든 CFA 센서 공유</text>
-            <line x1="16" y1="116" x2="192" y2="116" stroke="#1d3563" stroke-width="1"/>
-            <text x="104" y="136" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="11">출력 ẑ ∈ R^(16×64×64)</text>
-          </g>
-
-          <!-- Branch arrows from T_B -->
-          <path d="M736 126 V96 H876" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#uc-arr2)"/>
-          <path d="M840 175 H876" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#uc-arr)"/>
-          <path d="M840 238 C858 238, 858 305, 876 305" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#uc-arr-ok)"/>
-
-          <!-- Node: Top — Offline Teacher Supervision -->
-          <g class="node n-ws" data-key="teacher" tabindex="0" role="button" transform="translate(880,50)">
-            <rect width="256" height="82" rx="12"/>
-            <text x="128" y="22" text-anchor="middle" fill="#60a5fa" font-family="var(--font)" font-size="11.5" font-weight="700">[오프라인 학습] 16-Ch FLUX.1 교사</text>
-            <text x="128" y="42" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10">z_teacher = E_FLUX(X) ∈ R^(16×64²)</text>
-            <text x="128" y="60" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">L_distill = ||ẑ − z_teacher||_1 + (1−cos)</text>
-            <text x="128" y="75" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10">Cosine 0.877 ~ 0.912 정렬</text>
-          </g>
-
-          <!-- Node: Middle — DemosaicPixelShuffleDecoder (Preview) -->
-          <g class="node n-blue" data-key="dec" tabindex="0" role="button" transform="translate(880,146)">
-            <rect width="256" height="96" rx="12"/>
-            <text x="128" y="24" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12" font-weight="700">① 16-Ch 통합 디코더 (D_rec)</text>
-            <text x="128" y="44" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">동결 TAEF1 (1.23M) + 1.98M Head</text>
-            <text x="128" y="62" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">3.21M params · 100% z-단독 복원</text>
-            <text x="128" y="82" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5" font-weight="700">29.03 / 28.57 / 27.29 dB (BJDD)</text>
-          </g>
-
-          <!-- Arrow from Preview to Canny / ZSL -->
-          <path d="M1008 242 V260" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#uc-arr-ok)"/>
-          <text x="1066" y="255" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">Canny 윤곽선 C</text>
-
-          <!-- Node: Bottom — One-Pass ZSL Latent Diffusion -->
-          <g class="node n-out" data-key="zsl" tabindex="0" role="button" transform="translate(880,264)">
-            <rect width="256" height="98" rx="12"/>
-            <text x="128" y="24" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="12" font-weight="700">② One-Pass ZSL 16-Ch 확산 캡처</text>
-            <text x="128" y="44" text-anchor="middle" fill="#ffffff" font-family="var(--mono)" font-size="10.5">FLUX.1 DiT / ControlNet</text>
-            <text x="128" y="64" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="10.5">상주 잠재 텐서 ẑ + 프리뷰 Canny C</text>
-            <text x="128" y="84" text-anchor="middle" fill="#a7f3d0" font-family="var(--mono)" font-size="10">재노출 0 · RAW 재전송 0 (X_gen)</text>
-          </g>
-        </svg>
-        <div class="detail" id="ucfa-detail" aria-live="polite">
-          <div class="detail-title">아키텍처 노드를 클릭해 보세요</div>
-          <div class="detail-body"><p>다이어그램의 각 모듈을 클릭하면 입출력 텐서 규격, 파라미터·MACs, 관련 소스 코드 링크가 여기에 표시됩니다.</p></div>
-        </div>
-        <figcaption><b>그림 4-2.</b> Universal In-Sensor LSP 코드 기반 인터랙티브 아키텍처 다이어그램(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/docs/generate_architecture_diagram.py" title="universal_cfa/docs/generate_architecture_diagram.py" target="_blank" rel="noopener">generate_architecture_diagram.py</a>). 각 블록을 클릭하면 세부 규격과 구현 코드를 확인할 수 있습니다.</figcaption>
-      </figure>
-
-      <details class="sb-fold">
-        <summary><span>모델 클래스별 내부 구성 · b16/b32/b64 파라미터 · IMX500 SRAM 점유 명세 펼치기</span><span class="fold-hint">0.84–4.65 MB / 8.00 MB SRAM</span></summary>
-        <div class="sb-fold-body">
-          <div class="tbl-wrap">
-            <table class="tbl">
-              <thead><tr><th>모델 클래스</th><th>내부 아키텍처 구성 (16채널 단일 스트림)</th><th>파라미터 수 (<code>b16</code> / <code>b32</code> / <code>b64</code>)</th><th>온칩 SRAM (IMX500 8.00 MB 중)</th></tr></thead>
-              <tbody>
-                <tr><td><code>BayerPhaseCompressor</code></td><td><code>PixelUnshuffle(2)</code> (4ch @ 256²) + SE-ResBlocks → <code>16×64²</code></td><td>17,128 / 62,400 / 582,496</td><td>2.47 ~ 4.65&nbsp;MB (31%~59%)</td></tr>
-                <tr><td><code>TetracellPhaseCompressor</code></td><td><code>PixelUnshuffle(4)</code> (16ch @ 128²) + SE-ResBlocks → <code>16×64²</code></td><td>16,536 / 56,608 (38.4K strided) / 572,096</td><td>1.56 ~ 3.37&nbsp;MB (20%~43%)</td></tr>
-                <tr><td><code>HexadecaPhaseCompressor</code></td><td><code>PixelUnshuffle(8)</code> (64ch @ 64²) + 80ch SE-ResBlocks → <code>16×64²</code></td><td>16,340 / 61,184 / 413,676</td><td>0.84 ~ 1.60&nbsp;MB (11%~20%)</td></tr>
-                <tr><td><code>UnifiedLatentTranslator</code></td><td><code>16 → 96 → 16</code> 8× Residual ConvNet (\(z = r + \mathcal{T}_B(r)\))</td><td>1,356,400 (1.36M)</td><td>Host NPU (100% Shared)</td></tr>
-                <tr><td><code>DemosaicPixelShuffleDecoder</code></td><td>동결 16-Ch <code>TAEF1</code> (1.23M) + 학습형 <code>SE-PixelShuffle</code> 헤드 (1.98M, 100% <code>z</code>-단독)</td><td>3,212,742 (3.21M)</td><td>Host NPU (100% CFA-Agnostic)</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="note">
-            정본 소스: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/imx500_compile_audit.json" title="universal_cfa/experiments/results/imx500_compile_audit.json" target="_blank" rel="noopener">imx500_compile_audit.json</a>.
-            <code>HexadecaPhaseCompressor</code>는 <code>PixelUnshuffle(8)</code>을 통해 첫 단계에서 공간 해상도를 곧바로 \(64\times 64\)로 낮추므로
-            피크 활성화 버퍼(0.84~1.60 MB)와 총 MACs(0.08 G @ b16) 모두 세 CFA 중 가장 낮습니다.
-          </p>
-        </div>
-      </details>
-    </section>
-
-    <section id="ucfa-diffusion">
-      <h2>4.4 No-Raw-Retention 제약과 One-Pass 잠재 복원</h2>
-      <p>
-        학계의 많은 확산 기반 역문제 해법(예: DPS, DDRM 등)은 확산 디노이징 스텝 \(t = T, \dots, 1\)마다
-        관측 행렬 \(A\)(CFA 마스크)와 원본 RAW 측정치 \(y_{\mathrm{CFA}}\)를 참조해 데이터 일관성 기울기 \(\nabla_{x_t}\lVert y_{\mathrm{CFA}} - A\hat{x}_0(x_t)\rVert_2^2\)를 계산합니다.
-      </p>
-      <div class="callout info">
-        <div class="callout-title">왜 LSP 버스에서는 반복적 RAW 참조(Iterative Guidance)를 배제하는가?</div>
-        <p>
-          우리 시스템의 핵심 전제는 <strong>호스트로 원본 RAW \(y_{\mathrm{CFA}}\)를 아예 전송하지 않고 64 KB 텐서 \(r\)만 보낸다(No-Raw-Retention)</strong>는 것입니다.
-          따라서 호스트는 복원 시점에 \(y_{\mathrm{CFA}}\)를 가지고 있지 않으며, 오직 \(\hat{z} = \mathcal{T}_B(r)\)만을 조건으로 삼아
-          <strong>단일 패스(One-Pass) 잠재 디코더</strong>(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a>) 또는 잠재 조건부 확산 백본으로 최종 RGB 영상을 생성합니다.
-        </p>
+      <div class="digest-fig">
+        <img src="../assets/img/01952_tetracell_zsl_capture.webp" alt="One-Pass ZSL Generative Capture from Tetracell" loading="lazy">
+        <strong>Fig. 3 · Tetracell 원패스 ZSL 생성 캡처</strong>
+        <span>호스트 스트림이 이미 네이티브 FLUX.1/TAEF1 16채널 공간에 정렬되어 있어 RAW 보존 없이 단번에 생성형 합성을 수행합니다.</span>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="ucfa-results">
-      <h2>4.5 시뮬레이션 벤치마크 결과 및 시각적 복원 비교</h2>
-      <p>
-        평가 스위트와 0.0% 중복인 <code>DIV2K 0001..0774</code> 분리 학습 프로토콜 위에서, 호스트가 오직 <strong>64.0 KB INT8 잠재 텐서 <code>z</code> 단독으로만 복원</strong>한 다계층(<code>b16 / b32 / b64</code>)·4대 데이터셋(<code>BJDD_CVPR21</code>, <code>Kodak24</code>, <code>KLAP CIS</code>, <code>Remosaic Stress</code>) 정본 결과(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" title="universal_cfa/experiments/results/se_universal_cfa_benchmark.json" target="_blank" rel="noopener">se_universal_cfa_benchmark.json</a>)와 <code>DIV2K</code> 검증 요약(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/benchmark_summary.json" title="universal_cfa/experiments/results/benchmark_summary.json" target="_blank" rel="noopener">benchmark_summary.json</a>)을 함께 제시합니다.
-      </p>
-      <div class="tbl-wrap">
-        <table class="tbl tbl-num">
-          <thead>
-            <tr><th>아키텍처 / 기준선</th><th>버스 페이로드</th><th>BJDD_CVPR21 (B / T / H dB)</th><th>Kodak24 (B / T / H dB)</th><th>교차 데이터셋 · 비고</th><th>Latent Cos ↑</th></tr>
-          </thead>
-          <tbody><tr><td><b>16-Ch FLUX.1 VAE 오라클 상한</b></td><td>3,072 KB (FP32 RGB)</td><td>33.84 (단일 RGB)</td><td>32.64 (단일 RGB)</td><td>—</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b64 INT8 · 100% z-단독)</b></td><td>64 KB (INT8, RAW 대비 5~8×↓)</td><td>29.03 / 28.57 / 27.29</td><td>29.36 / 29.13 / 28.30</td><td>KLAP 28.51 / 28.29 / 27.56 · Stress 23.75 / 23.55 / 22.65</td><td>0.877~0.912</td></tr><tr><td><b>SE-Universal-CFA (b64 FP32 · STE 손실 0.011~0.020 dB)</b></td><td>256 KB (FP32)</td><td>29.05 / 28.59 / 27.30</td><td>29.38 / 29.14 / 28.31</td><td>MS-SSIM 0.9701 / 0.9659 / 0.9529</td><td>0.877~0.912</td></tr><tr><td><b>SE-Universal-CFA (b32 INT8 · 56.6K~62.4K)</b></td><td>64 KB (INT8)</td><td>28.33 / 27.83 / 27.09</td><td>28.81 / 28.56 / 28.00</td><td>38.4K Keras strided 동등 등급</td><td>0.873~0.882</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8 · 16.3K~17.1K)</b></td><td>64 KB (INT8)</td><td>27.89 / 27.40 / 26.63</td><td>28.35 / 28.13 / 27.44</td><td>최소 가중치 티어</td><td>0.867~0.877</td></tr><tr><td><b>선형 SVD Rank-16 이론 상한 (8×8 패치)</b></td><td>64 KB 등가 (16D 선형)</td><td>27.86 (패치 Rank-16)</td><td>—</td><td>비선형 b64 INT8이 +1.17 dB 초월</td><td>—</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP 기준선</b></td><td>64 KB (4-Ch)</td><td>22.33 / 22.08 / 21.15</td><td>23.83 / 23.69 / 22.91</td><td>b64 대비 −6.14 ~ −6.70 dB</td><td>—</td></tr><tr><td><b>Sub-Cluster Binning + MHC (2×2 / 4×4)</b></td><td>192~768 KB</td><td>— / 27.79 / 22.76</td><td>— / 27.49 / 24.54</td><td>b64가 3~12× 적은 버스로 +0.78/+4.53 dB 우위</td><td>—</td></tr><tr><td><b>KLAPUnifiedModel (비압축 RAW 픽셀 ISP 참조)</b></td><td>320~512 KB (10/16b RAW)</td><td>35.66 / 30.18 / 28.97</td><td>37.61 / 33.34 / 32.52</td><td>원본 RAW 전체 전송 필요 (잠재 공간 미생성)</td><td>—</td></tr><tr><td><b>PIPNet (비압축 RAW Bayer/Tetra 픽셀 ISP 참조)</b></td><td>320~512 KB (10/16b RAW)</td><td>39.95 / 35.85 / —</td><td>41.10 / 37.83 / —</td><td>센서별 개별 학습 · 전체 RAW 전송 필요</td><td>—</td></tr></tbody>
-        </table>
-      </div>
-      <details class="sb-fold">
-        <summary><span>Disjoint DIV2K 세부 검증 설정표 펼치기 (PSNR · SSIM · LPIPS · Cosine)</span><span class="fold-hint">0% train overlap · DIV2K validation</span></summary>
-        <div class="sb-fold-body">
-          <div class="tbl-wrap">
-            <table class="tbl tbl-num">
-              <thead>
-                <tr><th>DIV2K 분리 검증 설정 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/benchmark_summary.json" title="universal_cfa/experiments/results/benchmark_summary.json" target="_blank" rel="noopener">benchmark_summary.json</a>)</th><th>버스 페이로드 (KB)</th><th>PSNR (dB)</th><th>SSIM</th><th>LPIPS ↓</th><th>Latent Cosine ↑</th></tr>
-              </thead>
-              <tbody><tr><td><b>RGB 상한 (16-Ch FLUX.1 VAE, 3072 KB)</b></td><td>3072</td><td>31.34</td><td>0.923</td><td>0.022</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Bayer (1×1)</b></td><td>64</td><td>27.89</td><td>0.847</td><td>0.185</td><td>0.874</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Tetracell (2×2)</b></td><td>64</td><td>27.67</td><td>0.844</td><td>0.196</td><td>0.871</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Hexadecacell (4×4)</b></td><td>64</td><td>26.89</td><td>0.822</td><td>0.222</td><td>0.861</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Bayer (1×1)</b></td><td>64</td><td>21.23</td><td>0.590</td><td>0.411</td><td>0.809</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Tetracell (2×2)</b></td><td>64</td><td>21.68</td><td>0.603</td><td>0.392</td><td>0.813</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Hexadecacell (4×4)</b></td><td>64</td><td>21.57</td><td>0.593</td><td>0.411</td><td>0.801</td></tr><tr><td><b>Directional Remosaic + MHC · Tetracell (2×2)</b></td><td>3072</td><td>26.69</td><td>0.824</td><td>0.250</td><td>—</td></tr><tr><td><b>Directional Remosaic + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>24.93</td><td>0.780</td><td>0.327</td><td>—</td></tr><tr><td><b>MobileRemosaicNet + MHC · Tetracell (2×2)</b></td><td>3072</td><td>21.26</td><td>0.592</td><td>0.417</td><td>0.799</td></tr><tr><td><b>MobileRemosaicNet + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>21.20</td><td>0.587</td><td>0.431</td><td>0.791</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </details>
+  <section id="ucfa-bench">
+    <h2>4.3 다중 CFA INT8 통합 벤치마크 (Verified Benchmarks)</h2>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>Method</th><th>Bus Payload</th><th>BJDD_CVPR21 (B/T/H)</th><th>Kodak24 (B/T/H)</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>SE-Universal-CFA (b64 INT8)</strong></td><td><strong>64.0 KB INT8 (5–8× RAW)</strong></td><td><strong>29.03 / 28.57 / 27.29 dB</strong></td><td><strong>29.36 / 29.13 / 28.30 dB</strong></td><td><strong>cos 0.877–0.912 · 0.84–4.65 MB SRAM</strong></td></tr>
+          <tr><td>SE-Universal-CFA (b32 / b16 INT8)</td><td>64.0 KB INT8</td><td>28.33 / 27.83 / 27.09 dB</td><td>28.54 / 28.25 / 27.79 dB</td><td>16.3K–62.4K compact in-sensor tiers</td></tr>
+          <tr><td>Gen-1 4-Ch SA8 LSP / SVD-16 Bound</td><td>64 KB (4-Ch / 16D)</td><td>22.33–22.89 / 27.86 dB</td><td>—</td><td>64 KB 16-Ch b64 beats SVD-16 by +1.17 dB</td></tr>
+          <tr><td>Sub-Cluster Binning + MHC (2×2 / 4×4)</td><td>192–768 KB</td><td>— / 27.79 / 22.76 dB</td><td>— / 28.18 / 23.09 dB</td><td>b64 wins +0.78 / +4.53 dB at 3–12× less bus</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <figure class="diagram" id="fig-ucfa-visual">
-        <div class="grid-2" style="align-items:center">
-          <div>
-            <img class="paper-fig-img" src="../assets/img/candy_full_comparison.webp" alt="Tetracell 전체 영상 복원 비교 (Ground Truth vs 프리뷰 vs 생성형 캡처)" style="margin-bottom:8px">
-            <img class="paper-fig-img" src="../assets/img/candy_zoom_comparison.webp" alt="Tetracell 고주파 텍스트 크롭 확대 비교 (의사색 억제 및 에지 복원)">
-          </div>
-          <div>
-            <img class="paper-fig-img" src="../assets/img/01952_tetracell_zsl_capture.webp" alt="Tetracell 인센서 64KB 잠재 텐서로부터 생성된 One-Pass ZSL 확산 캡처 결과" style="max-height:310px;object-fit:cover">
-          </div>
-        </div>
-        <figcaption><b>그림 4-3.</b> Tetracell(\(4\times 4\)) 군집형 CFA 입력에 대한 시각적 복원 결과 비교. (좌상·좌하) 전체 영상 및 고주파 텍스트 영역 확대 비교(원본 Ground Truth · 경량 리모자이킹 아티팩트 · Universal CFA 잠재 복원), (우) 원본 RAW 재전송 없이 64 KB 버스 텐서 \(r\)만으로 복원한 One-Pass ZSL 잠재 확산 캡처 영상.</figcaption>
-      </figure>
-
-      <div class="sim" id="sim-ucfa-bench">
-        <div class="sim-head">
-          <div class="sim-title">SIMULATOR 02 · CFA 패턴 &amp; 파이프라인별 화질(PSNR / SSIM / LPIPS) · 대역폭 비교 탐색기</div>
-          <span class="badge b-ucfa">benchmark_summary.json 연동</span>
-        </div>
-        <div class="sim-body">
-          <p style="margin-top:0;">
-            비교 지표를 전환하여 Bayer(2×2), Tetracell(4×4), Hexadecacell(8×8)에서 인센서 LSP 압축기(64 KB)와 전통적 픽셀 도메인 리모자이킹(3,072 KB)의 특성을 비교해 보세요.
-          </p>
-          <div class="sim-controls" id="ucfa-bench-ctrl"></div>
-          <canvas id="ucfa-bench-cv" data-w="920" data-h="250"></canvas>
-          <div class="sim-stats" id="ucfa-bench-stats"></div>
-        </div>
-      </div>
-
-      <div class="callout warn">
-        <div class="callout-title">시뮬레이션 범위 및 정합성 주의사항</div>
-        <ul>
-          <li><strong>합성 CFA 입력 및 IMX500 SRAM 검증</strong>: 입력 모자이크는 물리 센서 광학 취득본이 아니라 <code>DIV2K</code> 분리 검증 세트 및 4대 외부 벤치마크에서 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/cfa_physics.py" title="universal_cfa/src/cfa_physics.py" target="_blank" rel="noopener">cfa_physics.py</a>로 샘플링한 데이터이며, 센서 압축기의 온칩 메모리 점유율(<strong>0.84~4.65 MB / 8.00 MB, 11%~59%</strong>)은 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/imx500_compile_audit.json" title="universal_cfa/experiments/results/imx500_compile_audit.json" target="_blank" rel="noopener">imx500_compile_audit.json</a>에서 교차 검증되었습니다.</li>
-          <li><strong>공정한 픽셀 도메인 기준선 비교</strong>: 320~512 KB 패킹 센서 RAW 전체를 호스트로 보내 복원하는 픽셀 도메인 전용 <code>KLAPUnifiedModel</code>(<code>35.66 / 30.18 / 28.97 dB</code>) 및 <code>PIPNet</code>(<code>39.95 / 35.85 dB</code>)은 순수 픽셀 복원 PSNR이 더 높으나, 5~8× 큰 버스 페이로드를 소비하며 파운데이션 잠재 텐서 \(\hat{z}\)를 생성하지 못합니다.</li>
-          <li><strong>버스 지연 및 Latent Cosine “—” 표기</strong>: <code>bus_latency_ms</code>(2.90 ms / 52.91 ms)는 동일 64 KB 페이로드의 Ch.02 LSP 실측값을 참조하며, 잠재 텐서를 생성하지 않는 픽셀 기준선은 <code>—</code>로 표시합니다(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/run_universal_benchmark.py" title="universal_cfa/experiments/run_universal_benchmark.py" target="_blank" rel="noopener">run_universal_benchmark.py</a>).</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="keypoints" id="summary">
-      <h2>핵심 정리 · Chapter 04</h2>
-      <ol>
-        <li><strong>군집형 CFA의 위상 문제</strong>: Tetracell(\(4\times 4\))과 Hexadecacell(\(8\times 8\))에 일반 스트라이드 합성곱을 적용하면 위치마다 서로 다른 색상 클러스터를 스캔하여 위상 정렬이 깨집니다.</li>
-        <li><strong>PixelUnshuffle(\(r\)) + SE-ResBlock 위상 분해</strong>: 주기 \(r \in \{2, 4, 8\}\)로 입력 모자이크를 \(r^2\)개 채널로 언셔플한 뒤 <code>SE-ResBlock</code>(0.84~4.65 / 8.00 MB IMX500 SRAM, 11%~59%)을 적용해 모든 CFA 센서를 단일 16채널 버스 텐서 \(r \in \mathbb{R}^{16\times 64\times 64}\) (<code>64.0 KB</code> INT8, 패킹 RAW 대비 5~8× · FP32 RGB 대비 48× 절감, STE 손실 0.011~0.020 dB)로 매핑합니다.</li>
-        <li><strong>100% 센서 불변 16채널 호스트 파이프라인</strong>: 센서 모듈이 바뀌어도 호스트의 16채널 번역기(\(\mathcal{T}_B: 16\to 16\), 1.36M, \(\cos = 0.8767\text{–}0.9122\))와 동결 <code>TAEF1</code>(1.23M) + 학습형 <code>SE-PixelShuffle</code>(1.98M) 디코더(\(\mathcal{D}_{\mathrm{rec}}\), 3.21M, 100% <code>z</code>-단독 복원)는 동일 가중치로 공유됩니다.</li>
-        <li><strong>정직한 단일 스트림 64 KB INT8 복원 화질</strong>: <code>BJDD_CVPR21</code>에서 <strong>29.03 / 28.57 / 27.29 dB</strong> (MS-SSIM 0.9701 / 0.9659 / 0.9529), <code>Kodak24</code>에서 <strong>29.36 / 29.13 / 28.30 dB</strong>, <code>KLAP CIS</code>에서 <strong>28.51 / 28.29 / 27.56 dB</strong>를 달성하여 선형 SVD Rank-16 상한(27.86 dB), Gen-1 4-Ch SA8 LSP(+6.14~+6.70 dB), Sub-Cluster Binning+MHC(+0.78/+4.53 dB, 3~12× 적은 버스)를 모두 능가합니다.</li>
-      </ol>
-      <div class="chapter-paper-bridge">
-        <div>
-          <h3>Report II (Universal CFA · 작성 중 초고) 요약 &amp; 전문 보기</h3>
-          <p>4대 벤치마크 전체 수치, IMX500 SRAM 매핑 감사, One-Pass ZSL 확산 캡처 분석을 그림 중심 요약 또는 초고 모드로 확인하세요.</p>
-        </div>
-        <div class="bridge-btns">
-          <a class="primary" href="../papers/universal_cfa.html">✨ Report II 그림 요약</a>
-          <a href="../papers/universal_cfa.html?view=full">📄 작성 중 초고 보기 →</a>
-        </div>
-      </div>
-    </section>
+  <section id="summary" class="digest-cta-strip" aria-label="Full Working Draft Link">
+    <div class="cta-copy">
+      <strong>다중 티어 SRAM 프로파일링, 역모자이킹 비교 실험 및 수식 전개를 보시겠습니까?</strong>
+      <small>작성 중인 Report II 기술 리포트 전문과 위상 인식 압축기·디코더 핵심 구현 파일을 바로 확인할 수 있습니다.</small>
+    </div>
+    <div class="digest-cta-actions">
+      <a class="brief-primary" href="../papers/universal_cfa.html">📄 Full Working Draft 읽기 →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" title="universal_cfa/experiments/results/se_universal_cfa_benchmark.json" target="_blank" rel="noopener">se_universal_cfa_benchmark.json</a>
+    </div>
+  </section>
 </main>
-<script>
-(function(){
-  // Interactive Architecture SVG Node Inspector (#ucfa-arch-svg)
-  const UCFA_NODES = {
-    bayer: {
-      t: 'BayerPhaseCompressor (E_A^Bayer · 1×1 단색 · 주기 p=2)',
-      h: '<p>입력 <code>1×512×512</code> Bayer RGGB 모자이크를 <code>PixelUnshuffle(2)</code>로 <code>4×256×256</code> 위상 평면으로 분리한 뒤, SE-ResBlock 피라미드를 거쳐 단일 <code>16×64×64</code> 버스 텐서 <code>r</code> (<code>64.0 KB</code> INT8)을 생성합니다. 파라미터 17,128(b16) / 62,400(b32) / 582,496(b64), IMX500 온칩 SRAM 2.47~4.65 / 8.00 MB (정본: <code>phase_aware_compressor.py</code>).</p>'
-    },
-    tetra: {
-      t: 'TetracellPhaseCompressor (E_A^Tetra · 2×2 클러스터 · 주기 p=4)',
-      h: '<p>2×2 동색 클러스터로 구성된 <code>1×512×512</code> Tetracell 모자이크를 <code>PixelUnshuffle(4)</code>로 <code>16×128×128</code> 위상 평면으로 무손실 분해한 뒤 SE-ResBlock을 거쳐 <code>16×64×64</code> 버스 텐서 <code>r</code>에 정렬합니다 (16,536 @ b16 / 56,608 @ b32 [38.4K Keras strided] / 572,096 @ b64; SRAM 1.56~3.37 / 8.00 MB).</p>'
-    },
-    hexa: {
-      t: 'HexadecaPhaseCompressor (E_A^Hexa · 4×4 클러스터 · 주기 p=8)',
-      h: '<p>4×4 동색 클러스터(16픽셀)로 이루어진 초고화소 Hexadecacell 모자이크를 <code>PixelUnshuffle(8)</code>로 한 번에 <code>64×64×64</code> 텐서로 변환한 뒤 80ch SE-ResBlock으로 채널을 혼합하여 <code>16×64×64</code> 버스 텐서 <code>r</code>을 출력합니다 (16,340 @ b16 / 61,184 @ b32 / 413,676 @ b64; SRAM 0.84~1.60 / 8.00 MB).</p>'
-    },
-    bus: {
-      t: 'MIPI CSI-2 단일 스트림 버스 텐서 r (64.0 KB INT8 · No-Raw-Retention)',
-      h: '<p>센서 CFA 종류(Bayer 1×1 / Tetracell 2×2 / Hexadecacell 4×4)에 관계없이 MIPI CSI-2 메타데이터 경로로는 오직 단일 <code>16×64×64</code> INT8(64.0 KB, FP32 256 KB) 텐서 <code>r</code>만 전송됩니다. 패킹 10/16-bit RAW(320~512 KB) 대비 5.0~8.0×, 3채널 FP32 RGB(3,072 KB) 대비 48.0× 대역폭을 절감하며 INT8 STE 양자화 손실은 0.011~0.020 dB에 불과합니다.</p>'
-    },
-    tb: {
-      t: '100% Shared Unified Translator (T_B · 16 → 16 Residual)',
-      h: '<p>호스트 NPU에서 실행되는 16채널 번역기(1,356,400 params [1.36M] · 8× ResBlock(96ch))는 모든 CFA 센서 모듈이 100% 동일하게 공유합니다. 출력 <code>ẑ = r + T_B(r)</code>는 <code>FLUX.1</code> / <code>TAEF1</code> 16채널 잠재 공간과 0.8767~0.9122의 코사인 유사도로 정렬됩니다.</p>'
-    },
-    teacher: {
-      t: '[오프라인 학습] 16-Ch FLUX.1 / TAEF1 Teacher (E_FLUX)',
-      h: '<p>평가 세트와 0.0% 중복인 <code>DIV2K 0001..0774</code> 분리 학습 세트에서 정상 노출 RGB 영상 <code>X</code>로부터 16채널 목표 잠재 텐서 <code>z_teacher = E_FLUX(X) ∈ R^(16×64×64)</code>를 추출해 센서 압축기 <code>E_A^CFA</code>와 번역기 <code>T_B</code>에 잠재 증류 손실을 제공합니다.</p>'
-    },
-    dec: {
-      t: 'DemosaicPixelShuffleDecoder (D_rec · 동결 TAEF1 + SE-PixelShuffle)',
-      h: '<p>동결된 16채널 <code>TAEF1</code> 트렁크(1.23M)와 학습형 <code>SE-PixelShuffle</code> 헤드(1.98M)를 결합한 총 3.21M 파라미터 복원 디코더입니다 (<code>high_fidelity_decoder.py</code>). 캐시된 공간 스킵 피처 없이 오직 <code>z</code> 단독으로부터 100% CFA-Agnostic하게 복원하여 BJDD_CVPR21에서 29.03 / 28.57 / 27.29 dB, Kodak24에서 29.36 / 29.13 / 28.30 dB를 달성합니다.</p>'
-    },
-    zsl: {
-      t: 'One-Pass ZSL 16-Ch 잠재 확산 캡처 (No-Raw-Retention)',
-      h: '<p>호스트에 원본 RAW가 남아 있지 않으므로(No-Raw-Retention), 메모리에 상주하는 16채널 잠재 텐서 <code>ẑ</code>와 프리뷰 디코더 출력에서 추출한 Canny 윤곽선 <code>C</code>만을 조건으로 삼아 단일 패스(One-Pass) 16채널 확산 생성을 수행합니다.</p>'
-    }
-  };
-  const ucfaDet = document.getElementById('ucfa-detail');
-  function selectUcfaNode(g){
-    document.querySelectorAll('#ucfa-arch-svg .node').forEach(n => n.classList.toggle('sel', n === g));
-    const d = UCFA_NODES[g.dataset.key];
-    if(!d || !ucfaDet) return;
-    ucfaDet.querySelector('.detail-title').textContent = d.t;
-    ucfaDet.querySelector('.detail-body').innerHTML = d.h;
-  }
-  document.querySelectorAll('#ucfa-arch-svg .node[data-key]').forEach(g => {
-    g.addEventListener('click', () => selectUcfaNode(g));
-    g.addEventListener('keydown', e => {
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); selectUcfaNode(g); }
-    });
-  });
-  const firstUcfaNode = document.querySelector('#ucfa-arch-svg .node[data-key="tetra"]');
-  if(firstUcfaNode) selectUcfaNode(firstUcfaNode);
-
-  // 0. 3D Stacked Sensor & CFA Cluster Explorer
-  const c3dCtrl = document.getElementById('ucfa-3d-ctrl');
-  const c3dView = document.getElementById('ucfa-3d-view');
-  const c3dStats = document.getElementById('ucfa-3d-stats');
-  let c3dMode = '4'; // '2' Bayer, '4' Tetracell, '8' Hexadecacell
-  let c3dExplode = 35; // 0..100 %
-  let c3dBinning = 'full'; // 'full' or 'bin'
-
-  if(c3dCtrl){
-    c3dCtrl.appendChild(SB.seg({
-      label: '3D 센서 CFA 패턴 (주기 r)',
-      options: [
-        ['2', 'Bayer (2×2)'],
-        ['4', 'Tetracell (4×4)'],
-        ['8', 'Hexadecacell (8×8)']
-      ],
-      value: '4',
-      onChange: v => { c3dMode = v; rebuild3DCfa(); }
-    }));
-    c3dCtrl.appendChild(SB.range({
-      label: '적층 레이어 수직 분해 (Exploded View)', min: 0, max: 100, step: 5, value: c3dExplode,
-      fmt: v => v + '%',
-      onInput: v => { c3dExplode = v; update3DExplosion(); }
-    }));
-    c3dCtrl.appendChild(SB.seg({
-      label: '센서 판독 모드',
-      options: [
-        ['full', '주광 풀해상도 (PixelUnshuffle)'],
-        ['bin', '저조도 클러스터 비닝 (합산)']
-      ],
-      value: 'full',
-      onChange: v => { c3dBinning = v; rebuild3DCfa(); }
-    }));
-  }
-
-  const T3 = SB.three(c3dView, { camera: [6.8, 6.2, 8.8], target: [0, 0.2, 0], fov: 35, autoRotate: true, autoRotateSpeed: 0.55, pan: false, minDistance: 6, maxDistance: 18 });
-  let grpLens, grpCfa, grpPd, grpBond, grpNpu;
-
-  function cfaHex(x, y, r){
-    const cluster = r / 2;
-    const bx = Math.floor((x % r) / cluster);
-    const by = Math.floor((y % r) / cluster);
-    if(by === 0 && bx === 0) return 0xe0443e;
-    if(by === 0 && bx === 1) return 0x2da44e;
-    if(by === 1 && bx === 0) return 0x1f883d;
-    return 0x2f6fe0;
-  }
-
-  function update3DExplosion(){
-    if(!T3 || !grpLens) return;
-    const ex = c3dExplode / 100;
-    grpLens.position.y = 1.05 + ex * 1.35;
-    grpCfa.position.y  = 0.72 + ex * 0.65;
-    grpPd.position.y   = 0.15;
-    grpBond.position.y = -0.35 - ex * 0.45;
-    grpNpu.position.y  = -0.88 - ex * 1.05;
-  }
-
-  function rebuild3DCfa(){
-    if(!T3) return;
-    const { THREE, scene } = T3;
-    [grpLens, grpCfa, grpPd, grpBond, grpNpu].forEach(g => { if(g) scene.remove(g); });
-    grpLens = new THREE.Group();
-    grpCfa  = new THREE.Group();
-    grpPd   = new THREE.Group();
-    grpBond = new THREE.Group();
-    grpNpu  = new THREE.Group();
-
-    const r = parseInt(c3dMode, 10);
-    const N = 8, P = 0.56, off = -((N - 1) * P) / 2;
-    const lensGeo = new THREE.SphereGeometry(P * 0.47, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-
-    for(let iy = 0; iy < N; iy++){
-      for(let ix = 0; ix < N; ix++){
-        const x = off + ix * P, z = off + iy * P;
-        const hex = cfaHex(ix, iy, r);
-        // Microlens
-        const ml = new THREE.Mesh(lensGeo, new THREE.MeshPhysicalMaterial({ color: 0xdfefff, transparent: true, opacity: 0.58, roughness: 0.08, clearcoat: 1 }));
-        ml.scale.set(0.95, 0.58, 0.95);
-        ml.position.set(x, 0, z);
-        grpLens.add(ml);
-
-        // CFA filter tile
-        const isBinBorder = c3dBinning === 'bin' && (r > 2);
-        const cfScale = isBinBorder ? 0.96 : 0.90;
-        const cf = new THREE.Mesh(new THREE.BoxGeometry(P * cfScale, 0.22, P * cfScale), new THREE.MeshStandardMaterial({ color: hex, transparent: true, opacity: 0.88, roughness: 0.28 }));
-        cf.position.set(x, 0, z);
-        grpCfa.add(cf);
-
-        // Photodiode + DTI cell
-        const pd = new THREE.Mesh(new THREE.BoxGeometry(P * 0.86, 0.58, P * 0.86), T3.material(0x334155, { roughness: 0.45, metalness: 0.35 }));
-        pd.position.set(x, 0, z);
-        grpPd.add(pd);
-      }
-    }
-
-    const totalW = N * P;
-    const bondMesh = new THREE.Mesh(new THREE.BoxGeometry(totalW, 0.16, totalW), T3.material(0xd98a00, { roughness: 0.25, metalness: 0.8 }));
-    grpBond.add(bondMesh);
-
-    const npuMesh = new THREE.Mesh(new THREE.BoxGeometry(totalW, 0.55, totalW), new THREE.MeshStandardMaterial({ color: 0x123524, emissive: 0x1f9d55, emissiveIntensity: 0.28, roughness: 0.35, metalness: 0.45 }));
-    grpNpu.add(npuMesh);
-
-    scene.add(grpLens, grpCfa, grpPd, grpBond, grpNpu);
-    update3DExplosion();
-
-    if(c3dStats){
-      const clusterSz = (r / 2) + '×' + (r / 2);
-      c3dStats.innerHTML = [
-        SB.stat({ label: '선택된 CFA 구조', value: (r === 2 ? 'Bayer 2×2' : r === 4 ? 'Tetracell 4×4' : 'Hexadecacell 8×8') }),
-        SB.stat({ label: '동색 필터 클러스터 크기', value: clusterSz + ' (' + ((r / 2) * (r / 2)) + ' 픽셀/클러스터)' }),
-        SB.stat({ label: 'PixelUnshuffle(r) 출력', value: (r * r) + ' 위상 채널 × ' + (512 / r) + '²' }),
-        SB.stat({ label: '센서 동작 모드', value: c3dBinning === 'full' ? '풀해상도 위상 분해 → 64 KB' : '인접 동색 전하 비닝 (고감도 SNR)' })
-      ].join('');
-    }
-  }
-  if(T3){
-    rebuild3DCfa();
-    T3.label('① 마이크로렌즈 (OCL)', [-2.5, 2.1, 0]);
-    T3.label('② 컬러 필터 어레이 (CFA)', [2.5, 1.2, 0]);
-    T3.label('③ DTI 포토다이오드', [-2.5, 0.15, 0]);
-    T3.label('④ Cu-Cu 하이브리드 본딩', [2.5, -0.6, 0]);
-    T3.label('⑤ 인센서 NPU 다이 (E_A^CFA)', [0, -1.65, 2.3]);
-  }
-
-  // 1. Simulator 01: CFA Grid & PixelUnshuffle Phase Decomposition
-  const phaseCtrl = document.getElementById('ucfa-phase-ctrl');
-  const phaseStats = document.getElementById('ucfa-phase-stats');
-  let cfaMode = '4'; // '2' Bayer, '4' Tetracell, '8' Hexadecacell
-  let scanStep = 0;
-
-  if(phaseCtrl){
-    phaseCtrl.appendChild(SB.seg({
-      label: 'CFA 클러스터 패턴 (주기 r)',
-      options: [
-        ['2', 'Bayer (2×2, r=2)'],
-        ['4', 'Tetracell (4×4, r=4)'],
-        ['8', 'Hexadecacell (8×8, r=8)']
-      ],
-      value: '4',
-      onChange: v => { cfaMode = v; drawPhaseSim(); }
-    }));
-    phaseCtrl.appendChild(SB.range({
-      label: 'Stride-2 커널 스캔 위치 오프셋', min: 0, max: 3, step: 1, value: scanStep,
-      fmt: v => 'offset +' + (v * 2) + ' px',
-      onInput: v => { scanStep = v; drawPhaseSim(); }
-    }));
-  }
-
-  function cfaColor(x, y, r){
-    const cluster = r / 2;
-    const bx = Math.floor((x % r) / cluster);
-    const by = Math.floor((y % r) / cluster);
-    if(by === 0 && bx === 0) return { name: 'R', col: '#ef4444' };
-    if(by === 0 && bx === 1) return { name: 'Gr', col: '#10b981' };
-    if(by === 1 && bx === 0) return { name: 'Gb', col: '#059669' };
-    return { name: 'B', col: '#3b82f6' };
-  }
-
-  function drawPhaseSim(){
-    const r = parseInt(cfaMode, 10);
-    const { ctx, w, h } = SB.canvas('#ucfa-phase-cv');
-    ctx.clearRect(0, 0, w, h);
-    const dk = SB.isDark();
-    const tx = dk ? '#e6edf6' : '#12161f';
-    const tx3 = dk ? '#6e7e97' : '#7b8494';
-
-    // Left: 8x8 physical CFA array
-    const gx0 = 28, gy0 = 36, cell = 24;
-    ctx.fillStyle = tx;
-    ctx.textAlign = 'left';
-    ctx.font = '700 12px "Pretendard", sans-serif';
-    ctx.fillText('1) 센서 8×8 물리 포토다이오드 격자 & Stride-2 커널', gx0, 22);
-
-    for(let y = 0; y < 8; y++){
-      for(let x = 0; x < 8; x++){
-        const c = cfaColor(x, y, r);
-        ctx.fillStyle = c.col;
-        ctx.beginPath();
-        ctx.roundRect(gx0 + x * cell, gy0 + y * cell, cell - 2, cell - 2, 4);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.font = '700 9.5px "JetBrains Mono", monospace';
-        ctx.fillText(c.name, gx0 + x * cell + (cell - 2) / 2, gy0 + y * cell + 15);
-      }
-    }
-
-    // Highlight 4x4 kernel window at stride-2 offset
-    const kx = (scanStep * 2) % 6;
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(gx0 + kx * cell - 2, gy0 - 2, cell * 4 + 2, cell * 4 + 2);
-
-    // Count colors inside the 4x4 kernel window
-    const counts = { R: 0, Gr: 0, Gb: 0, B: 0 };
-    for(let y = 0; y < 4; y++){
-      for(let x = kx; x < kx + 4; x++){
-        counts[cfaColor(x, y, r).name]++;
-      }
-    }
-
-    // Middle arrow & explanation
-    const mx = 246;
-    ctx.fillStyle = tx;
-    ctx.textAlign = 'left';
-    ctx.font = '700 11.5px "Pretendard", sans-serif';
-    ctx.fillText('Stride-2 4×4 커널 내부 화소 구성:', mx, 56);
-    ctx.font = '600 11px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#ef4444'; ctx.fillText('• Red (R)  : ' + counts.R + ' px', mx, 80);
-    ctx.fillStyle = '#10b981'; ctx.fillText('• Green(Gr): ' + counts.Gr + ' px', mx, 100);
-    ctx.fillStyle = '#059669'; ctx.fillText('• Green(Gb): ' + counts.Gb + ' px', mx, 120);
-    ctx.fillStyle = '#3b82f6'; ctx.fillText('• Blue (B) : ' + counts.B + ' px', mx, 140);
-
-    const phaseConsistent = (counts.R === 4 && counts.Gr === 4 && counts.Gb === 4 && counts.B === 4);
-    ctx.fillStyle = phaseConsistent ? '#10b981' : '#f59e0b';
-    ctx.font = '700 11px "Pretendard", sans-serif';
-    ctx.fillText(phaseConsistent ? '✓ 모든 위치에서 균일 위상 유지' : '⚠ 위치별 색상 구성 상이 (위상 왜곡)', mx, 172);
-    ctx.fillStyle = tx3;
-    ctx.font = '10.5px "Pretendard", sans-serif';
-    ctx.fillText('해결책: PixelUnshuffle(' + r + ')로 ' + (r * r) + '위상 분리', mx, 196);
-
-    // Right: PixelUnshuffle(r) sub-phase channels
-    const rx0 = 528, ry0 = 36;
-    ctx.fillStyle = tx;
-    ctx.textAlign = 'left';
-    ctx.font = '700 12px "Pretendard", sans-serif';
-    ctx.fillText('2) PixelUnshuffle(' + r + ') 출력: ' + (r * r) + '개 위상 정렬 채널 × (' + (512 / r) + '×' + (512 / r) + ')', rx0, 22);
-
-    const pCell = Math.min(36, Math.floor(190 / r));
-    for(let py = 0; py < r; py++){
-      for(let px = 0; px < r; px++){
-        const c = cfaColor(px, py, r);
-        ctx.fillStyle = c.col;
-        ctx.beginPath();
-        ctx.roundRect(rx0 + px * (pCell + 3), ry0 + py * (pCell + 3), pCell, pCell, 4);
-        ctx.fill();
-        if(pCell >= 22){
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.font = '700 9px "JetBrains Mono", monospace';
-          ctx.fillText('ch' + (py * r + px), rx0 + px * (pCell + 3) + pCell / 2, ry0 + py * (pCell + 3) + pCell / 2 + 3);
-        }
-      }
-    }
-
-    const macMap = { '2': '0.18 G / 17,128 params', '4': '0.14 G / 16,536 params', '8': '0.08 G / 16,340 params' };
-    if(phaseStats){
-      phaseStats.innerHTML = [
-        SB.stat({ label: 'CFA 기본 주기 (r×r)', value: r + '×' + r + ' (' + (r * r) + ' 위상 채널)' }),
-        SB.stat({ label: '언셔플 직후 공간 해상도', value: (512 / r) + '×' + (512 / r) + '×' + (r * r) }),
-        SB.stat({ label: 'PhaseCompressor (ch16)', value: macMap[cfaMode] }),
-        SB.stat({ label: '호스트 Stage B 변경 여부', value: '0% (100% Frozen 재사용)' })
-      ].join('');
-    }
-  }
-  drawPhaseSim();
-
-  // 2. Simulator 02: Universal CFA Benchmark Explorer
-  const benchCtrl = document.getElementById('ucfa-bench-ctrl');
-  const benchStats = document.getElementById('ucfa-bench-stats');
-  let metric = 'psnr';
-
-  const BENCH_ITEMS = [
-    { name: 'RGB 상한 (16-Ch FLUX.1 VAE)', kb: 3072, psnr: 33.84, ssim: 0.990, lpips: 0.013, cos: 1.000, col: '#64748b' },
-    { name: 'SE-Universal-CFA b64 · Bayer (1×1)', kb: 64, psnr: 29.03, ssim: 0.970, lpips: 0.100, cos: 0.888, col: '#10b981' },
-    { name: 'SE-Universal-CFA b64 · Tetra (2×2)', kb: 64, psnr: 28.57, ssim: 0.966, lpips: 0.111, cos: 0.886, col: '#0ea5e9' },
-    { name: 'SE-Universal-CFA b64 · Hexa (4×4)', kb: 64, psnr: 27.29, ssim: 0.953, lpips: 0.134, cos: 0.877, col: '#7c5cff' },
-    { name: 'Sub-Cluster Binning+MHC · Tetra', kb: 192, psnr: 27.79, ssim: 0.968, lpips: 0.201, cos: 0.000, col: '#f59e0b' },
-    { name: 'KLAPUnifiedModel · Tetra (RAW)', kb: 512, psnr: 30.18, ssim: 0.975, lpips: 0.096, cos: 0.000, col: '#f97316' }
-  ];
-
-  if(benchCtrl){
-    benchCtrl.appendChild(SB.seg({
-      label: '비교 지표 선택',
-      options: [
-        ['psnr', 'PSNR (dB, 높을수록 우수)'],
-        ['cos', 'Latent Cosine 유사도 (높을수록 우수)'],
-        ['lpips', 'LPIPS 지각 거리 (낮을수록 우수)'],
-        ['kb', '버스 페이로드 (KB, 낮을수록 우수)']
-      ],
-      value: 'psnr',
-      onChange: v => { metric = v; drawBenchSim(); }
-    }));
-  }
-
-  function drawBenchSim(){
-    const { ctx, w, h } = SB.canvas('#ucfa-bench-cv');
-    ctx.clearRect(0, 0, w, h);
-    const dk = SB.isDark();
-    const tx = dk ? '#e6edf6' : '#12161f';
-    const tx3 = dk ? '#6e7e97' : '#7b8494';
-
-    const x0 = 228, y0 = 22, gw = w - x0 - 150, bh = 24, gap = 12;
-    const maxVal = metric === 'psnr' ? 36.0 : (metric === 'kb' ? 3200 : 1.05);
-
-    BENCH_ITEMS.forEach((it, idx) => {
-      const y = y0 + idx * (bh + gap);
-      const val = it[metric];
-      const bw = Math.max(6, (val / maxVal) * gw);
-
-      ctx.fillStyle = tx;
-      ctx.textAlign = 'right';
-      ctx.font = '600 12px "Pretendard", sans-serif';
-      ctx.fillText(it.name, x0 - 12, y + 16);
-
-      ctx.fillStyle = it.col;
-      ctx.beginPath();
-      ctx.roundRect(x0, y, bw, bh, 5);
-      ctx.fill();
-
-      ctx.fillStyle = tx;
-      ctx.textAlign = 'left';
-      ctx.font = '700 11.5px "JetBrains Mono", monospace';
-      const valStr = metric === 'kb' ? val + ' KB' : (metric === 'psnr' ? val.toFixed(2) + ' dB' : val.toFixed(3));
-      const labelStr = metric === 'kb' ? valStr : valStr + ' (' + it.kb + ' KB)';
-      ctx.fillText(labelStr, x0 + bw + 8, y + 16);
-    });
-
-    if(benchStats){
-      benchStats.innerHTML = [
-        SB.stat({ label: 'LSP 버스 절감비', value: '64.0 KB INT8 (RAW 5~8×↓ · RGB 48×↓)' }),
-        SB.stat({ label: '16-Ch FLUX.1 Cosine 정렬도', value: '0.8767 ~ 0.9122' }),
-        SB.stat({ label: 'BJDD_CVPR21 (b64 INT8)', value: '29.03 / 28.57 / 27.29 dB' }),
-        SB.stat({ label: 'Kodak24 (b64 INT8)', value: '29.36 / 29.13 / 28.30 dB' })
-      ].join('');
-    }
-  }
-  drawBenchSim();
-  window.addEventListener('sb:theme', () => { drawPhaseSim(); drawBenchSim(); });
-})();
-</script>
 </body>
 </html>

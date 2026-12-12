@@ -37,7 +37,7 @@
       <h1>센서 픽셀에서<br><span>잠재 공간과 실시간 ISP까지</span></h1>
       <p class="ss-lead">
         센서 내장 NPU(<code>Sony IMX500</code>), 호스트 NPU(<code>Hailo-8</code>), 멀티코어 CPU·GPU(<code>Raspberry Pi 5</code>) 사이에서 <strong>영상 신호 처리를 어디서, 어떤 표현으로 나눌 것인가?</strong>
-        실제 하드웨어 측정치와 C99 · PyTorch · Halide 소스를 15개 인터랙티브 시뮬레이터와 3D 구조로 직접 만지며 탐구하는 가이드북입니다.
+        실제 하드웨어 측정치와 C99 · PyTorch · Halide 소스를 7개 인터랙티브 시뮬레이터와 3D 구조로 직접 만지며 탐구하는 가이드북입니다.
       </p>
       <div class="ss-cta">
         <a class="ss-btn-primary" href="chapters/overview.html">1장부터 시작하기 →</a>
@@ -50,9 +50,9 @@
         <a href="chapters/isp.html#isp-sim-sec">10단계 ISP 시뮬레이터</a>
       </div>
       <div class="ss-hero-meta">
-        <span>6개 심층 챕터</span>
+        <span>6개 핵심 챕터</span>
         <span>·</span>
-        <span>15개 인터랙티브 시뮬레이터</span>
+        <span>7개 인터랙티브 시뮬레이터</span>
         <span>·</span>
         <span>Dual-NPU (.rpk/.hef) · JSON/C99 자동 검증</span>
       </div>
@@ -165,8 +165,8 @@
 </section>
 
 <section class="home-section" style="padding-top:0">
-  <h2>통합 연구 로드맵 (아키텍처 챕터 · 연구 리포트 &amp; 초고)</h2>
-  <p class="sub">각 트랙은 <b>60초 그림 브리프 → 개념·도해(SVG) → 수식(KaTeX) → 인터랙티브 시뮬레이터 → 연구 리포트 (Visual Digest &amp; 작성 중 초고)</b>로 자연스럽게 이어집니다.</p>
+  <h2>통합 연구 로드맵 (핵심 요약 챕터 · 작성 중 리포트 전문)</h2>
+  <p class="sub">각 트랙은 <b>핵심 그림 요약 챕터 → 정량 벤치마크 · 핵심 수식 → 작성 중 리포트 전문(Full Working Draft)</b>으로 자연스럽게 이어집니다.</p>
   <div class="ch-grid" id="chgrid"></div>
 </section>
 
@@ -192,8 +192,8 @@
         <a href="chapters/lsp.html#lsp-arch">02 분할 구조</a>
         <a href="chapters/lsp.html#lsp-bench">02 HW 실측</a>
         <a href="chapters/comp_lsp.html#clsp-intuition">05 16채널 Jet 분해</a>
-        <a href="chapters/comp_lsp.html#clsp-math">05 1:4:1 구적·야코비안</a>
-        <a href="chapters/comp_lsp.html#sim-clsp-jet">05 잠재 ISP 시뮬레이터</a>
+        <a href="chapters/comp_lsp.html#clsp-math">05 대표 도해</a>
+        <a href="chapters/comp_lsp.html#clsp-bench">05 정량 벤치마크</a>
       </div>
     </div>
     <div class="path">
@@ -212,8 +212,8 @@
       <p>고화소 군집형 CFA(Tetracell/Hexadecacell)의 16채널 위상 분해 압축과 IMX500+Hailo-8 듀얼 NPU 추적·분할을 살펴봅니다.</p>
       <div class="steps">
         <a href="chapters/ucfa.html#ucfa-intro">04 군집형 CFA</a>
-        <a href="chapters/ucfa.html#ucfa-sim-cfa">04 PixelUnshuffle</a>
-        <a href="chapters/ucfa.html#ucfa-arch">04 위상 압축기</a>
+        <a href="chapters/ucfa.html#ucfa-arch">04 대표 도해</a>
+        <a href="chapters/ucfa.html#ucfa-bench">04 INT8 벤치마크</a>
         <a href="chapters/isp.html#isp-ai">03 Dual-NPU AI</a>
         <a href="chapters/notes.html#glossary-sec">06 용어집</a>
       </div>
@@ -226,8 +226,8 @@
   <div class="flow">
     <div><b>읽기 · 툴팁</b>본문 용어(점선 밑줄)에 마우스를 올리면 정의가 즉시 표시됩니다.</div>
     <div><b>도해 클릭</b>아키텍처 SVG 블록을 클릭하면 해당 모듈의 하드웨어 제약과 코드 위치가 열립니다.</div>
-    <div><b>시뮬레이터 조작</b>슬라이더와 단계 스위치를 끝까지 움직여 병목 이동과 화질 변화를 직접 실험하세요.</div>
-    <div><b>소스 코드 추적</b>파란색 <code>파일명:줄번호</code> 칩은 빌드 시 검증된 실제 저장소 코드 링크입니다.</div>
+    <div><b>시뮬레이터 조작</b>Ch.01·Ch.03 인터랙티브 시뮬레이터의 슬라이더를 움직여 병목과 ISP 단계 변화를 실험하세요.</div>
+    <div><b>Full Working Draft</b>Ch.02·04·05 핵심 요약에서 버튼 하나로 작성 중 리포트 전문(2-Col/1-Col)으로 즉시 이동합니다.</div>
     <div><b>정합성 검증</b>6장 검증 노트(31개 항목)에서 문서 서술과 실제 C/PyTorch 코드·측정 JSON의 차이를 투명하게 확인합니다.</div>
   </div>
 </section>
@@ -253,8 +253,8 @@
       <p>${c.desc}</p>
       <span class="tags">${c.tags.map((t) => `<span class="${t === "sim" ? "tag-sim" : t === "3d" ? "d3" : ""}">${tagName[t] || t}</span>`).join("")}</span>
       <div class="ch-card-actions">
-        <a class="ch-act-primary" href="chapters/${c.slug}.html">챕터 · 시뮬레이터 →</a>
-        ${pm ? `<a class="ch-act-paper" href="${pm.href}">✨ 논문 요약 · 원문</a>` : ""}
+        <a class="ch-act-primary" href="chapters/${c.slug}.html">${pm ? "핵심 요약 →" : "챕터 열기 →"}</a>
+        ${pm ? `<a class="ch-act-paper" href="${pm.href}">📄 Full Working Draft</a>` : ""}
       </div>
     </article>`;
   }).join("");

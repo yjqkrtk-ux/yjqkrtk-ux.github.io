@@ -37,7 +37,7 @@
       <h1>From Sensor Pixels to<br><span>Latent Space &amp; Real-Time ISP</span></h1>
       <p class="ss-lead">
         Across an in-sensor NPU (<code>Sony IMX500</code>), a host NPU (<code>Hailo-8</code>), and a multi-core CPU/GPU (<code>Raspberry Pi 5</code>), <strong>where and in what representation should visual signal processing be partitioned?</strong>
-        Explore hardware-measured benchmarks and C99, PyTorch, and Halide source code hands-on through 15 interactive simulators and 3D structures.
+        Explore hardware-measured benchmarks and C99, PyTorch, and Halide source code hands-on through 7 interactive simulators and 3D structures.
       </p>
       <div class="ss-cta">
         <a class="ss-btn-primary" href="chapters/overview.html">Start at Chapter 1 →</a>
@@ -50,9 +50,9 @@
         <a href="chapters/isp.html#isp-sim-sec">10-Stage ISP Simulator</a>
       </div>
       <div class="ss-hero-meta">
-        <span>6 Deep-Dive Chapters</span>
+        <span>6 Core Chapters</span>
         <span>·</span>
-        <span>15 Interactive Simulators</span>
+        <span>7 Interactive Simulators</span>
         <span>·</span>
         <span>Dual-NPU (.rpk/.hef) · Auto-Verified JSON/C99</span>
       </div>
@@ -165,8 +165,8 @@
 </section>
 
 <section class="home-section" style="padding-top:0">
-  <h2>Unified Research Roadmap (Chapters · Technical Reports &amp; Working Drafts)</h2>
-  <p class="sub">Each research pillar flows naturally from a <b>60-second visual brief → diagrams (SVG) → interactive simulators → Technical Report (Visual Digest &amp; working draft)</b>.</p>
+  <h2>Unified Research Roadmap (Concise Brief Chapters &amp; Working Drafts)</h2>
+  <p class="sub">Each research pillar flows cleanly from a <b>concise visual brief chapter → key equations &amp; verified benchmarks → Full Working Draft</b>.</p>
   <div class="ch-grid" id="chgrid"></div>
 </section>
 
@@ -192,8 +192,8 @@
         <a href="chapters/lsp.html#lsp-arch">02 Split Architecture</a>
         <a href="chapters/lsp.html#lsp-bench">02 HW Benchmarks</a>
         <a href="chapters/comp_lsp.html#clsp-intuition">05 16-Ch Jet Split</a>
-        <a href="chapters/comp_lsp.html#clsp-math">05 1:4:1 &amp; Jacobian</a>
-        <a href="chapters/comp_lsp.html#sim-clsp-jet">05 Latent ISP Simulator</a>
+        <a href="chapters/comp_lsp.html#clsp-math">05 Key Figures</a>
+        <a href="chapters/comp_lsp.html#clsp-bench">05 Benchmarks</a>
       </div>
     </div>
     <div class="path">
@@ -212,8 +212,8 @@
       <p>Examine 16-Ch phase-decomposed compression for clustered CFAs (Tetracell/Hexadecacell) and IMX500+Hailo-8 dual-NPU tracking &amp; segmentation.</p>
       <div class="steps">
         <a href="chapters/ucfa.html#ucfa-intro">04 Clustered CFA</a>
-        <a href="chapters/ucfa.html#ucfa-sim-cfa">04 PixelUnshuffle</a>
-        <a href="chapters/ucfa.html#ucfa-arch">04 Phase Compressor</a>
+        <a href="chapters/ucfa.html#ucfa-arch">04 Key Figures</a>
+        <a href="chapters/ucfa.html#ucfa-bench">04 INT8 Benchmarks</a>
         <a href="chapters/isp.html#isp-ai">03 Dual-NPU AI</a>
         <a href="chapters/notes.html#glossary-sec">06 Glossary</a>
       </div>
@@ -222,12 +222,12 @@
 </section>
 
 <section class="home-section" style="padding-top:0">
-  <h2>How to Use This Guidebook</h2>
+  <h2>How This Guidebook Works</h2>
   <div class="flow">
     <div><b>Read · Tooltips</b>Hover over any dotted-underlined technical term in the prose to view its definition immediately.</div>
     <div><b>Click Diagrams</b>Click any node in the architecture SVGs to inspect hardware constraints and source code locations.</div>
-    <div><b>Manipulate Simulators</b>Push sliders and stage toggles to their limits to observe regime shifts and image quality trade-offs live.</div>
-    <div><b>Trace Source Code</b>Blue <code>file:line</code> chips are build-verified links pointing directly to canonical repository files.</div>
+    <div><b>Manipulate Simulators</b>Experiment live in Ch.01 &amp; Ch.03 interactive hardware/ISP simulators with sliders and stage toggles.</div>
+    <div><b>Full Working Draft</b>Jump directly from concise Ch.02/04/05 briefs into full 2-column/1-column working drafts anytime.</div>
     <div><b>Verify Consistency</b>Chapter 06 transparently documents 31 audit items comparing prose claims against actual C/PyTorch code and JSONs.</div>
   </div>
 </section>
@@ -253,8 +253,8 @@
       <p>${c.desc}</p>
       <span class="tags">${c.tags.map((t) => `<span class="${t === "sim" ? "tag-sim" : t === "3d" ? "d3" : ""}">${tagName[t] || t}</span>`).join("")}</span>
       <div class="ch-card-actions">
-        <a class="ch-act-primary" href="chapters/${c.slug}.html">Interactive Chapter →</a>
-        ${pm ? `<a class="ch-act-paper" href="${pm.href}">✨ Paper Digest &amp; Full</a>` : ""}
+        <a class="ch-act-primary" href="chapters/${c.slug}.html">${pm ? "Concise Brief →" : "Open Chapter →"}</a>
+        ${pm ? `<a class="ch-act-paper" href="${pm.href}">📄 Full Working Draft</a>` : ""}
       </div>
     </article>`;
   }).join("");

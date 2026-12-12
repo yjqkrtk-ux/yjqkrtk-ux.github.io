@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>홈 개요 &amp; 상용화 제품 종합 요약 · 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 가이드북</title>
-<meta name="description" content="홈 개요 &amp; 상용화 제품 종합 요약 — 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북">
+<title>홈 개요 — ISOCELL Remosaic &amp; E2E AI ISP · 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 가이드북</title>
+<meta name="description" content="홈 개요 — ISOCELL Remosaic &amp; E2E AI ISP — 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -17,241 +17,101 @@
 <body data-root="">
 
 <style>
-.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 28px; }
 .numbers div { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; box-shadow: var(--shadow); }
-.numbers b { font-family: var(--mono); font-size: 19px; color: var(--accent); display: block; white-space: nowrap; margin-bottom: 3px; }
-.numbers span { font-size: 13px; color: var(--text-dim); display: block; line-height: 1.45; }
-.home-hero .cta a { white-space: nowrap; padding: 10px 15px; font-size: 13.8px; }
+.numbers b { font-family: var(--mono); font-size: 18px; color: var(--accent); display: block; white-space: nowrap; margin-bottom: 3px; }
+.numbers span { font-size: 12.8px; color: var(--text-dim); display: block; line-height: 1.45; }
+.home-hero .cta { display: flex; flex-wrap: nowrap; gap: 10px; }
+.home-hero .cta a { white-space: nowrap; padding: 10px 16px; font-size: 13.8px; }
 .ch-grid { grid-template-columns: repeat(2, 1fr); }
+.home-links-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.8px; color: var(--text-dim); }
+.home-links-bar a { color: var(--text-dim); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.home-links-bar a:hover { color: var(--accent); text-decoration: underline; }
 @media (max-width: 900px) {
   .numbers { grid-template-columns: repeat(2, 1fr); }
   .ch-grid { grid-template-columns: 1fr; }
+  .home-hero .cta { flex-wrap: wrap; }
 }
 </style>
 
 <section class="home-hero">
   <div class="inner">
     <div>
-      <div style="font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em">SAMSUNG ELECTRONICS · S.LSI SENSOR BUSINESS TEAM (APR 2021 – PRESENT)</div>
-      <h1>200MP ISOCELL 센서 &amp;<br><span class="grad">E2E AI Remosaic 가이드북</span></h1>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.05em">SAMSUNG ELECTRONICS · S.LSI (2021.04 – PRESENT)</div>
+      <h1>ISOCELL Remosaic &amp;<br><span class="grad">E2E AI ISP 가이드북</span></h1>
       <p class="lead">
-        <a href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener"><strong>송용준 박사 이력서(Web Resume)</strong></a>에 수록된 삼성전자 S.LSI 센서사업팀 재직 연구·개발 내역을 삼성 반도체 공식 <strong>Remosaic 테크놀로지</strong> 체계와 함께 정리한 엔지니어링 가이드북입니다.
-        두 가지 핵심 축인 <strong>(1) 삼성 적응형 픽셀 비닝(<code>Tetrapixel · Nonapixel · Tetra²pixel</code>) &amp; 글로벌 50개 이상 안드로이드 스마트폰 200MP ISOCELL 센서 개발 (<code>HP2</code> · <code>HP3/HP9</code> · <code>HP5</code>)</strong>과
-        <strong>(2) 30개 이상 OEM 플래그십 단말에 상용화된 E2E AI Remosaic 턴키 S/W ISP 플랫폼 (<code>Gen 1–4</code>) &amp; 2022–2026 양산 이력</strong>으로 구성되어 있습니다.
+        삼성전자 S.LSI에서 개발·리딩해 온 200MP ISOCELL Remosaic과 온디바이스 E2E AI ISP 양산 기술을 정리한 가이드북입니다.
+        삼성 공식 Remosaic 체계부터 2022–2026 상용 단말 이력까지 핵심만 담았습니다.
       </p>
       <div class="cta">
-        <a class="primary" href="chapters/isocell_sensors.html">Ch.01 · Remosaic Tech &amp; 센서 아키텍처 →</a>
-        <a class="ghost" href="chapters/e2e_remosaic.html">Ch.02 · E2E AI &amp; 2022–2026 양산 이력 →</a>
-        <a class="ghost" href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener">📄 웹 이력서 (Resume) ↗</a>
-        <a class="ghost" href="#summary-table">종합 요약 표</a>
+        <a class="primary" href="chapters/isocell_sensors.html">Ch.01 · Remosaic &amp; 센서 →</a>
+        <a class="ghost" href="chapters/e2e_remosaic.html">Ch.02 · E2E &amp; 양산 이력 →</a>
       </div>
     </div>
-    <div class="card" style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
-      <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase;">
-        삼성전자 S.LSI 재직 경력 및 역할 (Career Progression)
+    <div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:11px;">
+      <div style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase;">
+        삼성전자 S.LSI 경력 요약 (At a Glance)
       </div>
-      <div style="border-left:3px solid var(--accent);padding-left:13px;">
-        <div style="font-weight:700;font-size:15.5px;color:var(--text);">Staff Engineer / Technical Leader (기술 리더)</div>
-        <div style="font-family:var(--mono);font-size:12px;color:var(--text-dim);">2025.03 – 현재 · S.LSI 센서사업팀 (Sensor Business Team)</div>
-        <div style="font-size:13.8px;color:var(--text-dim);margin-top:4px;line-height:1.5;">
-          세계 최소형 200MP 센서 <strong>ISOCELL HP5 (0.5µm, 200MP)</strong>의 AI ISP 알고리즘 개발 리딩, 플래그십 AP NPU 기반 <strong>Gen 3 / Gen 4 E2E AI Remosaic</strong> 주도 및 50MP/100MP+/200MP 풀스택(<code>DL BPC → DL QMSC</code>) 양산.
-        </div>
+      <div style="border-left:3px solid var(--accent);padding-left:12px;">
+        <div style="font-weight:700;font-size:14.5px;color:var(--text);">2025.03 – 현재 · Technical Leader</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:2px;">ISOCELL HP5 AI ISP 리딩 · E2E Gen 3–4 주도</div>
       </div>
-      <div style="border-left:3px solid var(--accent-2);padding-left:13px;">
-        <div style="font-weight:700;font-size:15.5px;color:var(--text);">Staff Engineer (책임연구원)</div>
-        <div style="font-family:var(--mono);font-size:12px;color:var(--text-dim);">2021.04 – 2025.02 · S.LSI 센서사업팀 (Sensor Business Team)</div>
-        <div style="font-size:13.8px;color:var(--text-dim);margin-top:4px;line-height:1.5;">
-          <strong>세계 최초 딥러닝 기반 Hexadeca (16-cell) Remosaic S/W (HP3/HP9)</strong> 발명, 인센서 <strong>QMSC (HP2)</strong> 알고리즘 개발, 30개 이상 OEM 단말에 탑재된 <strong>Gen 1 &amp; Gen 2 E2E AI Remosaic</strong> 상용화 달성.
-        </div>
+      <div style="border-left:3px solid var(--accent-2);padding-left:12px;">
+        <div style="font-weight:700;font-size:14.5px;color:var(--text);">2021.04 – 2025.02 · Staff Engineer</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:2px;">HP2 QMSC · 세계 최초 HP3/HP9 DL · E2E Gen 1–2</div>
       </div>
-      <div class="callout tip" style="margin:2px 0 0;padding:10px 14px;font-size:13.3px;line-height:1.5;">
-        🏆 <strong>Samsung Best Paper Awards 2026 — Silver Award (AI &amp; Software)</strong><br>
-        🏆 <strong>SEC Annual Awards 2023 — Silver Award</strong> (삼성전자, 2023.12 · <code>E2E AI RMSC</code>)
+      <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12.6px;color:var(--text-dim);line-height:1.6;">
+        <div>🏆 <strong>Samsung Best Paper '26 Silver</strong> · <strong>SEC '23 Silver</strong></div>
+        <div>📜 <a href="chapters/isocell_sensors.html#sec-isocell-patents" style="color:var(--accent);text-decoration:none;font-weight:600;">US 12,574,659 B2 · 12,363,458 B2 · 2025-0363601 A1 →</a></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="home-section">
-  <h2>엔드투엔드 기술 범위: 200MP ISOCELL 센서 &amp; 이기종 S/W ISP 파이프라인</h2>
-  <p class="sub">Non-Bayer 4×4 Hexadeca / Q-cell CFA를 표준 Bayer로 변환하는 Remosaic 원리(Chapter 01)부터, Remosaic과 Camera ISP를 CPU/GPU/NPU/ISP에 분배해 ISP 파이프라인 위에 올리는 E2E AI Remosaic(Chapter 02)까지의 전체 흐름입니다.</p>
-
-  <div class="ch-pubs" role="region" aria-label="삼성전자 공식 보도자료, 제품 페이지 및 미국 특허" style="margin-bottom:16px;">
-    <span class="ch-pubs-label">OFFICIAL PRESS · PRODUCTS · US PATENTS</span>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener">🔬 Samsung Remosaic Tech (KR) ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/news-events/news/samsung-electronics-introduces-isocell-zoom-anyplace-and-e2e-ai-remosaic-solutions-for-the-200-megapixel-image-sensor/" target="_blank" rel="noopener">📰 Samsung Newsroom: E2E AI Remosaic ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">📷 ISOCELL HP5 (0.5µm) ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">📷 ISOCELL HP9 (0.56µm Tele) ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp3/" target="_blank" rel="noopener">📷 ISOCELL HP3 (0.56µm Main) ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp2/" target="_blank" rel="noopener">📷 ISOCELL HP2 (0.6µm QMSC) ↗</a>
-    <a class="pub-tag patent" href="https://patents.google.com/patent/US12574659B2/en" target="_blank" rel="noopener">📜 US 12,574,659 B2 (Granted) ↗</a>
-    <a class="pub-tag patent" href="https://patents.google.com/patent/US12363458B2/en" target="_blank" rel="noopener">📜 US 12,363,458 B2 (Granted) ↗</a>
-    <a class="pub-tag patent" href="https://patents.google.com/patent/US20250363601A1/en" target="_blank" rel="noopener">📜 US 2025-0363601 A1 ↗</a>
-  </div>
-
-  <figure class="diagram chain">
-    <svg viewBox="0 0 980 210" role="img" aria-label="200MP ISOCELL Sensor Remosaic and E2E AI Remosaic ISP Pipeline">
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0L10 5L0 10z" fill="var(--accent)"/>
-        </marker>
-      </defs>
-      <g transform="translate(10,14)">
-        <rect x="0" y="16" width="295" height="148" rx="12" class="f-acc-soft"/>
-        <text x="147" y="42" text-anchor="middle" class="t-acc">① 200MP ISOCELL Sensors (Ch.01)</text>
-        <text x="147" y="64" text-anchor="middle" class="t-mono">Non-Bayer 4×4 CFA → Bayer Remosaic</text>
-        <text x="147" y="88" text-anchor="middle" class="t-dim">HP2 (0.6µm, 1/1.3"): In-Sensor AI QMSC</text>
-        <text x="147" y="108" text-anchor="middle" class="t-dim">HP3/HP9 (0.56µm): 1st DL 16-Cell Remosaic</text>
-        <text x="147" y="128" text-anchor="middle" class="t-dim">HP5 (0.5µm, 1/1.56"): Smallest 200MP</text>
-        <text x="147" y="148" text-anchor="middle" class="t-dim">200MP Full-Res &amp; 2×/4× In-Sensor Zoom</text>
-
-        <line x1="297" y1="90" x2="333" y2="90" class="s-acc" stroke-width="2" marker-end="url(#arr)"/>
-
-        <rect x="335" y="16" width="295" height="148" rx="12" class="f-elev"/>
-        <text x="482" y="42" text-anchor="middle" class="t" style="font-weight:700">② E2E AI Remosaic Platform (Ch.02)</text>
-        <text x="482" y="64" text-anchor="middle" class="t-mono">Mounted on Camera ISP Pipeline</text>
-        <text x="482" y="88" text-anchor="middle" class="t-dim">Distributes Remosaic &amp; ISP across</text>
-        <text x="482" y="108" text-anchor="middle" class="t-dim">CPU / GPU / NPU / ISP in parallel</text>
-        <text x="482" y="128" text-anchor="middle" class="t-dim">Up to 3× faster (3s → 1s @ SM8550)</text>
-        <text x="482" y="148" text-anchor="middle" class="t-dim">Gen 1 → Gen 4 (DL Multi-Frame on NPU)</text>
-
-        <line x1="632" y1="90" x2="668" y2="90" class="s-acc" stroke-width="2" marker-end="url(#arr)"/>
-
-        <rect x="670" y="16" width="290" height="148" rx="12" class="f-acc-soft"/>
-        <text x="815" y="42" text-anchor="middle" class="t-acc">③ 50+ Commercial Smartphones</text>
-        <text x="815" y="64" text-anchor="middle" class="t-mono">Best Paper '26 · SEC '23 Silver</text>
-        <text x="815" y="88" text-anchor="middle" class="t-dim">50+ 200MP Phones · 30+ E2E OEMs</text>
-        <text x="815" y="108" text-anchor="middle" class="t-dim">Galaxy S23 Ultra · HONOR Magic 9</text>
-        <text x="815" y="128" text-anchor="middle" class="t-dim">vivo X200 Pro ZEISS · Magic7 Pro</text>
-        <text x="815" y="148" text-anchor="middle" class="t-dim">US 12,574,659 B2 · 12,363,458 B2</text>
-      </g>
-    </svg>
-    <figcaption><b>그림 0-1.</b> 삼성전자 S.LSI에서의 2대 핵심 개발 축: <strong>200MP ISOCELL 센서 Remosaic 개발 (Chapter 01, 50+ 안드로이드 스마트폰)</strong> 및 <strong>Camera ISP 파이프라인 상단 이기종 병렬화 플랫폼 E2E AI Remosaic (Chapter 02, 30+ OEM 단말)</strong>.</figcaption>
-  </figure>
-
+<section class="home-section" id="curriculum" style="padding-top:10px;">
   <div class="numbers">
-    <div><b>42종 · 50+ 양산</b><span>웹 검증 200MP 42종(전체 50+) · E2E <strong>29종(0→83%)</strong></span></div>
-    <div><b>3종 픽셀 기술</b><span><code>Tetrapixel</code>(50M) · <code>Nonapixel</code>(108M) · <code>Tetra²pixel</code>(200M)</span></div>
-    <div><b>최대 3× 가속</b><span>버퍼 제거·병렬 ISP (<code>2초 미만</code> · <code>3s→1s @ SM8550</code>)</span></div>
-    <div><b>3대 AP 생태계</b><span><code>Qualcomm · MediaTek · Exynos</code> · <strong>Best Paper '26 Silver</strong></span></div>
+    <div><b>50+ 양산 (42종 검증)</b><span>200MP 스마트폰 · HP2 · HP3 · HP9 · HP5</span></div>
+    <div><b>30+ E2E (0→83%)</b><span>2022–2026 E2E AI Remosaic 전환 추이</span></div>
+    <div><b>최대 3× 가속</b><span>버퍼 제거 병렬 ISP (2초 미만 · 3s→1s)</span></div>
+    <div><b>3대 AP 생태계</b><span>Qualcomm · MediaTek · Exynos (100M/50M 포함)</span></div>
   </div>
-</section>
 
-<section class="home-section" id="curriculum" style="padding-top:0">
-  <h2>가이드북 챕터 구성 (Chapters 01 &amp; 02)</h2>
-  <p class="sub">아래 카드를 클릭하면 삼성 공식 Remosaic 테크놀로지 체계, 센서 개발 연대기, E2E 병렬 파이프라인, 그리고 2022–2026 양산 이력을 확인할 수 있습니다.</p>
+  <h2>가이드북 챕터 구성</h2>
+  <p class="sub">핵심 원리·공식 기술 분류와 전체 상용화 트랙레코드를 두 챕터에 나누어 수록했습니다.</p>
   <div class="ch-grid">
     <a class="ch-card" href="chapters/isocell_sensors.html">
-      <span class="num">CHAPTER 01 · PILLAR 1 (2021.04 – 현재)</span>
-      <h3>ISOCELL Remosaic 테크놀로지 &amp; 센서 아키텍처 (HP2 · HP3/HP9 · HP5)</h3>
+      <span class="num">CHAPTER 01 · SENSOR ARCHITECTURE</span>
+      <h3>ISOCELL Remosaic &amp; 센서 아키텍처</h3>
       <p>
-        삼성 반도체 공식 <strong>적응형 픽셀 비닝(<code>Tetrapixel · Nonapixel · Tetra²pixel</code>)</strong> 및 Remosaic 원리, 풀스택 센서 ISP(<code>DL BPC → DL QMSC</code>), <strong>HP2</strong>(QMSC), <strong>HP3/HP9</strong>(세계 최초 DL 16-cell), <strong>HP5</strong>(0.5µm 기술 리더) 개발 이력 및 미국 특허 3건을 다룹니다.
+        삼성 공식 적응형 픽셀 비닝(<code>Tetrapixel · Nonapixel · Tetra²pixel</code>), Remosaic 원리, <code>HP2 · HP3/HP9 · HP5</code> 개발 연대기 및 미국 특허 3건.
       </p>
       <div class="tags">
         <span class="tag sim">공식 Remosaic Tech</span>
-        <span class="tag">Tetra²pixel · Nonapixel · Tetrapixel</span>
         <span class="tag">HP2 · HP3/HP9 · HP5</span>
         <span class="tag t3d">DL BPC → DL QMSC</span>
-        <span class="tag">US 특허 3건</span>
       </div>
     </a>
     <a class="ch-card" href="chapters/e2e_remosaic.html">
-      <span class="num">CHAPTER 02 · PILLAR 2 (2022.09 – 현재)</span>
-      <h3>E2E AI Remosaic (Gen 1–4) &amp; 2022–2026 양산 이력</h3>
+      <span class="num">CHAPTER 02 · E2E &amp; TRACK RECORD</span>
+      <h3>E2E AI Remosaic (Gen 1–4) &amp; 양산 이력</h3>
       <p>
-        Remosaic–ISP 중간 메모리 버퍼를 제거한 <code>CPU / GPU / NPU / ISP</code> 병렬 파이프라인(<strong>Best Paper '26 &amp; SEC '23 Silver</strong>), <strong>Gen 1 → Gen 4</strong> 진화, 그리고 웹 교차 검증된 <strong>42종 200MP 상용 단말(전체 50+종)</strong>의 2022–2026 양산 트렌드 차트 &amp; 100MP/50MP 생태계를 정리합니다.
+        중간 버퍼 제거 이기종 병렬 파이프라인, Gen 1–4 진화, 2022–2026 웹 검증 42종 200MP 인터랙티브 카탈로그 및 100M/50M 생태계.
       </p>
       <div class="tags">
-        <span class="tag sim">메모리 버퍼 제거·병렬 ISP</span>
-        <span class="tag">Gen 1 → Gen 4 연대기</span>
-        <span class="tag t3d">42종 검증 200MP (50+ 양산)</span>
+        <span class="tag sim">병렬 E2E ISP</span>
+        <span class="tag t3d">42종 검증 200MP</span>
         <span class="tag">2022–2026 트렌드</span>
-        <span class="tag">Qualcomm · MediaTek · Exynos</span>
       </div>
     </a>
   </div>
-</section>
 
-<section class="home-section" id="summary-table" style="padding-top:0">
-  <h2>전체 프로젝트 개발 이력 &amp; 상용화 단말 종합 표</h2>
-  <p class="sub">이력서(Resume) 및 LinkedIn 프로필에 기재된 삼성전자 S.LSI 프로젝트, 공식 센서 패밀리, 세대별 마일스톤 요약입니다.</p>
-  <div class="tbl-wrap">
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th>구분</th>
-          <th>프로젝트 / 세대</th>
-          <th>수행 기간</th>
-          <th>핵심 기여 및 기술 범위</th>
-          <th>상용 탑재 제품 및 수상 내역</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>200MP 센서</strong></td>
-          <td><strong>ISOCELL HP5</strong><br><code>0.5µm, 200MP, 1/1.56"</code></td>
-          <td>2025.01 – 현재</td>
-          <td><strong>Technical Leader (기술 리더)</strong>: <strong>세계 최소형 200MP 센서</strong>를 위한 딥러닝 기반 S/W 알고리즘 및 AI ISP 로드맵 리딩.</td>
-          <td><strong>vivo Y500 Pro</strong>, <strong>realme 16 Pro / 16 Pro+</strong>, <strong>iQOO Z11 Turbo</strong>, <strong>iQOO 15T</strong>, <strong>HONOR Magic9</strong> (<a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">Samsung HP5 공식 페이지 ↗</a>)</td>
-        </tr>
-        <tr>
-          <td><strong>200MP 센서</strong></td>
-          <td><strong>ISOCELL HP3 / HP9</strong><br><code>0.56µm, 200MP, 1/1.4"</code></td>
-          <td>2022.09 – 현재</td>
-          <td>200MP 메인(HP3) 및 망원(HP9) 센서를 위한 <strong>세계 최초 딥러닝 기반 Hexadeca (4×4 = 16-cell) Remosaic S/W 알고리즘</strong> 발명 및 상용화 (200MP 센서군 전체 <strong>50+ 안드로이드 스마트폰</strong> 탑재).</td>
-          <td><strong>vivo X200 Pro / X300 Pro</strong>, <strong>HONOR Magic7 / 8 / 9 Pro</strong>, <strong>Xiaomi 15 / 17 Ultra</strong>, <strong>Redmi Note 13/14/15 Pro+</strong>, <strong>HONOR 80 Pro</strong> 등</td>
-        </tr>
-        <tr>
-          <td><strong>200MP 센서</strong></td>
-          <td><strong>ISOCELL HP2</strong><br><code>0.6µm, 200MP, 1/1.3"</code></td>
-          <td>2021.04 – 2023.04</td>
-          <td>센서 내부에 탑재되는 <strong>AI 기반 4×4 Q-cell Remosaic (<code>QMSC</code>)</strong> 알고리즘 개발 (200MP 풀해상도 및 <strong>12MP 4× 인센서 줌</strong> 구현).</td>
-          <td><strong>Samsung Galaxy S23 Ultra</strong> (메인 카메라 · 200MP 및 12MP 4× 인센서 줌)</td>
-        </tr>
-        <tr>
-          <td><strong>E2E 플랫폼</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 4</strong><br><code>DL Multi-Frame on NPU</code></td>
-          <td>2026.01 – 현재</td>
-          <td><strong>DL 기반 Multi-frame Remosaic</strong>: 플래그십 AP NPU 아키텍처에 최적화된 다중 프레임 결합 디테일 복원 및 노이즈 저감 기술 개발.</td>
-          <td>🏆 <strong>Samsung Best Paper Awards 2026 — Silver Award (AI &amp; Software)</strong> · <strong>HONOR Magic9</strong> · <strong>Magic9 Pro Max</strong> · <strong>HONOR WIN2</strong></td>
-        </tr>
-        <tr>
-          <td><strong>E2E 플랫폼</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 3</strong><br><code>In-Sensor Zoom &amp; MF</code></td>
-          <td>2025.01 – 2025.12</td>
-          <td><strong>In-Sensor Zoom 기능 고도화</strong>: 폭넓은 OEM 단말 지원을 위해 E2E AI Remosaic 내 멀티프레임 및 줌(2×/4×) 처리 기능 확장.</td>
-          <td><strong>Xiaomi REDMI Note 15 Pro+ 5G</strong> · <strong>REDMI Note 15 Pro 5G</strong> (200MP + 12MP 4× ISZ)</td>
-        </tr>
-        <tr>
-          <td><strong>E2E 플랫폼</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 2</strong><br><code>Heterogeneous SoC</code></td>
-          <td>2023.01 – 2024.12</td>
-          <td>이기종 SoC(<code>CPU/GPU/NPU/ISP</code>) 상에서 DL Remosaic과 S/W ISP를 공동 최적화·병렬화하여 중간 버퍼를 제거하고 200MP 캡처 속도를 <strong>최대 3배 가속 (<code>3s → 1s @ SM8550</code>)</strong>.</td>
-          <td>🏆 <strong>SEC Annual Awards 2023 (Silver Award)</strong> · <strong>HONOR Magic7 Pro</strong>, <strong>vivo X200 Pro ZEISS</strong>, <strong>Redmi Note 13 Pro+ 5G</strong> 외 <strong>30+ OEM 단말</strong></td>
-        </tr>
-        <tr>
-          <td><strong>E2E 플랫폼</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 1</strong><br><code>Turn-Key S/W ISP</code></td>
-          <td>2022.09</td>
-          <td>200MP ISOCELL 센서를 위한 최초의 End-to-End Remosaic + S/W ISP 통합 턴키 아키텍처 구축 및 상용 플랫폼 확립.</td>
-          <td>글로벌 중국 OEM 플래그십 대상 최초 200MP 턴키 S/W ISP 상용 배포</td>
-        </tr>
-        <tr>
-          <td><strong>100M / 50M 풀스택</strong></td>
-          <td><strong>Nonapixel &amp; Tetrapixel ISP</strong><br><code>DL BPC → DL QMSC</code></td>
-          <td>2021 – 현재</td>
-          <td><strong>108MP (<code>HM6</code>) · 50MP (<code>JN5 · JN1 · GN9</code>)</strong> 센서군 풀스택(<code>DL BPC → DL QMSC</code>) 및 멀티 AP 유지보수·고객사 양산 릴리즈.</td>
-          <td><strong>HONOR X50/X60</strong>, <strong>Xiaomi 15/17/18 Fold</strong>, <strong>Galaxy A/M/XCover (Exynos·SD·MTK)</strong>, <strong>Nothing Phone</strong> 등 60+ 검증 기종</td>
-        </tr>
-        <tr>
-          <td><strong>미국 특허</strong></td>
-          <td><strong>US 12,574,659 B2 · US 12,363,458 B2 · US 2025-0363601 A1</strong></td>
-          <td>2025 – 2026 등록·공개</td>
-          <td>이미지 센서·ISP 동작 방법 및 영상 처리 기술에 관한 삼성전자 미국 등록특허 2건(<code>B2</code>) 및 공개특허 1건(<code>A1</code>).</td>
-          <td><a href="https://patents.google.com/patent/US12574659B2/en" target="_blank" rel="noopener">US 12,574,659 B2 ↗</a> · <a href="https://patents.google.com/patent/US12363458B2/en" target="_blank" rel="noopener">US 12,363,458 B2 ↗</a> · <a href="https://patents.google.com/patent/US20250363601A1/en" target="_blank" rel="noopener">US 2025-0363601 A1 ↗</a></td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="home-links-bar" role="region" aria-label="삼성전자 공식 레퍼런스 바로가기">
+    <span style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);">OFFICIAL LINKS</span>
+    <a href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener">Samsung Remosaic Tech (KR) ↗</a> ·
+    <a href="https://semiconductor.samsung.com/news-events/news/samsung-electronics-introduces-isocell-zoom-anyplace-and-e2e-ai-remosaic-solutions-for-the-200-megapixel-image-sensor/" target="_blank" rel="noopener">E2E Newsroom ↗</a> ·
+    <a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">ISOCELL HP5 ↗</a> ·
+    <a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">ISOCELL HP9 ↗</a> ·
+    <a href="chapters/isocell_sensors.html#sec-isocell-patents">미국 특허 3건 (Ch.01) →</a>
   </div>
 </section>
 

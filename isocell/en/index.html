@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Overview &amp; Commercial Product Summary · Samsung S.LSI 200MP ISOCELL &amp; E2E AI Remosaic Guidebook</title>
-<meta name="description" content="Overview &amp; Commercial Product Summary — Samsung S.LSI 200MP ISOCELL &amp; E2E AI Remosaic Project Guidebook">
+<title>Home Overview — ISOCELL Remosaic &amp; E2E AI ISP · Samsung S.LSI 200MP ISOCELL &amp; E2E AI Remosaic Guidebook</title>
+<meta name="description" content="Home Overview — ISOCELL Remosaic &amp; E2E AI ISP — Samsung S.LSI 200MP ISOCELL &amp; E2E AI Remosaic Project Guidebook">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -17,241 +17,100 @@
 <body data-root="">
 
 <style>
-.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 28px; }
 .numbers div { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; box-shadow: var(--shadow); }
-.numbers b { font-family: var(--mono); font-size: 19px; color: var(--accent); display: block; white-space: nowrap; margin-bottom: 3px; }
-.numbers span { font-size: 13px; color: var(--text-dim); display: block; line-height: 1.45; }
-.home-hero .cta a { white-space: nowrap; padding: 10px 15px; font-size: 13.8px; }
+.numbers b { font-family: var(--mono); font-size: 18px; color: var(--accent); display: block; white-space: nowrap; margin-bottom: 3px; }
+.numbers span { font-size: 12.8px; color: var(--text-dim); display: block; line-height: 1.45; }
+.home-hero .cta { display: flex; flex-wrap: nowrap; gap: 10px; }
+.home-hero .cta a { white-space: nowrap; padding: 10px 16px; font-size: 13.8px; }
 .ch-grid { grid-template-columns: repeat(2, 1fr); }
+.home-links-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.8px; color: var(--text-dim); }
+.home-links-bar a { color: var(--text-dim); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.home-links-bar a:hover { color: var(--accent); text-decoration: underline; }
 @media (max-width: 900px) {
   .numbers { grid-template-columns: repeat(2, 1fr); }
   .ch-grid { grid-template-columns: 1fr; }
+  .home-hero .cta { flex-wrap: wrap; }
 }
 </style>
 
 <section class="home-hero">
   <div class="inner">
     <div>
-      <div style="font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;letter-spacing:.05em">SAMSUNG ELECTRONICS · S.LSI SENSOR BUSINESS TEAM (APR 2021 – PRESENT)</div>
-      <h1>200MP ISOCELL Sensors &amp;<br><span class="grad">E2E AI Remosaic Guidebook</span></h1>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.05em">SAMSUNG ELECTRONICS · S.LSI (APR 2021 – PRESENT)</div>
+      <h1>ISOCELL Remosaic &amp;<br><span class="grad">E2E AI ISP Guidebook</span></h1>
       <p class="lead">
-        An engineering project guidebook accompanying <a href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener"><strong>Dr. Yongjoon Song's Web Resume</strong></a>, integrating Samsung Semiconductor's official <strong>Remosaic Technology</strong> taxonomy with his production R&amp;D track record at Samsung Electronics S.LSI Sensor Business Team.
-        Structured around two core pillars: <strong>(1) Samsung Adaptive Pixel Binning (<code>Tetrapixel · Nonapixel · Tetra²pixel</code>) &amp; 200MP ISOCELL Sensor Remosaic Development (<code>HP2</code> · <code>HP3/HP9</code> · <code>HP5</code>) across 50+ Android smartphones</strong> and
-        <strong>(2) E2E AI Remosaic Turn-Key S/W ISP Platform (<code>Gen 1–4</code>) &amp; 2022–2026 Mass-Production Track Record across 30+ global OEM flagships</strong>.
+        Engineering guidebook documenting 200MP ISOCELL Remosaic and on-device E2E AI ISP production work led at Samsung Electronics S.LSI—from official Remosaic taxonomy to 2022–2026 commercial deployments.
       </p>
       <div class="cta">
-        <a class="primary" href="chapters/isocell_sensors.html">Ch.01 · Remosaic Tech &amp; Sensor Architecture →</a>
-        <a class="ghost" href="chapters/e2e_remosaic.html">Ch.02 · E2E AI &amp; 2022–2026 Track Record →</a>
-        <a class="ghost" href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener">📄 Web Resume ↗</a>
-        <a class="ghost" href="#summary-table">Product Summary Table</a>
+        <a class="primary" href="chapters/isocell_sensors.html">Ch.01 · Remosaic &amp; Sensors →</a>
+        <a class="ghost" href="chapters/e2e_remosaic.html">Ch.02 · E2E &amp; Track Record →</a>
       </div>
     </div>
-    <div class="card" style="padding:20px 22px;display:flex;flex-direction:column;gap:12px;">
-      <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase;">
-        Career &amp; Role Progression at Samsung S.LSI
+    <div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:11px;">
+      <div style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.05em;text-transform:uppercase;">
+        Career Summary at Samsung S.LSI (At a Glance)
       </div>
-      <div style="border-left:3px solid var(--accent);padding-left:13px;">
-        <div style="font-weight:700;font-size:15.5px;color:var(--text);">Staff Engineer / Technical Leader</div>
-        <div style="font-family:var(--mono);font-size:12px;color:var(--text-dim);">Mar 2025 – Present · S.LSI Sensor Business Team</div>
-        <div style="font-size:13.8px;color:var(--text-dim);margin-top:4px;line-height:1.5;">
-          Leading AI ISP algorithm development for the world's smallest 200MP sensor <strong>ISOCELL HP5 (0.5µm, 200MP)</strong>, architecting <strong>Gen 3 / Gen 4 E2E AI Remosaic</strong> on flagship AP NPUs, and shipping full-stack <code>DL BPC → DL QMSC</code> across 50MP/100MP+/200MP.
-        </div>
+      <div style="border-left:3px solid var(--accent);padding-left:12px;">
+        <div style="font-weight:700;font-size:14.5px;color:var(--text);">Mar 2025 – Present · Technical Leader</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:2px;">ISOCELL HP5 AI ISP Lead · E2E Gen 3–4 Architect</div>
       </div>
-      <div style="border-left:3px solid var(--accent-2);padding-left:13px;">
-        <div style="font-weight:700;font-size:15.5px;color:var(--text);">Staff Engineer</div>
-        <div style="font-family:var(--mono);font-size:12px;color:var(--text-dim);">Apr 2021 – Feb 2025 · S.LSI Sensor Business Team</div>
-        <div style="font-size:13.8px;color:var(--text-dim);margin-top:4px;line-height:1.5;">
-          Invented the <strong>World's 1st DL Hexadeca (16-cell) Remosaic S/W (HP3/HP9)</strong>, developed in-sensor <strong>QMSC (HP2)</strong> algorithm, and commercialized <strong>Gen 1 &amp; Gen 2 E2E AI Remosaic</strong> across 30+ OEM models.
-        </div>
+      <div style="border-left:3px solid var(--accent-2);padding-left:12px;">
+        <div style="font-weight:700;font-size:14.5px;color:var(--text);">Apr 2021 – Feb 2025 · Staff Engineer</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:2px;">HP2 QMSC · World's 1st HP3/HP9 DL · E2E Gen 1–2</div>
       </div>
-      <div class="callout tip" style="margin:2px 0 0;padding:10px 14px;font-size:13.3px;line-height:1.5;">
-        🏆 <strong>Samsung Best Paper Awards 2026 — Silver Award (AI &amp; Software)</strong><br>
-        🏆 <strong>SEC Annual Awards 2023 — Silver Award</strong> (Samsung Electronics, Dec 2023 · <code>E2E AI RMSC</code>)
+      <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12.6px;color:var(--text-dim);line-height:1.6;">
+        <div>🏆 <strong>Samsung Best Paper '26 Silver</strong> · <strong>SEC '23 Silver</strong></div>
+        <div>📜 <a href="chapters/isocell_sensors.html#sec-isocell-patents" style="color:var(--accent);text-decoration:none;font-weight:600;">US 12,574,659 B2 · 12,363,458 B2 · 2025-0363601 A1 →</a></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="home-section">
-  <h2>End-to-End Scope: 200MP ISOCELL Sensors &amp; Heterogeneous S/W ISP Pipeline</h2>
-  <p class="sub">From non-Bayer 4×4 Hexadeca / Q-cell CFA Remosaic principles (Chapter 01) to distributing Remosaic &amp; Camera ISP across CPU/GPU/NPU/ISP on top of the ISP pipeline in E2E AI Remosaic (Chapter 02).</p>
-
-  <div class="ch-pubs" role="region" aria-label="Official Samsung Press, Product Pages &amp; US Patents" style="margin-bottom:16px;">
-    <span class="ch-pubs-label">OFFICIAL PRESS · PRODUCTS · US PATENTS</span>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener">🔬 Samsung Remosaic Technology ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/news-events/news/samsung-electronics-introduces-isocell-zoom-anyplace-and-e2e-ai-remosaic-solutions-for-the-200-megapixel-image-sensor/" target="_blank" rel="noopener">📰 Samsung Newsroom: E2E AI Remosaic ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">📷 ISOCELL HP5 (0.5µm) ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">📷 ISOCELL HP9 (0.56µm Tele) ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp3/" target="_blank" rel="noopener">📷 ISOCELL HP3 (0.56µm Main) ↗</a>
-    <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp2/" target="_blank" rel="noopener">📷 ISOCELL HP2 (0.6µm QMSC) ↗</a>
-    <a class="pub-tag patent" href="https://patents.google.com/patent/US12574659B2/en" target="_blank" rel="noopener">📜 US 12,574,659 B2 (Granted) ↗</a>
-    <a class="pub-tag patent" href="https://patents.google.com/patent/US12363458B2/en" target="_blank" rel="noopener">📜 US 12,363,458 B2 (Granted) ↗</a>
-    <a class="pub-tag patent" href="https://patents.google.com/patent/US20250363601A1/en" target="_blank" rel="noopener">📜 US 2025-0363601 A1 ↗</a>
-  </div>
-
-  <figure class="diagram chain">
-    <svg viewBox="0 0 980 210" role="img" aria-label="200MP ISOCELL Sensor Remosaic and E2E AI Remosaic ISP Pipeline">
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0L10 5L0 10z" fill="var(--accent)"/>
-        </marker>
-      </defs>
-      <g transform="translate(10,14)">
-        <rect x="0" y="16" width="295" height="148" rx="12" class="f-acc-soft"/>
-        <text x="147" y="42" text-anchor="middle" class="t-acc">① 200MP ISOCELL Sensors (Ch.01)</text>
-        <text x="147" y="64" text-anchor="middle" class="t-mono">Non-Bayer 4×4 CFA → Bayer Remosaic</text>
-        <text x="147" y="88" text-anchor="middle" class="t-dim">HP2 (0.6µm, 1/1.3"): In-Sensor AI QMSC</text>
-        <text x="147" y="108" text-anchor="middle" class="t-dim">HP3/HP9 (0.56µm): 1st DL 16-Cell Remosaic</text>
-        <text x="147" y="128" text-anchor="middle" class="t-dim">HP5 (0.5µm, 1/1.56"): Smallest 200MP</text>
-        <text x="147" y="148" text-anchor="middle" class="t-dim">200MP Full-Res &amp; 2×/4× In-Sensor Zoom</text>
-
-        <line x1="297" y1="90" x2="333" y2="90" class="s-acc" stroke-width="2" marker-end="url(#arr)"/>
-
-        <rect x="335" y="16" width="295" height="148" rx="12" class="f-elev"/>
-        <text x="482" y="42" text-anchor="middle" class="t" style="font-weight:700">② E2E AI Remosaic Platform (Ch.02)</text>
-        <text x="482" y="64" text-anchor="middle" class="t-mono">Mounted on Camera ISP Pipeline</text>
-        <text x="482" y="88" text-anchor="middle" class="t-dim">Distributes Remosaic &amp; ISP across</text>
-        <text x="482" y="108" text-anchor="middle" class="t-dim">CPU / GPU / NPU / ISP in parallel</text>
-        <text x="482" y="128" text-anchor="middle" class="t-dim">Up to 3× faster (3s → 1s @ SM8550)</text>
-        <text x="482" y="148" text-anchor="middle" class="t-dim">Gen 1 → Gen 4 (DL Multi-Frame on NPU)</text>
-
-        <line x1="632" y1="90" x2="668" y2="90" class="s-acc" stroke-width="2" marker-end="url(#arr)"/>
-
-        <rect x="670" y="16" width="290" height="148" rx="12" class="f-acc-soft"/>
-        <text x="815" y="42" text-anchor="middle" class="t-acc">③ 50+ Commercial Smartphones</text>
-        <text x="815" y="64" text-anchor="middle" class="t-mono">Best Paper '26 · SEC '23 Silver</text>
-        <text x="815" y="88" text-anchor="middle" class="t-dim">50+ 200MP Phones · 30+ E2E OEMs</text>
-        <text x="815" y="108" text-anchor="middle" class="t-dim">Galaxy S23 Ultra · HONOR Magic 9</text>
-        <text x="815" y="128" text-anchor="middle" class="t-dim">vivo X200 Pro ZEISS · Magic7 Pro</text>
-        <text x="815" y="148" text-anchor="middle" class="t-dim">US 12,574,659 B2 · 12,363,458 B2</text>
-      </g>
-    </svg>
-    <figcaption><b>Figure 0-1.</b> Two core development pillars at Samsung Electronics S.LSI: <strong>200MP ISOCELL Sensor Remosaic Development (Chapter 01, 50+ Android smartphones)</strong> and <strong>E2E AI Remosaic Heterogeneous ISP Pipeline Platform (Chapter 02, 30+ OEM models)</strong>.</figcaption>
-  </figure>
-
+<section class="home-section" id="curriculum" style="padding-top:10px;">
   <div class="numbers">
-    <div><b>42 · 50+ Shipped</b><span>42 verified 200MP launches (50+ total) · <strong>29 E2E (0→83%)</strong></span></div>
-    <div><b>3 Binning Techs</b><span><code>Tetrapixel</code> (50M) · <code>Nonapixel</code> (108M) · <code>Tetra²pixel</code> (200M)</span></div>
-    <div><b>Up to 3× Faster</b><span>Zero-buffer parallel ISP (<code>&lt;2s</code> · <code>3s→1s @ SM8550</code>)</span></div>
-    <div><b>3 AP Ecosystems</b><span><code>Qualcomm · MediaTek · Exynos</code> · <strong>Best Paper '26 Silver</strong></span></div>
+    <div><b>50+ Shipped (42 Verified)</b><span>200MP smartphones · HP2 · HP3 · HP9 · HP5</span></div>
+    <div><b>30+ E2E (0→83%)</b><span>2022–2026 E2E AI Remosaic shift</span></div>
+    <div><b>Up to 3× Faster</b><span>Zero-buffer parallel ISP (&lt;2s · 3s→1s)</span></div>
+    <div><b>3 AP Ecosystems</b><span>Qualcomm · MediaTek · Exynos (incl. 100M/50M)</span></div>
   </div>
-</section>
 
-<section class="home-section" id="curriculum" style="padding-top:0">
-  <h2>Guidebook Chapters (Chapters 01 &amp; 02)</h2>
-  <p class="sub">Click either card below to explore Samsung's official Remosaic Technology taxonomy, sensor development history, zero-buffer E2E parallel pipeline, and 2022–2026 verified mass-production track record.</p>
+  <h2>Guidebook Chapters</h2>
+  <p class="sub">Concise organization across two core chapters: sensor/Remosaic fundamentals and the full commercial track record.</p>
   <div class="ch-grid">
     <a class="ch-card" href="chapters/isocell_sensors.html">
-      <span class="num">CHAPTER 01 · PILLAR 1 (APR 2021 – PRESENT)</span>
-      <h3>ISOCELL Remosaic Technology &amp; Sensor Architecture (HP2 · HP3/HP9 · HP5)</h3>
+      <span class="num">CHAPTER 01 · SENSOR ARCHITECTURE</span>
+      <h3>ISOCELL Remosaic &amp; Sensor Architecture</h3>
       <p>
-        Samsung Semiconductor's <strong>Adaptive Pixel Binning (<code>Tetrapixel · Nonapixel · Tetra²pixel</code>)</strong> and Remosaic operating principles, full-stack sensor ISP (<code>DL BPC → DL QMSC</code>), chronological history across <strong>HP2</strong> (QMSC), <strong>HP3/HP9</strong> (1st DL 16-cell), and <strong>HP5</strong> (0.5µm Technical Leader), plus 3 Samsung US patents.
+        Samsung adaptive pixel binning (<code>Tetrapixel · Nonapixel · Tetra²pixel</code>), Remosaic principles, <code>HP2 · HP3/HP9 · HP5</code> chronology, and 3 US patents.
       </p>
       <div class="tags">
         <span class="tag sim">Official Remosaic Tech</span>
-        <span class="tag">Tetra²pixel · Nonapixel · Tetrapixel</span>
         <span class="tag">HP2 · HP3/HP9 · HP5</span>
         <span class="tag t3d">DL BPC → DL QMSC</span>
-        <span class="tag">3 US Patents</span>
       </div>
     </a>
     <a class="ch-card" href="chapters/e2e_remosaic.html">
-      <span class="num">CHAPTER 02 · PILLAR 2 (SEP 2022 – PRESENT)</span>
-      <h3>E2E AI Remosaic (Gen 1–4) &amp; 2022–2026 Mass-Production Track Record</h3>
+      <span class="num">CHAPTER 02 · E2E &amp; TRACK RECORD</span>
+      <h3>E2E AI Remosaic (Gen 1–4) &amp; Track Record</h3>
       <p>
-        Zero-buffer parallel execution across <code>CPU / GPU / NPU / ISP</code> (<strong>Best Paper '26 &amp; SEC '23 Silver</strong>), <strong>Gen 1 → Gen 4</strong> feature evolution, and interactive 2022–2026 trend charts &amp; catalog covering <strong>42 web-verified 200MP smartphones (within 50+ shipped)</strong> plus the 100MP+/50MP ecosystem.
+        Zero-buffer heterogeneous parallelization, Gen 1–4 evolution, interactive 42-model 200MP catalog (2022–2026), and 100M/50M ecosystem scope.
       </p>
       <div class="tags">
-        <span class="tag sim">Zero-Buffer Parallel ISP</span>
-        <span class="tag">Gen 1 → Gen 4 Timeline</span>
-        <span class="tag t3d">42 Verified 200MP (50+ Shipped)</span>
-        <span class="tag">2022–2026 Ship Trend</span>
-        <span class="tag">Qualcomm · MediaTek · Exynos</span>
+        <span class="tag sim">Parallel E2E ISP</span>
+        <span class="tag t3d">42 Verified 200MP</span>
+        <span class="tag">2022–2026 Trend</span>
       </div>
     </a>
   </div>
-</section>
 
-<section class="home-section" id="summary-table" style="padding-top:0">
-  <h2>Consolidated Project History &amp; Commercial Product Table</h2>
-  <p class="sub">Complete summary of Samsung Electronics S.LSI projects, official catalog sensor families, generation milestones, and verified commercial smartphones.</p>
-  <div class="tbl-wrap">
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th>Category</th>
-          <th>Project / Generation</th>
-          <th>Period</th>
-          <th>Core Contribution &amp; Technical Scope</th>
-          <th>Commercial Products &amp; Recognition</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>200MP Sensor</strong></td>
-          <td><strong>ISOCELL HP5</strong><br><code>0.5µm, 200MP, 1/1.56"</code></td>
-          <td>Jan 2025 – Present</td>
-          <td><strong>Technical Leader</strong>: Leading deep learning-based S/W algorithm &amp; AI ISP roadmap for the <strong>world's smallest 200MP sensor</strong>.</td>
-          <td><strong>vivo Y500 Pro</strong>, <strong>realme 16 Pro / 16 Pro+</strong>, <strong>iQOO Z11 Turbo</strong>, <strong>iQOO 15T</strong>, <strong>HONOR Magic9</strong> (<a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">Samsung HP5 Official ↗</a>)</td>
-        </tr>
-        <tr>
-          <td><strong>200MP Sensor</strong></td>
-          <td><strong>ISOCELL HP3 / HP9</strong><br><code>0.56µm, 200MP, 1/1.4"</code></td>
-          <td>Sep 2022 – Present</td>
-          <td>Invented &amp; commercialized the <strong>World's 1st Deep Learning-based Hexadeca (4×4 = 16-cell) Remosaic S/W algorithm</strong> for 200MP main (HP3) and telephoto (HP9) sensors (deployed across <strong>50+ Android smartphones</strong> across the 200MP sensor lineup).</td>
-          <td><strong>vivo X200 Pro / X300 Pro</strong>, <strong>HONOR Magic7 / 8 / 9 Pro</strong>, <strong>Xiaomi 15 / 17 Ultra</strong>, <strong>Redmi Note 13/14/15 Pro+</strong>, <strong>HONOR 80 Pro</strong></td>
-        </tr>
-        <tr>
-          <td><strong>200MP Sensor</strong></td>
-          <td><strong>ISOCELL HP2</strong><br><code>0.6µm, 200MP, 1/1.3"</code></td>
-          <td>Apr 2021 – Apr 2023</td>
-          <td>Developed <strong>AI-based 4×4 Q-cell Remosaic (<code>QMSC</code>)</strong> algorithm deployed in-sensor for 200MP full-res and <strong>12MP 4× In-Sensor Zoom</strong> mode.</td>
-          <td><strong>Samsung Galaxy S23 Ultra</strong> (Main camera · 200MP &amp; 12MP 4× In-Sensor Zoom)</td>
-        </tr>
-        <tr>
-          <td><strong>E2E Platform</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 4</strong><br><code>DL Multi-Frame on NPU</code></td>
-          <td>Jan 2026 – Present</td>
-          <td><strong>DL-based Multi-frame Remosaic</strong>: joint multi-frame reconstruction for detail recovery &amp; noise reduction, optimized for flagship AP NPU architectures.</td>
-          <td>🏆 <strong>Samsung Best Paper Awards 2026 — Silver Award (AI &amp; Software)</strong> · <strong>HONOR Magic9</strong> · <strong>Magic9 Pro Max</strong> · <strong>HONOR WIN2</strong></td>
-        </tr>
-        <tr>
-          <td><strong>E2E Platform</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 3</strong><br><code>In-Sensor Zoom &amp; MF</code></td>
-          <td>Jan 2025 – Dec 2025</td>
-          <td><strong>In-Sensor Zoom Feature Upgrade</strong>: expanded Multi-frame &amp; Zoom (2×/4×) processing capability in E2E AI Remosaic for broader OEM coverage.</td>
-          <td><strong>Xiaomi REDMI Note 15 Pro+ 5G</strong> · <strong>REDMI Note 15 Pro 5G</strong> (200MP + 12MP 4× ISZ)</td>
-        </tr>
-        <tr>
-          <td><strong>E2E Platform</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 2</strong><br><code>Heterogeneous SoC</code></td>
-          <td>Jan 2023 – Dec 2024</td>
-          <td>Eliminated intermediate memory buffers via concurrent DL Remosaic &amp; S/W ISP parallelization across <code>CPU/GPU/NPU/ISP</code> — accelerating 200MP capture <strong>up to 3× faster (<code>3s → 1s @ SM8550</code>)</strong>.</td>
-          <td>🏆 <strong>SEC Annual Awards 2023 (Silver Award)</strong> · <strong>HONOR Magic7 Pro</strong>, <strong>vivo X200 Pro ZEISS</strong>, <strong>Redmi Note 13 Pro+ 5G</strong>, <strong>30+ OEM models</strong></td>
-        </tr>
-        <tr>
-          <td><strong>E2E Platform</strong></td>
-          <td><strong>E2E AI Remosaic · Gen 1</strong><br><code>Turn-Key S/W ISP</code></td>
-          <td>Sep 2022</td>
-          <td>Foundational End-to-End Remosaic + S/W ISP turn-key architecture for 200MP ISOCELL sensors; established the commercial S/W ISP platform.</td>
-          <td>Initial commercial 200MP turn-key S/W ISP rollout across China OEM flagships</td>
-        </tr>
-        <tr>
-          <td><strong>100M / 50M Stack</strong></td>
-          <td><strong>Nonapixel &amp; Tetrapixel ISP</strong><br><code>DL BPC → DL QMSC</code></td>
-          <td>2021 – Present</td>
-          <td>Full-stack sensor ISP (<code>DL BPC → DL QMSC</code>) and multi-AP release support across <strong>108MP (<code>HM6</code>) &amp; 50MP (<code>JN5 · JN1 · GN9</code>)</strong> sensor families.</td>
-          <td><strong>HONOR X50/X60</strong>, <strong>Xiaomi 15/17/18 Fold</strong>, <strong>Galaxy A/M/XCover (Exynos·SD·MTK)</strong>, <strong>Nothing Phone</strong> (60+ verified devices)</td>
-        </tr>
-        <tr>
-          <td><strong>US Patents</strong></td>
-          <td><strong>US 12,574,659 B2 · US 12,363,458 B2 · US 2025-0363601 A1</strong></td>
-          <td>2025 – 2026 Granted/Pub</td>
-          <td>Two granted Samsung US patents (<code>B2</code>) and one published US patent application (<code>A1</code>) on image sensor operation, ISP architecture, and image processing.</td>
-          <td><a href="https://patents.google.com/patent/US12574659B2/en" target="_blank" rel="noopener">US 12,574,659 B2 ↗</a> · <a href="https://patents.google.com/patent/US12363458B2/en" target="_blank" rel="noopener">US 12,363,458 B2 ↗</a> · <a href="https://patents.google.com/patent/US20250363601A1/en" target="_blank" rel="noopener">US 2025-0363601 A1 ↗</a></td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="home-links-bar" role="region" aria-label="Official Samsung References">
+    <span style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);">OFFICIAL LINKS</span>
+    <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener">Samsung Remosaic Technology ↗</a> ·
+    <a href="https://semiconductor.samsung.com/news-events/news/samsung-electronics-introduces-isocell-zoom-anyplace-and-e2e-ai-remosaic-solutions-for-the-200-megapixel-image-sensor/" target="_blank" rel="noopener">E2E Newsroom ↗</a> ·
+    <a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">ISOCELL HP5 ↗</a> ·
+    <a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">ISOCELL HP9 ↗</a> ·
+    <a href="chapters/isocell_sensors.html#sec-isocell-patents">3 US Patents (Ch.01) →</a>
   </div>
 </section>
 

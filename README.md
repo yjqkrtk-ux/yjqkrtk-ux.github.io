@@ -30,11 +30,11 @@
 | :---: | :--- | :--- | :---: |
 | **Home** | **Overview & Track Record**<br><small>Career, Patents & Products</small> | <small>• Career progression at Samsung Electronics S.LSI (Apr 2021 – Present)<br>• **Samsung Best Paper Awards 2026 — Silver (AI & SW)** & **SEC Annual Awards 2023 — Silver**<br>• Consolidated table across **50+ Android smartphones** (200MP lineup) & Samsung US patents</small> | <small>[🇺🇸&nbsp;EN](https://yjqkrtk-ux.github.io/isocell/en/)<br>[🇰🇷&nbsp;KO](https://yjqkrtk-ux.github.io/isocell/)</small> |
 | **Ch.01** | **200MP ISOCELL Sensors**<br><small>`HP2` · `HP3/HP9` · `HP5`</small> | <small>• Non-Bayer (`4×4 Hexadeca` / `2×2 Q-cell`) CFA & Remosaic principles + 2×/4× In-Sensor Zoom<br>• `HP2` (`QMSC`, S23 Ultra) · `HP3/HP9` (1st DL 16-cell, vivo X200 Pro) · `HP5` (`0.5µm` Technical Leader)<br>• **50+ Android smartphones** & Samsung US patents (`US 12,574,659 B2`, `12,363,458 B2`, `2025-0363601 A1`)</small> | <small>[🇺🇸&nbsp;EN](https://yjqkrtk-ux.github.io/isocell/en/chapters/isocell_sensors.html)<br>[🇰🇷&nbsp;KO](https://yjqkrtk-ux.github.io/isocell/chapters/isocell_sensors.html)</small> |
-| **Ch.02** | **E2E AI Remosaic (Gen 1–4)**<br><small>Heterogeneous SoC ISP</small> | <small>• Distributing DL Remosaic & Camera ISP across `CPU/GPU/NPU/ISP` (**3× faster: `3s → 1s`**)<br>• Gen 1 → Gen 4 (DL Multi-Frame Remosaic on AP NPU) across **30+ OEM flagships** (HONOR Magic 9/7 Pro, vivo X200 Pro, Redmi)<br>• Honored with **Samsung Best Paper Awards 2026 (Silver)** & **SEC Annual Awards 2023 (Silver)**</small> | <small>[🇺🇸&nbsp;EN](https://yjqkrtk-ux.github.io/isocell/en/chapters/e2e_remosaic.html)<br>[🇰🇷&nbsp;KO](https://yjqkrtk-ux.github.io/isocell/chapters/e2e_remosaic.html)</small> |
+| **Ch.02** | **E2E AI Remosaic (Gen 1–4)**<br><small>Heterogeneous S/W ISP</small> | <small>• Distributing DL Remosaic & unified S/W ISP (`RAW2YUV → YUV2JPG`) across `CPU/GPU/NPU` (**3× faster: `3s → 1s`**)<br>• Gen 1 → Gen 4 (DL Multi-Frame Remosaic on AP NPU) across **30+ OEM flagships** (HONOR Magic 9/7 Pro, vivo X200 Pro, Redmi)<br>• Honored with **Samsung Best Paper Awards 2026 (Silver)** & **SEC Annual Awards 2023 (Silver)**</small> | <small>[🇺🇸&nbsp;EN](https://yjqkrtk-ux.github.io/isocell/en/chapters/e2e_remosaic.html)<br>[🇰🇷&nbsp;KO](https://yjqkrtk-ux.github.io/isocell/chapters/e2e_remosaic.html)</small> |
 
 ---
 
-## 🔬 2. Research (연구) — AICAMERA
+## 🔬 2. Research — AICAMERA
 🔗 **Portal**: [**🇺🇸 English (`/aicamera/en/`)**](https://yjqkrtk-ux.github.io/aicamera/en/) · [**🇰🇷 Korean (`/aicamera/`)**](https://yjqkrtk-ux.github.io/aicamera/)
 
 | Unit | Title | Core Topics, Manuscripts &amp; Interactive Simulators | Link |

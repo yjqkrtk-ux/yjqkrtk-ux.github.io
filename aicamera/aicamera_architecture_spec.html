@@ -41,12 +41,12 @@
       </p>
       <div class="ss-cta">
         <a class="ss-btn-primary" href="chapters/overview.html">1장부터 시작하기 →</a>
-        <a class="ss-btn-ghost" href="papers/index.html">3편 논문 포털 →</a>
+        <a class="ss-btn-ghost" href="papers/index.html">연구 리포트 (초고) →</a>
       </div>
       <div class="ss-quick-links">
-        <a href="chapters/lsp.html">Paper I · LSP 분할 인코더</a>
-        <a href="chapters/ucfa.html">Paper II · 16-Ch Universal CFA</a>
-        <a href="chapters/comp_lsp.html">Paper III · White-Box 잠재 ISP</a>
+        <a href="chapters/lsp.html">Report I · LSP 분할 인코더</a>
+        <a href="chapters/ucfa.html">Report II · 16-Ch Universal CFA</a>
+        <a href="chapters/comp_lsp.html">Report III · White-Box 잠재 ISP</a>
         <a href="chapters/isp.html#isp-sim-sec">10단계 ISP 시뮬레이터</a>
       </div>
       <div class="ss-hero-meta">
@@ -165,8 +165,8 @@
 </section>
 
 <section class="home-section" style="padding-top:0">
-  <h2>통합 연구 로드맵 (아키텍처 챕터 · 논문 요약 &amp; 2단 원문)</h2>
-  <p class="sub">각 트랙은 <b>60초 그림 브리프 → 개념·도해(SVG) → 수식(KaTeX) → 인터랙티브 시뮬레이터 → 논문 Visual Digest &amp; 2단 원문</b>으로 자연스럽게 이어집니다.</p>
+  <h2>통합 연구 로드맵 (아키텍처 챕터 · 연구 리포트 &amp; 초고)</h2>
+  <p class="sub">각 트랙은 <b>60초 그림 브리프 → 개념·도해(SVG) → 수식(KaTeX) → 인터랙티브 시뮬레이터 → 연구 리포트 (Visual Digest &amp; 작성 중 초고)</b>로 자연스럽게 이어집니다.</p>
   <div class="ch-grid" id="chgrid"></div>
 </section>
 
@@ -237,9 +237,9 @@
   const grid = document.getElementById("chgrid");
   const tagName = { sim: "시뮬레이터", "3d": "3D", "HW실측": "HW 실측" };
   const paperMap = {
-    lsp: { label: "PAPER I", href: "papers/lsp.html" },
-    ucfa: { label: "PAPER II", href: "papers/universal_cfa.html" },
-    comp_lsp: { label: "PAPER III", href: "papers/comp_lsp.html" }
+    lsp: { label: "REPORT I (DRAFT)", href: "papers/lsp.html" },
+    ucfa: { label: "REPORT II (DRAFT)", href: "papers/universal_cfa.html" },
+    comp_lsp: { label: "REPORT III (DRAFT)", href: "papers/comp_lsp.html" }
   };
   grid.innerHTML = SB.CHAPTERS.map((c) => {
     const pm = paperMap[c.slug];

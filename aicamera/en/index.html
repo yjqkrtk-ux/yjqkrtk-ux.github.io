@@ -41,12 +41,12 @@
       </p>
       <div class="ss-cta">
         <a class="ss-btn-primary" href="chapters/overview.html">Start at Chapter 1 →</a>
-        <a class="ss-btn-ghost" href="../papers/index.html">3-Paper Portal →</a>
+        <a class="ss-btn-ghost" href="../papers/index.html">Technical Reports (In Prep) →</a>
       </div>
       <div class="ss-quick-links">
-        <a href="chapters/lsp.html">Paper I · LSP Split Encoder</a>
-        <a href="chapters/ucfa.html">Paper II · 16-Ch Universal CFA</a>
-        <a href="chapters/comp_lsp.html">Paper III · White-Box Latent ISP</a>
+        <a href="chapters/lsp.html">Report I · LSP Split Encoder</a>
+        <a href="chapters/ucfa.html">Report II · 16-Ch Universal CFA</a>
+        <a href="chapters/comp_lsp.html">Report III · White-Box Latent ISP</a>
         <a href="chapters/isp.html#isp-sim-sec">10-Stage ISP Simulator</a>
       </div>
       <div class="ss-hero-meta">
@@ -165,8 +165,8 @@
 </section>
 
 <section class="home-section" style="padding-top:0">
-  <h2>Unified Research Roadmap (Chapters · Visual Paper Digests &amp; Full Manuscripts)</h2>
-  <p class="sub">Each research pillar flows naturally from a <b>60-second visual brief → diagrams (SVG) → interactive simulators → paper Visual Digest &amp; 2-col manuscript</b>.</p>
+  <h2>Unified Research Roadmap (Chapters · Technical Reports &amp; Working Drafts)</h2>
+  <p class="sub">Each research pillar flows naturally from a <b>60-second visual brief → diagrams (SVG) → interactive simulators → Technical Report (Visual Digest &amp; working draft)</b>.</p>
   <div class="ch-grid" id="chgrid"></div>
 </section>
 
@@ -237,9 +237,9 @@
   const grid = document.getElementById("chgrid");
   const tagName = { sim: "Simulator", "3d": "3D", "HW-Measured": "HW Measured" };
   const paperMap = {
-    lsp: { label: "PAPER I", href: "../papers/lsp.html" },
-    ucfa: { label: "PAPER II", href: "../papers/universal_cfa.html" },
-    comp_lsp: { label: "PAPER III", href: "../papers/comp_lsp.html" }
+    lsp: { label: "REPORT I (DRAFT)", href: "../papers/lsp.html" },
+    ucfa: { label: "REPORT II (DRAFT)", href: "../papers/universal_cfa.html" },
+    comp_lsp: { label: "REPORT III (DRAFT)", href: "../papers/comp_lsp.html" }
   };
   grid.innerHTML = SB.CHAPTERS.map((c) => {
     const pm = paperMap[c.slug];

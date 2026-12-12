@@ -22,8 +22,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
   <!-- KaTeX for Math rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -33,6 +34,7 @@
   <style>
     /* Map Samsung One Research Design System tokens cleanly into unified paper pages */
     body.paper-page {
+      overflow-x: clip;
       --bg-soft: var(--surface);
       --surface-alt: var(--surface);
       --surface-border: var(--border);
@@ -46,7 +48,7 @@
       --font-display: var(--font-display, var(--font));
       --font-ui: var(--font);
       --font-mono: var(--mono);
-      --font-body: 'Newsreader', Georgia, serif;
+      --font-body: var(--font);
     }
 
     /* Unified Paper Sub-bar (non-sticky in-flow One UI control pill bar) */
@@ -246,6 +248,14 @@
       .paper-bottom-pager {
         margin: 0 12px 28px;
       }
+    }
+    @media (max-width: 780px) {
+      .paper-subbar { padding: 10px 12px; gap: 8px; }
+      .paper-title { font-size: clamp(20px, 5.8vw, 30px) !important; }
+      .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .paper-container table, .paper-container table.academic-table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .digest-cta-strip { flex-direction: column; align-items: stretch; }
+      .paper-tablist { max-width: 100%; flex-wrap: wrap; }
     }
 
     .top-bar-left,
@@ -1051,38 +1061,38 @@
 
 <body class="paper-page" data-root="../" data-paper="hub">
   <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
-  <div class="paper-subbar" role="navigation" aria-label="Paper reader controls">
+  <div class="paper-subbar" role="navigation" aria-label="Technical report reader controls">
     <div class="top-bar-left">
       <a class="nav-pill paper-home-link" href="../index.html">← Portal Home</a>
       <a class="nav-pill active" aria-current="page" href="index.html">📑 Hub</a>
-      <a class="nav-pill" href="lsp.html">Paper I · LSP</a>
-      <a class="nav-pill" href="universal_cfa.html">Paper II · Universal CFA</a>
-      <a class="nav-pill" href="comp_lsp.html">Paper III · Comp-LSP</a>
+      <a class="nav-pill" href="lsp.html">Report I · LSP</a>
+      <a class="nav-pill" href="universal_cfa.html">Report II · Universal CFA</a>
+      <a class="nav-pill" href="comp_lsp.html">Report III · Comp-LSP</a>
     </div>
     <div class="top-bar-right">
-      <span class="nav-pill">Visual Digests &amp; 2-Col Manuscripts · AICAMERA Research</span>
+      <span class="nav-pill">Visual Digests &amp; Working Technical Reports (In Prep)</span>
     </div>
   </div>
 
   <div class="paper-container">
 <header class="paper-hub-hero">
       <div class="header-badges">
-        <span class="badge">AICAMERA Research Series</span>
-        <span class="badge-green">Visual Digests · 2-Column Manuscripts · Interactive Simulators</span>
+        <span class="badge">AICAMERA Research Series · Working Drafts</span>
+        <span class="badge-green">In Preparation &middot; Not Yet Submitted</span>
       </div>
-      <h1 class="paper-title">From Image Signal Processing to Latent Signal Processing: Research Manuscript Portal</h1>
-      <div class="paper-authors">Yongjoon Song, Wonju Seo, Chanwoo Ahn, Changheon Lee, Han-sol Lee, Yeolmin Seong</div>
-      <div class="paper-affil">Samsung Electronics, Republic of Korea</div>
+      <h1 class="paper-title">From Image Signal Processing to Latent Signal Processing: Technical Reports (In Preparation)</h1>
+      <div class="paper-authors">Yongjoon Song &amp; Research Collaborators</div>
+      <div class="paper-affil">Working technical drafts &amp; visual digests documenting ongoing edge neural imaging research (not yet submitted or peer-reviewed).</div>
     </header>
 
     <div class="hub-grid">
-      <!-- Paper I -->
+      <!-- Report I -->
       <article class="hub-card">
         <div class="hub-row">
           <div style="display:flex;flex-direction:column;gap:12px">
             <div class="header-badges">
-              <span class="badge">Paper I · Ch.02 Companion</span>
-              <span class="badge">IEEE ICASSP 2027 &amp; Sensors</span>
+              <span class="badge">Technical Report I · Ch.02 Companion</span>
+              <span class="badge">Working Draft · In Prep</span>
               <span class="badge-green">Physical Dual-NPU Verified</span>
             </div>
             <a class="hub-card-title" href="lsp.html">
@@ -1098,22 +1108,21 @@
             </div>
             <div class="hub-actions">
               <a class="btn active" href="lsp.html">✨ Visual Digest →</a>
-              <a class="btn" href="lsp.html?view=full">📄 Full 2-Col</a>
+              <a class="btn" href="lsp.html?view=full">📄 Full Working Draft</a>
               <a class="btn paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">🧪 Ch.02 Simulators</a>
-              <a class="btn" href="icassp_paper.pdf" target="_blank" rel="noopener">📄 PDF (5p)</a>
             </div>
           </div>
-          <a class="hub-fig" href="lsp.html"><img src="../assets/img/fig1_network_topology.webp" alt="Paper I Sensor-AP Split Topology" loading="lazy"></a>
+          <a class="hub-fig" href="lsp.html"><img src="../assets/img/fig1_network_topology.webp" alt="Report I Sensor-AP Split Topology" loading="lazy"></a>
         </div>
       </article>
 
-      <!-- Paper II -->
+      <!-- Report II -->
       <article class="hub-card">
         <div class="hub-row">
           <div style="display:flex;flex-direction:column;gap:12px">
             <div class="header-badges">
-              <span class="badge">Paper II · Ch.04 Companion</span>
-              <span class="badge">IEEE TIP / CVPR 2027 Track</span>
+              <span class="badge">Technical Report II · Ch.04 Companion</span>
+              <span class="badge">Working Draft · In Prep</span>
               <span class="badge-green">16-Ch FLUX.1 / TAEF1 Unified</span>
             </div>
             <a class="hub-card-title" href="universal_cfa.html">
@@ -1129,22 +1138,21 @@
             </div>
             <div class="hub-actions">
               <a class="btn active" href="universal_cfa.html">✨ Visual Digest →</a>
-              <a class="btn" href="universal_cfa.html?view=full">📄 Full 2-Col</a>
+              <a class="btn" href="universal_cfa.html?view=full">📄 Full Working Draft</a>
               <a class="btn paper-chapter-link" data-ch-slug="ucfa" href="../chapters/ucfa.html">🧪 Ch.04 Simulators</a>
-              <a class="btn" href="universal_cfa_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
             </div>
           </div>
-          <a class="hub-fig" href="universal_cfa.html"><img src="../assets/img/universal_cfa_architecture.webp" alt="Paper II Universal 16-Ch CFA Architecture" loading="lazy"></a>
+          <a class="hub-fig" href="universal_cfa.html"><img src="../assets/img/universal_cfa_architecture.webp" alt="Report II Universal 16-Ch CFA Architecture" loading="lazy"></a>
         </div>
       </article>
 
-      <!-- Paper III -->
+      <!-- Report III -->
       <article class="hub-card">
         <div class="hub-row">
           <div style="display:flex;flex-direction:column;gap:12px">
             <div class="header-badges">
-              <span class="badge">Paper III · Ch.05 Companion</span>
-              <span class="badge">IEEE/CVF CVPR 2027 Track</span>
+              <span class="badge">Technical Report III · Ch.05 Companion</span>
+              <span class="badge">Working Draft · In Prep</span>
               <span class="badge-green">Pure 1-Step OpenDB FluxSR on 0-Net (10/10 Wins)</span>
             </div>
             <a class="hub-card-title" href="comp_lsp.html">
@@ -1160,12 +1168,11 @@
             </div>
             <div class="hub-actions">
               <a class="btn active" href="comp_lsp.html">✨ Visual Digest →</a>
-              <a class="btn" href="comp_lsp.html?view=full">📄 Full 2-Col</a>
+              <a class="btn" href="comp_lsp.html?view=full">📄 Full Working Draft</a>
               <a class="btn paper-chapter-link" data-ch-slug="comp_lsp" href="../chapters/comp_lsp.html">🧪 Ch.05 Simulators</a>
-              <a class="btn" href="comp_lsp_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
             </div>
           </div>
-          <a class="hub-fig" href="comp_lsp.html"><img src="../assets/img/fig8_pipeline_block_by_block_flow.webp" alt="Paper III 7-Stage White-Box Latent ISP Flow" loading="lazy"></a>
+          <a class="hub-fig" href="comp_lsp.html"><img src="../assets/img/fig8_pipeline_block_by_block_flow.webp" alt="Report III 7-Stage White-Box Latent ISP Flow" loading="lazy"></a>
         </div>
       </article>
     </div>

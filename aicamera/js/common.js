@@ -116,28 +116,28 @@
   {
     "key": "hub",
     "num": "P0",
-    "title": "논문 허브 (3편 전체)",
+    "title": "연구 리포트 허브 (초고 3편)",
     "file": "index.html",
-    "keywords": "papers manuscripts portal hub"
+    "keywords": "reports drafts portal hub"
   },
   {
     "key": "lsp",
-    "num": "P1",
-    "title": "Paper I · Sensor–AP Split LSP",
+    "num": "R1",
+    "title": "Report I · Sensor–AP Split LSP (Draft)",
     "file": "lsp.html",
     "keywords": "lsp split encoder stage a b controlnet taesd mipi"
   },
   {
     "key": "ucfa",
-    "num": "P2",
-    "title": "Paper II · Universal CFA 16-Ch LSP",
+    "num": "R2",
+    "title": "Report II · Universal CFA 16-Ch LSP (Draft)",
     "file": "universal_cfa.html",
     "keywords": "universal cfa bayer tetracell hexadecacell remosaic flux taef1"
   },
   {
     "key": "comp_lsp",
-    "num": "P3",
-    "title": "Paper III · White-Box Comp-LSP 2.0",
+    "num": "R3",
+    "title": "Report III · White-Box Comp-LSP 2.0 (Draft)",
     "file": "comp_lsp.html",
     "keywords": "comp lsp white box fluxsr halide quadrature jacobian jet 3a"
   }
@@ -568,7 +568,7 @@
     const href = (slug) => (slug ? `${guideRoot}chapters/${slug}.html` : `${guideRoot}index.html`);
     const paperHref = (file) => `${papersDir}${file}`;
     const isPages = location.hostname.endsWith("github.io");
-    const PAPER_BADGE = { lsp: "Paper I", ucfa: "Paper II", comp_lsp: "Paper III" };
+    const PAPER_BADGE = { lsp: "Report I (Draft)", ucfa: "Report II (Draft)", comp_lsp: "Report III (Draft)" };
 
     const bar = document.createElement("header");
     bar.className = "sb-topbar";
@@ -677,7 +677,7 @@
         return `<li><a href="${href(c.slug)}" class="${c.slug === curSlug ? "active" : ""}"${c.slug === curSlug ? ' aria-current="page"' : ""}><span class="num">${c.num}</span><span>${c.title}</span>${pb}</a></li>`;
       }).join("")}
     </ul>
-    <h4 class="sb-drawer-sep">논문 · 핵심 요약 & 원문</h4><ul class="sb-chlist">
+    <h4 class="sb-drawer-sep">연구 리포트 · 요약 & 작성 중 초고</h4><ul class="sb-chlist">
       ${PAPERS.map((p) => `<li><a href="${paperHref(p.file)}" class="${curPaper === p.key ? "active" : ""}"${curPaper === p.key ? ' aria-current="page"' : ""}><span class="num">${p.num}</span><span>${p.title}</span></a></li>`).join("")}
     </ul>`;
     const backdrop = document.createElement("div");
@@ -789,7 +789,7 @@
 
     const foot = document.createElement("footer");
     foot.className = "sb-foot";
-    foot.innerHTML = `AICAMERA 인터랙티브 아키텍처 가이드북 · <code>docs/build_spec_portal.py</code> 로 생성 · build 2026-12-12 14:09 · commit <code>5d34856</code><br>모든 벤치마크 수치는 저장소 JSON 정본에서, ISP·3A 기본값은 C99 헤더에서 빌드 시 자동 추출 및 검증됩니다.`;
+    foot.innerHTML = `AICAMERA 인터랙티브 아키텍처 가이드북 · <code>docs/build_spec_portal.py</code> 로 생성 · build 2026-12-12 14:37 · commit <code>729d74d</code><br>모든 벤치마크 수치는 저장소 JSON 정본에서, ISP·3A 기본값은 C99 헤더에서 빌드 시 자동 추출 및 검증됩니다.`;
     body.appendChild(foot);
 
     try {

@@ -107,16 +107,17 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 18px); -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 18px); overflow-x: clip; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 16.5px;
-  line-height: 1.75;
+  font-size: 16px;
+  line-height: 1.72;
   word-break: keep-all;
   overflow-wrap: break-word;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -850,18 +851,29 @@ td.hl { color: var(--ok); font-weight: 700; }
 
 @media (max-width: 760px) {
   .book-nav-left > a small { display: none; }
-  .book-nav-right .series-link span { display: none; }
-  .book-nav-right .series-link { width: 36px; padding: 0; }
+  .book-nav-right .series-link { display: none; }
 }
 @media (max-width: 640px) {
-  body { font-size: 15.8px; }
+  body { font-size: 15px; line-height: 1.68; }
   main.chapter { padding-top: 24px; }
-  main.chapter h2 { font-size: 22px; }
-  .sim-view.three { height: 340px; }
-  .hero-3d { height: 320px; }
+  main.chapter h2 { font-size: 21px; }
+  .ss-hero-inner { padding: 28px 16px 26px; gap: 22px; }
+  .ss-hero h1 { font-size: clamp(26px, 7.2vw, 34px); }
+  .ss-hero .ss-lead { font-size: 15px; margin-bottom: 20px; }
+  .ss-cta { flex-direction: column; align-items: stretch; }
+  .ss-cta a { justify-content: center; }
+  .ss-hero .hero-3d { height: 260px; }
+  .home-section { padding: 32px 16px; }
+  .home-section h2 { font-size: 21px; }
+  .sim-view.three { height: 320px; }
+  .hero-3d { height: 260px; }
   .sb-pager { grid-template-columns: 1fr; }
   .sb-pager .next { grid-column: 1; }
-  .stage-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .stage-grid, .grid-2, .grid-3, .sim-grid-2 { grid-template-columns: 1fr; }
+  .paper-brief { padding: 18px 16px; }
+  .chain { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .chain svg { min-width: 640px; }
+  .chain svg.studio-svg { min-width: 0; width: 100%; }
 }
 @media (max-width: 600px) {
   .book-nav-left, .book-nav-right { flex: 0 0 auto; }

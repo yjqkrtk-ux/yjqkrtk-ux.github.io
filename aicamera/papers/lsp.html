@@ -22,8 +22,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
   <!-- KaTeX for Math rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -33,6 +34,7 @@
   <style>
     /* Map Samsung One Research Design System tokens cleanly into unified paper pages */
     body.paper-page {
+      overflow-x: clip;
       --bg-soft: var(--surface);
       --surface-alt: var(--surface);
       --surface-border: var(--border);
@@ -46,7 +48,7 @@
       --font-display: var(--font-display, var(--font));
       --font-ui: var(--font);
       --font-mono: var(--mono);
-      --font-body: 'Newsreader', Georgia, serif;
+      --font-body: var(--font);
     }
 
     /* Unified Paper Sub-bar (non-sticky in-flow One UI control pill bar) */
@@ -246,6 +248,14 @@
       .paper-bottom-pager {
         margin: 0 12px 28px;
       }
+    }
+    @media (max-width: 780px) {
+      .paper-subbar { padding: 10px 12px; gap: 8px; }
+      .paper-title { font-size: clamp(20px, 5.8vw, 30px) !important; }
+      .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .paper-container table, .paper-container table.academic-table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .digest-cta-strip { flex-direction: column; align-items: stretch; }
+      .paper-tablist { max-width: 100%; flex-wrap: wrap; }
     }
 
     .top-bar-left,
@@ -913,24 +923,23 @@
 
 <body class="paper-page" data-root="../" data-paper="lsp">
   <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
-  <div class="paper-subbar" role="navigation" aria-label="Paper reader controls">
+  <div class="paper-subbar" role="navigation" aria-label="Technical report reader controls">
     <div class="top-bar-left">
       <a class="nav-pill paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">← Ch.02 Interactive Guide</a>
       <span class="nav-sep"></span>
       <a class="nav-pill" href="index.html">📑 Hub</a>
-      <a class="nav-pill active" aria-current="page" href="lsp.html">Paper I · LSP</a>
-      <a class="nav-pill" href="universal_cfa.html">Paper II · Universal CFA</a>
-      <a class="nav-pill" href="comp_lsp.html">Paper III · Comp-LSP</a>
+      <a class="nav-pill active" aria-current="page" href="lsp.html">Report I · LSP</a>
+      <a class="nav-pill" href="universal_cfa.html">Report II · Universal CFA</a>
+      <a class="nav-pill" href="comp_lsp.html">Report III · Comp-LSP</a>
     </div>
     <div class="top-bar-right">
       <div class="paper-tablist" role="tablist" aria-label="Reading mode">
         <button class="paper-tab" role="tab" id="tab-digest" aria-controls="panel-digest" aria-selected="true" type="button" onclick="setPaperView('digest')">✨ Visual Digest</button>
-        <button class="paper-tab" role="tab" id="tab-full" aria-controls="panel-full" aria-selected="false" type="button" onclick="setPaperView('full')">📄 Full Paper</button>
+        <button class="paper-tab" role="tab" id="tab-full" aria-controls="panel-full" aria-selected="false" type="button" onclick="setPaperView('full')">📄 Full Draft</button>
       </div>
       <span class="nav-sep"></span>
       <button class="btn active" id="btn-2col" type="button" onclick="setPaperCols(2)">2-Col</button>
       <button class="btn" id="btn-1col" type="button" onclick="setPaperCols(1)">1-Col</button>
-      <a class="btn" href="icassp_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
       <button class="btn" type="button" onclick="window.print()">🖨️ Print</button>
     </div>
   </div>
@@ -938,13 +947,13 @@
   <div class="paper-container">
 <header class="paper-header">
       <div class="header-badges">
-        <span class="badge">Paper I · Core LSP Architecture</span>
-        <span class="badge">IEEE ICASSP 2027 & Sensors</span>
+        <span class="badge">Technical Report I · Core LSP Architecture</span>
+        <span class="badge">Working Draft · In Preparation</span>
         <span class="badge-green">Hardware Verified (Raspberry Pi AI Camera + Hailo-8 + RPi 5)</span>
       </div>
       <h1 class="paper-title">From Image Signal Processing to Latent Signal Processing: Sensor-AP Collaborative Inference for Real-Time Generative Imaging</h1>
       <div class="paper-authors">Yongjoon Song, Wonju Seo, Chanwoo Ahn, Changheon Lee, Han-sol Lee, Yeolmin Seong</div>
-      <div class="paper-affil">Samsung Electronics, Republic of Korea &bull; Target Venue: IEEE ICASSP 2027 & Sensors (MDPI)</div>
+      <div class="paper-affil">Research Working Draft &bull; In Preparation (Not Yet Submitted for Peer Review)</div>
     </header>
 
     <div class="kpi-strip">
@@ -1025,11 +1034,10 @@
       <div class="digest-cta-strip">
         <div class="cta-copy">
           <strong>Want every derivation, ablation table, and reference?</strong>
-          <small>Switch to the 2-column Full Paper view anytime (Ctrl+F also reveals matching sections automatically).</small>
+          <small>Switch to the Full Draft view anytime (Ctrl+F also reveals matching sections automatically).</small>
         </div>
-        <button class="btn active" type="button" onclick="setPaperView('full')">📄 Read Full 2-Col Manuscript</button>
+        <button class="btn active" type="button" onclick="setPaperView('full')">📄 Read Full Working Draft</button>
         <a class="btn paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">🧪 Open Ch.02 Interactive Simulator →</a>
-        <a class="btn" href="icassp_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
       </div>
     </section>
 

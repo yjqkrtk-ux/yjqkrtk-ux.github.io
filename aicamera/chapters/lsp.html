@@ -37,6 +37,42 @@
       </div>
     </header>
 
+    <section class="paper-brief" data-nonum="1" aria-label="60초 논문 핵심 브리프">
+      <div class="paper-brief-head">
+        <span class="brief-title">60초 그림 브리프 · Paper I (센서–AP 비대칭 분할 LSP)</span>
+        <span class="brief-kicker">30.0 FPS Sync · 48× Bus Cut · ZSL Capture</span>
+      </div>
+      <div class="paper-brief-grid">
+        <div class="paper-brief-card">
+          <strong>Problem</strong>
+          <p>비압축 3,072 KB FP32 프레임 전송은 MIPI DMA에서 52.91 ms 정체를 유발해 26 TOPS 호스트 NPU가 있어도 14.9 FPS에 묶입니다.</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Method</strong>
+          <p>5.92K 파라미터 Stage A가 센서 내 SRAM(2.76 MB)에서 64 KB(48×↓)로 압축하고 Hailo-8 Stage B가 SD 2.1 잠재 공간으로 1.00 ms 만에 번역합니다.</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Result</strong>
+          <p>카메라 상한 30.0 FPS(43.7 FPS 여유 · 15.9× AP 오프로드)와 재노출 없는 25-step ControlNet 생성 캡처(LPIPS 0.50 → 0.33)를 동시 구동합니다.</p>
+        </div>
+      </div>
+      <div class="paper-brief-figs">
+        <div class="paper-brief-fig">
+          <img src="../assets/img/fig1_network_topology.webp" alt="Paper I 센서-AP 분할 네트워크 토폴로지" loading="lazy">
+          <span><b>인코더 분할 구조</b> — Sony IMX500(.rpk) + MIPI 64 KB + Hailo-8(.hef)</span>
+        </div>
+        <div class="paper-brief-fig">
+          <img src="../assets/img/fig3_capture_controlnet.webp" alt="ZSL 오프루프 ControlNet 생성형 캡처 결과" loading="lazy">
+          <span><b>오프루프 ZSL 캡처</b> — 상주 잠재 ẑ와 프리뷰 Canny 에지로 즉시 합성</span>
+        </div>
+      </div>
+      <div class="paper-brief-actions">
+        <a class="brief-primary" href="../papers/lsp.html">✨ Paper I 그림 요약 (Visual Digest) →</a>
+        <a href="../papers/lsp.html?view=full">📄 2단 논문 원문 보기</a>
+        <a href="#sim-lsp-pipe">🧪 타이밍·파레토 시뮬레이터</a>
+      </div>
+    </section>
+
     <section id="lsp-problem">
       <h2>2.1 왜 인코더를 나누는가 — 버스 병목 · FP32 API 범위 · 15.9× 오프로드</h2>
       <p>
@@ -122,22 +158,27 @@
         <div class="f-Note">정답 교사 잠재 텐서(\(z_{\text{teacher}}\)) 기준 \(\mathcal{D}_{\text{ft}}\)의 단독 복원 상한은 <b>24.28 dB PSNR / 0.0909 LPIPS</b>(전체 SD 2.1 VAE 25.12 dB / 0.0759 대비)이며, 학습 스크립트(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/train_asym_ae.py" title="lsp/src/train/train_asym_ae.py" target="_blank" rel="noopener">train_asym_ae.py</a>) 내 LPIPS 모니터 항은 <code>z.detach()</code> + <code>torch.no_grad()</code> 블록에서 실행되어 역전파 기울기는 순수 \(\ell_1\)에서만 흐릅니다. 배포 정밀도 정합을 위해 가중치·활성화·중간 텐서 \(r\)은 모의 <b>W8A8 PTQ</b>(INT8)로 평가했습니다.</div>
       </div>
 
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>모드</th><th>\(r\) 텐서 크기</th><th>페이로드</th><th>대역폭 축소</th>
-              <th>Stage A 층 구성 (.rpk)</th><th>A Params</th><th>A MACs</th>
-              <th>Stage B 구성 (.hef)</th><th>B Params</th><th>B MACs</th>
-            </tr>
-          </thead>
-          <tbody><tr><td><b>SA8</b></td><td>64×64×4</td><td>64 KB</td><td>48×</td><td>3→16→16→4 (k4 s2 ×3)</td><td>5,924</td><td>0.122 G</td><td>64ch · 8 ResBlock · ↓1</td><td>595,524</td><td>2.43 G</td></tr><tr><td><b>SA4</b></td><td>128×128×4</td><td>256 KB</td><td>12×</td><td>3→16→4 (k4 s2 ×2)</td><td>1,812</td><td>0.067 G</td><td>64ch · 8 ResBlock · ↓2</td><td>1.25 M</td><td>12.4 G</td></tr><tr><td><b>SA2</b></td><td>256×256×4</td><td>1024 KB</td><td>3×</td><td>3→4 (k4 s2 ×1)</td><td>196</td><td>0.013 G</td><td>64ch · 8 ResBlock · ↓4</td><td>1.91 M</td><td>52.2 G</td></tr></tbody>
-        </table>
-      </div>
-      <p class="note">
-        파라미터 및 MACs는 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py" title="lsp/src/train/models/encoder.py" target="_blank" rel="noopener">encoder.py</a>와 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/configs/enc_sa8_c4_div2k.yaml" title="lsp/src/train/configs/enc_sa8_c4_div2k.yaml" target="_blank" rel="noopener">enc_sa8_c4_div2k.yaml</a> 설정으로 계산하고 추출된 가중치(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/stageA_sa8_c4_weights.npz" title="lsp/aicamera-models/stageA_sa8_c4_weights.npz" target="_blank" rel="noopener">stageA_sa8_c4_weights.npz</a>)로 교차 검증한 정본 수치입니다(SA8 Stage A의 순수 PyTorch Conv2d 가중치·바이어스는 5,924개이며, Keras/ONNX 내보내기 그래프 기준 총 파라미터 표기는 9.59K입니다).
-        \(s_A\)가 작아질수록 Stage B가 처리해야 할 입력 해상도(\(256^2\) 또는 \(128^2\))가 커져 호스트 MACs가 급증합니다.
-      </p>
+      <details class="sb-fold">
+        <summary><span>SA2 / SA4 / SA8 / IDENTITY 모드별 레이어·파라미터·MACs 상세 명세표 펼치기</span><span class="fold-hint">4 modes · .rpk / .hef spec</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>모드</th><th>\(r\) 텐서 크기</th><th>페이로드</th><th>대역폭 축소</th>
+                  <th>Stage A 층 구성 (.rpk)</th><th>A Params</th><th>A MACs</th>
+                  <th>Stage B 구성 (.hef)</th><th>B Params</th><th>B MACs</th>
+                </tr>
+              </thead>
+              <tbody><tr><td><b>SA8</b></td><td>64×64×4</td><td>64 KB</td><td>48×</td><td>3→16→16→4 (k4 s2 ×3)</td><td>5,924</td><td>0.122 G</td><td>64ch · 8 ResBlock · ↓1</td><td>595,524</td><td>2.43 G</td></tr><tr><td><b>SA4</b></td><td>128×128×4</td><td>256 KB</td><td>12×</td><td>3→16→4 (k4 s2 ×2)</td><td>1,812</td><td>0.067 G</td><td>64ch · 8 ResBlock · ↓2</td><td>1.25 M</td><td>12.4 G</td></tr><tr><td><b>SA2</b></td><td>256×256×4</td><td>1024 KB</td><td>3×</td><td>3→4 (k4 s2 ×1)</td><td>196</td><td>0.013 G</td><td>64ch · 8 ResBlock · ↓4</td><td>1.91 M</td><td>52.2 G</td></tr></tbody>
+            </table>
+          </div>
+          <p class="note">
+            파라미터 및 MACs는 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py" title="lsp/src/train/models/encoder.py" target="_blank" rel="noopener">encoder.py</a>와 <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/configs/enc_sa8_c4_div2k.yaml" title="lsp/src/train/configs/enc_sa8_c4_div2k.yaml" target="_blank" rel="noopener">enc_sa8_c4_div2k.yaml</a> 설정으로 계산하고 추출된 가중치(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/stageA_sa8_c4_weights.npz" title="lsp/aicamera-models/stageA_sa8_c4_weights.npz" target="_blank" rel="noopener">stageA_sa8_c4_weights.npz</a>)로 교차 검증한 정본 수치입니다(SA8 Stage A의 순수 PyTorch Conv2d 가중치·바이어스는 5,924개이며, Keras/ONNX 내보내기 그래프 기준 총 파라미터 표기는 9.59K입니다).
+            \(s_A\)가 작아질수록 Stage B가 처리해야 할 입력 해상도(\(256^2\) 또는 \(128^2\))가 커져 호스트 MACs가 급증합니다.
+          </p>
+        </div>
+      </details>
 
       <h3>Hailo-8 호환 Power-of-2 양자화 인식 학습 (QAT)</h3>
       <p>
@@ -382,21 +423,26 @@
       <p>
         LSP 트랙의 학습부터 양자화, 컴파일, 엣지 배포, 회귀 테스트까지 모든 단계의 정본 스크립트 위치입니다.
       </p>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th>단계</th><th>저장소 파일</th><th>핵심 역할</th></tr></thead>
-          <tbody>
-            <tr><td><strong>모델 정의</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py" title="lsp/src/train/models/encoder.py" target="_blank" rel="noopener">encoder.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/asym_ae.py" title="lsp/src/train/models/asym_ae.py" target="_blank" rel="noopener">asym_ae.py</a></td><td><code>EncoderStageA</code>, <code>EncoderStageB</code>, <code>_hailo_fq</code>, <code>AsymAE</code> 조립</td></tr>
-            <tr><td><strong>학습 루프</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/train_asym_ae.py" title="lsp/src/train/train_asym_ae.py" target="_blank" rel="noopener">train_asym_ae.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/configs/enc_sa8_c4_div2k.yaml" title="lsp/src/train/configs/enc_sa8_c4_div2k.yaml" target="_blank" rel="noopener">enc_sa8_c4_div2k.yaml</a></td><td>Accelerate 기반 지식 증류 학습 루프 및 \(s_A\)별 하이퍼파라미터 YAML</td></tr>
-            <tr><td><strong>화질·파레토 평가</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/eval_div2k_val.py" title="lsp/src/train/eval_div2k_val.py" target="_blank" rel="noopener">eval_div2k_val.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/eval_sa_grid.py" title="lsp/src/train/eval_sa_grid.py" target="_blank" rel="noopener">eval_sa_grid.py</a></td><td>DIV2K 100장 PSNR/SSIM/LPIPS 평가 및 \(s_A \in \{2,4,8\}\) 그리드 스윕</td></tr>
-            <tr><td><strong>가중치·캘리브레이션</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_stagea_weights.py" title="lsp/src/train/export_stagea_weights.py" target="_blank" rel="noopener">export_stagea_weights.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_decoder_onnx.py" title="lsp/src/train/export_decoder_onnx.py" target="_blank" rel="noopener">export_decoder_onnx.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generate_hailo_calib.py" title="lsp/src/train/generate_hailo_calib.py" target="_blank" rel="noopener">generate_hailo_calib.py</a></td><td>Stage A <code>.npz</code> 추출, 디코더 ONNX 변환, Hailo PTQ/QAT 캘리브레이션 세트 생성</td></tr>
-            <tr><td><strong>하드웨어 컴파일</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_imx500.py" title="lsp/src/server/compile_all_imx500.py" target="_blank" rel="noopener">compile_all_imx500.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_stgb_hef.py" title="lsp/src/server/compile_all_stgb_hef.py" target="_blank" rel="noopener">compile_all_stgb_hef.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_taesd_hef.py" title="lsp/src/server/compile_taesd_hef.py" target="_blank" rel="noopener">compile_taesd_hef.py</a></td><td>IMX500 <code>.rpk</code> 패키징 및 Hailo-8 <code>.hef</code> 바이너리 컴파일</td></tr>
-            <tr><td><strong>엣지 런타임·벤치</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/v2_demo.py" title="lsp/src/rpi/v2_demo.py" target="_blank" rel="noopener">v2_demo.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/run_hardware_benchmark.py" title="lsp/src/rpi/run_hardware_benchmark.py" target="_blank" rel="noopener">run_hardware_benchmark.py</a></td><td>포트 5000 실시간 웹 뷰파인더 데모 및 Table 1 물리 지연 측정기</td></tr>
-            <tr><td><strong>생성형 캡처 데몬</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generative_capture_service.py" title="lsp/src/train/generative_capture_service.py" target="_blank" rel="noopener">generative_capture_service.py</a></td><td>워크스테이션 SSH/SCP 감시 및 SD 2.1 + ControlNet Canny 4-step 생성</td></tr>
-            <tr><td><strong>회귀 테스트</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/tests/test_pipeline_workflows.py" title="lsp/tests/test_pipeline_workflows.py" target="_blank" rel="noopener">test_pipeline_workflows.py</a></td><td>8대 연구·보안·컴파일·배포 워크플로 무결성 자동 검증 스위트 (15 tests)</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <details class="sb-fold">
+        <summary><span>LSP 트랙 8단계 정본 코드·바이너리·테스트 파일 매핑 표 펼치기</span><span class="fold-hint">8 pipeline stages · 15 pytest workflows</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>단계</th><th>저장소 파일</th><th>핵심 역할</th></tr></thead>
+              <tbody>
+                <tr><td><strong>모델 정의</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py" title="lsp/src/train/models/encoder.py" target="_blank" rel="noopener">encoder.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/asym_ae.py" title="lsp/src/train/models/asym_ae.py" target="_blank" rel="noopener">asym_ae.py</a></td><td><code>EncoderStageA</code>, <code>EncoderStageB</code>, <code>_hailo_fq</code>, <code>AsymAE</code> 조립</td></tr>
+                <tr><td><strong>학습 루프</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/train_asym_ae.py" title="lsp/src/train/train_asym_ae.py" target="_blank" rel="noopener">train_asym_ae.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/configs/enc_sa8_c4_div2k.yaml" title="lsp/src/train/configs/enc_sa8_c4_div2k.yaml" target="_blank" rel="noopener">enc_sa8_c4_div2k.yaml</a></td><td>Accelerate 기반 지식 증류 학습 루프 및 \(s_A\)별 하이퍼파라미터 YAML</td></tr>
+                <tr><td><strong>화질·파레토 평가</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/eval_div2k_val.py" title="lsp/src/train/eval_div2k_val.py" target="_blank" rel="noopener">eval_div2k_val.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/eval_sa_grid.py" title="lsp/src/train/eval_sa_grid.py" target="_blank" rel="noopener">eval_sa_grid.py</a></td><td>DIV2K 100장 PSNR/SSIM/LPIPS 평가 및 \(s_A \in \{2,4,8\}\) 그리드 스윕</td></tr>
+                <tr><td><strong>가중치·캘리브레이션</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_stagea_weights.py" title="lsp/src/train/export_stagea_weights.py" target="_blank" rel="noopener">export_stagea_weights.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/export_decoder_onnx.py" title="lsp/src/train/export_decoder_onnx.py" target="_blank" rel="noopener">export_decoder_onnx.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generate_hailo_calib.py" title="lsp/src/train/generate_hailo_calib.py" target="_blank" rel="noopener">generate_hailo_calib.py</a></td><td>Stage A <code>.npz</code> 추출, 디코더 ONNX 변환, Hailo PTQ/QAT 캘리브레이션 세트 생성</td></tr>
+                <tr><td><strong>하드웨어 컴파일</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_imx500.py" title="lsp/src/server/compile_all_imx500.py" target="_blank" rel="noopener">compile_all_imx500.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_stgb_hef.py" title="lsp/src/server/compile_all_stgb_hef.py" target="_blank" rel="noopener">compile_all_stgb_hef.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_taesd_hef.py" title="lsp/src/server/compile_taesd_hef.py" target="_blank" rel="noopener">compile_taesd_hef.py</a></td><td>IMX500 <code>.rpk</code> 패키징 및 Hailo-8 <code>.hef</code> 바이너리 컴파일</td></tr>
+                <tr><td><strong>엣지 런타임·벤치</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/v2_demo.py" title="lsp/src/rpi/v2_demo.py" target="_blank" rel="noopener">v2_demo.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/run_hardware_benchmark.py" title="lsp/src/rpi/run_hardware_benchmark.py" target="_blank" rel="noopener">run_hardware_benchmark.py</a></td><td>포트 5000 실시간 웹 뷰파인더 데모 및 Table 1 물리 지연 측정기</td></tr>
+                <tr><td><strong>생성형 캡처 데몬</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generative_capture_service.py" title="lsp/src/train/generative_capture_service.py" target="_blank" rel="noopener">generative_capture_service.py</a></td><td>워크스테이션 SSH/SCP 감시 및 SD 2.1 + ControlNet Canny 4-step 생성</td></tr>
+                <tr><td><strong>회귀 테스트</strong></td><td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/tests/test_pipeline_workflows.py" title="lsp/tests/test_pipeline_workflows.py" target="_blank" rel="noopener">test_pipeline_workflows.py</a></td><td>8대 연구·보안·컴파일·배포 워크플로 무결성 자동 검증 스위트 (15 tests)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="keypoints" id="summary">
@@ -407,6 +453,16 @@
         <li><strong>W8A8 PTQ 강건성 &amp; 열 안정성</strong>: \(\mathcal{D}_{\text{ft}}\) 단독 상한 <strong>24.28 dB / 0.0909 LPIPS</strong>, DIV2K-100 W8A8 PTQ(<strong>23.21 / 23.92 / 24.15 dB</strong>, LPIPS 0.2834 / 0.2052 / 0.1451)는 FP32 대비 <strong>&lt;0.10 dB</strong> 차이이며 미학습 <strong>Kodak-24</strong>에서도 <strong>&le;0.14 dB</strong>(23.96 / 24.70 / 24.89 dB)를 유지합니다. 60초 연속 구동 시 RPi 5 PMIC <strong>2.12 W</strong> · <strong>48.3 °C</strong>(<code>throttled=0x0</code>), 지연 드리프트 &lt;1.2%입니다.</li>
         <li><strong>표준 SD 2.1 잠재 호환 &amp; 오프루프 캡처</strong>: <code>kl-f8</code> (\(\alpha=0.18215\)) 정렬 잠재 텐서로 30.0 FPS 프리뷰와 오프루프 25-step ControlNet 캡처(2.44 s, Canny F1 <strong>0.578 vs 0.355</strong>, LPIPS <strong>0.50 → 0.33 / 0.29</strong>)를 비재노출·비재인코딩으로 동시 구동합니다.</li>
       </ol>
+      <div class="chapter-paper-bridge">
+        <div>
+          <h3>Paper I 전체 수식·부록·PDF 이어서 보기</h3>
+          <p>가이드북의 인터랙티브 실험에 대응하는 학술 원문 전체와 300회 반복 실측 표를 그림 요약(Digest) 또는 2단 원문 모드로 바로 읽어보세요.</p>
+        </div>
+        <div class="bridge-btns">
+          <a class="primary" href="../papers/lsp.html">✨ Paper I 그림 요약</a>
+          <a href="../papers/lsp.html?view=full">📄 2단 원문 보기 →</a>
+        </div>
+      </div>
     </section>
 </main>
 <script type="application/json" id="lsp-node-data">{"isp": {"t": "On-chip ISP (센서 내장 전단)", "h": "<p>센서 전면부가 고정 기능 디모자이킹·스케일링을 먼저 수행해 내장 NPU(Sony IMX500)에 <b>512×512×3 post-ISP RGB 텐서<\/b>를 공급합니다\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/configs/enc_sa8_c4_div2k.yaml#L3\" title=\"lsp/src/train/configs/enc_sa8_c4_div2k.yaml (line 3)\" target=\"_blank\" rel=\"noopener\">enc_sa8_c4_div2k.yaml:3<\/a>).\n            따라서 LSP의 Stage A는 Bayer RAW가 아니라 센서 온칩 ISP 출력 RGB를 압축해 AP 측 신경망 ISP와 잠재 인코딩을 대체합니다.<\/p>"}, "stageA": {"t": "Stage A — Compressor (센서 NPU, .rpk)", "h": "<p>엔트로피 코더 없이 8.00 MB 온칩 SRAM 예산 내에서 실행되는 초경량 CNN으로, stride-2 4×4 conv + ReLU만 사용하며 BatchNorm·residual·group conv를 쓰지 않습니다\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py#L44\" title=\"lsp/src/train/models/encoder.py (line 44)\" target=\"_blank\" rel=\"noopener\">encoder.py:44<\/a>). 마지막 층은 활성화 없이 bus 텐서를 출력합니다.<\/p>\n            <ul><li>SA8: 3→16→16→4, <b>5,924 Conv2d params<\/b> (패키징 그래프 <b>9.59K params<\/b>), <b>0.12G MACs<\/b>, <b>2.59 ms<\/b><\/li>\n            <li>온칩 메모리: <b>2.76 MB / 8.00 MB SRAM (35%)<\/b>; <code>SA2/SA4/SA8<\/code> 전체 <b>2.37~3.24 MB (&lt;41%)<\/b> (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/model_quantized_MemoryReport.json\" title=\"lsp/aicamera-models/model_quantized_MemoryReport.json\" target=\"_blank\" rel=\"noopener\">model_quantized_MemoryReport.json<\/a>)<\/li>\n            <li>바이너리: <a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/imx500_enc_sa8_c4.rpk\" title=\"lsp/aicamera-models/imx500_enc_sa8_c4.rpk\" target=\"_blank\" rel=\"noopener\">imx500_enc_sa8_c4.rpk<\/a> · 가중치 <a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/aicamera-models/stageA_sa8_c4_weights.npz\" title=\"lsp/aicamera-models/stageA_sa8_c4_weights.npz\" target=\"_blank\" rel=\"noopener\">stageA_sa8_c4_weights.npz<\/a><\/li>\n            <li>컴파일: <a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_imx500.py\" title=\"lsp/src/server/compile_all_imx500.py\" target=\"_blank\" rel=\"noopener\">compile_all_imx500.py<\/a><\/li><\/ul>"}, "bus": {"t": "r — MIPI CSI-2 메타데이터 텐서", "h": "<p>내장 NPU는 내부 연산을 INT8로 수행하지만, 센서 메타데이터 API는 <b>FP32 출력만<\/b> 내보냅니다. 비압축 <code>3,072 KB<\/code> FP32 기준선(52.91 ms, 14.9 FPS) 대비\n            SA8은 페이로드를 <b>64 KB FP32 (48× 축소, 2.90 ms)<\/b>로 줄이며, 표준 <code>768 KB<\/code> 8-bit RGB 대비로도 <b>12×<\/b> 작습니다(INT8 인터페이스 지원 시 <b>16 KB<\/b>로 48× 유지).<\/p>\n            <p class=\"warn-inline\">벤치마크의 <code>bus_ms<\/code>는 <code>imx500.get_outputs()<\/code> 호출 시간 — 호스트 측 DMA·역직렬화 추출 시간이며 3,072 KB 대비 DMA 지터(±8.7 ms)를 제거합니다\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/run_hardware_benchmark.py#L82\" title=\"lsp/src/rpi/run_hardware_benchmark.py (line 82)\" target=\"_blank\" rel=\"noopener\">run_hardware_benchmark.py:82<\/a>).<\/p>"}, "stageB": {"t": "Stage B — Latent Translator (Hailo-8, .hef)", "h": "<p><code>in_proj → [ResBlock×8 → stride-2]×log₂(8/s<sub>A<\/sub>) → ResBlock×8 → out_proj<\/code>, 64채널.\n            Hailo PTQ의 power-of-2 scale을 모사하는 fake-quant(STE)를 지원하며 (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/models/encoder.py#L19\" title=\"lsp/src/train/models/encoder.py (line 19)\" target=\"_blank\" rel=\"noopener\">encoder.py:19<\/a>),\n            단일 맥락 300회 실측에서 <b>1.00 ± 0.01 ms<\/b>(50회 평균 <b>0.97 ms<\/b>, p<sub>95<\/sub>=1.01 ms)로 동작해 AP 인코딩을 <b>15.9×<\/b>(15.91 ms → 1.00 ms) 오프로드합니다.<\/p>\n            <ul><li>SA8: 595,524 params (0.60M) · 2.43 GMACs → <a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/hailo-models/enc_stgb_sa8_c4.hef\" title=\"lsp/hailo-models/enc_stgb_sa8_c4.hef\" target=\"_blank\" rel=\"noopener\">enc_stgb_sa8_c4.hef<\/a><\/li>\n            <li>컴파일: <a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_all_stgb_hef.py\" title=\"lsp/src/server/compile_all_stgb_hef.py\" target=\"_blank\" rel=\"noopener\">compile_all_stgb_hef.py<\/a><\/li>\n            <li>벤치마크 스크립트에서 SA2/SA4/SA8 모두 Hailo <b>.hef<\/b>로 실행됩니다 (.onnx CPU fallback 지원).<\/li><\/ul>"}, "latent": {"t": "Latent ẑ — SD 2.1 표준 kl-f8 VAE 잠재 공간", "h": "<p>교사 모델 <code>stabilityai/sd-vae-ft-mse<\/code>의 표준 <code>kl-f8<\/code> 잠재 공간(scaling <code>α = 0.18215<\/code>, <code>64×64×4<\/code>)에 정렬됩니다.\n            표준 <code>kl-f8<\/code> VAE 매니폴드 호환성을 갖추고 있어 TAESD, SD VAE decoder, SD 2.1 U-Net(및 동일 <code>kl-f8<\/code> 계열)이 모두 이 텐서를 그대로 소비할 수 있습니다.<\/p>\n            <p>학습 손실의 gradient는 <b>latent L1<\/b>뿐입니다. LPIPS 항은 <code>z.detach()<\/code> + <code>no_grad<\/code>로 계산되어 모니터 용도입니다\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/train_asym_ae.py#L217\" title=\"lsp/src/train/train_asym_ae.py (line 217)\" target=\"_blank\" rel=\"noopener\">train_asym_ae.py:217<\/a>).<\/p>"}, "taesd": {"t": "TAESD_ft — 경량 디코더 (Hailo-8)", "h": "<p>1.22M 파라미터 TAESD 디코더를 <code>z_teacher<\/code>에 대해 6k Adam 스텝(L1 + 0.5·LPIPS)으로 파인튜닝한 뒤 .hef로 컴파일했습니다\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/finetune_taesd_decoder.py\" title=\"lsp/src/train/finetune_taesd_decoder.py\" target=\"_blank\" rel=\"noopener\">finetune_taesd_decoder.py<\/a>, <a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/server/compile_taesd_hef.py\" title=\"lsp/src/server/compile_taesd_hef.py\" target=\"_blank\" rel=\"noopener\">compile_taesd_hef.py<\/a>, <a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/hailo-models/taesd_decoder_ft.hef\" title=\"lsp/hailo-models/taesd_decoder_ft.hef\" target=\"_blank\" rel=\"noopener\">taesd_decoder_ft.hef<\/a>).\n            단독 상한 <b>24.28 dB PSNR / 0.0909 LPIPS<\/b>를 달성하며 Hailo-8에서 <b>16.44 ms<\/b>에 실행됩니다.<\/p>"}, "preview": {"t": "Live preview", "h": "<p>Flask MJPEG 스트림(포트 5000)으로 512×512 프리뷰를 송출 (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/rpi/v2_demo.py\" title=\"lsp/src/rpi/v2_demo.py\" target=\"_blank\" rel=\"noopener\">v2_demo.py<\/a>).\n            SA8에서 측정된 프레임 간격은 33.33 ms (33.3 ± 0.6 ms) — 카메라 30.0 FPS 상한에 동기화되며 파이프라인 연산 여유는 <b>43.7 FPS<\/b>입니다.<\/p>"}, "capture": {"t": "Capture 저장 (엣지)", "h": "<p>캡처 버튼을 누르면 현재 프레임의 <code>03_hailo_stageb_latent_z.npy<\/code>와 <code>04_hailo_taesd_preview.png<\/code>\n            등을 캡처 폴더에 저장합니다. 센서 재노출·RAW 재전송·센서측 인코더 재실행이 없습니다.<\/p>"}, "vae": {"t": "SD Latent Direct Injection (Workstation)", "h": "<p>상주 잠재 텐서 ẑ(α = 0.18215 스케일 정렬)에 직접 노이즈를 주입해 VAE 재인코딩 없이 U-Net에 전달\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generative_capture_service.py#L195\" title=\"lsp/src/train/generative_capture_service.py (line 195)\" target=\"_blank\" rel=\"noopener\">generative_capture_service.py:195<\/a>).<\/p>"}, "canny": {"t": "Canny 구조 prior", "h": "<p>프리뷰를 512×512로 맞춘 뒤 <code>cv2.Canny(gray, 70, 160)<\/code> — ControlNet의 control image\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generative_capture_service.py#L167\" title=\"lsp/src/train/generative_capture_service.py (line 167)\" target=\"_blank\" rel=\"noopener\">generative_capture_service.py:167<\/a>). DIV2K-100에서 SA8 <code>D<sub>ft<\/sub><\/code>는 <b>0.578 Canny F1<\/b>으로 SAFMN(0.355)을 크게 앞섭니다.<\/p>"}, "sd": {"t": "SD 2.1 + ControlNet Canny (Direct Latent Init)", "h": "<p><code>stabilityai/stable-diffusion-2-1-base<\/code> + <code>thibaud/controlnet-sd21-canny-diffusers<\/code>.\n            논문 오프루프 평가는 <b>25 steps<\/b> (strength 0.75, RTX 5060 Ti <b>2.44 s<\/b>, LPIPS 0.50 → <b>0.33 [SA8] / 0.29 [SA4] / 0.10 [GT Canny]<\/b>),\n            실시간 웹 데모 데몬은 고속 <b>4 steps<\/b> (DPM-Solver++, strength 0.70, cfg 7.5)로 동작합니다\n            (<a class=\"src\" href=\"https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/src/train/generative_capture_service.py#L150\" title=\"lsp/src/train/generative_capture_service.py (line 150)\" target=\"_blank\" rel=\"noopener\">generative_capture_service.py:150<\/a>).<\/p>"}, "gen": {"t": "Generated image", "h": "<p>결과는 4-panel 합성(RAW · Preview · Canny · 생성 결과)으로 저장되고, 필요 시 RPi로 다시 scp 됩니다.<\/p>"}, "identity": {"t": "IDENTITY 기준선", "h": "<p>Stage A 없이 512×512×3 FP32 RGB를 그대로 메타데이터로 전송하는 비교 기준.\n            payload 3072 KB, <code>bus_ms<\/code> 52.91 ms,\n            측정 14.9 FPS.<\/p>"}}</script>

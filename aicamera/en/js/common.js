@@ -8,9 +8,21 @@
 
   const DOC_LANG = document.documentElement.lang === "en" ? "en" : "ko";
   const IS_PAPER_PATH = /\/papers\/(?:[a-z0-9_-]+\.html)?$/i.test(location.pathname);
+  const PAPER_TO_CHAPTER = { lsp: "lsp", ucfa: "ucfa", comp_lsp: "comp_lsp" };
+  function getPrefLang() {
+    try {
+      const s = localStorage.getItem("sb-lang");
+      if (s === "ko" || s === "en") return s;
+    } catch (e) {}
+    return DOC_LANG;
+  }
   function otherLangHref() {
     if (IS_PAPER_PATH) {
-      return "../index.html";
+      const curPaper = document.body ? (document.body.dataset.paper || "") : "";
+      const slug = PAPER_TO_CHAPTER[curPaper];
+      const nextLang = getPrefLang() === "en" ? "ko" : "en";
+      const base = nextLang === "en" ? "../en/" : "../";
+      return slug ? `${base}chapters/${slug}.html` : `${base}index.html`;
     }
     const fromChapter = document.body
       ? (document.body.getAttribute("data-root") || "") === "../"
@@ -551,28 +563,26 @@
     const curPaper = body.dataset.paper || "";
     const isPaperPage = Boolean(curPaper || IS_PAPER_PATH);
     const root = body.dataset.root != null ? body.dataset.root : curSlug ? "../" : "";
-    const guideRoot = curPaper ? `${root}en/` : root;
+    const guideRoot = curPaper ? (getPrefLang() === "en" ? `${root}en/` : root) : root;
     const papersDir = curPaper ? "" : (DOC_LANG === "en" ? `${root}../papers/` : `${root}papers/`);
     const href = (slug) => (slug ? `${guideRoot}chapters/${slug}.html` : `${guideRoot}index.html`);
     const paperHref = (file) => `${papersDir}${file}`;
     const isPages = location.hostname.endsWith("github.io");
-    const papersHref = paperHref("index.html");
+    const PAPER_BADGE = { lsp: "Paper I", ucfa: "Paper II", comp_lsp: "Paper III" };
 
     const bar = document.createElement("header");
     bar.className = "sb-topbar";
     bar.innerHTML = `
       <div class="book-nav-left">
         <button class="sb-btn icon" id="sb-menu" type="button" aria-controls="sb-drawer" aria-expanded="false" aria-label="Navigation drawer">${ICON_MENU}</button>
-        <a class="sb-logo" href="${href("")}">${LOGO}<span>AICAMERA <small>Research · Guidebook & Papers</small></span></a>
+        <a class="sb-logo" href="${href("")}">${LOGO}<span>AICAMERA <small>Research Portal</small></span></a>
       </div>
       <div class="book-search">
         <svg class="book-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-        <input type="search" aria-label="Search guidebook and papers" placeholder="Search guidebook & papers (e.g., SA8, Halide, Paper III)" autocomplete="off">
+        <input type="search" aria-label="Search chapters, papers & glossary" placeholder="Search portal (e.g., SA8, Halide, FluxSR)" autocomplete="off">
         <div class="book-search-results" aria-live="polite"></div>
       </div>
       <div class="book-nav-right">
-        <a class="sb-btn series-link" href="${href("")}"${isPaperPage ? "" : ' aria-current="page"'} title="AICAMERA Architecture Guidebook (6 Chapters)"><span>📘 Guidebook</span></a>
-        <a class="sb-btn series-link" href="${papersHref}"${isPaperPage ? ' aria-current="page"' : ""} title="LSP · Universal CFA · White-Box Comp-LSP Papers"><span>📑 Papers</span></a>
         <a class="sb-btn series-link" href="${href("notes")}#glossary-sec" title="Glossary & Audit Notes"><span>Glossary · Audit</span></a>
         <button class="sb-iconbtn sb-lang-toggle" id="sb-lang-btn" title="English Version · Click to switch to Korean (KO)"><span class="lg-dim">KO</span><span class="lg-dim">/</span><span class="lg-on">EN</span></button>
         <button class="sb-btn icon" id="sb-theme" type="button" aria-label="Toggle theme"></button>
@@ -582,9 +592,16 @@
 
     const langBtn = bar.querySelector("#sb-lang-btn");
     if (langBtn) {
+      if (isPaperPage) {
+        const curPl = getPrefLang();
+        langBtn.innerHTML = curPl === "en"
+          ? '<span class="lg-dim">KO</span><span class="lg-dim">/</span><span class="lg-on">EN</span>'
+          : '<span class="lg-on">KO</span><span class="lg-dim">/</span><span class="lg-dim">EN</span>';
+      }
       langBtn.addEventListener("click", () => {
+        const nextLang = (isPaperPage ? getPrefLang() : DOC_LANG) === "en" ? "ko" : "en";
         try {
-          localStorage.setItem("sb-lang", DOC_LANG === "en" ? "ko" : "en");
+          localStorage.setItem("sb-lang", nextLang);
           sessionStorage.setItem("sb-scroll-y", String(window.scrollY || 0));
         } catch (e) {}
         location.href = otherLangHref();
@@ -653,11 +670,14 @@
     drawer.id = "sb-drawer";
     drawer.className = "sb-drawer";
     drawer.setAttribute("aria-label", "Navigation drawer");
-    drawer.innerHTML = `<h4>Guidebook · 6 Chapters</h4><ul class="sb-chlist">
+    drawer.innerHTML = `<h4>AICAMERA Research · 6 Chapters</h4><ul class="sb-chlist">
       <li><a href="${href("")}" class="${(!curSlug && !isPaperPage) ? "active" : ""}"${(!curSlug && !isPaperPage) ? ' aria-current="page"' : ""}><span class="num">00</span><span>Home · Full Architecture Roadmap</span></a></li>
-      ${CHAPTERS.map((c) => `<li><a href="${href(c.slug)}" class="${c.slug === curSlug ? "active" : ""}"${c.slug === curSlug ? ' aria-current="page"' : ""}><span class="num">${c.num}</span><span>${c.title}</span></a></li>`).join("")}
+      ${CHAPTERS.map((c) => {
+        const pb = PAPER_BADGE[c.slug] ? `<span class="sb-drawer-pill">${PAPER_BADGE[c.slug]}</span>` : "";
+        return `<li><a href="${href(c.slug)}" class="${c.slug === curSlug ? "active" : ""}"${c.slug === curSlug ? ' aria-current="page"' : ""}><span class="num">${c.num}</span><span>${c.title}</span>${pb}</a></li>`;
+      }).join("")}
     </ul>
-    <h4 class="sb-drawer-sep">Interactive 2-Col Papers</h4><ul class="sb-chlist">
+    <h4 class="sb-drawer-sep">Manuscripts · Digest & PDF</h4><ul class="sb-chlist">
       ${PAPERS.map((p) => `<li><a href="${paperHref(p.file)}" class="${curPaper === p.key ? "active" : ""}"${curPaper === p.key ? ' aria-current="page"' : ""}><span class="num">${p.num}</span><span>${p.title}</span></a></li>`).join("")}
     </ul>`;
     const backdrop = document.createElement("div");
@@ -769,7 +789,7 @@
 
     const foot = document.createElement("footer");
     foot.className = "sb-foot";
-    foot.innerHTML = `AICAMERA Interactive Architecture Guidebook · Generated by <code>docs/build_spec_portal.py</code> · build 2026-12-12 12:16 · commit <code>a72eb4e</code><br>All benchmark metrics are extracted from canonical repository JSONs and ISP/3A defaults are parsed from C99 headers at build time.`;
+    foot.innerHTML = `AICAMERA Interactive Architecture Guidebook · Generated by <code>docs/build_spec_portal.py</code> · build 2026-12-12 12:38 · commit <code>9c4a112</code><br>All benchmark metrics are extracted from canonical repository JSONs and ISP/3A defaults are parsed from C99 headers at build time.`;
     body.appendChild(foot);
 
     try {

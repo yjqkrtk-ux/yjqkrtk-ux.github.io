@@ -38,6 +38,42 @@
       </div>
     </header>
 
+    <section class="paper-brief" data-nonum="1" aria-label="60초 논문 핵심 브리프">
+      <div class="paper-brief-head">
+        <span class="brief-title">60초 그림 브리프 · Paper II (16-Ch SE-Universal-CFA)</span>
+        <span class="brief-kicker">64 KB INT8 Bus · 0.84–4.65 MB SRAM · 100% z-Only</span>
+      </div>
+      <div class="paper-brief-grid">
+        <div class="paper-brief-card">
+          <strong>Problem</strong>
+          <p>Tetracell(2×2)·Hexadecacell(4×4) 군집형 CFA에 일반 합성곱을 쓰면 색상 위상이 깨지고, 320–512 KB 전체 RAW 전송은 호스트 통합을 막습니다.</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Method</strong>
+          <p>센서별 PixelUnshuffle(p)+SE 압축기(0.84–4.65 MB SRAM)가 모든 CFA를 16채널 64.0 KB INT8 텐서로 압축해 100% 공유 FLUX.1/TAEF1 호스트로 보냅니다.</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Result</strong>
+          <p>No-Raw-Retention 하 z 단독으로 BJDD 29.03/28.57/27.29 dB, Kodak24 29.36 dB를 달성해 4-Ch LSP(+6.14 dB↑)와 SVD-16 상한을 능가합니다.</p>
+        </div>
+      </div>
+      <div class="paper-brief-figs">
+        <div class="paper-brief-fig">
+          <img src="../assets/img/universal_cfa_architecture.webp" alt="Universal 16-Ch CFA 통합 아키텍처" loading="lazy">
+          <span><b>위상 인식 분할 구조</b> — 이종 CFA 센서를 단일 16채널 호스트로 통합</span>
+        </div>
+        <div class="paper-brief-fig">
+          <img src="../assets/img/fig2_bjdd_all_scenes_comparison.webp" alt="BJDD_CVPR21 다중 CFA 복원 화질 비교" loading="lazy">
+          <span><b>BJDD 100% z-단독 복원</b> — Bayer · Tetracell · Hexadecacell 정성 비교</span>
+        </div>
+      </div>
+      <div class="paper-brief-actions">
+        <a class="brief-primary" href="../papers/universal_cfa.html">✨ Paper II 그림 요약 (Visual Digest) →</a>
+        <a href="../papers/universal_cfa.html?view=full">📄 2단 논문 원문 보기</a>
+        <a href="#ucfa-sim-cfa">🧪 PixelUnshuffle 위상 시뮬레이터</a>
+      </div>
+    </section>
+
     <section id="ucfa-intro">
       <h2>4.1 적층형 센서 구조와 군집형 CFA (Bayer · Tetracell · Hexadecacell)</h2>
       <p>
@@ -266,23 +302,28 @@
         <figcaption><b>그림 4-2.</b> Universal In-Sensor LSP 코드 기반 인터랙티브 아키텍처 다이어그램(<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/docs/generate_architecture_diagram.py" title="universal_cfa/docs/generate_architecture_diagram.py" target="_blank" rel="noopener">generate_architecture_diagram.py</a>). 각 블록을 클릭하면 세부 규격과 구현 코드를 확인할 수 있습니다.</figcaption>
       </figure>
 
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th>모델 클래스</th><th>내부 아키텍처 구성 (16채널 단일 스트림)</th><th>파라미터 수 (<code>b16</code> / <code>b32</code> / <code>b64</code>)</th><th>온칩 SRAM (IMX500 8.00 MB 중)</th></tr></thead>
-          <tbody>
-            <tr><td><code>BayerPhaseCompressor</code></td><td><code>PixelUnshuffle(2)</code> (4ch @ 256²) + SE-ResBlocks → <code>16×64²</code></td><td>17,128 / 62,400 / 582,496</td><td>2.47 ~ 4.65&nbsp;MB (31%~59%)</td></tr>
-            <tr><td><code>TetracellPhaseCompressor</code></td><td><code>PixelUnshuffle(4)</code> (16ch @ 128²) + SE-ResBlocks → <code>16×64²</code></td><td>16,536 / 56,608 (38.4K strided) / 572,096</td><td>1.56 ~ 3.37&nbsp;MB (20%~43%)</td></tr>
-            <tr><td><code>HexadecaPhaseCompressor</code></td><td><code>PixelUnshuffle(8)</code> (64ch @ 64²) + 80ch SE-ResBlocks → <code>16×64²</code></td><td>16,340 / 61,184 / 413,676</td><td>0.84 ~ 1.60&nbsp;MB (11%~20%)</td></tr>
-            <tr><td><code>UnifiedLatentTranslator</code></td><td><code>16 → 96 → 16</code> 8× Residual ConvNet (\(z = r + \mathcal{T}_B(r)\))</td><td>1,356,400 (1.36M)</td><td>Host NPU (100% Shared)</td></tr>
-            <tr><td><code>DemosaicPixelShuffleDecoder</code></td><td>동결 16-Ch <code>TAEF1</code> (1.23M) + 학습형 <code>SE-PixelShuffle</code> 헤드 (1.98M, 100% <code>z</code>-단독)</td><td>3,212,742 (3.21M)</td><td>Host NPU (100% CFA-Agnostic)</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">
-        정본 소스: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/imx500_compile_audit.json" title="universal_cfa/experiments/results/imx500_compile_audit.json" target="_blank" rel="noopener">imx500_compile_audit.json</a>.
-        <code>HexadecaPhaseCompressor</code>는 <code>PixelUnshuffle(8)</code>을 통해 첫 단계에서 공간 해상도를 곧바로 \(64\times 64\)로 낮추므로
-        피크 활성화 버퍼(0.84~1.60 MB)와 총 MACs(0.08 G @ b16) 모두 세 CFA 중 가장 낮습니다.
-      </p>
+      <details class="sb-fold">
+        <summary><span>모델 클래스별 내부 구성 · b16/b32/b64 파라미터 · IMX500 SRAM 점유 명세 펼치기</span><span class="fold-hint">0.84–4.65 MB / 8.00 MB SRAM</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>모델 클래스</th><th>내부 아키텍처 구성 (16채널 단일 스트림)</th><th>파라미터 수 (<code>b16</code> / <code>b32</code> / <code>b64</code>)</th><th>온칩 SRAM (IMX500 8.00 MB 중)</th></tr></thead>
+              <tbody>
+                <tr><td><code>BayerPhaseCompressor</code></td><td><code>PixelUnshuffle(2)</code> (4ch @ 256²) + SE-ResBlocks → <code>16×64²</code></td><td>17,128 / 62,400 / 582,496</td><td>2.47 ~ 4.65&nbsp;MB (31%~59%)</td></tr>
+                <tr><td><code>TetracellPhaseCompressor</code></td><td><code>PixelUnshuffle(4)</code> (16ch @ 128²) + SE-ResBlocks → <code>16×64²</code></td><td>16,536 / 56,608 (38.4K strided) / 572,096</td><td>1.56 ~ 3.37&nbsp;MB (20%~43%)</td></tr>
+                <tr><td><code>HexadecaPhaseCompressor</code></td><td><code>PixelUnshuffle(8)</code> (64ch @ 64²) + 80ch SE-ResBlocks → <code>16×64²</code></td><td>16,340 / 61,184 / 413,676</td><td>0.84 ~ 1.60&nbsp;MB (11%~20%)</td></tr>
+                <tr><td><code>UnifiedLatentTranslator</code></td><td><code>16 → 96 → 16</code> 8× Residual ConvNet (\(z = r + \mathcal{T}_B(r)\))</td><td>1,356,400 (1.36M)</td><td>Host NPU (100% Shared)</td></tr>
+                <tr><td><code>DemosaicPixelShuffleDecoder</code></td><td>동결 16-Ch <code>TAEF1</code> (1.23M) + 학습형 <code>SE-PixelShuffle</code> 헤드 (1.98M, 100% <code>z</code>-단독)</td><td>3,212,742 (3.21M)</td><td>Host NPU (100% CFA-Agnostic)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            정본 소스: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/imx500_compile_audit.json" title="universal_cfa/experiments/results/imx500_compile_audit.json" target="_blank" rel="noopener">imx500_compile_audit.json</a>.
+            <code>HexadecaPhaseCompressor</code>는 <code>PixelUnshuffle(8)</code>을 통해 첫 단계에서 공간 해상도를 곧바로 \(64\times 64\)로 낮추므로
+            피크 활성화 버퍼(0.84~1.60 MB)와 총 MACs(0.08 G @ b16) 모두 세 CFA 중 가장 낮습니다.
+          </p>
+        </div>
+      </details>
     </section>
 
     <section id="ucfa-diffusion">
@@ -314,14 +355,19 @@
           <tbody><tr><td><b>16-Ch FLUX.1 VAE 오라클 상한</b></td><td>3,072 KB (FP32 RGB)</td><td>33.84 (단일 RGB)</td><td>32.64 (단일 RGB)</td><td>—</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b64 INT8 · 100% z-단독)</b></td><td>64 KB (INT8, RAW 대비 5~8×↓)</td><td>29.03 / 28.57 / 27.29</td><td>29.36 / 29.13 / 28.30</td><td>KLAP 28.51 / 28.29 / 27.56 · Stress 23.75 / 23.55 / 22.65</td><td>0.877~0.912</td></tr><tr><td><b>SE-Universal-CFA (b64 FP32 · STE 손실 0.011~0.020 dB)</b></td><td>256 KB (FP32)</td><td>29.05 / 28.59 / 27.30</td><td>29.38 / 29.14 / 28.31</td><td>MS-SSIM 0.9701 / 0.9659 / 0.9529</td><td>0.877~0.912</td></tr><tr><td><b>SE-Universal-CFA (b32 INT8 · 56.6K~62.4K)</b></td><td>64 KB (INT8)</td><td>28.33 / 27.83 / 27.09</td><td>28.81 / 28.56 / 28.00</td><td>38.4K Keras strided 동등 등급</td><td>0.873~0.882</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8 · 16.3K~17.1K)</b></td><td>64 KB (INT8)</td><td>27.89 / 27.40 / 26.63</td><td>28.35 / 28.13 / 27.44</td><td>최소 가중치 티어</td><td>0.867~0.877</td></tr><tr><td><b>선형 SVD Rank-16 이론 상한 (8×8 패치)</b></td><td>64 KB 등가 (16D 선형)</td><td>27.86 (패치 Rank-16)</td><td>—</td><td>비선형 b64 INT8이 +1.17 dB 초월</td><td>—</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP 기준선</b></td><td>64 KB (4-Ch)</td><td>22.33 / 22.08 / 21.15</td><td>23.83 / 23.69 / 22.91</td><td>b64 대비 −6.14 ~ −6.70 dB</td><td>—</td></tr><tr><td><b>Sub-Cluster Binning + MHC (2×2 / 4×4)</b></td><td>192~768 KB</td><td>— / 27.79 / 22.76</td><td>— / 27.49 / 24.54</td><td>b64가 3~12× 적은 버스로 +0.78/+4.53 dB 우위</td><td>—</td></tr><tr><td><b>KLAPUnifiedModel (비압축 RAW 픽셀 ISP 참조)</b></td><td>320~512 KB (10/16b RAW)</td><td>35.66 / 30.18 / 28.97</td><td>37.61 / 33.34 / 32.52</td><td>원본 RAW 전체 전송 필요 (잠재 공간 미생성)</td><td>—</td></tr><tr><td><b>PIPNet (비압축 RAW Bayer/Tetra 픽셀 ISP 참조)</b></td><td>320~512 KB (10/16b RAW)</td><td>39.95 / 35.85 / —</td><td>41.10 / 37.83 / —</td><td>센서별 개별 학습 · 전체 RAW 전송 필요</td><td>—</td></tr></tbody>
         </table>
       </div>
-      <div class="tbl-wrap">
-        <table class="tbl tbl-num">
-          <thead>
-            <tr><th>DIV2K 분리 검증 설정 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/benchmark_summary.json" title="universal_cfa/experiments/results/benchmark_summary.json" target="_blank" rel="noopener">benchmark_summary.json</a>)</th><th>버스 페이로드 (KB)</th><th>PSNR (dB)</th><th>SSIM</th><th>LPIPS ↓</th><th>Latent Cosine ↑</th></tr>
-          </thead>
-          <tbody><tr><td><b>RGB 상한 (16-Ch FLUX.1 VAE, 3072 KB)</b></td><td>3072</td><td>31.34</td><td>0.923</td><td>0.022</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Bayer (1×1)</b></td><td>64</td><td>27.89</td><td>0.847</td><td>0.185</td><td>0.874</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Tetracell (2×2)</b></td><td>64</td><td>27.67</td><td>0.844</td><td>0.196</td><td>0.871</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Hexadecacell (4×4)</b></td><td>64</td><td>26.89</td><td>0.822</td><td>0.222</td><td>0.861</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Bayer (1×1)</b></td><td>64</td><td>21.23</td><td>0.590</td><td>0.411</td><td>0.809</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Tetracell (2×2)</b></td><td>64</td><td>21.68</td><td>0.603</td><td>0.392</td><td>0.813</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Hexadecacell (4×4)</b></td><td>64</td><td>21.57</td><td>0.593</td><td>0.411</td><td>0.801</td></tr><tr><td><b>Directional Remosaic + MHC · Tetracell (2×2)</b></td><td>3072</td><td>26.69</td><td>0.824</td><td>0.250</td><td>—</td></tr><tr><td><b>Directional Remosaic + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>24.93</td><td>0.780</td><td>0.327</td><td>—</td></tr><tr><td><b>MobileRemosaicNet + MHC · Tetracell (2×2)</b></td><td>3072</td><td>21.26</td><td>0.592</td><td>0.417</td><td>0.799</td></tr><tr><td><b>MobileRemosaicNet + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>21.20</td><td>0.587</td><td>0.431</td><td>0.791</td></tr></tbody>
-        </table>
-      </div>
+      <details class="sb-fold">
+        <summary><span>Disjoint DIV2K 세부 검증 설정표 펼치기 (PSNR · SSIM · LPIPS · Cosine)</span><span class="fold-hint">0% train overlap · DIV2K validation</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl tbl-num">
+              <thead>
+                <tr><th>DIV2K 분리 검증 설정 (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/benchmark_summary.json" title="universal_cfa/experiments/results/benchmark_summary.json" target="_blank" rel="noopener">benchmark_summary.json</a>)</th><th>버스 페이로드 (KB)</th><th>PSNR (dB)</th><th>SSIM</th><th>LPIPS ↓</th><th>Latent Cosine ↑</th></tr>
+              </thead>
+              <tbody><tr><td><b>RGB 상한 (16-Ch FLUX.1 VAE, 3072 KB)</b></td><td>3072</td><td>31.34</td><td>0.923</td><td>0.022</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Bayer (1×1)</b></td><td>64</td><td>27.89</td><td>0.847</td><td>0.185</td><td>0.874</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Tetracell (2×2)</b></td><td>64</td><td>27.67</td><td>0.844</td><td>0.196</td><td>0.871</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Hexadecacell (4×4)</b></td><td>64</td><td>26.89</td><td>0.822</td><td>0.222</td><td>0.861</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Bayer (1×1)</b></td><td>64</td><td>21.23</td><td>0.590</td><td>0.411</td><td>0.809</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Tetracell (2×2)</b></td><td>64</td><td>21.68</td><td>0.603</td><td>0.392</td><td>0.813</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Hexadecacell (4×4)</b></td><td>64</td><td>21.57</td><td>0.593</td><td>0.411</td><td>0.801</td></tr><tr><td><b>Directional Remosaic + MHC · Tetracell (2×2)</b></td><td>3072</td><td>26.69</td><td>0.824</td><td>0.250</td><td>—</td></tr><tr><td><b>Directional Remosaic + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>24.93</td><td>0.780</td><td>0.327</td><td>—</td></tr><tr><td><b>MobileRemosaicNet + MHC · Tetracell (2×2)</b></td><td>3072</td><td>21.26</td><td>0.592</td><td>0.417</td><td>0.799</td></tr><tr><td><b>MobileRemosaicNet + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>21.20</td><td>0.587</td><td>0.431</td><td>0.791</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
 
       <figure class="diagram" id="fig-ucfa-visual">
         <div class="grid-2" style="align-items:center">
@@ -369,6 +415,16 @@
         <li><strong>100% 센서 불변 16채널 호스트 파이프라인</strong>: 센서 모듈이 바뀌어도 호스트의 16채널 번역기(\(\mathcal{T}_B: 16\to 16\), 1.36M, \(\cos = 0.8767\text{–}0.9122\))와 동결 <code>TAEF1</code>(1.23M) + 학습형 <code>SE-PixelShuffle</code>(1.98M) 디코더(\(\mathcal{D}_{\mathrm{rec}}\), 3.21M, 100% <code>z</code>-단독 복원)는 동일 가중치로 공유됩니다.</li>
         <li><strong>정직한 단일 스트림 64 KB INT8 복원 화질</strong>: <code>BJDD_CVPR21</code>에서 <strong>29.03 / 28.57 / 27.29 dB</strong> (MS-SSIM 0.9701 / 0.9659 / 0.9529), <code>Kodak24</code>에서 <strong>29.36 / 29.13 / 28.30 dB</strong>, <code>KLAP CIS</code>에서 <strong>28.51 / 28.29 / 27.56 dB</strong>를 달성하여 선형 SVD Rank-16 상한(27.86 dB), Gen-1 4-Ch SA8 LSP(+6.14~+6.70 dB), Sub-Cluster Binning+MHC(+0.78/+4.53 dB, 3~12× 적은 버스)를 모두 능가합니다.</li>
       </ol>
+      <div class="chapter-paper-bridge">
+        <div>
+          <h3>Paper II (Universal CFA) 그림 요약 &amp; 논문 원문 보기</h3>
+          <p>4대 벤치마크 전체 수치, IMX500 SRAM 매핑 감사, One-Pass ZSL 확산 캡처 분석을 그림 중심 요약 또는 2단 원문으로 확인하세요.</p>
+        </div>
+        <div class="bridge-btns">
+          <a class="primary" href="../papers/universal_cfa.html">✨ Paper II 그림 요약</a>
+          <a href="../papers/universal_cfa.html?view=full">📄 2단 원문 보기 →</a>
+        </div>
+      </div>
     </section>
 </main>
 <script>

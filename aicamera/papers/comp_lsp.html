@@ -31,61 +31,26 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
   <style>
-    :root,
-    [data-theme="light"] {
-      --bg: #f6f8fa;
-      --bg-soft: #eef2f6;
-      --surface: #ffffff;
-      --surface-alt: #f0f3f6;
-      --surface-border: #d0d7de;
-      --text: #24292f;
-      --text-bright: #0d1117;
-      --text-muted: #57606a;
-      --accent: #0969da;
-      --accent-glow: color-mix(in srgb, var(--accent) 9%, transparent);
-      --green: #1a7f37;
-      --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
-      --orange: #bc4c00;
-      --purple: #8250df;
+    /* Map SensorBook tokens cleanly into unified paper reader scopes (no :root / body overrides) */
+    body.paper-page .paper-subbar,
+    body.paper-page .paper-container,
+    body.paper-page .paper-bottom-pager {
+      --bg-soft: var(--surface);
+      --surface-alt: var(--surface);
+      --surface-border: var(--border);
+      --text-bright: var(--text);
+      --text-muted: var(--text-dim);
+      --accent-glow: var(--accent-soft);
+      --green: var(--ok);
+      --green-bg: color-mix(in srgb, var(--ok) 12%, transparent);
+      --orange: var(--warn);
+      --purple: var(--accent-2);
+      --font-ui: var(--font);
+      --font-mono: var(--mono);
       --font-body: 'Newsreader', Georgia, serif;
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
     }
 
-    [data-theme="dark"] {
-      --bg: #0d1117;
-      --bg-soft: #161b22;
-      --surface: #161b22;
-      --surface-alt: #1f242d;
-      --surface-border: #30363d;
-      --text: #c9d1d9;
-      --text-bright: #f0f6fc;
-      --text-muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
-      --green: #3fb950;
-      --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
-      --orange: #f0883e;
-      --purple: #bc8cff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.72;
-      padding: 0;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    /* Unified Paper Sub-bar (integrated directly below SensorBook topbar) */
+    /* Unified Paper Sub-bar (non-sticky in-flow strip under SensorBook sticky topbar) */
     .paper-subbar {
       --bg: #f6f8fa;
       --bg-soft: #eef2f6;
@@ -101,27 +66,26 @@
       --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
       --orange: #bc4c00;
       --purple: #8250df;
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: 'Pretendard Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
-      position: sticky;
-      top: var(--nav-h, 58px);
-      z-index: 40;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      border-bottom: 1px solid var(--surface-border);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 8px 20px;
+      max-width: 1320px;
+      margin: 18px auto 0;
+      background: var(--bg-elev, var(--surface));
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: var(--font-ui);
       font-size: 13px;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      box-shadow: var(--shadow, none);
     }
 
-    html[data-theme="dark"] .paper-subbar,
-    html[data-theme="dark"] .paper-container {
+    html[data-theme="dark"] body:not(.paper-page) .paper-subbar,
+    html[data-theme="dark"] body:not(.paper-page) .paper-container {
       --bg: #0d1117;
       --bg-soft: #161b22;
       --surface: #161b22;
@@ -138,23 +102,181 @@
       --purple: #bc8cff;
     }
 
-    @media (prefers-color-scheme: dark) {
-      html:not([data-theme="light"]) .paper-subbar,
-      html:not([data-theme="light"]) .paper-container {
-        --bg: #0d1117;
-        --bg-soft: #161b22;
-        --surface: #161b22;
-        --surface-alt: #1f242d;
-        --surface-border: #30363d;
-        --text: #c9d1d9;
-        --text-bright: #f0f6fc;
-        --text-muted: #8b949e;
-        --accent: #58a6ff;
-        --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
-        --green: #3fb950;
-        --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
-        --orange: #f0883e;
-        --purple: #bc8cff;
+    @media (max-width: 1352px) {
+      .paper-subbar {
+        margin: 14px 12px 0;
+      }
+    }
+
+    body.paper-page .paper-container {
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--font);
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      margin: 16px auto 32px;
+    }
+    body.paper-page #paper-body {
+      font-family: var(--font-body);
+    }
+
+    /* Accessible Visual Digest vs Full Paper Switcher & Digest Cards */
+    .paper-tablist {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--surface-border);
+      background: var(--bg);
+    }
+    .paper-tab {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .paper-tab:hover {
+      color: var(--text-bright);
+    }
+    .paper-tab[aria-selected="true"] {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 700;
+    }
+    .panel-full-inner {
+      margin-top: 8px;
+    }
+    .paper-digest {
+      margin-top: 8px;
+      font-family: var(--font-ui);
+      text-align: left;
+    }
+    .digest-story {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .digest-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .digest-card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .digest-card h3 {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 0 0 6px 0 !important;
+    }
+    .digest-card p {
+      font-size: 13.8px;
+      line-height: 1.58;
+      color: var(--text-muted);
+      margin: 0 !important;
+    }
+    .digest-sec-title {
+      font-family: var(--font-ui);
+      font-size: 17px !important;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 22px 0 12px 0 !important;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .digest-fig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .digest-fig {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .digest-fig img {
+      width: 100%;
+      height: 210px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid var(--surface-border);
+      display: block;
+    }
+    .digest-fig strong {
+      font-size: 13px;
+      color: var(--text-bright);
+      line-height: 1.35;
+    }
+    .digest-fig span {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+    .digest-cta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: var(--accent-glow);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--surface-border));
+    }
+    .digest-cta-strip .cta-copy {
+      flex: 1 1 260px;
+      font-size: 13.5px;
+      color: var(--text-bright);
+    }
+    .digest-cta-strip .cta-copy small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .paper-bottom-pager {
+      max-width: 1320px;
+      margin: 0 auto 32px;
+      padding: 0 0 8px;
+    }
+    .paper-bottom-pager .sb-pager {
+      max-width: 1320px;
+      padding: 0;
+    }
+    @media (max-width: 980px) {
+      .digest-story, .digest-fig-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-bottom-pager {
+        margin: 0 12px 28px;
       }
     }
 
@@ -851,7 +973,7 @@
         --orange: #c2410c;
         --purple: #6d28d9;
       }
-      body {
+      body.paper-page {
         background: #ffffff;
         color: #111827;
         font-size: 10pt;
@@ -859,6 +981,7 @@
       .top-bar,
       .sb-topbar,
       .paper-subbar,
+      .paper-bottom-pager,
       .sb-foot,
       .sb-drawer,
       .sb-drawer-backdrop {
@@ -883,16 +1006,22 @@
 </head>
 
 <body class="paper-page" data-root="../" data-paper="comp_lsp">
-  <!-- Unified Paper Sub-bar (mounted directly under SensorBook Topbar) -->
+  <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
   <div class="paper-subbar" role="navigation" aria-label="Paper reader controls">
     <div class="top-bar-left">
-      <a class="nav-pill" href="index.html">📑 Papers Hub</a>
+      <a class="nav-pill paper-chapter-link" data-ch-slug="comp_lsp" href="../chapters/comp_lsp.html">← Ch.05 Interactive Guide</a>
       <span class="nav-sep"></span>
+      <a class="nav-pill" href="index.html">📑 Hub</a>
       <a class="nav-pill" href="lsp.html">Paper I · LSP</a>
       <a class="nav-pill" href="universal_cfa.html">Paper II · Universal CFA</a>
-      <a class="nav-pill active" aria-current="page" href="comp_lsp.html">Paper III · White-Box Comp-LSP</a>
+      <a class="nav-pill active" aria-current="page" href="comp_lsp.html">Paper III · Comp-LSP</a>
     </div>
     <div class="top-bar-right">
+      <div class="paper-tablist" role="tablist" aria-label="Reading mode">
+        <button class="paper-tab" role="tab" id="tab-digest" aria-controls="panel-digest" aria-selected="true" type="button" onclick="setPaperView('digest')">✨ Visual Digest</button>
+        <button class="paper-tab" role="tab" id="tab-full" aria-controls="panel-full" aria-selected="false" type="button" onclick="setPaperView('full')">📄 Full Paper</button>
+      </div>
+      <span class="nav-sep"></span>
       <button class="btn active" id="btn-2col" type="button" onclick="setPaperCols(2)">2-Col</button>
       <button class="btn" id="btn-1col" type="button" onclick="setPaperCols(1)">1-Col</button>
       <a class="btn" href="comp_lsp_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
@@ -935,7 +1064,72 @@
       </div>
     </div>
 
-    <div class="abstract-box">
+    <section id="panel-digest" class="paper-digest" role="tabpanel" aria-labelledby="tab-digest">
+      <div class="digest-story">
+
+          <div class="digest-card">
+            <div class="digest-card-kicker">01 · Problem</div>
+            <h3>VAE Round-Trips &amp; Black Boxes</h3>
+            <p>Modifying WB, CCM, or gamma in latent space previously meant decoding to pixels and re-encoding (costing 318.1 ms IO at 512²), or training brittle black-box networks per camera.</p>
+          </div>
+          <div class="digest-card">
+            <div class="digest-card-kicker">02 · Method</div>
+            <h3>1st-Order Jet + Pure 1-Step FluxSR</h3>
+            <p>Decomposes FLUX.1 latents into DC+AC (R¹⁶ = S_DC³ ⊕ S_AC¹³) to execute BLC, Gain, WB, CCM, 1:4:1 Simpson Gamma &amp; 3×3 Secant Jacobians analytically (0-Net), feeding Pure 1-Step Zero-Encode FluxSR at τ_c=0.05.</p>
+          </div>
+          <div class="digest-card">
+            <div class="digest-card-kicker">03 · Key Results</div>
+            <h3>10/10 Wins, 16.7× Halide, 290.8× 3A</h3>
+            <p>0-Net + FluxSR wins 10/10 unseen cameras on PSNR, SSIM, and LPIPS (27.37 → 27.79 dB, 0.8745 SSIM, 0.0987 LPIPS) with R²=0.9936 colorimetry, 50.78 ms 12MP Halide (16.7×), and 290.8× faster inverse 3A.</p>
+          </div>
+      </div>
+
+      <h2 class="digest-sec-title">Key Figures Visual Spotlight</h2>
+      <div class="digest-fig-grid">
+
+          <div class="digest-fig">
+            <img src="../assets/img/fig6_latent_geometry_linear_vs_srgb.webp" alt="Figure 1: 16-Ch Curved Latent Color Manifold" loading="lazy">
+            <strong>Fig. 1 · Emergent 16-Ch Jet Subspaces</strong>
+            <span>Degree-3 curved chromatic DC manifold (R² = 0.9797 vs 0.9100 linear) separates clean 3D patch color from 13D structural AC edges across camera RAW domains.</span>
+          </div>
+          <div class="digest-fig">
+            <img src="../assets/img/fig8_pipeline_block_by_block_flow.webp" alt="Figure 2: 7-Stage White-Box ISP Dataflow" loading="lazy">
+            <strong>Fig. 2 · 7-Stage Analytic ISP Chain</strong>
+            <span>Step-by-step physical radiometry (BLC, WB, CCM, 1:4:1 Gamma 0-Net, Class III NR/EEH/LTM) feeds Pure 1-Step Zero-Encode OpenDB FluxSR on z₄ directly.</span>
+          </div>
+          <div class="digest-fig">
+            <img src="../assets/img/fig9_step_by_step_math_and_consistency.webp" alt="Figure 4: Multi-Camera Zero-Shot Matrix & Consistency" loading="lazy">
+            <strong>Fig. 4 · 10-Camera Zero-Shot Verification</strong>
+            <span>10/10 unanimous wins across OpenISP, MIT-FiveK, and Google HDR+ DNGs with 180-pt RGB consistency R² = 0.9914 (150-pt 0-Net R² = 0.9936).</span>
+          </div>
+      </div>
+
+      <h2 class="digest-sec-title">Headline Verified Benchmarks</h2>
+      <div class="table-container">
+        <table class="academic-table">
+          <thead><tr><th>Stage / Metric</th><th>Scope</th><th>Accuracy / Latency</th><th>Perceptual / Parity</th><th>Speedup &amp; Notes</th></tr></thead>
+          <tbody>
+          <tr><td>White-Box 0-Net (Zero Neural Weights)</td><td>512² (10 Cams)</td><td>27.37 dB / 0.8604</td><td>0.1106 LPIPS</td><td>150-pt R² = 0.9936 · 2.15 ms Halide</td></tr>
+          <tr class="highlight-row"><td><strong>0-Net + Pure 1-Step OpenDB FluxSR (τ_c=0.05)</strong></td><td><strong>512² (10 Cams)</strong></td><td><strong>27.79 dB / 0.8745</strong></td><td><strong>0.0987 (−10.8%)</strong></td><td><strong>10/10 Unanimous Wins · Skips 318.1 ms IO</strong></td></tr>
+          <tr><td>HalideLatentISP16Ch (Stages 1–4)</td><td>1 MP / 12 MP</td><td>6.24 ms / 50.78 ms</td><td>128.4 dB vs PyTorch</td><td>9.6× @ 1MP · 16.7× speedup @ 12MP</td></tr>
+          <tr><td>Differentiable Inverse 3A Auto-Tuning</td><td>40-Step Adam</td><td>1.17 s vs 340.38 s</td><td>12.72 → 22.56 dB</td><td>290.8× fair multi-core speedup (34.7× TAEF1)</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="digest-cta-strip">
+        <div class="cta-copy">
+          <strong>Want every derivation, ablation table, and reference?</strong>
+          <small>Switch to the 2-column Full Paper view anytime (Ctrl+F also reveals matching sections automatically).</small>
+        </div>
+        <button class="btn active" type="button" onclick="setPaperView('full')">📄 Read Full 2-Col Manuscript</button>
+        <a class="btn paper-chapter-link" data-ch-slug="comp_lsp" href="../chapters/comp_lsp.html">🧪 Open Ch.05 Interactive Simulator →</a>
+        <a class="btn" href="comp_lsp_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
+      </div>
+    </section>
+
+    <div id="panel-full" role="tabpanel" aria-labelledby="tab-full" hidden="until-found">
+      <div class="panel-full-inner">
+<div class="abstract-box">
       <div class="abstract-title">Abstract</div>
       <p>
         Modern generative models standardize on $8\times$-downsampled <strong>16-channel VAEs</strong> (e.g., <code>FLUX.1</code>, <code>TAEF1</code>), packing each $8\times 8\times 3$ patch into $\mathbb{R}^{16} = \mathcal{S}_{\text{DC}}^3 \oplus \mathcal{S}_{\text{AC}}^{13}$. On sensor Bayer RAWs, 0th-order sRGB subspace steering ($\mathbf{z} + W_{\text{DC}}^+\Delta\mathbf{c}$) [15] fails due to curved chromatic manifolds, concave gamma Jensen bias, and untransformed 13D AC edges, whereas diffusion ISPs take $&gt;500\text{ ms}$ and neural pixel ISPs run at full $H\times W$. We present <strong>White-Box Computational Latent Signal Processing (Comp-LSP)</strong>, executing camera ISPs directly on $\frac{H}{8}\times\frac{W}{8}\times 16$ latents with a frozen decoder ($\Delta\theta_{\text{dec}} = 0$): <strong>(I) Pointwise Linear</strong> (<code>BLC</code>, <code>Gain</code>, <code>WB</code>, $3\times 3$ <code>CCM</code>) via exact 1-point evaluation; <strong>(II) Pointwise Non-Linear</strong> (<code>Gamma</code>, <code>LUTs</code>) via <strong>3-Point Simpson (<code>1:4:1</code>) Quadrature</strong> ($+3.6\text{--}7.5\text{ dB}$ DC gain) and <strong>$3\times 3$ Secant Jacobians</strong> with $144\text{-D}$ Kronecker AC transport; and <strong>(III) Spatial Kernels</strong> (<code>EEH</code>, <code>NR</code>, <code>LTM</code>) via 13D Legendre projectors and $3\times 3$ cross-cell stencils (zero-network <code>0-Net</code>, $\mathbf{z}_4$), feeding a <strong>Pure 1-Step OpenDB Flow Prior (<code>FluxSR</code>, $\tau_c=0.05$)</strong> applied directly on $\mathbf{z}_4$ ($\hat{\mathbf{z}}_{\text{sRGB}} = \mathbf{z}_4 - \tau_c\,\mathcal{F}_\theta^{\text{FluxSR}}(\mathbf{z}_4, \tau_c)$) before frozen decoding $\mathcal{D}_{\text{sRGB}}$ (skipping $82\text{--}1,407\text{ ms}$ VAE IO, with zero auxiliary networks, zero test-time projections, and zero gating). Across 10 unseen scenes ($201$-DNG $0\%$-overlap, $\tau_c=0.05$ calibrated strictly on 8 held-out training DNGs), Comp-LSP preserves $R^2 = 0.9936$ ($0.9914$ with <code>FluxSR</code> at $512^2$) colorimetry, lifts $512^2$ unseen PSNR from $18.80$ (0th-order) and $27.37$ (<code>0-Net</code>) to <strong>$27.79\text{ dB}$</strong> ($10/10$ wins, $0.8745$ SSIM), cuts LPIPS from $0.3361$ (0th-order) and $0.1106$ (<code>0-Net</code>) to <strong>$0.0987$</strong> ($10/10$ wins; $-10.8\%$ vs. <code>0-Net</code>, $-3.0\%$ vs. scratch <code>4S</code> ablation), runs Stages 1&ndash;4 in $6.24\text{ ms}$ at 1MP in Halide ($16.7\times$ @ 12MP), and speeds up inverse 3A tuning by $290.8\times$.
@@ -2108,8 +2302,16 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </div>
 
+  <nav class="paper-bottom-pager" aria-label="Chapter and paper navigation">
+    <div class="sb-pager">
+      <a class="prev paper-chapter-link" data-ch-slug="comp_lsp" href="../chapters/comp_lsp.html"><small>← Back to Interactive Guide</small>Ch.05 · White-Box Comp-LSP 2.0</a>
+      <a class="next paper-chapter-link" data-ch-slug="notes" href="../chapters/notes.html"><small>Continue Research Roadmap →</small>Ch.06 · Audit Notes & Glossary</a>
+    </div>
+  </nav>
   <script>
     function syncThemeButton() {
       var root = document.documentElement;
@@ -2118,6 +2320,47 @@
       var isDark = root.getAttribute('data-theme') === 'dark';
       btn.textContent = isDark ? '🌙 Theme: Dark' : '☀️ Theme: Light';
       btn.setAttribute('title', 'Toggle Light / Dark theme');
+    }
+
+    function setPanelHidden(el, shouldHide) {
+      if (!el) return;
+      if (shouldHide) {
+        if ('onbeforematch' in document.body) {
+          el.setAttribute('hidden', 'until-found');
+        } else {
+          el.hidden = true;
+        }
+      } else {
+        el.removeAttribute('hidden');
+        el.hidden = false;
+      }
+    }
+
+    function setPaperView(viewMode, persist) {
+      var digest = document.getElementById('panel-digest');
+      var full = document.getElementById('panel-full');
+      var tDig = document.getElementById('tab-digest');
+      var tFull = document.getElementById('tab-full');
+      if (!digest || !full) return;
+      var next = (viewMode === 'full') ? 'full' : 'digest';
+      setPanelHidden(digest, next !== 'digest');
+      setPanelHidden(full, next !== 'full');
+      if (tDig) {
+        tDig.setAttribute('aria-selected', String(next === 'digest'));
+        tDig.tabIndex = next === 'digest' ? 0 : -1;
+      }
+      if (tFull) {
+        tFull.setAttribute('aria-selected', String(next === 'full'));
+        tFull.tabIndex = next === 'full' ? 0 : -1;
+      }
+      if (persist !== false) {
+        try {
+          localStorage.setItem('sb-paper-view', next);
+        } catch (e) {}
+      }
+      if (next === 'full') {
+        renderPaperMath();
+      }
     }
 
     function setPaperCols(n, persist) {
@@ -2138,6 +2381,7 @@
       if (b2) b2.classList.toggle('active', cols === 2);
       if (b1) b1.classList.toggle('active', cols === 1);
       if (persist !== false) {
+        setPaperView('full', true);
         try {
           localStorage.setItem('sb-paper-cols', String(cols));
         } catch (e) {}
@@ -2158,7 +2402,8 @@
     function renderPaperMath() {
       if (_paperMathRendered || typeof window.renderMathInElement !== 'function') return;
       _paperMathRendered = true;
-      window.renderMathInElement(document.body, {
+      var root = document.querySelector('.paper-container') || document.body;
+      window.renderMathInElement(root, {
         delimiters: [
           {left: '$$', right: '$$', display: true},
           {left: '\\[', right: '\\]', display: true},
@@ -2171,14 +2416,74 @@
       });
     }
 
+    function syncPaperLangLinks() {
+      var lang = 'ko';
+      try {
+        if (localStorage.getItem('sb-lang') === 'en') lang = 'en';
+      } catch (e) {}
+      if (lang === 'en') {
+        document.querySelectorAll('.paper-chapter-link[data-ch-slug]').forEach(function(a) {
+          a.setAttribute('href', '../en/chapters/' + a.getAttribute('data-ch-slug') + '.html');
+        });
+        document.querySelectorAll('.paper-home-link').forEach(function(a) {
+          a.setAttribute('href', '../en/index.html');
+        });
+      }
+    }
+
     function initPaperPortal() {
       syncThemeButton();
+      syncPaperLangLinks();
       var savedCols = '2';
       try {
         var c = localStorage.getItem('sb-paper-cols');
         if (c === '1' || c === '2') savedCols = c;
       } catch (e) {}
       setPaperCols(Number(savedCols), false);
+
+      var digest = document.getElementById('panel-digest');
+      var full = document.getElementById('panel-full');
+      if (digest && full) {
+        var initialView = 'digest';
+        try {
+          var qv = new URLSearchParams(location.search).get('view');
+          var sv = localStorage.getItem('sb-paper-view');
+          if (qv === 'full' || qv === 'digest') {
+            initialView = qv;
+          } else if (location.hash && document.querySelector('#panel-full ' + (location.hash.match(/^#[A-Za-z0-9_-]+$/) ? location.hash : ''))) {
+            initialView = 'full';
+          } else if (sv === 'full' || sv === 'digest') {
+            initialView = sv;
+          }
+        } catch (e) {}
+        setPaperView(initialView, false);
+
+        full.addEventListener('beforematch', function() {
+          setPaperView('full', false);
+        });
+        digest.addEventListener('beforematch', function() {
+          setPaperView('digest', false);
+        });
+
+        var tablist = document.querySelector('.paper-tablist[role="tablist"]');
+        if (tablist) {
+          var tabs = [document.getElementById('tab-digest'), document.getElementById('tab-full')].filter(Boolean);
+          tablist.addEventListener('keydown', function(e) {
+            var idx = tabs.indexOf(document.activeElement);
+            if (idx < 0) return;
+            var nextIdx = idx;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = tabs.length - 1;
+            else return;
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            tabs[nextIdx].click();
+          });
+        }
+      }
+
       renderPaperMath();
     }
 
@@ -2190,6 +2495,7 @@
     window.addEventListener('load', renderPaperMath);
 
     // Legacy aliases for backward compatibility
+    window.setPaperView = setPaperView;
     window.setCols = setPaperCols;
     window.toggleCols = function() {
       var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');

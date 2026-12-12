@@ -31,61 +31,26 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
   <style>
-    :root,
-    [data-theme="light"] {
-      --bg: #f6f8fa;
-      --bg-soft: #eef2f6;
-      --surface: #ffffff;
-      --surface-alt: #f0f3f6;
-      --surface-border: #d0d7de;
-      --text: #24292f;
-      --text-bright: #0d1117;
-      --text-muted: #57606a;
-      --accent: #0969da;
-      --accent-glow: color-mix(in srgb, var(--accent) 9%, transparent);
-      --green: #1a7f37;
-      --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
-      --orange: #bc4c00;
-      --purple: #8250df;
+    /* Map SensorBook tokens cleanly into unified paper reader scopes (no :root / body overrides) */
+    body.paper-page .paper-subbar,
+    body.paper-page .paper-container,
+    body.paper-page .paper-bottom-pager {
+      --bg-soft: var(--surface);
+      --surface-alt: var(--surface);
+      --surface-border: var(--border);
+      --text-bright: var(--text);
+      --text-muted: var(--text-dim);
+      --accent-glow: var(--accent-soft);
+      --green: var(--ok);
+      --green-bg: color-mix(in srgb, var(--ok) 12%, transparent);
+      --orange: var(--warn);
+      --purple: var(--accent-2);
+      --font-ui: var(--font);
+      --font-mono: var(--mono);
       --font-body: 'Newsreader', Georgia, serif;
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
     }
 
-    [data-theme="dark"] {
-      --bg: #0d1117;
-      --bg-soft: #161b22;
-      --surface: #161b22;
-      --surface-alt: #1f242d;
-      --surface-border: #30363d;
-      --text: #c9d1d9;
-      --text-bright: #f0f6fc;
-      --text-muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
-      --green: #3fb950;
-      --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
-      --orange: #f0883e;
-      --purple: #bc8cff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.72;
-      padding: 0;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    /* Unified Paper Sub-bar (integrated directly below SensorBook topbar) */
+    /* Unified Paper Sub-bar (non-sticky in-flow strip under SensorBook sticky topbar) */
     .paper-subbar {
       --bg: #f6f8fa;
       --bg-soft: #eef2f6;
@@ -101,27 +66,26 @@
       --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
       --orange: #bc4c00;
       --purple: #8250df;
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: 'Pretendard Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
-      position: sticky;
-      top: var(--nav-h, 58px);
-      z-index: 40;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      border-bottom: 1px solid var(--surface-border);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 8px 20px;
+      max-width: 1320px;
+      margin: 18px auto 0;
+      background: var(--bg-elev, var(--surface));
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-family: var(--font-ui);
       font-size: 13px;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      box-shadow: var(--shadow, none);
     }
 
-    html[data-theme="dark"] .paper-subbar,
-    html[data-theme="dark"] .paper-container {
+    html[data-theme="dark"] body:not(.paper-page) .paper-subbar,
+    html[data-theme="dark"] body:not(.paper-page) .paper-container {
       --bg: #0d1117;
       --bg-soft: #161b22;
       --surface: #161b22;
@@ -138,23 +102,181 @@
       --purple: #bc8cff;
     }
 
-    @media (prefers-color-scheme: dark) {
-      html:not([data-theme="light"]) .paper-subbar,
-      html:not([data-theme="light"]) .paper-container {
-        --bg: #0d1117;
-        --bg-soft: #161b22;
-        --surface: #161b22;
-        --surface-alt: #1f242d;
-        --surface-border: #30363d;
-        --text: #c9d1d9;
-        --text-bright: #f0f6fc;
-        --text-muted: #8b949e;
-        --accent: #58a6ff;
-        --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
-        --green: #3fb950;
-        --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
-        --orange: #f0883e;
-        --purple: #bc8cff;
+    @media (max-width: 1352px) {
+      .paper-subbar {
+        margin: 14px 12px 0;
+      }
+    }
+
+    body.paper-page .paper-container {
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--font);
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      margin: 16px auto 32px;
+    }
+    body.paper-page #paper-body {
+      font-family: var(--font-body);
+    }
+
+    /* Accessible Visual Digest vs Full Paper Switcher & Digest Cards */
+    .paper-tablist {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--surface-border);
+      background: var(--bg);
+    }
+    .paper-tab {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .paper-tab:hover {
+      color: var(--text-bright);
+    }
+    .paper-tab[aria-selected="true"] {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 700;
+    }
+    .panel-full-inner {
+      margin-top: 8px;
+    }
+    .paper-digest {
+      margin-top: 8px;
+      font-family: var(--font-ui);
+      text-align: left;
+    }
+    .digest-story {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .digest-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .digest-card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .digest-card h3 {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 0 0 6px 0 !important;
+    }
+    .digest-card p {
+      font-size: 13.8px;
+      line-height: 1.58;
+      color: var(--text-muted);
+      margin: 0 !important;
+    }
+    .digest-sec-title {
+      font-family: var(--font-ui);
+      font-size: 17px !important;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 22px 0 12px 0 !important;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .digest-fig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .digest-fig {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .digest-fig img {
+      width: 100%;
+      height: 210px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid var(--surface-border);
+      display: block;
+    }
+    .digest-fig strong {
+      font-size: 13px;
+      color: var(--text-bright);
+      line-height: 1.35;
+    }
+    .digest-fig span {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+    .digest-cta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: var(--accent-glow);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--surface-border));
+    }
+    .digest-cta-strip .cta-copy {
+      flex: 1 1 260px;
+      font-size: 13.5px;
+      color: var(--text-bright);
+    }
+    .digest-cta-strip .cta-copy small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .paper-bottom-pager {
+      max-width: 1320px;
+      margin: 0 auto 32px;
+      padding: 0 0 8px;
+    }
+    .paper-bottom-pager .sb-pager {
+      max-width: 1320px;
+      padding: 0;
+    }
+    @media (max-width: 980px) {
+      .digest-story, .digest-fig-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-bottom-pager {
+        margin: 0 12px 28px;
       }
     }
 
@@ -851,7 +973,7 @@
         --orange: #c2410c;
         --purple: #6d28d9;
       }
-      body {
+      body.paper-page {
         background: #ffffff;
         color: #111827;
         font-size: 10pt;
@@ -859,6 +981,7 @@
       .top-bar,
       .sb-topbar,
       .paper-subbar,
+      .paper-bottom-pager,
       .sb-foot,
       .sb-drawer,
       .sb-drawer-backdrop {
@@ -883,16 +1006,22 @@
 </head>
 
 <body class="paper-page" data-root="../" data-paper="ucfa">
-  <!-- Unified Paper Sub-bar (mounted directly under SensorBook Topbar) -->
+  <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
   <div class="paper-subbar" role="navigation" aria-label="Paper reader controls">
     <div class="top-bar-left">
-      <a class="nav-pill" href="index.html">📑 Papers Hub</a>
+      <a class="nav-pill paper-chapter-link" data-ch-slug="ucfa" href="../chapters/ucfa.html">← Ch.04 Interactive Guide</a>
       <span class="nav-sep"></span>
+      <a class="nav-pill" href="index.html">📑 Hub</a>
       <a class="nav-pill" href="lsp.html">Paper I · LSP</a>
       <a class="nav-pill active" aria-current="page" href="universal_cfa.html">Paper II · Universal CFA</a>
-      <a class="nav-pill" href="comp_lsp.html">Paper III · White-Box Comp-LSP</a>
+      <a class="nav-pill" href="comp_lsp.html">Paper III · Comp-LSP</a>
     </div>
     <div class="top-bar-right">
+      <div class="paper-tablist" role="tablist" aria-label="Reading mode">
+        <button class="paper-tab" role="tab" id="tab-digest" aria-controls="panel-digest" aria-selected="true" type="button" onclick="setPaperView('digest')">✨ Visual Digest</button>
+        <button class="paper-tab" role="tab" id="tab-full" aria-controls="panel-full" aria-selected="false" type="button" onclick="setPaperView('full')">📄 Full Paper</button>
+      </div>
+      <span class="nav-sep"></span>
       <button class="btn active" id="btn-2col" type="button" onclick="setPaperCols(2)">2-Col</button>
       <button class="btn" id="btn-1col" type="button" onclick="setPaperCols(1)">1-Col</button>
       <a class="btn" href="universal_cfa_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
@@ -935,7 +1064,72 @@
       </div>
     </div>
 
-    <div class="abstract-box">
+    <section id="panel-digest" class="paper-digest" role="tabpanel" aria-labelledby="tab-digest">
+      <div class="digest-story">
+
+          <div class="digest-card">
+            <div class="digest-card-kicker">01 · Problem</div>
+            <h3>Incompatible Clustered CFAs</h3>
+            <p>High-MP mobile sensors adopt 2×2 Tetracell and 4×4 Hexadecacell filters. Standard strided convs scramble color phase, while full RAW transfers (320–512 KB) prevent a shared host pipeline.</p>
+          </div>
+          <div class="digest-card">
+            <div class="digest-card-kicker">02 · Method</div>
+            <h3>PhaseUnshuffle + Shared 16-Ch Host</h3>
+            <p>Sensor-specific PixelUnshuffle(p) + SE-ResNet compressors (0.84–4.65 MB SRAM) collapse every CFA into one 16-Ch 64.0 KB INT8 stream targeting FLUX.1 / TAEF1, decoded 100% from z alone under No-Raw-Retention.</p>
+          </div>
+          <div class="digest-card">
+            <div class="digest-card-kicker">03 · Key Results</div>
+            <h3>Single Weights, Top 64 KB Quality</h3>
+            <p>Hits 29.03 / 28.57 / 27.29 dB INT8 on BJDD_CVPR21 and 29.36 / 29.13 / 28.30 dB on Kodak24 (+6.14 to +6.70 dB over 4-Ch LSP, surpassing the 27.86 dB SVD-16 bound) with zero RAW retained.</p>
+          </div>
+      </div>
+
+      <h2 class="digest-sec-title">Key Figures Visual Spotlight</h2>
+      <div class="digest-fig-grid">
+
+          <div class="digest-fig">
+            <img src="../assets/img/universal_cfa_architecture.webp" alt="Universal 16-Ch In-Sensor CFA Architecture" loading="lazy">
+            <strong>Fig. 1 · Unified 16-Ch Sensor–Host Split</strong>
+            <span>Bayer (p=2), Tetracell (p=4), and Hexadecacell (p=8) compressors all emit a single 16×64×64 INT8 tensor (64.0 KB) to one frozen host translator and decoder.</span>
+          </div>
+          <div class="digest-fig">
+            <img src="../assets/img/fig2_bjdd_all_scenes_comparison.webp" alt="BJDD_CVPR21 Multi-CFA Visual Reconstruction" loading="lazy">
+            <strong>Fig. 2 · 100% z-Only CFA Reconstruction</strong>
+            <span>Across Bayer, Tetracell, and Hexadecacell on BJDD_CVPR21, 16-Ch INT8 preserves fine high-frequency detail without false-color aliasing at 5–8× lower payload than RAW.</span>
+          </div>
+          <div class="digest-fig">
+            <img src="../assets/img/01952_tetracell_zsl_capture.webp" alt="One-Pass ZSL Generative Capture from Tetracell" loading="lazy">
+            <strong>Fig. 3 · One-Pass ZSL Latent Capture</strong>
+            <span>Because the host already speaks the native FLUX.1 / TAEF1 16-channel manifold, ZSL generative synthesis runs in a single pass under strict No-Raw-Retention.</span>
+          </div>
+      </div>
+
+      <h2 class="digest-sec-title">Headline Verified Benchmarks</h2>
+      <div class="table-container">
+        <table class="academic-table">
+          <thead><tr><th>Method</th><th>Bus Payload</th><th>BJDD_CVPR21 (B/T/H)</th><th>Kodak24 (B/T/H)</th><th>Notes</th></tr></thead>
+          <tbody>
+          <tr class="highlight-row"><td><strong>SE-Universal-CFA (b64 INT8)</strong></td><td><strong>64.0 KB INT8 (5–8× RAW)</strong></td><td><strong>29.03 / 28.57 / 27.29 dB</strong></td><td><strong>29.36 / 29.13 / 28.30 dB</strong></td><td><strong>cos 0.877–0.912 · 0.84–4.65 MB SRAM</strong></td></tr>
+          <tr><td>SE-Universal-CFA (b32 / b16 INT8)</td><td>64.0 KB INT8</td><td>28.33 / 27.83 / 27.09 dB</td><td>28.54 / 28.25 / 27.79 dB</td><td>16.3K–62.4K compact in-sensor tiers</td></tr>
+          <tr><td>Gen-1 4-Ch SA8 LSP / SVD-16 Bound</td><td>64 KB (4-Ch / 16D)</td><td>22.33–22.89 / 27.86 dB</td><td>—</td><td>64 KB 16-Ch b64 beats SVD-16 by +1.17 dB</td></tr>
+          <tr><td>Sub-Cluster Binning + MHC (2×2 / 4×4)</td><td>192–768 KB</td><td>— / 27.79 / 22.76 dB</td><td>— / 28.18 / 23.09 dB</td><td>b64 wins +0.78 / +4.53 dB at 3–12× less bus</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="digest-cta-strip">
+        <div class="cta-copy">
+          <strong>Want every derivation, ablation table, and reference?</strong>
+          <small>Switch to the 2-column Full Paper view anytime (Ctrl+F also reveals matching sections automatically).</small>
+        </div>
+        <button class="btn active" type="button" onclick="setPaperView('full')">📄 Read Full 2-Col Manuscript</button>
+        <a class="btn paper-chapter-link" data-ch-slug="ucfa" href="../chapters/ucfa.html">🧪 Open Ch.04 Interactive Simulator →</a>
+        <a class="btn" href="universal_cfa_paper.pdf" target="_blank" rel="noopener">📄 PDF</a>
+      </div>
+    </section>
+
+    <div id="panel-full" role="tabpanel" aria-labelledby="tab-full" hidden="until-found">
+      <div class="panel-full-inner">
+<div class="abstract-box">
       <div class="abstract-title">Abstract</div>
       <p>
         High-resolution mobile sensors ($48\text{--}200\text{ MP}$) group $2\times 2$ (<strong>Tetracell</strong>, period $p=4$) or $4\times 4$ (<strong>Hexadecacell</strong>, period $p=8$) photodiodes under shared filters versus $1\times 1$ <strong>Bayer</strong> ($p=2$). Monolithic host ISPs face two bottlenecks across heterogeneous Color Filter Arrays (CFAs): streaming raw frames ($320\text{--}512\text{ KB}$ packed, $3,072\text{ KB}$ FP32; $52.91\text{ ms}$, $14.9\text{ FPS}$ on RPi 5) saturates MIPI CSI-2, while pattern shifts require per-CFA weights or dynamic masks. We introduce <strong>SE-Universal-CFA</strong>, an asymmetric single-stream architecture unified on the 16-channel ($f=8, C=16$) <code>FLUX.1</code> / <code>TAEF1</code> manifold [3], [21] under strict <strong>No-Raw-Retention</strong>. Inside Sony IMX500 firmware ($0.84\text{--}4.67\text{ MB}$ of $8.00\text{ MB}$ SRAM), strided permutation convolutions and <code>SELayer</code> residual blocks [12], [13] emit a standardized $16\times 64\times 64$ INT8 bus tensor $\mathbf{r}$ ($64.0\text{ KB}$; $5\text{--}8\times$ smaller than packed RAW, $&lt;0.02\text{ dB}$ INT8 drop, $2.90\text{ ms}$ CSI-2 bus). On the host, one sensor-invariant translator ($\mathcal{T}_B$, $1.36\text{M}$, $4.01\text{ ms}$ BF16 GPU) aligns $\mathbf{r}$ onto <code>FLUX.1</code> / <code>TAEF1</code> latents ($\cos = 0.88\text{--}0.91$), driving a <strong>100% CFA-agnostic</strong> pure-$\mathbf{z}$ lapped decoder ($\mathcal{D}_{\mathrm{rec}}$, $3.21\text{M}$, $34.82\text{ ms}$ BF16 vs. <code>KLAP</code> $55.35\text{ ms}$). Trained solely on 774 disjoint <code>DIV2K</code> images ($0\%$ overlap), our $64\text{ KB}$ INT8 stream reaches <strong>29.03 / 28.57 / 27.29 dB</strong> on unseen <code>BJDD_CVPR21</code> and <strong>29.36 / 29.13 / 28.30 dB</strong> on an 18-image <code>Kodak24</code> subset—exceeding the $27.86\text{ dB}$ SVD bound, outperforming isotropic <code>Alg.+MHC</code> by $+0.98 / +1.96\text{ dB}$ zero-shot at <strong>ISO-200</strong>, and reaching $34.20 / 31.73 / 31.03\text{ dB}$ at $C=48$.
@@ -1656,8 +1850,16 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </div>
 
+  <nav class="paper-bottom-pager" aria-label="Chapter and paper navigation">
+    <div class="sb-pager">
+      <a class="prev paper-chapter-link" data-ch-slug="ucfa" href="../chapters/ucfa.html"><small>← Back to Interactive Guide</small>Ch.04 · Universal CFA (16-Ch)</a>
+      <a class="next paper-chapter-link" data-ch-slug="comp_lsp" href="../chapters/comp_lsp.html"><small>Continue Research Roadmap →</small>Ch.05 · White-Box Comp-LSP 2.0</a>
+    </div>
+  </nav>
   <script>
     function syncThemeButton() {
       var root = document.documentElement;
@@ -1666,6 +1868,47 @@
       var isDark = root.getAttribute('data-theme') === 'dark';
       btn.textContent = isDark ? '🌙 Theme: Dark' : '☀️ Theme: Light';
       btn.setAttribute('title', 'Toggle Light / Dark theme');
+    }
+
+    function setPanelHidden(el, shouldHide) {
+      if (!el) return;
+      if (shouldHide) {
+        if ('onbeforematch' in document.body) {
+          el.setAttribute('hidden', 'until-found');
+        } else {
+          el.hidden = true;
+        }
+      } else {
+        el.removeAttribute('hidden');
+        el.hidden = false;
+      }
+    }
+
+    function setPaperView(viewMode, persist) {
+      var digest = document.getElementById('panel-digest');
+      var full = document.getElementById('panel-full');
+      var tDig = document.getElementById('tab-digest');
+      var tFull = document.getElementById('tab-full');
+      if (!digest || !full) return;
+      var next = (viewMode === 'full') ? 'full' : 'digest';
+      setPanelHidden(digest, next !== 'digest');
+      setPanelHidden(full, next !== 'full');
+      if (tDig) {
+        tDig.setAttribute('aria-selected', String(next === 'digest'));
+        tDig.tabIndex = next === 'digest' ? 0 : -1;
+      }
+      if (tFull) {
+        tFull.setAttribute('aria-selected', String(next === 'full'));
+        tFull.tabIndex = next === 'full' ? 0 : -1;
+      }
+      if (persist !== false) {
+        try {
+          localStorage.setItem('sb-paper-view', next);
+        } catch (e) {}
+      }
+      if (next === 'full') {
+        renderPaperMath();
+      }
     }
 
     function setPaperCols(n, persist) {
@@ -1686,6 +1929,7 @@
       if (b2) b2.classList.toggle('active', cols === 2);
       if (b1) b1.classList.toggle('active', cols === 1);
       if (persist !== false) {
+        setPaperView('full', true);
         try {
           localStorage.setItem('sb-paper-cols', String(cols));
         } catch (e) {}
@@ -1706,7 +1950,8 @@
     function renderPaperMath() {
       if (_paperMathRendered || typeof window.renderMathInElement !== 'function') return;
       _paperMathRendered = true;
-      window.renderMathInElement(document.body, {
+      var root = document.querySelector('.paper-container') || document.body;
+      window.renderMathInElement(root, {
         delimiters: [
           {left: '$$', right: '$$', display: true},
           {left: '\\[', right: '\\]', display: true},
@@ -1719,14 +1964,74 @@
       });
     }
 
+    function syncPaperLangLinks() {
+      var lang = 'ko';
+      try {
+        if (localStorage.getItem('sb-lang') === 'en') lang = 'en';
+      } catch (e) {}
+      if (lang === 'en') {
+        document.querySelectorAll('.paper-chapter-link[data-ch-slug]').forEach(function(a) {
+          a.setAttribute('href', '../en/chapters/' + a.getAttribute('data-ch-slug') + '.html');
+        });
+        document.querySelectorAll('.paper-home-link').forEach(function(a) {
+          a.setAttribute('href', '../en/index.html');
+        });
+      }
+    }
+
     function initPaperPortal() {
       syncThemeButton();
+      syncPaperLangLinks();
       var savedCols = '2';
       try {
         var c = localStorage.getItem('sb-paper-cols');
         if (c === '1' || c === '2') savedCols = c;
       } catch (e) {}
       setPaperCols(Number(savedCols), false);
+
+      var digest = document.getElementById('panel-digest');
+      var full = document.getElementById('panel-full');
+      if (digest && full) {
+        var initialView = 'digest';
+        try {
+          var qv = new URLSearchParams(location.search).get('view');
+          var sv = localStorage.getItem('sb-paper-view');
+          if (qv === 'full' || qv === 'digest') {
+            initialView = qv;
+          } else if (location.hash && document.querySelector('#panel-full ' + (location.hash.match(/^#[A-Za-z0-9_-]+$/) ? location.hash : ''))) {
+            initialView = 'full';
+          } else if (sv === 'full' || sv === 'digest') {
+            initialView = sv;
+          }
+        } catch (e) {}
+        setPaperView(initialView, false);
+
+        full.addEventListener('beforematch', function() {
+          setPaperView('full', false);
+        });
+        digest.addEventListener('beforematch', function() {
+          setPaperView('digest', false);
+        });
+
+        var tablist = document.querySelector('.paper-tablist[role="tablist"]');
+        if (tablist) {
+          var tabs = [document.getElementById('tab-digest'), document.getElementById('tab-full')].filter(Boolean);
+          tablist.addEventListener('keydown', function(e) {
+            var idx = tabs.indexOf(document.activeElement);
+            if (idx < 0) return;
+            var nextIdx = idx;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = tabs.length - 1;
+            else return;
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            tabs[nextIdx].click();
+          });
+        }
+      }
+
       renderPaperMath();
     }
 
@@ -1738,6 +2043,7 @@
     window.addEventListener('load', renderPaperMath);
 
     // Legacy aliases for backward compatibility
+    window.setPaperView = setPaperView;
     window.setCols = setPaperCols;
     window.toggleCols = function() {
       var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');

@@ -38,6 +38,42 @@
       </div>
     </header>
 
+    <section class="paper-brief" data-nonum="1" aria-label="60-Second Paper Visual Brief">
+      <div class="paper-brief-head">
+        <span class="brief-title">60-Second Visual Brief · Paper II (16-Ch SE-Universal-CFA)</span>
+        <span class="brief-kicker">64 KB INT8 Bus · 0.84–4.65 MB SRAM · 100% z-Only</span>
+      </div>
+      <div class="paper-brief-grid">
+        <div class="paper-brief-card">
+          <strong>Problem</strong>
+          <p>Standard strided convs scramble color phases on clustered Tetracell (2×2) and Hexadecacell (4×4) CFAs, while sending 320–512 KB RAW prevents a shared host model.</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Method</strong>
+          <p>Period-matched PixelUnshuffle(p) + SE compressors (0.84–4.65 MB SRAM) collapse all CFAs into one 16-Ch 64.0 KB INT8 bus feeding a shared FLUX.1/TAEF1 host.</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Result</strong>
+          <p>Decodes 100% from z alone under No-Raw-Retention to reach 29.03 / 28.57 / 27.29 dB on BJDD and 29.36 dB on Kodak24 (+6.14 dB over 4-Ch LSP).</p>
+        </div>
+      </div>
+      <div class="paper-brief-figs">
+        <div class="paper-brief-fig">
+          <img src="../../assets/img/universal_cfa_architecture.webp" alt="Universal 16-Ch CFA Unified Architecture" loading="lazy">
+          <span><b>Phase-Aware Split</b> — Unifies heterogeneous CFAs onto one 16-Ch host</span>
+        </div>
+        <div class="paper-brief-fig">
+          <img src="../../assets/img/fig2_bjdd_all_scenes_comparison.webp" alt="BJDD_CVPR21 Multi-CFA Visual Reconstruction Comparison" loading="lazy">
+          <span><b>100% z-Only Reconstruction</b> — Bayer, Tetracell &amp; Hexadecacell visual parity</span>
+        </div>
+      </div>
+      <div class="paper-brief-actions">
+        <a class="brief-primary" href="../../papers/universal_cfa.html">✨ Paper II Visual Digest →</a>
+        <a href="../../papers/universal_cfa.html?view=full">📄 Read Full 2-Col Paper</a>
+        <a href="#ucfa-sim-cfa">🧪 PixelUnshuffle Phase Simulator</a>
+      </div>
+    </section>
+
     <section id="ucfa-intro">
       <h2>4.1 Stacked Sensor Architecture &amp; Clustered CFAs (Bayer · Tetracell · Hexadecacell)</h2>
       <p>
@@ -266,23 +302,28 @@
         <figcaption><b>Figure 4-2.</b> Interactive architecture diagram of Universal In-Sensor LSP grounded in repository code (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/docs/generate_architecture_diagram.py" title="universal_cfa/docs/generate_architecture_diagram.py" target="_blank" rel="noopener">generate_architecture_diagram.py</a>). Click any block to view its detailed specification and implementation.</figcaption>
       </figure>
 
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th>Model Class</th><th>Internal Architecture (16-Ch Single Stream)</th><th>Parameters (<code>b16</code> / <code>b32</code> / <code>b64</code>)</th><th>On-Chip SRAM (of 8.00 MB IMX500)</th></tr></thead>
-          <tbody>
-            <tr><td><code>BayerPhaseCompressor</code></td><td><code>PixelUnshuffle(2)</code> (4ch @ 256²) + SE-ResBlocks → <code>16×64²</code></td><td>17,128 / 62,400 / 582,496</td><td>2.47–4.65&nbsp;MB (31%–59%)</td></tr>
-            <tr><td><code>TetracellPhaseCompressor</code></td><td><code>PixelUnshuffle(4)</code> (16ch @ 128²) + SE-ResBlocks → <code>16×64²</code></td><td>16,536 / 56,608 (38.4K strided) / 572,096</td><td>1.56–3.37&nbsp;MB (20%–43%)</td></tr>
-            <tr><td><code>HexadecaPhaseCompressor</code></td><td><code>PixelUnshuffle(8)</code> (64ch @ 64²) + 80ch SE-ResBlocks → <code>16×64²</code></td><td>16,340 / 61,184 / 413,676</td><td>0.84–1.60&nbsp;MB (11%–20%)</td></tr>
-            <tr><td><code>UnifiedLatentTranslator</code></td><td><code>16 → 96 → 16</code> 8× Residual ConvNet (\(z = r + \mathcal{T}_B(r)\))</td><td>1,356,400 (1.36M)</td><td>Host NPU (100% Shared)</td></tr>
-            <tr><td><code>DemosaicPixelShuffleDecoder</code></td><td>Frozen 16-Ch <code>TAEF1</code> (1.23M) + Trainable <code>SE-PixelShuffle</code> Head (1.98M, 100% <code>z</code>-only)</td><td>3,212,742 (3.21M)</td><td>Host NPU (100% CFA-Agnostic)</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">
-        Canonical sources: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/imx500_compile_audit.json" title="universal_cfa/experiments/results/imx500_compile_audit.json" target="_blank" rel="noopener">imx500_compile_audit.json</a>.
-        Because <code>HexadecaPhaseCompressor</code> immediately drops spatial resolution to \(64\times 64\) at the very first step via <code>PixelUnshuffle(8)</code>,
-        it achieves both the smallest peak activation SRAM (0.84–1.60 MB) and the lowest total MACs (0.08 G @ b16) across all three CFA variants.
-      </p>
+      <details class="sb-fold">
+        <summary><span>Expand Model Class Architecture, b16/b32/b64 Params &amp; IMX500 SRAM Spec</span><span class="fold-hint">0.84–4.65 MB / 8.00 MB SRAM</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Model Class</th><th>Internal Architecture (16-Ch Single Stream)</th><th>Parameters (<code>b16</code> / <code>b32</code> / <code>b64</code>)</th><th>On-Chip SRAM (of 8.00 MB IMX500)</th></tr></thead>
+              <tbody>
+                <tr><td><code>BayerPhaseCompressor</code></td><td><code>PixelUnshuffle(2)</code> (4ch @ 256²) + SE-ResBlocks → <code>16×64²</code></td><td>17,128 / 62,400 / 582,496</td><td>2.47–4.65&nbsp;MB (31%–59%)</td></tr>
+                <tr><td><code>TetracellPhaseCompressor</code></td><td><code>PixelUnshuffle(4)</code> (16ch @ 128²) + SE-ResBlocks → <code>16×64²</code></td><td>16,536 / 56,608 (38.4K strided) / 572,096</td><td>1.56–3.37&nbsp;MB (20%–43%)</td></tr>
+                <tr><td><code>HexadecaPhaseCompressor</code></td><td><code>PixelUnshuffle(8)</code> (64ch @ 64²) + 80ch SE-ResBlocks → <code>16×64²</code></td><td>16,340 / 61,184 / 413,676</td><td>0.84–1.60&nbsp;MB (11%–20%)</td></tr>
+                <tr><td><code>UnifiedLatentTranslator</code></td><td><code>16 → 96 → 16</code> 8× Residual ConvNet (\(z = r + \mathcal{T}_B(r)\))</td><td>1,356,400 (1.36M)</td><td>Host NPU (100% Shared)</td></tr>
+                <tr><td><code>DemosaicPixelShuffleDecoder</code></td><td>Frozen 16-Ch <code>TAEF1</code> (1.23M) + Trainable <code>SE-PixelShuffle</code> Head (1.98M, 100% <code>z</code>-only)</td><td>3,212,742 (3.21M)</td><td>Host NPU (100% CFA-Agnostic)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Canonical sources: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> · <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/imx500_compile_audit.json" title="universal_cfa/experiments/results/imx500_compile_audit.json" target="_blank" rel="noopener">imx500_compile_audit.json</a>.
+            Because <code>HexadecaPhaseCompressor</code> immediately drops spatial resolution to \(64\times 64\) at the very first step via <code>PixelUnshuffle(8)</code>,
+            it achieves both the smallest peak activation SRAM (0.84–1.60 MB) and the lowest total MACs (0.08 G @ b16) across all three CFA variants.
+          </p>
+        </div>
+      </details>
     </section>
 
     <section id="ucfa-diffusion">
@@ -314,14 +355,19 @@
           <tbody><tr><td><b>16-Ch FLUX.1 VAE Oracle Ceiling</b></td><td>3,072 KB (FP32 RGB)</td><td>33.84 (RGB Ceiling)</td><td>32.64 (RGB Ceiling)</td><td>—</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b64 INT8 · 100% z-Only)</b></td><td>64 KB (INT8, 5–8× vs. RAW)</td><td>29.03 / 28.57 / 27.29</td><td>29.36 / 29.13 / 28.30</td><td>KLAP 28.51 / 28.29 / 27.56 · Stress 23.75 / 23.55 / 22.65</td><td>0.877–0.912</td></tr><tr><td><b>SE-Universal-CFA (b64 FP32 · STE Loss 0.011–0.020 dB)</b></td><td>256 KB (FP32)</td><td>29.05 / 28.59 / 27.30</td><td>29.38 / 29.14 / 28.31</td><td>MS-SSIM 0.9701 / 0.9659 / 0.9529</td><td>0.877–0.912</td></tr><tr><td><b>SE-Universal-CFA (b32 INT8 · 56.6K–62.4K)</b></td><td>64 KB (INT8)</td><td>28.33 / 27.83 / 27.09</td><td>28.81 / 28.56 / 28.00</td><td>38.4K Keras strided equivalent tier</td><td>0.873–0.882</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8 · 16.3K–17.1K)</b></td><td>64 KB (INT8)</td><td>27.89 / 27.40 / 26.63</td><td>28.35 / 28.13 / 27.44</td><td>Ultra-lightweight capacity tier</td><td>0.867–0.877</td></tr><tr><td><b>Linear SVD Rank-16 Theoretical Bound (8×8 Patch)</b></td><td>64 KB equiv (16D linear)</td><td>27.86 (Rank-16 Bound)</td><td>—</td><td>Nonlinear b64 INT8 surpasses by +1.17 dB</td><td>—</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP Baseline</b></td><td>64 KB (4-Ch)</td><td>22.33 / 22.08 / 21.15</td><td>23.83 / 23.69 / 22.91</td><td>−6.14 to −6.70 dB below b64</td><td>—</td></tr><tr><td><b>Sub-Cluster Binning + MHC (2×2 / 4×4)</b></td><td>192–768 KB</td><td>— / 27.79 / 22.76</td><td>— / 27.49 / 24.54</td><td>b64 wins by +0.78/+4.53 dB at 3–12× lower bus</td><td>—</td></tr><tr><td><b>KLAPUnifiedModel (Uncompressed RAW Pixel-ISP Ref.)</b></td><td>320–512 KB (10/16b RAW)</td><td>35.66 / 30.18 / 28.97</td><td>37.61 / 33.34 / 32.52</td><td>Requires full RAW transfer (no latent z)</td><td>—</td></tr><tr><td><b>PIPNet (Uncompressed RAW Bayer/Tetra Pixel-ISP Ref.)</b></td><td>320–512 KB (10/16b RAW)</td><td>39.95 / 35.85 / —</td><td>41.10 / 37.83 / —</td><td>Per-CFA model · requires full RAW transfer</td><td>—</td></tr></tbody>
         </table>
       </div>
-      <div class="tbl-wrap">
-        <table class="tbl tbl-num">
-          <thead>
-            <tr><th>Disjoint DIV2K Validation Config (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/benchmark_summary.json" title="universal_cfa/experiments/results/benchmark_summary.json" target="_blank" rel="noopener">benchmark_summary.json</a>)</th><th>Bus Payload (KB)</th><th>PSNR (dB)</th><th>SSIM</th><th>LPIPS ↓</th><th>Latent Cosine ↑</th></tr>
-          </thead>
-          <tbody><tr><td><b>RGB Ceiling (16-Ch FLUX.1 VAE, 3072 KB)</b></td><td>3072</td><td>31.34</td><td>0.923</td><td>0.022</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Bayer (1×1)</b></td><td>64</td><td>27.89</td><td>0.847</td><td>0.185</td><td>0.874</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Tetracell (2×2)</b></td><td>64</td><td>27.67</td><td>0.844</td><td>0.196</td><td>0.871</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Hexadecacell (4×4)</b></td><td>64</td><td>26.89</td><td>0.822</td><td>0.222</td><td>0.861</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Bayer (1×1)</b></td><td>64</td><td>21.23</td><td>0.590</td><td>0.411</td><td>0.809</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Tetracell (2×2)</b></td><td>64</td><td>21.68</td><td>0.603</td><td>0.392</td><td>0.813</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Hexadecacell (4×4)</b></td><td>64</td><td>21.57</td><td>0.593</td><td>0.411</td><td>0.801</td></tr><tr><td><b>Directional Remosaic + MHC · Tetracell (2×2)</b></td><td>3072</td><td>26.69</td><td>0.824</td><td>0.250</td><td>—</td></tr><tr><td><b>Directional Remosaic + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>24.93</td><td>0.780</td><td>0.327</td><td>—</td></tr><tr><td><b>MobileRemosaicNet + MHC · Tetracell (2×2)</b></td><td>3072</td><td>21.26</td><td>0.592</td><td>0.417</td><td>0.799</td></tr><tr><td><b>MobileRemosaicNet + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>21.20</td><td>0.587</td><td>0.431</td><td>0.791</td></tr></tbody>
-        </table>
-      </div>
+      <details class="sb-fold">
+        <summary><span>Expand Disjoint DIV2K Validation Breakdown (PSNR · SSIM · LPIPS · Cosine)</span><span class="fold-hint">0% train overlap · DIV2K validation</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl tbl-num">
+              <thead>
+                <tr><th>Disjoint DIV2K Validation Config (<a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/benchmark_summary.json" title="universal_cfa/experiments/results/benchmark_summary.json" target="_blank" rel="noopener">benchmark_summary.json</a>)</th><th>Bus Payload (KB)</th><th>PSNR (dB)</th><th>SSIM</th><th>LPIPS ↓</th><th>Latent Cosine ↑</th></tr>
+              </thead>
+              <tbody><tr><td><b>RGB Ceiling (16-Ch FLUX.1 VAE, 3072 KB)</b></td><td>3072</td><td>31.34</td><td>0.923</td><td>0.022</td><td>1.000</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Bayer (1×1)</b></td><td>64</td><td>27.89</td><td>0.847</td><td>0.185</td><td>0.874</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Tetracell (2×2)</b></td><td>64</td><td>27.67</td><td>0.844</td><td>0.196</td><td>0.871</td></tr><tr><td><b>SE-Universal-CFA (b16 INT8) · Hexadecacell (4×4)</b></td><td>64</td><td>26.89</td><td>0.822</td><td>0.222</td><td>0.861</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Bayer (1×1)</b></td><td>64</td><td>21.23</td><td>0.590</td><td>0.411</td><td>0.809</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Tetracell (2×2)</b></td><td>64</td><td>21.68</td><td>0.603</td><td>0.392</td><td>0.813</td></tr><tr><td><b>Gen-1 4-Ch SA8 LSP · Hexadecacell (4×4)</b></td><td>64</td><td>21.57</td><td>0.593</td><td>0.411</td><td>0.801</td></tr><tr><td><b>Directional Remosaic + MHC · Tetracell (2×2)</b></td><td>3072</td><td>26.69</td><td>0.824</td><td>0.250</td><td>—</td></tr><tr><td><b>Directional Remosaic + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>24.93</td><td>0.780</td><td>0.327</td><td>—</td></tr><tr><td><b>MobileRemosaicNet + MHC · Tetracell (2×2)</b></td><td>3072</td><td>21.26</td><td>0.592</td><td>0.417</td><td>0.799</td></tr><tr><td><b>MobileRemosaicNet + MHC · Hexadecacell (4×4)</b></td><td>3072</td><td>21.20</td><td>0.587</td><td>0.431</td><td>0.791</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
 
       <figure class="diagram" id="fig-ucfa-visual">
         <div class="grid-2" style="align-items:center">
@@ -369,6 +415,16 @@
         <li><strong>100% Sensor-Invariant 16-Channel Host Pipeline</strong>: Even when the camera sensor module changes, the host's 16-channel translator (\(\mathcal{T}_B: 16\to 16\), 1.36M, \(\cos = 0.8767\text{–}0.9122\)) and frozen <code>TAEF1</code> (1.23M) + trainable <code>SE-PixelShuffle</code> (1.98M) decoder (\(\mathcal{D}_{\mathrm{rec}}\), 3.21M, 100% <code>z</code>-only) share identical weights.</li>
         <li><strong>Genuine Single-Stream 64 KB INT8 Reconstruction</strong>: Achieves <strong>29.03 / 28.57 / 27.29 dB</strong> on <code>BJDD_CVPR21</code> (MS-SSIM 0.9701 / 0.9659 / 0.9529), <strong>29.36 / 29.13 / 28.30 dB</strong> on <code>Kodak24</code>, and <strong>28.51 / 28.29 / 27.56 dB</strong> on <code>KLAP CIS</code>, surpassing the 27.86 dB Linear SVD Rank-16 Bound, Gen-1 4-Ch SA8 LSP (+6.14 to +6.70 dB), and Sub-Cluster Binning + MHC (+0.78 / +4.53 dB at 3–12× lower bus payload).</li>
       </ol>
+      <div class="chapter-paper-bridge">
+        <div>
+          <h3>Continue Reading Paper II (Visual Digest &amp; 2-Col Manuscript)</h3>
+          <p>Explore complete 4-dataset comparisons, IMX500 SRAM audits, and One-Pass ZSL capture analysis in Paper II.</p>
+        </div>
+        <div class="bridge-btns">
+          <a class="primary" href="../../papers/universal_cfa.html">✨ Paper II Visual Digest</a>
+          <a href="../../papers/universal_cfa.html?view=full">📄 Full 2-Col Paper →</a>
+        </div>
+      </div>
     </section>
 </main>
 <script>

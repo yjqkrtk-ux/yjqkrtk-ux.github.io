@@ -38,9 +38,9 @@
       <p>Across an in-sensor NPU (Sony IMX500), a host NPU (Hailo-8), and a multi-core CPU/GPU (Raspberry Pi 5), <strong>where and in what representation should visual signal processing be partitioned?</strong> Explore hardware-measured benchmarks and C99, PyTorch, and Halide source code hands-on through interactive sliders and 3D structures.</p>
       <div class="cta">
         <a class="primary" href="chapters/overview.html">Start at Chapter 1 →</a>
-        <a class="ghost" href="../papers/index.html">📑 Interactive Papers (3)</a>
-        <a class="ghost" href="chapters/comp_lsp.html">White-Box Latent ISP (Ch.05)</a>
-        <a class="ghost" href="chapters/lsp.html">Explore LSP Split Encoder</a>
+        <a class="ghost" href="chapters/lsp.html">Paper I · LSP Split Encoder</a>
+        <a class="ghost" href="chapters/ucfa.html">Paper II · 16-Ch Universal CFA</a>
+        <a class="ghost" href="chapters/comp_lsp.html">Paper III · White-Box Latent ISP</a>
         <a class="ghost" href="chapters/isp.html#isp-sim-sec">10-Stage ISP Simulator</a>
       </div>
       <div class="hero-badges">
@@ -148,34 +148,9 @@
 </section>
 
 <section class="home-section" style="padding-top:0">
-  <h2>All Chapters</h2>
-  <p class="sub">Each chapter progresses in depth from <b>Concept → Intuitive Diagram (SVG) → Mathematical Formulation (KaTeX) → Interactive Simulator → Hardware Measurements &amp; Source Links → Key Takeaways</b>.</p>
+  <h2>Unified Research Roadmap (Chapters · Visual Paper Digests &amp; Full Manuscripts)</h2>
+  <p class="sub">Each research pillar flows naturally from a <b>60-second visual brief → diagrams (SVG) → interactive simulators → paper Visual Digest &amp; 2-col manuscript</b>.</p>
   <div class="ch-grid" id="chgrid"></div>
-</section>
-
-<section class="home-section" style="padding-top:0">
-  <h2>Interactive 2-Column Research Papers (3 Manuscripts)</h2>
-  <p class="sub">Integrated directly into the same top bar, navigation drawer, and theme shell—switch seamlessly between architecture chapters and <b>Paper I–III interactive 2-column HTML readers &amp; PDFs</b>.</p>
-  <div class="ch-grid">
-    <a class="ch-card" href="../papers/lsp.html">
-      <span class="num">PAPER I · SENSOR–AP SPLIT LSP</span>
-      <h3>LSP: Sensor-AP Collaborative Inference</h3>
-      <p>Raspberry Pi AI Camera + Hailo-8 dual-NPU split encoder. 48× FP32 / 16 KB INT8 (12× vs. 8-bit RGB), 15.9× AP offload, 30.0 FPS live preview &amp; zero-secondary-exposure capture.</p>
-      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">PDF</span></span>
-    </a>
-    <a class="ch-card" href="../papers/universal_cfa.html">
-      <span class="num">PAPER II · UNIVERSAL CFA LSP</span>
-      <h3>16-Ch Phase-Aware Implicit Remosaicing</h3>
-      <p>Unifies Bayer, Tetracell, and Hexadecacell CFAs onto a 16-Ch FLUX.1/TAEF1 single stream (64.0 KB INT8). 100% z-only decoding under No-Raw-Retention (BJDD 29.03 dB · Kodak24 29.36 dB).</p>
-      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">PDF</span></span>
-    </a>
-    <a class="ch-card" href="../papers/comp_lsp.html">
-      <span class="num">PAPER III · WHITE-BOX COMP-LSP 2.0</span>
-      <h3>White-Box 16-Ch Latent ISP &amp; FluxSR</h3>
-      <p>1st-order Jet bundle (1:4:1 quadrature &amp; 3×3 secant Jacobians) + Pure 1-Step Zero-Encode FluxSR on 0-Net z₄ (27.79 dB, 0.8745 SSIM, 0.0987 LPIPS, 10/10 wins) and 16.7× Halide SIMD.</p>
-      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">Live Simulator</span></span>
-    </a>
-  </div>
 </section>
 
 <section class="home-section" style="padding-top:0">
@@ -236,7 +211,7 @@
     <div><b>Click Diagrams</b>Click any node in the architecture SVGs to inspect hardware constraints and source code locations.</div>
     <div><b>Manipulate Simulators</b>Push sliders and stage toggles to their limits to observe regime shifts and image quality trade-offs live.</div>
     <div><b>Trace Source Code</b>Blue <code>file:line</code> chips are build-verified links pointing directly to canonical repository files.</div>
-    <div><b>Verify Consistency</b>Chapter 06 transparently documents 29 audit items comparing prose claims against actual C/PyTorch code and JSONs.</div>
+    <div><b>Verify Consistency</b>Chapter 06 transparently documents 31 audit items comparing prose claims against actual C/PyTorch code and JSONs.</div>
   </div>
 </section>
 
@@ -244,13 +219,28 @@
 (function () {
   const grid = document.getElementById("chgrid");
   const tagName = { sim: "Simulator", "3d": "3D", "HW-Measured": "HW Measured" };
-  grid.innerHTML = SB.CHAPTERS.map((c) => `
-    <a class="ch-card" href="chapters/${c.slug}.html">
-      <span class="num">CHAPTER ${c.num}</span>
-      <h3>${c.title}</h3>
+  const paperMap = {
+    lsp: { label: "PAPER I", href: "../papers/lsp.html" },
+    ucfa: { label: "PAPER II", href: "../papers/universal_cfa.html" },
+    comp_lsp: { label: "PAPER III", href: "../papers/comp_lsp.html" }
+  };
+  grid.innerHTML = SB.CHAPTERS.map((c) => {
+    const pm = paperMap[c.slug];
+    return `
+    <article class="ch-card">
+      <div class="ch-card-top">
+        <span class="num">CHAPTER ${c.num}</span>
+        ${pm ? `<span class="ch-paper-badge">${pm.label}</span>` : ""}
+      </div>
+      <h3><a href="chapters/${c.slug}.html">${c.title}</a></h3>
       <p>${c.desc}</p>
       <span class="tags">${c.tags.map((t) => `<span class="${t === "sim" ? "tag-sim" : t === "3d" ? "d3" : ""}">${tagName[t] || t}</span>`).join("")}</span>
-    </a>`).join("");
+      <div class="ch-card-actions">
+        <a class="ch-act-primary" href="chapters/${c.slug}.html">Interactive Chapter →</a>
+        ${pm ? `<a class="ch-act-paper" href="${pm.href}">✨ Paper Digest &amp; Full</a>` : ""}
+      </div>
+    </article>`;
+  }).join("");
 
   // Hero 3D: Sony IMX500 Stacked Sensor + MIPI CSI-2 Packet Stream + RPi 5 & Hailo-8 NPU
   const el = document.getElementById("hero3d");

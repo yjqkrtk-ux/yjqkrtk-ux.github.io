@@ -34,6 +34,42 @@
       </div>
     </header>
 
+    <section class="paper-brief" data-nonum="1" aria-label="60-Second Paper Visual Brief">
+      <div class="paper-brief-head">
+        <span class="brief-title">60-Second Visual Brief · Paper III (White-Box Comp-LSP 2.0)</span>
+        <span class="brief-kicker">10/10 Wins · 16.7× Halide · 290.8× Inv-3A</span>
+      </div>
+      <div class="paper-brief-grid">
+        <div class="paper-brief-card">
+          <strong>Problem</strong>
+          <p>Tweaking WB, CCM, or gamma inside latent space previously forced expensive VAE decode/re-encode loops (318.1 ms IO at 512²) or brittle per-camera black boxes.</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Method</strong>
+          <p>Splits 16-Ch FLUX.1 latents into 3D chromatic DC + 13D AC jets to execute 1:4:1 Simpson quadrature &amp; 3×3 Jacobians analytically (0-Net) + Pure 1-Step FluxSR (τ_c=0.05).</p>
+        </div>
+        <div class="paper-brief-card">
+          <strong>Result</strong>
+          <p>Wins 10/10 unseen cameras across PSNR, SSIM &amp; LPIPS (27.79 dB · 0.0987 LPIPS · R²=0.9936), with 16.7× 12MP Halide speedup and 290.8× faster inverse 3A.</p>
+        </div>
+      </div>
+      <div class="paper-brief-figs">
+        <div class="paper-brief-fig">
+          <img src="../../assets/img/fig8_pipeline_block_by_block_flow.webp" alt="7-Stage White-Box Latent ISP Flow Across 3 Cameras" loading="lazy">
+          <span><b>7-Stage Analytic ISP</b> — BLC, WB, CCM, 1:4:1 Gamma (0-Net), Class III, FluxSR</span>
+        </div>
+        <div class="paper-brief-fig">
+          <img src="../../assets/img/fig9_step_by_step_math_and_consistency.webp" alt="10-Camera Zero-Shot Matrix and 180-pt Color Consistency" loading="lazy">
+          <span><b>10/10 Unanimous Zero-Shot Wins</b> — OpenISP, FiveK &amp; HDR+ (R²=0.9914)</span>
+        </div>
+      </div>
+      <div class="paper-brief-actions">
+        <a class="brief-primary" href="../../papers/comp_lsp.html">✨ Paper III Visual Digest →</a>
+        <a href="../../papers/comp_lsp.html?view=full">📄 Read Full 2-Col Paper</a>
+        <a href="#sim-clsp-jet">🧪 Live 16-Ch Latent ISP Simulator</a>
+      </div>
+    </section>
+
     <!-- =====================================================================
          SECTION 5.1: Why White-Box Computational LSP? & Latent Color Subspace Theory
          ===================================================================== -->
@@ -290,69 +326,73 @@
         </div>
       </div>
 
-      <h3>Algorithm 1 Step-by-Step Equations ↔ PyTorch Implementation Mapping</h3>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>Algorithm Stage</th>
-              <th>Input / Output Tensors (\((H/8, W/8)\) Grid)</th>
-              <th>Closed-Form Mathematical Operation</th>
-              <th>Repository Implementation</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Stage 0 · RAW Encoding</strong></td>
-              <td class="mono">\(\mathbf{x}_{\mathrm{raw}} \in \mathbb{R}^{H\times W\times 3} \to \mathbf{z}_0 \in \mathbb{R}^{\frac{H}{8}\times\frac{W}{8}\times 16}\)</td>
-              <td>\(\mathbf{z}_0 = \mathcal{A}_{1\times 1}(\mathcal{E}_{\mathrm{VAE}}(\mathrm{Demosaic}(\mathbf{x}_{\mathrm{Bayer}})))\)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/one_step_refiner.py#L546" title="comp_lsp/src/one_step_refiner.py (line 546)" target="_blank" rel="noopener">one_step_refiner.py:546</a> · <code>RawToLatentAdapter16Ch</code></td>
-            </tr>
-            <tr>
-              <td><strong>Step 1A · 1st-Order Jet Split</strong></td>
-              <td class="mono">\(\mathbf{z}_0 \to \bar{\mathbf{c}}_0 \in \mathbb{R}^3,\; \mathbf{z}_{\mathrm{AC}} \in \mathbb{R}^{16}\)</td>
-              <td>\(\bar{\mathbf{c}}_0 = \psi_{\mathrm{DC}}(\mathbf{z}_0),\; \mathbf{z}_{\mathrm{AC}} = P_{\mathrm{AC}}(\mathbf{z}_0 - \mathbf{z}_{\mathrm{black}})\)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/jet_basis.py#L150" title="comp_lsp/src/jet_basis.py (line 150)" target="_blank" rel="noopener">jet_basis.py:150</a> · <code>decompose_jet</code></td>
-            </tr>
-            <tr>
-              <td><strong>Step 1B · Quadrature Half-Width Estimation</strong></td>
-              <td class="mono">\(\mathbf{z}_{\mathrm{AC}} \to \boldsymbol{\sigma}_{\mathrm{AC}} \in \mathbb{R}^3 \to \boldsymbol{\delta} \in \mathbb{R}^3\)</td>
-              <td>\(\boldsymbol{\delta} = \sqrt{1.5}\,\boldsymbol{\sigma}_{\mathrm{AC}},\; \mathbf{c}_\pm = \mathrm{clamp}(\bar{\mathbf{c}}_0 \pm \boldsymbol{\delta}, 0, 1)\)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/jet_basis.py#L150" title="comp_lsp/src/jet_basis.py (line 150)" target="_blank" rel="noopener">jet_basis.py:150</a> · <code>predict_patch_std</code></td>
-            </tr>
-            <tr>
-              <td><strong>Step 2 · 1:4:1 Simpson DC (Stages 1–4)</strong></td>
-              <td class="mono">\((\mathbf{c}_-, \mathbf{c}_0, \mathbf{c}_+) \to \bar{\mathbf{c}}_4 \in \mathbb{R}^3\)</td>
-              <td>\(\bar{\mathbf{c}}_4 = \frac{1}{6}\!\left(f_{\mathrm{ISP}}(\mathbf{c}_-) + 4\,f_{\mathrm{ISP}}(\mathbf{c}_0) + f_{\mathrm{ISP}}(\mathbf{c}_+)\right)\)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>_quadrature_dc_and_gamma_secant</code></td>
-            </tr>
-            <tr>
-              <td><strong>Step 3 · 3×3 Secant Jacobian (Stages 1–4)</strong></td>
-              <td class="mono">\((\mathbf{c}_{3,\pm}, \Theta_{\mathrm{ISP}}) \to J_{3\times 3} \in \mathbb{R}^{3\times 3}\)</td>
-              <td>\(J_{3\times 3} = J_4(\mathbf{c}_{3,\pm})\,M_{\mathrm{CCM}}\,\mathrm{diag}(\mathbf{w}_{\mathrm{wb}})\,g\)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>run_pipeline</code></td>
-            </tr>
-            <tr>
-              <td><strong>Step 4A · 230-D Kronecker Update (Stage 4)</strong></td>
-              <td class="mono">\((\mathbf{z}_0, \Delta\bar{\mathbf{c}}, \mathbf{z}_{\mathrm{AC}}, J_{3\times 3}) \to \mathbf{z}_4 \in \mathbb{R}^{16}\)</td>
-              <td>\(\mathbf{z}_4 = \mathbf{z}_0 + \tilde{\boldsymbol{\phi}}(\bar{\mathbf{c}}_0, \bar{\mathbf{c}}_4, \mathbf{z}_0, \mathbf{z}_{\mathrm{AC}}, J_{3\times 3})\,W_{\mathrm{trans}}\)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>_apply_calibrated_transport</code></td>
-            </tr>
-            <tr>
-              <td><strong>Step 4B · Stage 5 Class III Spatial Kernels (Standalone)</strong></td>
-              <td class="mono">\((\mathbf{z}_4, \mathbf{z}_{\mathrm{AC}}) \to \Delta\mathbf{z}_{\mathrm{kern}} \in \mathbb{R}^{16}\)</td>
-              <td>\(\Delta\mathbf{z}_{\mathrm{kern}} = \sum_{k\in\{x,y,\mathrm{curv}\}}\Delta g_k\Pi_k\mathbf{z}_{\mathrm{AC}} + \Delta\mathbf{z}_{\mathrm{LTM}}\)</td>
-              <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>Class III Projectors (NR/EEH/LTM)</code></td>
-            </tr>
-            <tr>
-              <td><strong>Stage 6 · Pure 1-Step Zero-Encode <code>FluxSR</code> &amp; Decode</strong></td>
-              <td class="mono">\((\mathbf{z}_4, \tau_c{=}0.05) \to \hat{\mathbf{z}}_{\mathrm{sRGB}} \to \hat{\mathbf{x}}_{\mathrm{sRGB}}\)</td>
-              <td>\(\hat{\mathbf{z}}_{\mathrm{sRGB}} = \mathbf{z}_4 - \tau_c\,\mathcal{F}_\theta^{\mathrm{FluxSR}}(\mathbf{z}_4, \tau_c),\;\; \hat{\mathbf{x}}_{\mathrm{sRGB}} = \mathcal{D}_{\mathrm{sRGB}}(\hat{\mathbf{z}}_{\mathrm{sRGB}})\)</td>
-              <td><code>comp_lsp/src/pretrained_fluxsr_refiner.py</code> · <code>apply_pure_1step_fluxsr</code></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <details class="sb-fold">
+        <summary><span>Expand Algorithm 1 Equations ↔ PyTorch Implementation Mapping Table</span><span class="fold-hint">Stage 0 → Step 1–4B → Stage 6</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Algorithm Stage</th>
+                  <th>Input / Output Tensors (\((H/8, W/8)\) Grid)</th>
+                  <th>Closed-Form Mathematical Operation</th>
+                  <th>Repository Implementation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Stage 0 · RAW Encoding</strong></td>
+                  <td class="mono">\(\mathbf{x}_{\mathrm{raw}} \in \mathbb{R}^{H\times W\times 3} \to \mathbf{z}_0 \in \mathbb{R}^{\frac{H}{8}\times\frac{W}{8}\times 16}\)</td>
+                  <td>\(\mathbf{z}_0 = \mathcal{A}_{1\times 1}(\mathcal{E}_{\mathrm{VAE}}(\mathrm{Demosaic}(\mathbf{x}_{\mathrm{Bayer}})))\)</td>
+                  <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/one_step_refiner.py#L546" title="comp_lsp/src/one_step_refiner.py (line 546)" target="_blank" rel="noopener">one_step_refiner.py:546</a> · <code>RawToLatentAdapter16Ch</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Step 1A · 1st-Order Jet Split</strong></td>
+                  <td class="mono">\(\mathbf{z}_0 \to \bar{\mathbf{c}}_0 \in \mathbb{R}^3,\; \mathbf{z}_{\mathrm{AC}} \in \mathbb{R}^{16}\)</td>
+                  <td>\(\bar{\mathbf{c}}_0 = \psi_{\mathrm{DC}}(\mathbf{z}_0),\; \mathbf{z}_{\mathrm{AC}} = P_{\mathrm{AC}}(\mathbf{z}_0 - \mathbf{z}_{\mathrm{black}})\)</td>
+                  <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/jet_basis.py#L150" title="comp_lsp/src/jet_basis.py (line 150)" target="_blank" rel="noopener">jet_basis.py:150</a> · <code>decompose_jet</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Step 1B · Quadrature Half-Width Estimation</strong></td>
+                  <td class="mono">\(\mathbf{z}_{\mathrm{AC}} \to \boldsymbol{\sigma}_{\mathrm{AC}} \in \mathbb{R}^3 \to \boldsymbol{\delta} \in \mathbb{R}^3\)</td>
+                  <td>\(\boldsymbol{\delta} = \sqrt{1.5}\,\boldsymbol{\sigma}_{\mathrm{AC}},\; \mathbf{c}_\pm = \mathrm{clamp}(\bar{\mathbf{c}}_0 \pm \boldsymbol{\delta}, 0, 1)\)</td>
+                  <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/jet_basis.py#L150" title="comp_lsp/src/jet_basis.py (line 150)" target="_blank" rel="noopener">jet_basis.py:150</a> · <code>predict_patch_std</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Step 2 · 1:4:1 Simpson DC (Stages 1–4)</strong></td>
+                  <td class="mono">\((\mathbf{c}_-, \mathbf{c}_0, \mathbf{c}_+) \to \bar{\mathbf{c}}_4 \in \mathbb{R}^3\)</td>
+                  <td>\(\bar{\mathbf{c}}_4 = \frac{1}{6}\!\left(f_{\mathrm{ISP}}(\mathbf{c}_-) + 4\,f_{\mathrm{ISP}}(\mathbf{c}_0) + f_{\mathrm{ISP}}(\mathbf{c}_+)\right)\)</td>
+                  <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>_quadrature_dc_and_gamma_secant</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Step 3 · 3×3 Secant Jacobian (Stages 1–4)</strong></td>
+                  <td class="mono">\((\mathbf{c}_{3,\pm}, \Theta_{\mathrm{ISP}}) \to J_{3\times 3} \in \mathbb{R}^{3\times 3}\)</td>
+                  <td>\(J_{3\times 3} = J_4(\mathbf{c}_{3,\pm})\,M_{\mathrm{CCM}}\,\mathrm{diag}(\mathbf{w}_{\mathrm{wb}})\,g\)</td>
+                  <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>run_pipeline</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Step 4A · 230-D Kronecker Update (Stage 4)</strong></td>
+                  <td class="mono">\((\mathbf{z}_0, \Delta\bar{\mathbf{c}}, \mathbf{z}_{\mathrm{AC}}, J_{3\times 3}) \to \mathbf{z}_4 \in \mathbb{R}^{16}\)</td>
+                  <td>\(\mathbf{z}_4 = \mathbf{z}_0 + \tilde{\boldsymbol{\phi}}(\bar{\mathbf{c}}_0, \bar{\mathbf{c}}_4, \mathbf{z}_0, \mathbf{z}_{\mathrm{AC}}, J_{3\times 3})\,W_{\mathrm{trans}}\)</td>
+                  <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>_apply_calibrated_transport</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Step 4B · Stage 5 Class III Spatial Kernels (Standalone)</strong></td>
+                  <td class="mono">\((\mathbf{z}_4, \mathbf{z}_{\mathrm{AC}}) \to \Delta\mathbf{z}_{\mathrm{kern}} \in \mathbb{R}^{16}\)</td>
+                  <td>\(\Delta\mathbf{z}_{\mathrm{kern}} = \sum_{k\in\{x,y,\mathrm{curv}\}}\Delta g_k\Pi_k\mathbf{z}_{\mathrm{AC}} + \Delta\mathbf{z}_{\mathrm{LTM}}\)</td>
+                  <td><a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> · <code>Class III Projectors (NR/EEH/LTM)</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 6 · Pure 1-Step Zero-Encode <code>FluxSR</code> &amp; Decode</strong></td>
+                  <td class="mono">\((\mathbf{z}_4, \tau_c{=}0.05) \to \hat{\mathbf{z}}_{\mathrm{sRGB}} \to \hat{\mathbf{x}}_{\mathrm{sRGB}}\)</td>
+                  <td>\(\hat{\mathbf{z}}_{\mathrm{sRGB}} = \mathbf{z}_4 - \tau_c\,\mathcal{F}_\theta^{\mathrm{FluxSR}}(\mathbf{z}_4, \tau_c),\;\; \hat{\mathbf{x}}_{\mathrm{sRGB}} = \mathcal{D}_{\mathrm{sRGB}}(\hat{\mathbf{z}}_{\mathrm{sRGB}})\)</td>
+                  <td><code>comp_lsp/src/pretrained_fluxsr_refiner.py</code> · <code>apply_pure_1step_fluxsr</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- =====================================================================
@@ -461,26 +501,29 @@
       <p>
         Primary 512² full-resolution progression (<code>0-Net 27.37 → +FluxSR 27.79 dB · 0.8745 SSIM · 0.0987 LPIPS</code>, unanimous <code>10/10</code> wins) appears in <a class="src" href="/aicamera/papers/comp_lsp.html" title="comp_lsp/paper/comp_lsp_paper.html" target="_blank" rel="noopener">📄 Paper III (Comp-LSP HTML)</a> Table 3. Below, Columns 3–8 evaluate standalone single-stage operator PSNR against \(\mathbf{x}_{\mathrm{gt},k} = f_k(\mathbf{x}_0)\), while Columns 9–12 summarize the canonical 128² legacy scratch bridge ablation baseline (<strong>Full 0-Net</strong>, <strong>+1S Abl.</strong>, <strong>+4S Abl.</strong>, <strong>RGB MAE</strong>).
       </p>
-      <div class="tbl-wrap">
-        <table class="tbl tbl-num">
-          <thead>
-            <tr>
-              <th>Camera &amp; Sensor Format</th>
-              <th>Native ISP Params (\(\mathbf{w}_{\mathrm{wb}} \cdot g \cdot \gamma\))</th>
-              <th>Only BLC/Gain (dB)</th>
-              <th>Only WB (dB)</th>
-              <th>Only 3×3 CCM (dB)</th>
-              <th>Only Gamma (dB)</th>
-              <th>Only EEH Kernel (dB)</th>
-              <th>Only NR Kernel (dB)</th>
-              <th>Full 0-Net (dB)</th>
-              <th>Full +1S Abl. (128²)</th>
-              <th>Full +4S Abl. (128²)</th>
-              <th>RGB MAE ↓</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>OpenISP 10-bit Full Chart (RGGB .RAW)</strong></td><td class='mono'>(1.82, 1.0, 1.25) · 1.15× · γ=2.0</td><td class='mono'>29.12</td><td class='mono'>24.76</td><td class='mono'>31.34</td><td class='mono'>25.91</td><td class='mono'>33.04</td><td class='mono'>35.32</td><td class='mono'>22.69</td><td class='mono'>22.33</td><td class='mono'><strong>22.84</strong> <span class='badge b-ok'>+0.15 dB</span></td><td class='mono'>0.0072</td></tr>
+      <details class="sb-fold">
+        <summary><span>Expand 10-Camera Hardware RAW 12-Column Single-Stage &amp; 128² Scratch Ablation Table</span><span class="fold-hint">512² Mean: 27.37 → 27.79 dB (10/10 wins)</span></summary>
+        <div class="sb-fold-body">
+          <div class="tbl-wrap">
+            <table class="tbl tbl-num">
+              <thead>
+                <tr>
+                  <th>Camera &amp; Sensor Format</th>
+                  <th>Native ISP Params (\(\mathbf{w}_{\mathrm{wb}} \cdot g \cdot \gamma\))</th>
+                  <th>Only BLC/Gain (dB)</th>
+                  <th>Only WB (dB)</th>
+                  <th>Only 3×3 CCM (dB)</th>
+                  <th>Only Gamma (dB)</th>
+                  <th>Only EEH Kernel (dB)</th>
+                  <th>Only NR Kernel (dB)</th>
+                  <th>Full 0-Net (dB)</th>
+                  <th>Full +1S Abl. (128²)</th>
+                  <th>Full +4S Abl. (128²)</th>
+                  <th>RGB MAE ↓</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>OpenISP 10-bit Full Chart (RGGB .RAW)</strong></td><td class='mono'>(1.82, 1.0, 1.25) · 1.15× · γ=2.0</td><td class='mono'>29.12</td><td class='mono'>24.76</td><td class='mono'>31.34</td><td class='mono'>25.91</td><td class='mono'>33.04</td><td class='mono'>35.32</td><td class='mono'>22.69</td><td class='mono'>22.33</td><td class='mono'><strong>22.84</strong> <span class='badge b-ok'>+0.15 dB</span></td><td class='mono'>0.0072</td></tr>
 <tr><td><strong>OpenISP 10-bit Detail Crop (RGGB .RAW)</strong></td><td class='mono'>(1.82, 1.0, 1.25) · 1.15× · γ=2.0</td><td class='mono'>28.89</td><td class='mono'>25.06</td><td class='mono'>28.57</td><td class='mono'>25.29</td><td class='mono'>29.77</td><td class='mono'>31.70</td><td class='mono'>23.90</td><td class='mono'>24.41</td><td class='mono'><strong>24.83</strong> <span class='badge b-ok'>+0.93 dB</span></td><td class='mono'>0.0269</td></tr>
 <tr><td><strong>Nikon D700 Mountain Cliff (12-bit BGGR .DNG)</strong></td><td class='mono'>(2.13, 1.0, 1.55) · 1.02× · γ=2.0</td><td class='mono'>32.41</td><td class='mono'>25.27</td><td class='mono'>29.36</td><td class='mono'>27.05</td><td class='mono'>30.77</td><td class='mono'>33.31</td><td class='mono'>25.36</td><td class='mono'>25.66</td><td class='mono'><strong>25.85</strong> <span class='badge b-ok'>+0.49 dB</span></td><td class='mono'>0.0076</td></tr>
 <tr><td><strong>FiveK DSLR Architecture (14-bit RGGB .DNG)</strong></td><td class='mono'>(1.33, 1.0, 1.63) · 1.02× · γ=2.0</td><td class='mono'>32.71</td><td class='mono'>27.11</td><td class='mono'>30.20</td><td class='mono'>25.32</td><td class='mono'>31.05</td><td class='mono'>33.35</td><td class='mono'>25.21</td><td class='mono'>25.94</td><td class='mono'><strong>26.38</strong> <span class='badge b-ok'>+1.17 dB</span></td><td class='mono'>0.0081</td></tr>
@@ -491,12 +534,14 @@
 <tr><td><strong>Google Pixel Mobile Daylight (14-bit BGGR .DNG)</strong></td><td class='mono'>(2.08, 1.0, 2.09) · 1.02× · γ=2.0</td><td class='mono'>32.24</td><td class='mono'>24.92</td><td class='mono'>28.84</td><td class='mono'>26.65</td><td class='mono'>31.45</td><td class='mono'>33.56</td><td class='mono'>27.49</td><td class='mono'>28.03</td><td class='mono'><strong>28.46</strong> <span class='badge b-ok'>+0.97 dB</span></td><td class='mono'>0.0069</td></tr>
 <tr><td><strong>Google Pixel Mobile Indoor (14-bit BGGR .DNG)</strong></td><td class='mono'>(1.27, 1.0, 2.63) · 1.04× · γ=2.0</td><td class='mono'>36.44</td><td class='mono'>28.55</td><td class='mono'>29.49</td><td class='mono'>30.00</td><td class='mono'>35.75</td><td class='mono'>36.51</td><td class='mono'>29.28</td><td class='mono'>30.63</td><td class='mono'><strong>30.30</strong> <span class='badge b-ok'>+1.02 dB</span></td><td class='mono'>0.0094</td></tr>
 <tr style='border-top:2px solid var(--border);font-weight:700;'><td><strong>10-Camera Mean</strong></td><td class='mono'>Native DNG Metadata</td><td class='mono'>30.45</td><td class='mono'>24.67</td><td class='mono'>26.78</td><td class='mono'>25.45</td><td class='mono'>30.01</td><td class='mono'>32.20</td><td class='mono'>24.46</td><td class='mono'>24.84</td><td class='mono'><strong>25.16</strong> <span class='badge b-ok'>+0.70 dB</span></td><td class='mono'>0.0086</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">
-        Source: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/results/step_by_step_math_example.json" title="comp_lsp/results/step_by_step_math_example.json" target="_blank" rel="noopener">step_by_step_math_example.json</a> (generator: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/paper/generate_math_walkthrough_and_interactive.py#L249" title="comp_lsp/paper/generate_math_walkthrough_and_interactive.py (line 249)" target="_blank" rel="noopener">generate_math_walkthrough_and_interactive.py:249</a>, regression tests: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/tests/test_comp_lsp_pipeline.py" title="comp_lsp/tests/test_comp_lsp_pipeline.py" target="_blank" rel="noopener">test_comp_lsp_pipeline.py</a>). All metrics are measured on 10 genuine hardware DNG/RAW sensor captures rather than synthetic sRGB renders.
-      </p>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            Source: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/results/step_by_step_math_example.json" title="comp_lsp/results/step_by_step_math_example.json" target="_blank" rel="noopener">step_by_step_math_example.json</a> (generator: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/paper/generate_math_walkthrough_and_interactive.py#L249" title="comp_lsp/paper/generate_math_walkthrough_and_interactive.py (line 249)" target="_blank" rel="noopener">generate_math_walkthrough_and_interactive.py:249</a>, regression tests: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/tests/test_comp_lsp_pipeline.py" title="comp_lsp/tests/test_comp_lsp_pipeline.py" target="_blank" rel="noopener">test_comp_lsp_pipeline.py</a>). All metrics are measured on 10 genuine hardware DNG/RAW sensor captures rather than synthetic sRGB renders.
+          </p>
+        </div>
+      </details>
 
       <div class="sim" id="sim-clsp-jet">
         <div class="sim-head">
@@ -553,6 +598,16 @@
         <li><strong>Class III Spatial Kernels &amp; Pure 1-Step <code>FluxSR</code> on 0-Net \(\mathbf{z}_4\)</strong>: 13D orthonormal Legendre projectors execute sharpening (<code>30.01 dB</code>) and bilateral denoising (<code>32.20 dB</code>), while feeding white-box <code>0-Net</code> latents (\(\mathbf{z}_4\)) directly into Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code> (\(\tau_c{=}0.05\), zero auxiliary networks/projections/gates) achieves <strong>unanimous 10/10 wins on PSNR, SSIM, and LPIPS across unseen cameras at 512² (<code>27.37 → 27.79 dB</code> · <code>0.8745 SSIM</code> · <code>0.0987 LPIPS</code>, <code>−10.8%</code> vs. <code>0-Net</code>)</strong> with \(R^2 = 0.9936 / 0.9914\) colorimetry.</li>
         <li><strong>Parity-Verified Halide, Zero-Encode Savings &amp; Differentiable Inverse 3A</strong>: <code>HalideLatentISP16Ch</code> (<code>128.4 dB</code> PyTorch parity, <code>MSE = 1.44e-13</code>) runs in <strong><code>0.79 ms</code> at \(256^2\)</strong> · <strong><code>2.15 ms</code> at \(512^2\)</strong> · <strong><code>6.24 ms</code> at 1MP</strong> (<code>9.6×</code>) · <strong><code>50.78 ms</code> at 12MP</strong> (<code>16.7×</code> speedup), executes FP8 <code>FluxSR</code> in <code>879.5 ms</code> at \(512^2\) while skipping <code>318.1 ms</code> (\(512^2\)) / <code>1,407.0 ms</code> (1MP) VAE IO, and accelerates fair multi-core differentiable inverse 3A by <strong><code>290.8×</code></strong> on <code>FLUX.1</code> (<code>1.17 s</code> vs. <code>340.38 s</code>; <code>34.7×</code> on <code>TAEF1</code>).</li>
       </ol>
+      <div class="chapter-paper-bridge">
+        <div>
+          <h3>Continue Reading Paper III (Visual Digest &amp; 2-Col Manuscript)</h3>
+          <p>Read the complete 3-Class operator taxonomy, 10-camera zero-shot ablations, and Pure 1-Step Zero-Encode FluxSR derivations in Paper III.</p>
+        </div>
+        <div class="bridge-btns">
+          <a class="primary" href="../../papers/comp_lsp.html">✨ Paper III Visual Digest</a>
+          <a href="../../papers/comp_lsp.html?view=full">📄 Full 2-Col Paper →</a>
+        </div>
+      </div>
     </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>

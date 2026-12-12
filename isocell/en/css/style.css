@@ -1277,3 +1277,270 @@ a.src:hover {
 .badge.green, .badge.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 .badge.amber, .badge.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 42%, transparent); }
 .badge.coral { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+
+
+/* ==========================================================================
+   Samsung Semiconductor Official Visual Design Overrides (semiconductor.samsung.com)
+   Monochrome White / Off-White Editorial + Obsidian Black KV + Single Samsung Blue (#006ff2)
+   ========================================================================== */
+:root {
+  --bg: #ffffff;
+  --bg-elev: #ffffff;
+  --surface: #f5f5f7;
+  --surface-2: #ececef;
+  --border: #e5e5e7;
+  --text: #000000;
+  --text-dim: #555555;
+  --text-faint: #757575;
+  --accent: #006ff2;
+  --accent-soft: rgba(0, 111, 242, 0.08);
+  --accent-2: #1428a0;
+  --accent-2-soft: rgba(20, 40, 160, 0.08);
+  --ok: #0a7d46;
+  --warn: #b45309;
+  --bad: #d92d20;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
+  --crh-e2e: #006ff2;
+  --crh-dl: #6e7787;
+  --crh-qmsc: #18181b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --bg-elev: #111113;
+    --surface: #18181b;
+    --surface-2: #222226;
+    --border: #27272a;
+    --text: #ffffff;
+    --text-dim: #a1a1a6;
+    --text-faint: #71717a;
+    --accent: #2189ff;
+    --accent-soft: rgba(33, 137, 255, 0.14);
+    --accent-2: #60a5fa;
+    --accent-2-soft: rgba(96, 165, 250, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
+    --crh-e2e: #2189ff;
+    --crh-dl: #8e8e93;
+    --crh-qmsc: #e5e5ea;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --bg-elev: #111113;
+  --surface: #18181b;
+  --surface-2: #222226;
+  --border: #27272a;
+  --text: #ffffff;
+  --text-dim: #a1a1a6;
+  --text-faint: #71717a;
+  --accent: #2189ff;
+  --accent-soft: rgba(33, 137, 255, 0.14);
+  --accent-2: #60a5fa;
+  --accent-2-soft: rgba(96, 165, 250, 0.14);
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.5);
+  --crh-e2e: #2189ff;
+  --crh-dl: #8e8e93;
+  --crh-qmsc: #e5e5ea;
+}
+
+.sb-topbar {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+.sb-progress {
+  background: var(--accent);
+}
+.sb-iconbtn,
+.book-search-input {
+  border-radius: 999px;
+}
+
+.ch-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: none;
+  padding: 24px 26px;
+}
+.ch-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.ch-card .tag {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.ch-card .tag.sim {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+.ch-card .tag.t3d {
+  background: var(--accent-2-soft);
+  border-color: transparent;
+  color: var(--accent-2);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: none;
+}
+.objectives {
+  background: var(--surface);
+  border-radius: 16px;
+}
+.keypoints {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 16px;
+}
+figure.diagram {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+figure.diagram figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* Samsung Official Full-Bleed Black KV Hero */
+.ss-hero {
+  background: #000000;
+  color: #ffffff;
+  color-scheme: dark;
+  border-bottom: 1px solid #1f1f23;
+}
+.ss-hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 52px 24px 44px;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.ss-eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2189ff;
+  text-transform: uppercase;
+}
+.ss-hero h1 {
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin: 12px 0 16px;
+}
+.ss-hero h1 span {
+  color: #a1a1a6;
+  font-weight: 600;
+}
+.ss-hero .ss-lead {
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: #b8b8be;
+  margin: 0 0 26px;
+  max-width: 52ch;
+}
+.ss-hero code {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.ss-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ss-cta a {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.14s, background 0.14s, border-color 0.14s;
+}
+.ss-cta a.ss-btn-primary {
+  background: #ffffff;
+  color: #000000;
+}
+.ss-cta a.ss-btn-primary:hover {
+  background: #e5e5ea;
+  transform: translateY(-1px);
+}
+.ss-cta a.ss-btn-ghost {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+.ss-cta a.ss-btn-ghost:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ss-kv-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ss-kv-photo {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000000;
+}
+.ss-kv-photo img {
+  width: 100%;
+  height: 184px;
+  object-fit: cover;
+  object-position: center 50%;
+  display: block;
+}
+.ss-career-card {
+  background: #111113;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 900px) {
+  .ss-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 36px 20px;
+  }
+}
+@media (forced-colors: active) {
+  .ss-cta a,
+  .ch-card,
+  .card,
+  .crh-btn {
+    border: 1px solid ButtonText;
+  }
+}

@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=3950116">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=3950116">
-<script src="../js/glossary-data.js?v=3950116"></script>
-<script src="../js/common.js?v=3950116"></script>
-<script defer src="../js/glossary-tooltips.js?v=3950116"></script>
+<link rel="stylesheet" href="../css/style.css?v=6b1908e">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=6b1908e">
+<script src="../js/glossary-data.js?v=6b1908e"></script>
+<script src="../js/common.js?v=6b1908e"></script>
+<script defer src="../js/glossary-tooltips.js?v=6b1908e"></script>
 </head>
 <body data-chapter="e2e_remosaic" data-root="../">
 <main class="chapter">
@@ -21,11 +21,11 @@
     <div class="eyebrow">CHAPTER 02 · PILLAR 2 — E2E AI REMOSAIC &amp; MASS-PRODUCTION TRACK RECORD (SEP 2022 – PRESENT)</div>
     <h1>E2E AI Remosaic (Gen 1–4) &amp; 2022–2026 Mass-Production Track Record</h1>
     <p class="lead">
-      Supplying a 200MP image sensor to global smartphone OEMs requires more than a standalone Remosaic model: conventional 200MP flows run raw output, remosaic, DRAM buffer access, ISP, and JPEG generation sequentially (~3.0s).
-      <strong>E2E AI Remosaic</strong> executes Remosaic and Camera ISP <strong>concurrently in parallel across mobile heterogeneous compute units (<code>CPU / GPU / NPU / ISP</code>), eliminating intermediate memory buffer access</strong> and accelerating 200MP capture <strong>to under 2 seconds / up to 3× faster (<code>3s → 1s @ SM8550</code>)</strong> across <strong>30+ commercial OEM smartphones</strong> (<strong>50+ shipped</strong>, <strong>42 web-verified public models</strong>), earning the <strong>Samsung Best Paper Awards 2026 Silver</strong> &amp; <strong>SEC Annual Awards 2023 Silver</strong>.
+      Supplying a 200MP image sensor to global smartphone OEMs requires more than a standalone Remosaic model: conventional 200MP flows run raw output, remosaic, DRAM buffer access, S/W ISP (<code>RAW2YUV</code>), and <code>YUV2JPG</code> sequentially (~3.0s).
+      <strong>E2E AI Remosaic</strong> executes DL Remosaic and the unified <strong>S/W ISP (<code>RAW2YUV</code>: Demosaic, NR, Color, Tone &amp; EE) → <code>YUV2JPG</code></strong> pipeline <strong>concurrently in parallel across mobile heterogeneous compute units (<code>CPU / GPU / NPU</code>), eliminating intermediate DRAM memory buffers</strong> and accelerating 200MP capture <strong>to under 2 seconds / up to 3× faster (<code>3s → 1s @ SM8550</code>)</strong> across <strong>30+ commercial OEM smartphones</strong> (<strong>50+ shipped</strong>, <strong>42 web-verified public models</strong>), earning the <strong>Samsung Best Paper Awards 2026 Silver</strong> &amp; <strong>SEC Annual Awards 2023 Silver</strong>.
     </p>
     <ul class="objectives">
-      <li><strong>Zero-Buffer Parallelism on the Camera ISP Pipeline:</strong> Replace sequential <code>RAW → Remosaic → DRAM Buffer → ISP</code> stalls with concurrent <code>CPU / GPU / NPU / ISP</code> execution that cuts memory bandwidth and latency by up to half (up to 3×).</li>
+      <li><strong>Zero-Buffer Parallelism on Unified S/W ISP (<code>RAW2YUV</code>):</strong> Replace sequential <code>RAW → Remosaic → DRAM Buffer → RAW2YUV → YUV2JPG</code> stalls with concurrent <code>CPU / GPU / NPU</code> execution unifying Tone, EE, NR, Color, and Demosaic to cut latency by up to 3×.</li>
       <li><strong>Chronological Feature Evolution (Gen 1 → Gen 4):</strong> Trace progression from <strong>Gen 1</strong> (foundational turn-key ISP) and <strong>Gen 2</strong> (Heterogeneous SoC parallelization) to <strong>Gen 3</strong> (In-Sensor Zoom &amp; Multi-frame) and <strong>Gen 4</strong> (DL-based Multi-frame Remosaic on flagship AP NPUs).</li>
       <li><strong>2022–2026 Mass-Production Track Record &amp; Full-Stack Scope:</strong> Explore interactive annual E2E adoption trends (<code>0% → 83%</code>) and filter all 42 web-verified 200MP models alongside the 100MP+/50MP multi-AP ecosystem.</li>
     </ul>
@@ -42,112 +42,104 @@
   </header>
 
   <section id="sec-isp-parallelization">
-    <h2>How Zero-Buffer Heterogeneous (CPU / GPU / NPU / ISP) Parallelization Works</h2>
+    <h2>Heterogeneous (CPU / GPU / NPU) Parallel S/W ISP (<code>RAW2YUV → YUV2JPG</code>) Architecture</h2>
     <p>
-      As detailed on <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener"><strong>Samsung Semiconductor's Remosaic Technology Page</strong> ↗</a> (<em>"E2E AI Remosaic: Faster, Better, Sharper"</em>), processing a 200MP non-Bayer RAW frame requires both <strong>DL Remosaic</strong> and <strong>Camera ISP</strong> stages (<code>cfa2yuv</code>):
+      As detailed on <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener"><strong>Samsung Semiconductor's Remosaic Technology Page</strong> ↗</a> (<em>"E2E AI Remosaic: Faster, Better, Sharper"</em>), processing a 200MP non-Bayer RAW frame requires both <strong>DL Remosaic</strong> and the unified <strong>S/W ISP pipeline</strong> (handling Demosaic, NR, Color, Tone, and EE together as <code>RAW2YUV</code>, followed by <code>YUV2JPG</code>):
     </p>
     <ul>
-      <li><strong>Conventional Sequential Bottleneck (~3.0s Latency &amp; Buffer Stalls):</strong> Traditional 200MP flows process RAW output → full-frame Remosaic → intermediate DRAM memory buffer access → Camera ISP → JPEG sequentially, creating capture wait times and latency-related image degradation.</li>
-      <li><strong>E2E AI Remosaic — Eliminating Intermediate Buffers via Parallel Execution (&lt;2s · Up to 3× Faster):</strong>
-        <strong>E2E AI Remosaic</strong> restructures the flow so Remosaic and Image Signal Processing run <strong>in parallel</strong> across mobile compute units (<strong>CPU, NPU, GPU, and H/W ISP</strong>), <strong>eliminating intermediate memory buffer access</strong> between remosaic and ISP.
+      <li><strong>Conventional Sequential Bottleneck (~3.0s Latency &amp; Buffer Stalls):</strong> Traditional 200MP flows process RAW output → full-frame Remosaic → intermediate DRAM memory buffer write → S/W ISP (<code>RAW2YUV</code>) → <code>YUV2JPG</code> sequentially, creating capture wait times and latency-related image degradation.</li>
+      <li><strong>E2E AI Remosaic — Eliminating Intermediate Buffers via Unified S/W ISP Parallel Execution (&lt;2s · Up to 3× Faster):</strong>
+        <strong>E2E AI Remosaic</strong> restructures the flow so DL Remosaic (<code>NPU</code>) and the full S/W ISP stack (<code>GPU/CPU · RAW2YUV</code>, including Tone and EE) → <code>YUV2JPG</code> execute <strong>in parallel</strong> across mobile compute units (<strong>CPU, GPU, and NPU</strong>), <strong>eliminating intermediate DRAM memory buffers</strong> completely.
         Memory efficiency rises substantially while 200MP capture-to-view times drop below 2 seconds (<code>3s → 1s @ SM8550</code>, up to 3× faster) with richer detail and truer color reproduction.
       </li>
     </ul>
 
-    <figure style="margin:16px 0 18px;background:#000;border:1px solid #23324d;border-radius:12px;overflow:hidden;">
-      <img src="https://image.semiconductor.samsung.com/image/samsung/p6/semiconductor/technologies/image-sensor/remosaic-technology/imagesensor-rmsc-f05-pc.png" alt="Samsung Official Conventional Remosaic vs E2E AI Remosaic Comparison" loading="lazy" style="width:100%;max-height:260px;object-fit:contain;display:block;background:#000;padding:10px 14px;" />
-      <figcaption style="padding:9px 16px;font-size:12.5px;color:#cbd5e1;border-top:1px solid #162238;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <span><strong style="color:#57f287;">Samsung Official Comparison:</strong> Conventional Remosaic (Sequential DRAM Bottleneck) vs. <strong style="color:#4bb7ff;">E2E AI Remosaic</strong> (Parallel · &lt;2s Fast Capture)</span>
-        <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener" style="color:#4bb7ff;font-weight:600;text-decoration:none;">Samsung Semiconductor ↗</a>
+    <figure style="margin:16px 0 18px;background:#000000;border:1px solid #27272a;border-radius:16px;overflow:hidden;">
+      <img src="https://image.semiconductor.samsung.com/image/samsung/p6/semiconductor/technologies/image-sensor/remosaic-technology/imagesensor-rmsc-f05-pc.png" alt="Samsung Official Conventional Remosaic vs E2E AI Remosaic Comparison" loading="lazy" style="width:100%;max-height:260px;object-fit:contain;display:block;background:#000000;padding:10px 14px;" />
+      <figcaption style="padding:10px 16px;font-size:12.5px;color:#a1a1a6;border-top:1px solid #1f1f23;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span><strong style="color:#ffffff;">Samsung Official Comparison:</strong> Conventional Remosaic (Sequential DRAM Bottleneck) vs. <strong style="color:#2189ff;">E2E AI Remosaic</strong> (Parallel S/W ISP · &lt;2s Fast Capture)</span>
+        <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener" style="color:#2189ff;font-weight:600;text-decoration:none;">Samsung Semiconductor ↗</a>
       </figcaption>
     </figure>
 
     <figure class="diagram">
-      <svg viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Conventional Serial Remosaic + ISP vs E2E AI Remosaic Heterogeneous Parallelization on the Camera ISP Pipeline">
+      <svg viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Conventional Serial Remosaic + S/W ISP vs E2E AI Remosaic Heterogeneous Parallelization RAW2YUV to YUV2JPG">
         <defs>
-          <linearGradient id="e2e-hdr-grad-en" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#f24c8b" />
-            <stop offset="50%" stop-color="#4bb7ff" />
-            <stop offset="100%" stop-color="#57f287" />
-          </linearGradient>
           <marker id="e2e-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="#4bb7ff" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#2189ff" />
+          </marker>
+          <marker id="e2e-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#71717a" />
           </marker>
         </defs>
-        <rect x="4" y="4" width="1072" height="302" rx="12" class="f-surface" style="fill:#090d16;stroke:#1e293b;stroke-width:1.2" />
-        <rect x="4" y="4" width="1072" height="3" rx="1.5" fill="url(#e2e-hdr-grad-en)" />
+        <rect x="4" y="4" width="1072" height="302" rx="16" class="f-surface" style="fill:#111113;stroke:#27272a;stroke-width:1.2" />
 
         <!-- Top: Conventional Serial Flow -->
-        <text x="24" y="28" class="t-warn" style="fill:#f24c8b">A. CONVENTIONAL SERIAL 200MP CAPTURE FLOW (SEQUENTIAL REMOSAIC → CAMERA ISP · ~3.0s LATENCY)</text>
-        <rect x="24" y="38" width="210" height="68" rx="8" class="f-elev" style="fill:#141e33;stroke:#2a3b5c" />
-        <text x="38" y="64" class="t" font-weight="700" style="fill:#f8fafc">1. 200MP Sensor RAW</text>
-        <text x="38" y="86" class="t-dim" style="fill:#94a3b8">4×4 Non-Bayer CFA in DRAM</text>
+        <text x="24" y="28" class="t-warn" style="fill:#f87171">A. CONVENTIONAL SERIAL 200MP CAPTURE FLOW (REMOSAIC → DRAM → RAW2YUV → YUV2JPG · ~3.0s)</text>
+        <rect x="24" y="38" width="210" height="68" rx="10" class="f-elev" style="fill:#18181b;stroke:#2c2c31" />
+        <text x="38" y="64" class="t" font-weight="700" style="fill:#ffffff">1. 200MP Sensor RAW</text>
+        <text x="38" y="86" class="t-dim" style="fill:#a1a1a6">4×4 Non-Bayer CFA in DRAM</text>
 
-        <line x1="236" y1="72" x2="266" y2="72" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="236" y1="72" x2="266" y2="72" stroke="#71717a" stroke-width="1.8" marker-end="url(#e2e-arr-muted)" />
 
-        <rect x="268" y="38" width="260" height="68" rx="8" class="f-warn-soft" style="fill:#1f111c;stroke:#f24c8b" />
-        <text x="284" y="64" class="t-warn" style="fill:#f24c8b">2. Standalone DL Remosaic</text>
-        <text x="284" y="86" class="t-dim" style="fill:#cbd5e1">Waits for full 200MP frame completion</text>
+        <rect x="268" y="38" width="260" height="68" rx="10" class="f-warn-soft" style="fill:#291518;stroke:#ef4444" />
+        <text x="284" y="64" class="t-warn" style="fill:#f87171">2. Standalone DL Remosaic</text>
+        <text x="284" y="86" class="t-dim" style="fill:#d4d4d8">Writes full 200MP DRAM buffer</text>
 
-        <line x1="530" y1="72" x2="560" y2="72" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="530" y1="72" x2="560" y2="72" stroke="#71717a" stroke-width="1.8" marker-end="url(#e2e-arr-muted)" />
 
-        <rect x="562" y="38" width="260" height="68" rx="8" class="f-warn-soft" style="fill:#1f111c;stroke:#f24c8b" />
-        <text x="578" y="64" class="t-warn" style="fill:#f24c8b">3. Sequential Camera ISP</text>
-        <text x="578" y="86" class="t-dim" style="fill:#cbd5e1">Starts only after Remosaic finishes</text>
+        <rect x="562" y="38" width="260" height="68" rx="10" class="f-warn-soft" style="fill:#291518;stroke:#ef4444" />
+        <text x="578" y="64" class="t-warn" style="fill:#f87171">3. Sequential S/W ISP</text>
+        <text x="578" y="86" class="t-dim" style="fill:#d4d4d8">RAW2YUV (Tone·EE·NR) → YUV2JPG</text>
 
-        <line x1="824" y1="72" x2="854" y2="72" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="824" y1="72" x2="854" y2="72" stroke="#71717a" stroke-width="1.8" marker-end="url(#e2e-arr-muted)" />
 
-        <rect x="856" y="38" width="200" height="68" rx="8" class="f-elev" style="fill:#141e33;stroke:#2a3b5c" />
-        <text x="872" y="64" class="t" font-weight="700" style="fill:#f8fafc">4. 200MP YUV Out</text>
-        <text x="872" y="86" class="t-warn" style="fill:#f24c8b">Total cfa2yuv: ~3.0 sec</text>
+        <rect x="856" y="38" width="200" height="68" rx="10" class="f-elev" style="fill:#18181b;stroke:#2c2c31" />
+        <text x="872" y="64" class="t" font-weight="700" style="fill:#ffffff">4. 200MP JPG Out</text>
+        <text x="872" y="86" class="t-warn" style="fill:#f87171">Total latency: ~3.0 sec</text>
 
         <!-- Divider -->
-        <line x1="24" y1="124" x2="1056" y2="124" stroke="#2a3b5c" stroke-dasharray="4 4" />
+        <line x1="24" y1="124" x2="1056" y2="124" stroke="#27272a" stroke-dasharray="4 4" />
 
-        <!-- Bottom: E2E AI Remosaic Parallel Flow -->
-        <text x="24" y="148" class="t-ok" style="fill:#57f287">B. E2E AI REMOSAIC · DISTRIBUTED ACROSS CPU / GPU / NPU / ISP &amp; MOUNTED ON THE CAMERA ISP PIPELINE (~1.0s · UP TO 3× FASTER)</text>
+        <!-- Bottom: E2E AI Remosaic Parallel Flow (Unified S/W ISP RAW2YUV -> YUV2JPG) -->
+        <text x="24" y="148" class="t-ok" style="fill:#2189ff">B. E2E AI REMOSAIC · ZERO-BUFFER PARALLEL ACROSS NPU / GPU / CPU (RAW2YUV → YUV2JPG · ~1.0s · UP TO 3×)</text>
 
-        <rect x="24" y="160" width="210" height="126" rx="8" class="f-elev" style="fill:#141e33;stroke:#2a3b5c" />
-        <text x="38" y="192" class="t" font-weight="700" style="fill:#f8fafc">1. 200MP Sensor RAW</text>
-        <text x="38" y="214" class="t-dim" style="fill:#cbd5e1">4×4 Non-Bayer CFA</text>
-        <text x="38" y="234" class="t-dim" style="fill:#94a3b8">Partitioned &amp; scheduled</text>
-        <text x="38" y="254" class="t-dim" style="fill:#94a3b8">into ISP pipeline stages</text>
+        <rect x="24" y="160" width="206" height="126" rx="10" class="f-elev" style="fill:#18181b;stroke:#2c2c31" />
+        <text x="38" y="192" class="t" font-weight="700" style="fill:#ffffff">1. 200MP Sensor RAW</text>
+        <text x="38" y="214" class="t-dim" style="fill:#d4d4d8">4×4 Non-Bayer CFA</text>
+        <text x="38" y="234" class="t-dim" style="fill:#a1a1a6">Tile-partitioned input</text>
+        <text x="38" y="254" class="t-dim" style="fill:#a1a1a6">Zero full-frame stall</text>
 
-        <line x1="236" y1="223" x2="266" y2="223" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="232" y1="223" x2="262" y2="223" stroke="#2189ff" stroke-width="2" marker-end="url(#e2e-arr)" />
 
-        <!-- Mounted ISP Pipeline Container -->
-        <rect x="268" y="160" width="554" height="126" rx="10" class="f-acc-soft" style="fill:#0d192b;stroke:#4bb7ff;stroke-width:1.2" />
-        <text x="284" y="182" class="t-acc" style="fill:#4bb7ff">2. CAMERA ISP PIPELINE (JOINT DL REMOSAIC &amp; S/W ISP PARALLEL EXECUTION)</text>
+        <!-- Unified Parallel Engine Container -->
+        <rect x="264" y="160" width="558" height="126" rx="12" class="f-acc-soft" style="fill:#101726;stroke:#2189ff;stroke-width:1.2" />
+        <text x="280" y="182" class="t-acc" style="fill:#2189ff">2. UNIFIED E2E PARALLEL ENGINE (NPU ∥ GPU ∥ CPU · ZERO DRAM BUFFER)</text>
 
-        <rect x="284" y="192" width="126" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#f24c8b" />
-        <text x="296" y="214" class="t-acc2" style="fill:#f24c8b">NPU Engine</text>
-        <text x="296" y="234" class="t-dim" style="fill:#cbd5e1">DL Remosaic &amp;</text>
-        <text x="296" y="252" class="t-dim" style="fill:#cbd5e1">MF Reconstruction</text>
+        <rect x="280" y="192" width="166" height="80" rx="8" class="f-surface" style="fill:#18181b;stroke:#2c2c31" />
+        <text x="294" y="214" class="t-acc2" style="fill:#2189ff">NPU Engine</text>
+        <text x="294" y="234" class="t-dim" style="fill:#d4d4d8">AI Remosaic &amp;</text>
+        <text x="294" y="252" class="t-dim" style="fill:#a1a1a6">MF Reconstruction</text>
 
-        <rect x="420" y="192" width="126" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#4bb7ff" />
-        <text x="432" y="214" class="t-acc" style="fill:#4bb7ff">GPU Engine</text>
-        <text x="432" y="234" class="t-dim" style="fill:#cbd5e1">S/W ISP Color,</text>
-        <text x="432" y="252" class="t-dim" style="fill:#cbd5e1">Denoise &amp; Blend</text>
+        <rect x="460" y="192" width="166" height="80" rx="8" class="f-surface" style="fill:#18181b;stroke:#2189ff" />
+        <text x="474" y="214" class="t-acc" style="fill:#ffffff">GPU · S/W ISP</text>
+        <text x="474" y="234" class="t-dim" style="fill:#d4d4d8">RAW2YUV: Demosaic,</text>
+        <text x="474" y="252" class="t-dim" style="fill:#d4d4d8">NR, Color, Tone &amp; EE</text>
 
-        <rect x="556" y="192" width="126" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#1fd178" />
-        <text x="568" y="214" class="t-ok" style="fill:#57f287">H/W ISP</text>
-        <text x="568" y="234" class="t-dim" style="fill:#cbd5e1">Demosaic, Tone</text>
-        <text x="568" y="252" class="t-dim" style="fill:#cbd5e1">&amp; YUV Formatting</text>
+        <rect x="640" y="192" width="166" height="80" rx="8" class="f-surface" style="fill:#18181b;stroke:#2c2c31" />
+        <text x="654" y="214" class="t" font-weight="700" style="fill:#d4d4d8">CPU Scheduler</text>
+        <text x="654" y="234" class="t-dim" style="fill:#a1a1a6">Tile Sync, Control &amp;</text>
+        <text x="654" y="252" class="t-dim" style="fill:#a1a1a6">S/W ISP Ops</text>
 
-        <rect x="692" y="192" width="116" height="80" rx="6" class="f-surface" style="fill:#090d16;stroke:#2a3b5c" />
-        <text x="704" y="214" class="t" font-weight="700" style="fill:#f8fafc">CPU Scheduler</text>
-        <text x="704" y="234" class="t-dim" style="fill:#cbd5e1">Multi-thread</text>
-        <text x="704" y="252" class="t-dim" style="fill:#cbd5e1">Sync &amp; Control</text>
+        <line x1="824" y1="223" x2="854" y2="223" stroke="#2189ff" stroke-width="2" marker-end="url(#e2e-arr)" />
 
-        <line x1="824" y1="223" x2="854" y2="223" stroke="#4bb7ff" stroke-width="2" marker-end="url(#e2e-arr)" />
-
-        <rect x="856" y="160" width="200" height="126" rx="8" class="f-ok-soft" style="fill:#071a14;stroke:#1fd178;stroke-width:1.2" />
-        <text x="872" y="192" class="t-ok" style="fill:#57f287">3. 200MP YUV Out</text>
-        <text x="872" y="216" class="t" font-weight="700" style="fill:#f8fafc">Up to 3× Faster</text>
-        <text x="872" y="238" class="t-dim" style="fill:#cbd5e1">3s → 1s (@ SM8550)</text>
-        <text x="872" y="258" class="t-mono" style="fill:#4bb7ff">Qualcomm &amp; MediaTek</text>
+        <rect x="856" y="160" width="200" height="126" rx="10" class="f-ok-soft" style="fill:#101726;stroke:#2189ff;stroke-width:1.2" />
+        <text x="872" y="192" class="t-ok" style="fill:#2189ff">3. YUV2JPG Encoder</text>
+        <text x="872" y="216" class="t" font-weight="700" style="fill:#ffffff">200MP JPG Output</text>
+        <text x="872" y="238" class="t-dim" style="fill:#d4d4d8">3s → 1s (@ SM8550)</text>
+        <text x="872" y="258" class="t-mono" style="fill:#a1a1a6">Up to 3× Faster</text>
       </svg>
-      <figcaption><b>Figure 2-1.</b> Comparison between conventional serial 200MP processing (top) and <strong>E2E AI Remosaic</strong> parallel architecture (bottom), which distributes DL Remosaic and S/W ISP across <code>NPU</code>, <code>GPU</code>, <code>H/W ISP</code>, and <code>CPU</code> mounted directly on the Camera ISP pipeline.</figcaption>
+      <figcaption><b>Figure 2-1.</b> Comparison between conventional serial 200MP processing (top) and <strong>E2E AI Remosaic</strong> parallel architecture (bottom), running DL Remosaic and unified S/W ISP (<code>RAW2YUV</code>: Demosaic, NR, Color, Tone &amp; EE) concurrently across <code>NPU</code>, <code>GPU</code>, and <code>CPU</code> with zero DRAM buffers into <code>YUV2JPG</code>.</figcaption>
     </figure>
   </section>
 
@@ -173,7 +165,7 @@
         <text x="34" y="92" class="t" font-weight="700">Foundational Turn-Key ISP</text>
         <text x="34" y="114" class="t-dim">• End-to-End Remosaic + SW ISP</text>
         <text x="34" y="132" class="t-dim">  architecture for 200MP sensors</text>
-        <text x="34" y="152" class="t-dim">• Unified cfa2yuv S/W pipeline</text>
+        <text x="34" y="152" class="t-dim">• Unified RAW2YUV → YUV2JPG</text>
         <text x="34" y="172" class="t-dim">• Established production-ready</text>
         <text x="34" y="190" class="t-dim">  OEM turn-key delivery model</text>
         <text x="34" y="210" class="t-mono">200MP Turn-Key Foundation</text>
@@ -185,8 +177,8 @@
         <text x="298" y="68" class="t-acc2">GEN 2 · JAN 2023 – DEC 2024</text>
         <text x="298" y="92" class="t" font-weight="700">Heterogeneous SoC Parallel</text>
         <text x="298" y="114" class="t-dim">• Joint optimization &amp; parallel</text>
-        <text x="298" y="132" class="t-dim">  DL Remosaic + SW ISP on</text>
-        <text x="298" y="150" class="t-dim">  CPU / GPU / NPU / ISP</text>
+        <text x="298" y="132" class="t-dim">  DL Remosaic + S/W ISP on</text>
+        <text x="298" y="150" class="t-dim">  CPU / GPU / NPU (RAW2YUV)</text>
         <text x="298" y="170" class="t-dim">• Up to 3× faster (3s→1s @SM8550)</text>
         <text x="298" y="190" class="t-dim">• SEC 2023 Silver Award</text>
         <text x="298" y="210" class="t-mono">Magic7 Pro · vivo X200 Pro</text>
@@ -230,14 +222,14 @@
           <span class="eyebrow" style="font-size:11px">GEN 1 · SEP 2022</span><span class="badge b-area">Turn-Key Foundation</span>
         </div>
         <h3>Foundational E2E Remosaic + S/W ISP Architecture</h3>
-        <p>Built the foundational End-to-End Remosaic + S/W ISP (<code>cfa2yuv</code>) integrated architecture for 200MP ISOCELL sensors, establishing the commercial turn-key platform supplied to global smartphone OEMs.</p>
+        <p>Built the foundational End-to-End Remosaic + unified S/W ISP (<code>RAW2YUV → YUV2JPG</code>) integrated architecture for 200MP ISOCELL sensors, establishing the commercial turn-key platform supplied to global smartphone OEMs.</p>
       </article>
       <article class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span class="eyebrow" style="font-size:11px">GEN 2 · JAN 2023 – DEC 2024</span><span class="badge b-measured">SEC 2023 Silver Award</span>
         </div>
         <h3>Heterogeneous SoC Parallelization (Up to 3× Faster)</h3>
-        <p>Jointly optimized and distributed DL Remosaic and S/W ISP across <code>CPU/GPU/NPU/ISP</code> on Qualcomm and MediaTek SoCs, accelerating 200MP <code>cfa2yuv</code> capture latency <strong>up to 3× faster (<code>3s → 1s @ SM8550</code>)</strong> (deployed on <strong>HONOR Magic7 Pro</strong>, <strong>vivo X200 Pro ZEISS</strong>, <strong>Redmi Note 13 Pro+ 5G</strong>).</p>
+        <p>Jointly optimized and distributed DL Remosaic and unified S/W ISP (<code>RAW2YUV</code> → <code>YUV2JPG</code>) across <code>CPU / GPU / NPU</code> on Qualcomm and MediaTek SoCs, accelerating 200MP capture latency <strong>up to 3× faster (<code>3s → 1s @ SM8550</code>)</strong> (deployed on <strong>HONOR Magic7 Pro</strong>, <strong>vivo X200 Pro ZEISS</strong>, <strong>Redmi Note 13 Pro+ 5G</strong>).</p>
       </article>
       <article class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -262,19 +254,19 @@
 
     <style>
       .crh-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0; }
-      .crh-kpi { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; box-shadow:var(--shadow); }
+      .crh-kpi { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px 16px; box-shadow:none; }
       .crh-kpi b { display:block; font-family:var(--mono); font-size:17px; color:var(--accent); margin-bottom:2px; }
       .crh-kpi span { display:block; font-size:12.5px; color:var(--text-dim); line-height:1.4; }
       .crh-analytics { display:grid; grid-template-columns:1.1fr 1.4fr; gap:14px; margin:14px 0 18px; }
-      .crh-panel { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; }
+      .crh-panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px 18px; }
       .crh-panel-hd { font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; margin-bottom:10px; }
       .crh-yr-chart { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; align-items:end; height:168px; padding-top:24px; border-bottom:1px solid var(--border); }
       .crh-yr-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
       .crh-yr-cnt { font-family:var(--mono); font-size:11px; font-weight:700; color:var(--text); margin-bottom:4px; white-space:nowrap; }
-      .crh-yr-stack { width:100%; max-width:44px; display:flex; flex-direction:column-reverse; border-radius:4px 4px 0 0; overflow:hidden; background:color-mix(in srgb,var(--border) 35%,transparent); transition:height .18s ease; }
-      .crh-seg-e2e { background:#4bb7ff; transition:height .18s ease; }
-      .crh-seg-dl { background:#1fd178; transition:height .18s ease; }
-      .crh-seg-qmsc { background:#f24c8b; transition:height .18s ease; }
+      .crh-yr-stack { width:100%; max-width:44px; display:flex; flex-direction:column-reverse; border-radius:6px 6px 0 0; overflow:hidden; background:color-mix(in srgb,var(--border) 35%,transparent); transition:height .18s ease; }
+      .crh-seg-e2e { background:var(--crh-e2e, #006ff2); transition:height .18s ease; }
+      .crh-seg-dl { background:var(--crh-dl, #6e7787); transition:height .18s ease; }
+      .crh-seg-qmsc { background:var(--crh-qmsc, #18181b); transition:height .18s ease; }
       .crh-yr-lbls { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:6px; text-align:center; }
       .crh-yr-lbls span { font-family:var(--mono); font-size:11.5px; color:var(--text-dim); font-weight:600; }
       .crh-yr-pct { display:block; font-size:10.5px; color:var(--accent); font-weight:700; }
@@ -287,7 +279,7 @@
       .crh-bar-track { height:8px; border-radius:4px; background:color-mix(in srgb,var(--border) 45%,transparent); overflow:hidden; }
       .crh-bar-fill { height:100%; border-radius:4px; background:var(--accent); transition:width .18s ease; }
       .crh-bar-num { font-family:var(--mono); font-size:11px; text-align:right; color:var(--text); font-weight:600; }
-      .crh-filters { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:14px; display:flex; flex-direction:column; gap:8px; }
+      .crh-filters { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px 16px; margin-bottom:14px; display:flex; flex-direction:column; gap:8px; }
       .crh-f-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
       .crh-f-lbl { font-family:var(--mono); font-size:11px; font-weight:700; color:var(--text-dim); min-width:72px; text-transform:uppercase; }
       .crh-btn { height:28px; padding:0 10px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; transition:all .12s ease; }
@@ -318,9 +310,9 @@
         <div class="crh-yr-chart" id="crh-yr-chart"></div>
         <div class="crh-yr-lbls" id="crh-yr-lbls"></div>
         <div class="crh-legend">
-          <span><i class="crh-dot" style="background:#4bb7ff"></i>E2E AI Remosaic</span>
-          <span><i class="crh-dot" style="background:#1fd178"></i>DL 16-Cell S/W</span>
-          <span><i class="crh-dot" style="background:#f24c8b"></i>In-Sensor QMSC</span>
+          <span><i class="crh-dot" style="background:var(--crh-e2e,#006ff2)"></i>E2E AI Remosaic</span>
+          <span><i class="crh-dot" style="background:var(--crh-dl,#6e7787)"></i>DL 16-Cell S/W</span>
+          <span><i class="crh-dot" style="background:var(--crh-qmsc,#18181b)"></i>In-Sensor QMSC</span>
         </div>
       </div>
       <div class="crh-panel">
@@ -578,7 +570,7 @@
   <section class="keypoints" id="summary">
     <h2>Chapter 02 Key Takeaways</h2>
     <ol>
-      <li><strong>Zero-Buffer Parallelism on the Camera ISP Pipeline:</strong> Instead of running Remosaic → DRAM buffer → Camera ISP serially (~3.0s), <strong>E2E AI Remosaic</strong> runs <code>CPU/GPU/NPU/ISP</code> concurrently to eliminate intermediate memory buffer access, cutting 200MP capture latency <strong>under 2s / up to 3× faster (<code>3s → 1s @ SM8550</code>)</strong>.</li>
+      <li><strong>Zero-Buffer Parallelism on Unified S/W ISP (<code>RAW2YUV → YUV2JPG</code>):</strong> Instead of running Remosaic → DRAM buffer → S/W ISP serially (~3.0s), <strong>E2E AI Remosaic</strong> runs <code>CPU/GPU/NPU</code> concurrently with Tone &amp; EE integrated inside <code>RAW2YUV</code>, cutting 200MP capture latency <strong>under 2s / up to 3× faster (<code>3s → 1s @ SM8550</code>)</strong>.</li>
       <li><strong>Four-Generation Evolution &amp; Corporate Honors:</strong> Evolved from <strong>Gen 1</strong> (turn-key ISP) and <strong>Gen 2</strong> (Heterogeneous SoC parallelization, <strong>SEC 2023 Silver Award</strong>) to <strong>Gen 3</strong> (In-Sensor Zoom &amp; Multi-frame) and <strong>Gen 4</strong> (DL Multi-frame Remosaic on flagship AP NPUs, <strong>Samsung Best Paper Awards 2026 Silver</strong>).</li>
       <li><strong>42 Web-Verified 200MP &amp; Full-Stack 100M/50M Track Record:</strong> Span <strong>42 verified 200MP launches</strong> across 2022–2026 (within 50+ shipped, E2E share <code>0% → 83%</code>) alongside 60+ verified 100MP+(<code>HM6</code>) &amp; 50MP(<code>JN5/JN1</code>) models across Qualcomm, MediaTek, and Exynos.</li>
     </ol>

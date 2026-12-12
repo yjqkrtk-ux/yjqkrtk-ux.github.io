@@ -74,16 +74,16 @@ window.BOOK_GLOSSARY = {
       "ko": "E2E AI Remosaic",
       "en": "End-to-End 200MP S/W ISP Turn-Key Platform",
       "abbr": "E2E AI RMSC",
-      "def": "RAW → Remosaic → DRAM 버퍼 → ISP 직렬 구조를 해체하고 Remosaic과 ISP를 이기종 SoC(CPU/GPU/NPU/ISP) 상에서 병렬 실행하여 중간 메모리 버퍼 접근을 제거하고 200MP 캡처 시간을 최대 3배 단축(3s → 1s @ SM8550, 2초 미만)한 턴키 S/W ISP 플랫폼.",
+      "def": "RAW → Remosaic → DRAM 버퍼 → S/W ISP 직렬 구조를 해체하고 DL Remosaic과 통합 S/W ISP(RAW2YUV: Demosaic · NR · Color · Tone · EE)를 이기종 SoC(CPU/GPU/NPU) 상에서 병렬 실행하여 중간 메모리 버퍼 접근을 제거하고 YUV2JPG까지 2초 미만(3s → 1s @ SM8550, 최대 3배 가속)으로 처리하는 턴키 플랫폼.",
       "chapters": [
         "e2e_remosaic"
       ]
     },
     {
       "ko": "이기종 SoC 병렬화",
-      "en": "CPU / GPU / NPU / ISP Pipeline Distribution",
+      "en": "CPU / GPU / NPU S/W ISP Distribution",
       "abbr": "HetSoC",
-      "def": "Qualcomm Snapdragon, MediaTek Dimensity, Samsung Exynos 모바일 AP의 CPU, GPU, NPU, H/W ISP에 DL Remosaic과 S/W ISP 서브태스크를 분할·스케줄링하여 병렬 실행하는 아키텍처.",
+      "def": "Qualcomm Snapdragon, MediaTek Dimensity, Samsung Exynos 모바일 AP의 CPU, GPU, NPU에 DL Remosaic과 통합 S/W ISP(RAW2YUV: Demosaic · NR · Color · Tone · EE) → YUV2JPG 파이프라인을 분할·스케줄링하여 병렬 실행하는 아키텍처.",
       "chapters": [
         "e2e_remosaic"
       ]

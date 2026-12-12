@@ -74,16 +74,16 @@ window.BOOK_GLOSSARY = {
       "ko": "E2E AI Remosaic",
       "en": "End-to-End 200MP S/W ISP Turn-Key Platform",
       "abbr": "E2E AI RMSC",
-      "def": "Samsung's parallelized E2E S/W ISP solution that executes Remosaic and Camera ISP concurrently across CPU/GPU/NPU/ISP, eliminating intermediate memory buffer access and accelerating 200MP cfa2yuv capture by up to 3× (3s → 1s @ SM8550, <2s).",
+      "def": "Samsung's parallelized E2E S/W ISP solution that executes DL Remosaic and unified S/W ISP (RAW2YUV: Demosaic · NR · Color · Tone · EE) concurrently across CPU/GPU/NPU, eliminating intermediate DRAM buffers and accelerating full 200MP capture through YUV2JPG by up to 3× (3s → 1s @ SM8550, <2s).",
       "chapters": [
         "e2e_remosaic"
       ]
     },
     {
       "ko": "Heterogeneous SoC Parallelization",
-      "en": "CPU / GPU / NPU / ISP Pipeline Distribution",
+      "en": "CPU / GPU / NPU S/W ISP Distribution",
       "abbr": "HetSoC",
-      "def": "Partitioning and scheduling DL Remosaic and S/W ISP stages concurrently across mobile CPU, GPU, NPU, and H/W ISP engines across Qualcomm Snapdragon, MediaTek Dimensity, and Samsung Exynos platforms.",
+      "def": "Partitioning and scheduling DL Remosaic and unified S/W ISP (RAW2YUV: Demosaic · NR · Color · Tone · EE) → YUV2JPG stages concurrently across mobile CPU, GPU, and NPU engines on Qualcomm Snapdragon, MediaTek Dimensity, and Samsung Exynos.",
       "chapters": [
         "e2e_remosaic"
       ]

@@ -37,7 +37,7 @@
 ## 🔬 2. Research — AICAMERA
 🔗 **Portal**: [**🇺🇸 English (`/aicamera/en/`)**](https://yjqkrtk-ux.github.io/aicamera/en/) · [**🇰🇷 Korean (`/aicamera/`)**](https://yjqkrtk-ux.github.io/aicamera/)
 
-| Unit | Title | Core Topics, Manuscripts &amp; Interactive Simulators | Link |
+| Unit | Title | Core Topics &amp; Technical Briefs | Link |
 | :---: | :--- | :--- | :---: |
 | **Home** | **Architecture Roadmap**<br><small>Unified 4-Pillar Overview</small> | <small>• End-to-End pipeline across Split LSP, Verified C99/Halide SW ISP, Universal CFA, and White-Box Comp-LSP 2.0<br>• System KPI summary (`48×` FP32 / `12×` vs. 8-bit RGB, **`22.90 ms` / `43.7 FPS` compute / `30.0 FPS` sync** at $512\times 512$)</small> | <small>[🇺🇸&nbsp;EN](https://yjqkrtk-ux.github.io/aicamera/en/)<br>[🇰🇷&nbsp;KO](https://yjqkrtk-ux.github.io/aicamera/)</small> |
 | **Ch.01** | **Edge Camera & MIPI Bus**<br><small>Hardware Bottleneck</small> | <small>• MIPI CSI-2 serialization bandwidth & frame-rate ceiling interactive calculator<br>• Raspberry Pi AI Camera (Sony IMX500 NPU, `.rpk`, `<41%` SRAM) & Hailo-8 Host NPU (`.hef`, 26 TOPS) dual-accelerator stack</small> | <small>[🇺🇸&nbsp;EN](https://yjqkrtk-ux.github.io/aicamera/en/chapters/overview.html)<br>[🇰🇷&nbsp;KO](https://yjqkrtk-ux.github.io/aicamera/chapters/overview.html)</small> |

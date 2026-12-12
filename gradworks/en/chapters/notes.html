@@ -3,50 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.07 Glossary &amp; Code-Document-Patent-Archive Verification Notes · KAIST Grad Works &amp; Workspace Guidebook</title>
-<meta name="description" content="30 cross-domain verification audit notes across Development, Documents, and Photos, 7 automated build gates, and a 50-term interactive glossary.">
+<title>Ch.04 Glossary &amp; Code-Document-Patent Verification Notes · KAIST Grad Works &amp; Workspace Guidebook</title>
+<meta name="description" content="11 cross-domain verification audit notes across KAIST Themes 1 &amp; 2, 7 automated build gates, and a 22-term interactive glossary.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=246557a">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=246557a">
-<script src="../js/glossary-data.js?v=246557a"></script>
-<script src="../js/common.js?v=246557a"></script>
-<script defer src="../js/glossary-tooltips.js?v=246557a"></script>
+<link rel="stylesheet" href="../css/style.css?v=66cad82">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=66cad82">
+<script src="../js/glossary-data.js?v=66cad82"></script>
+<script src="../js/common.js?v=66cad82"></script>
+<script defer src="../js/glossary-tooltips.js?v=66cad82"></script>
 </head>
 <body data-chapter="notes" data-root="../">
 <main class="chapter">
 
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 07 · AUDIT NOTES &amp; INTERACTIVE GLOSSARY</div>
-    <h1>Code, Document, Patent &amp; Archive Verification Audit Notes &amp; Core Glossary</h1>
+    <div class="eyebrow">CHAPTER 04 · AUDIT NOTES &amp; INTERACTIVE GLOSSARY</div>
+    <h1>Code, Document &amp; Patent Verification Audit Notes &amp; Core Glossary</h1>
     <p class="lead">
-      Operating 15 years of research code (<code>Development/</code>), 1,200+ academic and career documents (<code>Documents/</code>), and a 20 TB lifetime media archive (<code>Photos/</code>)
-      within a single unified master workspace requires continuous verification between early paper/slide descriptions, executable source code, and archival governance rules.
-      This chapter transparently documents <strong>30 cross-verification audit items</strong> across every domain and provides an interactive <strong>50-term technical glossary</strong> that powers inline tooltips throughout the guidebook.
+      Operating <code>Development/</code> KAIST Ph.D. research code alongside <code>Documents/</code> academic and dissertation records
+      requires continuous verification between early paper/patent descriptions and executable source code.
+      This chapter transparently documents <strong>11 cross-verification audit items</strong> across Themes 1 &amp; 2 and provides an interactive <strong>22-term technical glossary</strong> that powers inline tooltips throughout the guidebook.
     </p>
     <ul class="objectives">
-      <li>Review all <strong>30 verification audit items</strong> spanning <code>Development/</code> (Bio · WPT · Auto · Life), <code>Documents/</code> (KAIST academic records · Web Resume · Privacy isolation), and <code>Photos/</code> (7 categories · Zero-ZIP · EXIF).</li>
+      <li>Review all <strong>11 verification audit items</strong> spanning <code>Development/</code> core research themes (Bio · WPT).</li>
       <li>Understand the <strong>7 automated build verification gates</strong> enforced by <code>docs/build_spec_portal.py</code> (source/anchor &amp; zero-broken-link check, unfilled template tokens, HTML DOM tag balance, KaTeX math integrity, SVG bounding-box/overflow check, Privacy Gate, and English Zero-Hangul parity).</li>
-      <li>Search and explore the <strong>50 core technical and operational terms</strong> linked as dotted-underline tooltips (<code>.gl-term</code>) across all chapters.</li>
+      <li>Search and explore the <strong>22 core technical and operational terms</strong> linked as dotted-underline tooltips (<code>.gl-term</code>) across all chapters.</li>
     </ul>
   </header>
 
   <section id="notes-audit">
-    <h2>Code, Patent, Document &amp; Archive Verification Audit Table (30 Items)</h2>
+    <h2>Code &amp; Patent Verification Audit Table (11 Items)</h2>
     <p>
-      Every chapter of this guidebook (Ch.01 through Ch.06) was authored using the <strong>"Actual Code &amp; Archive Ground Truth"</strong> column in the table below as its Single Source of Truth.
-      Click any domain filter chip to filter by repository or research theme.
+      Every chapter of this guidebook (Ch.01 through Ch.03) was authored using the <strong>"Actual Code &amp; Source Ground Truth"</strong> column in the table below as its Single Source of Truth.
+      Click any theme filter chip to filter by research theme.
     </p>
     <div class="card">
       <div class="filter-row" role="group" aria-label="Domain Filter">
-        <button type="button" class="chip active" data-filter="all">All (30)</button>
+        <button type="button" class="chip active" data-filter="all">All (11)</button>
         <button type="button" class="chip" data-filter="Bio">Theme 2 · Bio (6)</button>
         <button type="button" class="chip" data-filter="WPT">Theme 1 · WPT (5)</button>
-        <button type="button" class="chip" data-filter="Auto">Themes 3·4 · Auto (7)</button>
-        <button type="button" class="chip" data-filter="Life">Theme 5 · Life (4)</button>
-        <button type="button" class="chip" data-filter="Documents">Documents/ (4)</button>
-        <button type="button" class="chip" data-filter="Photos">Photos/ (4)</button>
       </div>
       <div class="tbl-wrap">
         <table class="tbl" id="notes-tbl">
@@ -71,25 +67,6 @@
             <tr data-area='WPT' data-status='resolved'><td><span class='badge b-area'>WPT</span></td><td>Human-body detection wireless charging safety cutoff patent implementation (US 12,496,917 B2)</td><td>Fuses Coral EdgeTPU MobileNet SSD vision detection with a FLIR Lepton thermal IR TFLite model (FIROD.tflite) for real-time TX power cutoff control</td><td><span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/FIR/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
             <tr data-area='WPT' data-status='resolved'><td><span class='badge b-area'>WPT</span></td><td>85 kHz OLEV power inverter Pre-ON look-ahead distance calculation</td><td>Projects WGS84 latitude/longitude onto a metric plane via deg2utm, then computes point-to-segment distance (get_lane_distance) and time-to-arrival</td><td><span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/GPS/get_lane_distance.m:1">get_lane_distance.m:1</span></td><td><span class='badge b-on'>Verified</span></td></tr>
             <tr data-area='WPT' data-status='resolved'><td><span class='badge b-area'>WPT</span></td><td>Android vehicle terminal ↔ OLEV inverter communication protocol</td><td>The InverterGPS Android app streams real-time GPS position and velocity packets over UDP/TCP sockets to synchronize segment switching timing</td><td><span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/InverterGPS/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>CMaple keyboard input injection mechanism</td><td>Injects Win32 SendInput + DirectInput hardware scancodes (e.g., 0x1E) rather than OS virtual keycodes (VK) blocked by DirectX polling loops</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Vision_and_Driver_Automation/CMaple/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>PyMaple vision automation state space and Rune cooldown timer</td><td>Combines a 13-state priority FSM with a runeperiod=900 s (15 min) cooldown timer and a 4-way arrow HSV/template classifier</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Vision_and_Driver_Automation/PyMaple/PyMaple2/pydetect.py:40">pydetect.py:40</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>Markov formulation of StarForce Chance Time (100% success after 2 consecutive drops)</td><td>Incorporates the consecutive drop counter (fail==2) and auxiliary states into the transition model to convert non-Markovian history into a first-order Markov chain</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Modeling_and_Intelligence/StarForce/StarForce.m:1">StarForce.m:1</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>StarForce StarCatch (+5% multiplicative boost) and 12-star destruction reset rules</td><td>Accurately implements Success(level+1)*(1+starcatch) multiplicative scaling, level=12 reset upon destruction, and drop-protection floors at 10★, 15★, and 20★</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Modeling_and_Intelligence/StarForce/StarForce.m:24">StarForce.m:24</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>Casio FX-9860G embedded game rendering pipeline</td><td>Double-buffered 128×64 1-bit monochrome VRAM pipeline: Bdisp_AllClr_VRAM → bitmask sprite blitting → Bdisp_PutDisp_DD</td><td><span class="src" title="kaist-grad-works: 4_Specialty_Systems/Embedded_Casio_Engines/RPG/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>WINNER II 3D MIMO channel modeling scope</td><td>Implements a full 3D geometry-based stochastic channel covering both azimuth and elevation (ZOD/ZOA) angles alongside 60 GHz oxygen absorption attenuation</td><td><span class="src" title="kaist-grad-works: 4_Specialty_Systems/Wireless_Communications/WinnerIIChannel/Main.m">Main.m</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>ReverseFactory interactive initial SOP draft and hot-swap safety gates</td><td>Initializes node drafts with non-spoiled public SOP clauses via CreateBaselineSopDraft and rejects TryHotSwapNode whenever CorporateCash < capex or Shadow-Mode parity fails</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Modeling_and_Intelligence/ReverseFactory/Assets/Scripts/Core/Simulation/FactorySimulationEngine.cs:16">FactorySimulationEngine.cs:16</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>Ledger cancellation and refund transaction handling rule</td><td>Prohibits abs() conversion and preserves the negative sign via -tx['amount'] so refunds are accurately deducted from net category spending</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/1_Household_Finance/analyzer.py:61">analyzer.py:61</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>Separation of Pure Expense (Track A) vs. Fixed Financial Burden (Track B)</td><td>Isolates fixed repayments, taxes, and long-term obligations into build_monthly_burden (Track B) so monthly variable operating metrics remain undistorted</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/1_Household_Finance/analyzer.py:124">analyzer.py:124</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>Zero-dependency Excel (.xlsx) workbook generator</td><td>Packages [Content_Types].xml, styles.xml, and sheet1..N.xml directly using Python's standard zipfile module without openpyxl or pandas</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/1_Household_Finance/xlsx_writer.py:10">xlsx_writer.py:10</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>Offline map web planner POI database specification</td><td>Maintains coordinates, budgets, operating hours, and day-by-day routing for 85 curated Osaka spots across 7 multi-city trips (2024_Tokyo..2027_Danang) in 2_Travel_Hub/trips/2026_Osaka/data/destinations.json</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/2_Travel_Hub/trips/2026_Osaka/data/destinations.json">destinations.json</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>Location of final KAIST PhD dissertation and degree examination records</td><td>Complete PhD dissertation PDF, Qualifying Exam (QE), proposal, and defense committee records archived under Documents/Documents/PhD_Administration/</td><td><span class="src" title="kaist-grad-works: Documents/Documents/PhD_Administration/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>Taxonomy of KAIST graduate coursework (449 files) and UMLS lab seminars (430 files)</td><td>Structured into Academic_Coursework/ (15+ courses including EE405, EE528, EE686, EE827) and Lab_Meetings/ (2010–2020 weekly seminars)</td><td><span class="src" title="kaist-grad-works: Documents/Documents/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>Professional web resume Deploy Parity rule</td><td>Every edit to Resume/web_portfolio_yongjoon_song.html is mirrored 100% identically to deploy/index.html (yjqkrtk-ux.github.io)</td><td><span class="src" title="kaist-grad-works: Documents/Resume/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>Isolation of private administrative vault (Documents/Personal/) and local ledger files</td><td>Private records under Personal/ and local ledger files (Data/*.xlsx) are blocked from external exposure by .gitignore and the build-time Privacy Gate</td><td><span class="src" title="kaist-grad-works: Documents/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>Photos/ root 7 top-level master category taxonomy</td><td>Root directory strictly limited to 7 standard categories: Events, Travel, Business_Trips, Family_Archive, Daily, Screenshots, and Downloads (no raw year folders at root)</td><td><span class="src" title="kaist-grad-works: Photos/GEMINI.md">GEMINI.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>Zero-ZIP Policy (complete ban on compressed archives inside Photos/)</td><td>All .zip/.7z/.rar/.tar archives are fully extracted so cloud media backup clients never miss embedded photos or videos</td><td><span class="src" title="kaist-grad-works: Photos/README.md">README.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>Zero Non-Media Policy and Purity of the Daily Feed</td><td>Non-media documents (.pdf/.hwp/.pptx/.xlsx) are relocated to Documents/ or Development/, while screen captures and web images are isolated into Screenshots/ and Downloads/</td><td><span class="src" title="kaist-grad-works: Photos/GEMINI.md">GEMINI.md</span></td><td><span class='badge b-on'>Verified</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>Photos/ mount and vector indexing policy in AI Photo Memory Studio</td><td>3_Photo_Memory_Studio/server.py mounts Photos/ in strict Read-Only mode and stores YuNet(conf>=0.65)+SFace(sim>=0.360, d_cos<=0.640) 128-D indices in a local JSON Vector & Metadata Cache (.cache/*.json)</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/3_Photo_Memory_Studio/server.py:104">server.py:104</span></td><td><span class='badge b-on'>Verified</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -126,18 +103,18 @@
   <section id="glossary-sec">
     <h2>Master Workspace Technical &amp; Operational Glossary (Interactive Glossary)</h2>
     <p>
-      Definitions, abbreviations, and chapter cross-references for all 50 core terms highlighted with dotted underlines across the guidebook.
+      Definitions, abbreviations, and chapter cross-references for all 22 core terms highlighted with dotted underlines across the guidebook.
       Type any keyword or abbreviation into the search box below to filter in real time.
     </p>
-    <input type="search" class="gl-search" id="gl-search-input" placeholder="Search glossary terms (e.g., DQNAlign, Tsai, StarForce, Zero-ZIP, Documents, Photos, SFace, OOXML...)" aria-label="Search glossary terms">
+    <input type="search" class="gl-search" id="gl-search-input" placeholder="Search glossary terms (e.g., DQNAlign, Tsai, REminerII, US 12496917 B2, OLEV...)" aria-label="Search glossary terms">
     <div class="gl-list" id="gl-list-box"></div>
   </section>
 
   <section class="keypoints" id="summary">
-    <h2>Key Takeaways · Chapter 07</h2>
+    <h2>Key Takeaways · Chapter 04</h2>
     <ol>
-      <li><strong>End-to-End Ground-Truth Consistency</strong>: Cross-verifies not only the source code across all 5 themes of <code>Development/</code>, but also the operational charters of the <code>Documents/</code> academic/resume repository and the 20 TB <code>Photos/</code> media archive under a single unified standard.</li>
-      <li><strong>Deterministic One-Command Build</strong>: Running <code>python3 docs/build_spec_portal.py</code> re-verifies and regenerates all 7 chapters, the full-text search index, glossary tooltips, and 140+ source code links in one pass.</li>
+      <li><strong>End-to-End Ground-Truth Consistency</strong>: Cross-verifies source code, dissertation manuscripts, and granted patent specs across KAIST Themes 1 &amp; 2 under a single unified standard.</li>
+      <li><strong>Deterministic One-Command Build</strong>: Running <code>python3 docs/build_spec_portal.py</code> re-verifies and regenerates all 4 chapters, the full-text search index, glossary tooltips, and source code links in one pass.</li>
     </ol>
   </section>
 

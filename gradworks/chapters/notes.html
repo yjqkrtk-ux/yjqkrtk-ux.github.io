@@ -3,51 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.07 용어집 &amp; 코드·문서·특허·아카이브 정합성 검증 노트 · KAIST Grad Works &amp; Workspace Guidebook</title>
-<meta name="description" content="전 영역(Development · Documents · Photos) 30개 정합성 감사 노트, 7단계 자동 빌드 검증 게이트, 50개 핵심 용어 인터랙티브 사전">
+<title>Ch.04 용어집 &amp; 코드·논문·특허 정합성 검증 노트 · KAIST Grad Works &amp; Workspace Guidebook</title>
+<meta name="description" content="KAIST 연구(Theme 1·2) 11개 정합성 감사 노트, 7단계 자동 빌드 검증 게이트, 22개 핵심 용어 인터랙티브 사전">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=246557a">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=246557a">
-<script src="../js/glossary-data.js?v=246557a"></script>
-<script src="../js/common.js?v=246557a"></script>
-<script defer src="../js/glossary-tooltips.js?v=246557a"></script>
+<link rel="stylesheet" href="../css/style.css?v=66cad82">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=66cad82">
+<script src="../js/glossary-data.js?v=66cad82"></script>
+<script src="../js/common.js?v=66cad82"></script>
+<script defer src="../js/glossary-tooltips.js?v=66cad82"></script>
 </head>
 <body data-chapter="notes" data-root="../">
 <main class="chapter">
 
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 07 · AUDIT NOTES &amp; INTERACTIVE GLOSSARY</div>
-    <h1>코드·문서·특허·아카이브 정합성 검증 노트 &amp; 핵심 용어집</h1>
+    <div class="eyebrow">CHAPTER 04 · AUDIT NOTES &amp; INTERACTIVE GLOSSARY</div>
+    <h1>코드·논문·특허 정합성 검증 노트 &amp; 핵심 용어집</h1>
     <p class="lead">
-      15년에 걸친 연구 코드(<code>Development/</code>), 1,200+건의 학술·커리어 문서(<code>Documents/</code>), 그리고 20TB 규모의 평생 미디어 아카이브(<code>Photos/</code>)를
-      하나의 마스터 워크스페이스로 운영할 때는 초기 논문·발표자료의 서술과 실제 실행 코드 및 아카이브 정책 사이의 정합성을 상시 검증해야 합니다.
-      이 장에서는 전 영역 <strong>정합성 감사(Audit) 30개 항목</strong>을 투명하게 공개하고,
-      가이드북 전 챕터 본문에서 툴팁으로 동작하는 <strong>50개 핵심 용어 사전</strong>을 제공합니다.
+      KAIST 석·박사 통합과정 연구 코드(<code>Theme 1 · WPT/OLEV</code> 및 <code>Theme 2 · Bio/DRL</code>)를
+      하나의 가이드북으로 통합할 때는 초기 논문·발표자료의 서술과 실제 실행 코드 사이의 정합성을 검증해야 합니다.
+      이 장에서는 <strong>정합성 감사(Audit) 11개 항목</strong>을 공개하고,
+      가이드북 전 챕터에서 툴팁으로 동작하는 <strong>22개 핵심 용어 사전</strong>을 제공합니다.
     </p>
     <ul class="objectives">
-      <li><code>Development/</code>(Bio · WPT · Auto · Life), <code>Documents/</code>(KAIST 학술 · 웹 이력서 · 개인정보 격리), <code>Photos/</code>(7대 카테고리 · Zero-ZIP · EXIF) 전 영역의 <strong>30개 정합성 검증 항목</strong>을 확인한다.</li>
-      <li><code>docs/build_spec_portal.py</code>가 수행하는 <strong>7단계 자동 검증 게이트</strong>(소스·앵커 &amp; 무결 링크, 템플릿 토큰, HTML 태그 균형, KaTeX 수식 균형, SVG 경계·오버플로, Privacy Gate, 영문 Zero-Hangul)의 작동 원리를 이해한다.</li>
-      <li>가이드북 전체에서 점선 밑줄 툴팁(<code>.gl-term</code>)으로 연결되는 <strong>50개 핵심 기술·운영 용어</strong>를 실시간으로 검색·탐색한다.</li>
+      <li><code>Development/</code>(Theme 2 Bio · Theme 1 WPT) 영역의 <strong>11개 정합성 검증 항목</strong>을 확인한다.</li>
+      <li><code>docs/build_spec_portal.py</code>가 수행하는 <strong>7단계 자동 검증 게이트</strong>의 작동 원리를 이해한다.</li>
+      <li>가이드북 전체에서 점선 밑줄 툴팁(<code>.gl-term</code>)으로 연결되는 <strong>22개 핵심 기술 용어</strong>를 실시간으로 검색·탐색한다.</li>
     </ul>
   </header>
 
   <section id="notes-audit">
-    <h2>코드 · 특허 · 문서 · 아카이브 정합성 감사 목록 (30개 항목)</h2>
+    <h2>코드 · 논문 · 특허 정합성 감사 목록 (11개 항목)</h2>
     <p>
-      본 가이드북의 모든 챕터(Ch.01 ~ Ch.06)는 아래 표의 <strong>“코드 · 아카이브의 실제 (정본 기준)”</strong> 열을 단일 진실 공급원(Single Source of Truth)으로 삼아 작성되었습니다.
-      영역 필터 칩을 클릭해 관심 있는 저장소나 테마별로 필터링해 보세요.
+      본 가이드북의 모든 연구 챕터(Ch.01 ~ Ch.03)는 아래 표의 <strong>“코드 · 아카이브의 실제 (정본 기준)”</strong> 열을 단일 진실 공급원(Single Source of Truth)으로 삼아 작성되었습니다.
+      영역 필터 칩을 클릭해 관심 있는 테마별로 필터링해 보세요.
     </p>
     <div class="card">
       <div class="filter-row" role="group" aria-label="영역 필터">
-        <button type="button" class="chip active" data-filter="all">전체 (30)</button>
+        <button type="button" class="chip active" data-filter="all">전체 (11)</button>
         <button type="button" class="chip" data-filter="Bio">Theme 2 · Bio (6)</button>
         <button type="button" class="chip" data-filter="WPT">Theme 1 · WPT (5)</button>
-        <button type="button" class="chip" data-filter="Auto">Themes 3·4 · Auto (7)</button>
-        <button type="button" class="chip" data-filter="Life">Theme 5 · Life (4)</button>
-        <button type="button" class="chip" data-filter="Documents">Documents/ (4)</button>
-        <button type="button" class="chip" data-filter="Photos">Photos/ (4)</button>
       </div>
       <div class="tbl-wrap">
         <table class="tbl" id="notes-tbl">
@@ -72,25 +68,6 @@
             <tr data-area='WPT' data-status='resolved'><td><span class='badge b-area'>WPT</span></td><td>인체 감지 무선충전 안전 차단 특허 구현 (US 12,496,917 B2)</td><td>Coral EdgeTPU MobileNet SSD 비전 검출과 FLIR Lepton 열화상 TFLite 모델(FIROD.tflite)을 융합해 실시간 송신 출력 제어</td><td><span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/3D_Positioning_and_Vision/FIR/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
             <tr data-area='WPT' data-status='resolved'><td><span class='badge b-area'>WPT</span></td><td>85kHz OLEV 급전 인버터 사전 예열(Pre-ON) 거리 계산</td><td>WGS84 경위도를 deg2utm으로 미터 평면에 투영한 뒤 점-선분 최단 거리(get_lane_distance)와 도달 시간을 추정</td><td><span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/GPS/get_lane_distance.m:1">get_lane_distance.m:1</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
             <tr data-area='WPT' data-status='resolved'><td><span class='badge b-area'>WPT</span></td><td>안드로이드 차량 단말 ↔ OLEV 인버터 통신 프로토콜</td><td>InverterGPS 앱이 GPS 위치·속도 패킷을 UDP/TCP 소켓으로 스트리밍하여 세그먼트 스위칭 타이밍 동기화</td><td><span class="src" title="kaist-grad-works: 1_Wireless_Power_Transfer_and_EV/Telematics_and_GPS/InverterGPS/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>CMaple 키보드 입력 주입 방식</td><td>게임 엔진이 차단하는 가상 키코드(VK) 대신 Win32 SendInput + DirectInput 하드웨어 스캔코드(0x1E 등) 주입</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Vision_and_Driver_Automation/CMaple/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>PyMaple 비전 자동화 상태 공간 및 룬 타이머</td><td>13-상태 우선순위 FSM과 runeperiod=900초(15분) 쿨다운 및 4방향 화살표 HSV/템플릿 분류기 결합</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Vision_and_Driver_Automation/PyMaple/PyMaple2/pydetect.py:40">pydetect.py:40</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>StarForce 찬스 타임(2연속 하락 시 100% 성공)의 마르코프 정식화</td><td>비마르코프 이력을 1차 마르코프 체인으로 바꾸기 위해 연속 하락 카운터(fail==2) 및 보조 상태를 전이 모델에 반영</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Modeling_and_Intelligence/StarForce/StarForce.m:1">StarForce.m:1</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>StarForce 스타캐치(+5% 곱연산) 및 파괴 시 12성 귀환 규칙</td><td>Success(level+1)*(1+starcatch) 곱연산 보정과 파괴 시 level=12 재시작 및 10·15·20성 하락 방지점 정확히 구현</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Modeling_and_Intelligence/StarForce/StarForce.m:24">StarForce.m:24</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>Casio FX-9860G 임베디드 게임 렌더링 파이프라인</td><td>128×64 1-bit 흑백 VRAM에서 Bdisp_AllClr_VRAM → 비트마스크 스프라이트 → Bdisp_PutDisp_DD 더블 버퍼링</td><td><span class="src" title="kaist-grad-works: 4_Specialty_Systems/Embedded_Casio_Engines/RPG/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>WINNER II 3D MIMO 채널 모델링 범위</td><td>방위각(Azimuth)뿐 아니라 고도각(Elevation ZOD/ZOA) 및 60GHz 산소 흡수 감쇠를 포함한 3D 기하 확률 채널 구현</td><td><span class="src" title="kaist-grad-works: 4_Specialty_Systems/Wireless_Communications/WinnerIIChannel/Main.m">Main.m</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Auto' data-status='resolved'><td><span class='badge b-area'>Auto</span></td><td>ReverseFactory 대화형 플레이 초기 SOP 초안 및 핫스왑 안전 게이트 규격</td><td>초기 초안은 공개 SOP만 노출하는 CreateBaselineSopDraft로 암묵지 스포일러를 차단하며, CorporateCash < capex 및 섀도우 패리티 미달 시 TryHotSwapNode 거부</td><td><span class="src" title="kaist-grad-works: 3_Intelligent_Automation/Modeling_and_Intelligence/ReverseFactory/Assets/Scripts/Core/Simulation/FactorySimulationEngine.cs:16">FactorySimulationEngine.cs:16</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>원장 결제 취소·환불 전표 처리 규칙</td><td>abs() 절댓값 변환을 금지하고 -tx['amount'] 음수 부호를 보존하여 카테고리 순지출에서 정확히 차감</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/1_Household_Finance/analyzer.py:61">analyzer.py:61</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>일반 지출(Track A)과 고정 재무의무(Track B) 분리</td><td>고정 상환·세금·장기 지출을 build_monthly_burden 트랙으로 분리 집계해 월별 실질 운영 지표 왜곡 방지</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/1_Household_Finance/analyzer.py:124">analyzer.py:124</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>무의존성 엑셀(.xlsx) 보고서 생성기</td><td>openpyxl/pandas 없이 Python 표준 zipfile로 [Content_Types].xml, styles.xml, sheet1..N.xml을 직접 패키징</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/1_Household_Finance/xlsx_writer.py:10">xlsx_writer.py:10</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Life' data-status='resolved'><td><span class='badge b-area'>Life</span></td><td>오프라인 지도 웹 플래너 명소 데이터베이스 규격</td><td>오사카 85개 엄선 스팟 및 7개 도시 트립(2024_Tokyo..2027_Danang)의 좌표·예산·영업시간·동선을 2_Travel_Hub/trips/2026_Osaka/data/destinations.json 정본으로 관리</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/2_Travel_Hub/trips/2026_Osaka/data/destinations.json">destinations.json</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>KAIST 박사학위 논문 최종본 및 학위 심사 서류 위치</td><td>Documents/Documents/PhD_Administration/ 내에 박사학위 논문 최종본, QE, 프로포절, 디펜스 심사결과서 완비</td><td><span class="src" title="kaist-grad-works: Documents/Documents/PhD_Administration/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>KAIST 전공 교과목(449건) 및 UMLS 랩세미나(430건) 분류</td><td>Academic_Coursework/(EE405·EE528·EE686·EE827 등 15+ 과목)와 Lab_Meetings/(2010–2020 주간 세미나)로 구조화 완료</td><td><span class="src" title="kaist-grad-works: Documents/Documents/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>프로페셔널 웹 이력서 배포 패리티 (Deploy Parity Rule)</td><td>Resume/web_portfolio_yongjoon_song.html 수정 시 deploy/index.html(yjqkrtk-ux.github.io)과 100% 동일 사본 유지</td><td><span class="src" title="kaist-grad-works: Documents/Resume/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Documents' data-status='resolved'><td><span class='badge b-area'>Documents</span></td><td>비공개 행정 영역(Documents/Personal/) 및 로컬 데이터 격리</td><td>Personal/ 하위 비공개 문서와 로컬 원장 데이터(Data/*.xlsx)는 .gitignore 및 빌드 Privacy Gate로 외부 노출 원천 차단</td><td><span class="src" title="kaist-grad-works: Documents/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>Photos/ 루트 7대 최상위 마스터 카테고리 체계</td><td>Events · Travel · Business_Trips · Family_Archive · Daily · Screenshots · Downloads 7개 표준 카테고리로만 루트 구성 (연도 폴더 루트 직배치 금지)</td><td><span class="src" title="kaist-grad-works: Photos/GEMINI.md">GEMINI.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>Zero-ZIP 정책 (Photos/ 내 압축 파일 전면 금지)</td><td>클라우드 미디어 백업 클라이언트의 압축 내부 미인식 문제를 막기 위해 .zip/.7z/.rar/.tar 전수 압축 해제 상태 유지</td><td><span class="src" title="kaist-grad-works: Photos/README.md">README.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>Zero Non-Media 정책 및 일상 앨범 순도 보존 (Purity of Daily Feed)</td><td>비미디어 문서(.pdf/.hwp/.pptx/.xlsx)는 Documents/·Development/로 이전하고, 캡처·웹 이미지는 Screenshots/·Downloads/로 격리</td><td><span class="src" title="kaist-grad-works: Photos/GEMINI.md">GEMINI.md</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
-            <tr data-area='Photos' data-status='resolved'><td><span class='badge b-area'>Photos</span></td><td>AI 포토 메모리 스튜디오의 Photos/ 마운트 및 벡터 인덱스 정책</td><td>3_Photo_Memory_Studio/server.py는 Photos/ 원본을 Read-Only로만 참조하며, YuNet(conf>=0.65)+SFace(sim>=0.360, d_cos<=0.640) 128-D 인덱스는 로컬 JSON 벡터·메타데이터 캐시(.cache/*.json)에 저장</td><td><span class="src" title="kaist-grad-works: 5_Household_and_Life_Automation/3_Photo_Memory_Studio/server.py:104">server.py:104</span></td><td><span class='badge b-on'>반영 완료</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -128,18 +105,18 @@
   <section id="glossary-sec">
     <h2>마스터 워크스페이스 핵심 기술 · 운영 용어집 (Interactive Glossary)</h2>
     <p>
-      가이드북 본문에서 점선 밑줄로 표시되는 모든 핵심 용어(50개)의 정의와 영문 표기, 관련 챕터 링크입니다.
+      가이드북 본문에서 점선 밑줄로 표시되는 모든 핵심 용어(22개)의 정의와 영문 표기, 관련 챕터 링크입니다.
       검색창에 한글·영문·약어 키워드를 입력하면 실시간으로 필터링됩니다.
     </p>
-    <input type="search" class="gl-search" id="gl-search-input" placeholder="용어 검색 (예: DQNAlign, Tsai, StarForce, Zero-ZIP, Documents, Photos, SFace, OOXML...)" aria-label="용어 검색">
+    <input type="search" class="gl-search" id="gl-search-input" placeholder="용어 검색 (예: DQNAlign, REminerII, Tsai, EdgeTPU, OLEV...)" aria-label="용어 검색">
     <div class="gl-list" id="gl-list-box"></div>
   </section>
 
   <section class="keypoints" id="summary">
-    <h2>핵심 정리 · Chapter 07</h2>
+    <h2>핵심 정리 · Chapter 04</h2>
     <ol>
-      <li><strong>전 영역 정합성 보장</strong>: <code>Development/</code> 5대 테마의 소스코드뿐 아니라 <code>Documents/</code> 학술·이력서 아카이브와 <code>Photos/</code> 20TB 미디어 아카이브의 운영 원칙까지 단일 기준으로 교차 검증했습니다.</li>
-      <li><strong>결정론적 원커맨드 빌드</strong>: <code>python3 docs/build_spec_portal.py</code> 명령 하나로 7개 챕터와 검색 인덱스, 용어집 툴팁, 140+개 소스 링크가 재검증·재생성됩니다.</li>
+      <li><strong>코드·논문·특허 1:1 정합성 보장</strong>: KAIST 석·박사 2대 연구 테마(<code>Theme 1 · WPT/OLEV</code> 및 <code>Theme 2 · Bio/DRL</code>)의 논문·특허 서술과 실제 소스코드를 단일 기준으로 교차 검증했습니다.</li>
+      <li><strong>결정론적 원커맨드 빌드</strong>: <code>python3 docs/build_spec_portal.py</code> 명령 하나로 4개 챕터와 검색 인덱스, 용어집 툴팁, 소스 코드 링크가 재검증·재생성됩니다.</li>
     </ol>
   </section>
 

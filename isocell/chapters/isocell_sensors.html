@@ -8,39 +8,139 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=763e30f">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=763e30f">
-<script src="../js/glossary-data.js?v=763e30f"></script>
-<script src="../js/common.js?v=763e30f"></script>
-<script defer src="../js/glossary-tooltips.js?v=763e30f"></script>
+<link rel="stylesheet" href="../css/style.css?v=41354a2">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=41354a2">
+<script src="../js/glossary-data.js?v=41354a2"></script>
+<script src="../js/common.js?v=41354a2"></script>
+<script defer src="../js/glossary-tooltips.js?v=41354a2"></script>
 </head>
 <body data-chapter="isocell_sensors" data-root="../">
 <main class="chapter">
 
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 01 · PILLAR 1 — 200MP ISOCELL SENSOR DEVELOPMENT (2021.04 – 현재)</div>
-    <h1>200MP ISOCELL 센서 개발 — Remosaic 원리 &amp; 센서 개발 연대기</h1>
+    <div class="eyebrow">CHAPTER 01 · PILLAR 1 — ISOCELL REMOSAIC TECHNOLOGY &amp; SENSOR ARCHITECTURE (2021.04 – 현재)</div>
+    <h1>ISOCELL Remosaic 테크놀로지 &amp; 센서 아키텍처 (HP2 · HP3/HP9 · HP5)</h1>
     <p class="lead">
-      본 장에서는 초고해상도(200MP) Non-Bayer 이미지 센서에서 <strong>Remosaic(리모자이크)</strong>이 수행하는 핵심 원리를 설명하고, 삼성전자 S.LSI 센서사업팀에서 송용준 박사가 수행해 온
-      <strong>ISOCELL HP2 (<code>0.6µm</code>)</strong>, <strong>ISOCELL HP3 / HP9 (<code>0.56µm</code>)</strong>, <strong>ISOCELL HP5 (<code>0.5µm</code>)</strong> 센서 알고리즘 개발 이력과 상용 탑재 제품들을 정리합니다.
+      본 장에서는 <a href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener"><strong>삼성 반도체 공식 Remosaic 테크놀로지</strong> ↗</a>(적응형 픽셀 비닝 <code>Tetrapixel · Nonapixel · Tetra²pixel</code>)의 구조와 Non-Bayer <strong>Remosaic(리모자이크)</strong> 핵심 원리를 설명하고, 삼성전자 S.LSI 센서사업팀에서 송용준 박사가 개발·리딩해 온
+      <strong>ISOCELL HP2 (<code>0.6µm</code>)</strong>, <strong>ISOCELL HP3 / HP9 (<code>0.56µm</code>)</strong>, <strong>ISOCELL HP5 (<code>0.5µm</code>)</strong> 및 <code>DL BPC → DL QMSC</code> 풀스택 센서 ISP 이력을 정리합니다.
     </p>
     <ul class="objectives">
-      <li><strong>Remosaic 핵심 원리:</strong> 200MP 센서가 Non-Bayer 컬러 필터 배열(<code>2×2 Q-cell</code> / <code>4×4 Hexadeca</code>)을 채택하는 이유와, 200MP 풀해상도 촬영 및 2×/4× 인센서 줌 시 이를 표준 Camera ISP 입력 규격인 <code>2×2 Bayer (RGGB)</code> 배열로 변환하는 원리를 이해한다.</li>
-      <li><strong>센서 개발 연대기 (2021 – 현재):</strong> 인센서 AI 4×4 Q-cell Remosaic(<strong>HP2</strong> <code>QMSC</code>)과 <strong>세계 최초 딥러닝 기반 Hexadeca (16-cell) Remosaic S/W</strong>(<strong>HP3 / HP9</strong>) 발명부터, <strong>세계 최소형 200MP 센서</strong>(<strong>HP5, 0.5µm</strong>)의 Neural ISP 알고리즘 개발 리딩(Technical Leader)까지의 이력을 확인한다.</li>
+      <li><strong>삼성 공식 적응형 픽셀 비닝 &amp; Remosaic 체계:</strong> <code>Tetrapixel (2×2)</code>, <code>Nonapixel (3×3)</code>, <code>Tetra²pixel (4×4)</code> 세 가지 픽셀 비닝 아키텍처와 조도에 따른 리모자이크·인센서 줌 전환 원리를 이해한다.</li>
+      <li><strong>센서 개발 연대기 (2021 – 현재):</strong> 인센서 AI 4×4 Q-cell Remosaic(<strong>HP2</strong> <code>QMSC</code>)과 <strong>세계 최초 딥러닝 기반 Hexadeca (16-cell) Remosaic S/W</strong>(<strong>HP3 / HP9</strong>) 발명부터, <strong>세계 최소형 200MP 센서</strong>(<strong>HP5, 0.5µm</strong>)의 AI ISP 알고리즘 개발 리딩(Technical Leader) 및 100MP+/50MP 풀스택(<code>DL BPC → DL QMSC</code>) 이력을 확인한다.</li>
       <li><strong>상용화 단말 및 제품 스펙 정리:</strong> 각 200MP 센서 세대가 탑재된 실제 상용 스마트폰 목록과 세부 사양표를 확인한다.</li>
     </ul>
     <div class="ch-pubs" role="region" aria-label="삼성전자 ISOCELL 공식 제품 페이지 및 미국 특허">
-      <span class="ch-pubs-label">OFFICIAL PRODUCTS &amp; US PATENTS</span>
+      <span class="ch-pubs-label">OFFICIAL TECH · PRODUCTS · US PATENTS</span>
+      <a class="pub-tag paper" href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener">🔬 Samsung Remosaic Tech (KR) ↗</a>
+      <a class="pub-tag paper" href="https://semiconductor.samsung.com/technologies/image-sensor/ultra-high-resolution/" target="_blank" rel="noopener">🔎 Ultra-High Resolution Guide ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">📷 ISOCELL HP5 (0.5µm, 1/1.56") ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">📷 ISOCELL HP9 (0.56µm, Tele) ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp3/" target="_blank" rel="noopener">📷 ISOCELL HP3 (0.56µm, Main) ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp2/" target="_blank" rel="noopener">📷 ISOCELL HP2 (0.6µm, 1/1.3") ↗</a>
-      <a class="pub-tag paper" href="https://semiconductor.samsung.com/technologies/sensor/remosaic/" target="_blank" rel="noopener">🔬 Samsung Remosaic Technology ↗</a>
       <a class="pub-tag patent" href="https://patents.google.com/patent/US12574659B2/en" target="_blank" rel="noopener">📜 US 12,574,659 B2 (Granted) ↗</a>
       <a class="pub-tag patent" href="https://patents.google.com/patent/US12363458B2/en" target="_blank" rel="noopener">📜 US 12,363,458 B2 (Granted) ↗</a>
       <a class="pub-tag patent" href="https://patents.google.com/patent/US20250363601A1/en" target="_blank" rel="noopener">📜 US 2025-0363601 A1 ↗</a>
     </div>
   </header>
+
+  <section id="sec-samsung-remosaic-tech">
+    <h2>삼성 반도체 공식 Remosaic 테크놀로지 &amp; 적응형 픽셀 비닝</h2>
+    <p>
+      <a href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener"><strong>삼성 반도체 공식 리모자이크 테크놀로지(Remosaic Technology) 문서</strong> ↗</a>
+      (<em>"픽셀의 재구성, 새로운 촬영 경험"</em>) 및 <a href="https://semiconductor.samsung.com/technologies/image-sensor/ultra-high-resolution/" target="_blank" rel="noopener"><strong>초고화소 이미지센서 가이드</strong> ↗</a>가 정의하는 바와 같이, 삼성 초고해상도 이미지 센서는 조도 변화에 따라 다음 두 메커니즘이 상호 보완적으로 동작합니다:
+    </p>
+    <ul>
+      <li><strong>픽셀 비닝의 이해 ("빛을 담는 용기"):</strong> 고해상도를 구현하는 초미세 픽셀은 저조도에서 수광량이 제한될 수 있습니다. 인접 픽셀을 하나의 큰 슈퍼픽셀로 결합하는 <strong>픽셀 비닝(Pixel Binning)</strong>은 빛 감도를 높여 노이즈·그레인을 줄이고 명암부 모두의 다이내믹 레인지를 확장합니다.</li>
+      <li><strong>조도에 따른 Remosaic 전환 및 인센서 줌:</strong> 충분한 빛이 확보된 환경에서는 <strong>리모자이크(Remosaic)</strong>를 통해 결합되었던 픽셀을 다시 고해상도 배열(1×1 또는 2×2)로 복원하여 극한의 디테일을 구현하며, 센서 중앙부 크롭을 결합해 디지털 줌 열화 없는 <strong>2× / 4× 인센서 줌</strong>(<code>ISOCELL HP5</code> 기준 3× 망원 결합 시 최대 <strong>12×</strong> 줌)을 제공합니다.</li>
+      <li><strong>송용준 박사 풀스택 기여 범위:</strong> 본 가이드는 삼성 공식 3대 픽셀 기술 중 <strong>200MP <code>Tetra²pixel</code> Core AI ISP</strong>(<code>HP2 · HP3/HP9 · HP5</code> 아키텍처 100% 오너십)를 중심 축으로 두며, <strong>108MP <code>Nonapixel</code></strong> 및 <strong>50MP <code>Tetrapixel</code></strong> 센서군의 풀스택 센서 ISP(<code>DL BPC → DL QMSC</code>) 양산 역량까지 유기적으로 연결합니다.</li>
+    </ul>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 1080 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Samsung Official Adaptive Pixel Binning and Remosaic Architecture">
+        <defs>
+          <marker id="adap-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="4" y="4" width="1072" height="277" rx="12" class="f-surface" />
+        <text x="24" y="28" class="t-acc">SAMSUNG OFFICIAL REMOSAIC TAXONOMY · ADAPTIVE PIXEL BINNING &amp; FULL-STACK SENSOR ISP</text>
+
+        <!-- Tier 1: Tetrapixel -->
+        <rect x="24" y="44" width="324" height="156" rx="9" class="f-elev" />
+        <text x="40" y="68" class="t-acc">1. TETRAPIXEL (2×2 · 4-CELL)</text>
+        <text x="40" y="90" class="t" font-weight="700">2 Modes: Binning &amp; 2×2 Remosaic</text>
+        <text x="40" y="112" class="t-dim">• Low Light: 4-pixel merge (12.5MP)</text>
+        <text x="40" y="132" class="t-dim">• High Light: 2×2 Remosaic (50MP)</text>
+        <text x="40" y="152" class="t-dim">• Sensors: JN1 · JN5 · JNP · GN9 (50MP)</text>
+        <text x="40" y="182" class="t-mono">DL BPC → DL QMSC &amp; Multi-AP</text>
+
+        <!-- Tier 2: Nonapixel -->
+        <rect x="372" y="44" width="324" height="156" rx="9" class="f-acc2-soft" />
+        <text x="388" y="68" class="t-acc2">2. NONAPIXEL (3×3 · 9-CELL)</text>
+        <text x="388" y="90" class="t" font-weight="700">2 Modes: Binning &amp; 3×3 Remosaic</text>
+        <text x="388" y="112" class="t-dim">• Low Light: 9-pixel merge (12MP)</text>
+        <text x="388" y="132" class="t-dim">• High Light: 3×3 Remosaic (108MP)</text>
+        <text x="388" y="152" class="t-dim">• Sensor: ISOCELL HM6 (108MP)</text>
+        <text x="388" y="182" class="t-mono">100MP+ DL BPC → DL QMSC ISP</text>
+
+        <!-- Tier 3: Tetra2pixel -->
+        <rect x="720" y="44" width="336" height="156" rx="9" class="f-acc-soft" />
+        <text x="736" y="68" class="t-acc">3. TETRA²PIXEL (4×4 · 16-CELL · CORE)</text>
+        <text x="736" y="90" class="t" font-weight="700">3 Modes: Bin · 2×2 · 4×4 Remosaic</text>
+        <text x="736" y="112" class="t-dim">• 4×4 Bin (12.5MP) · 2×2 (50MP / 8K)</text>
+        <text x="736" y="132" class="t-dim">• 4×4 RMSC (200MP · 2×/4× In-Sensor Zoom)</text>
+        <text x="736" y="152" class="t-dim">• Sensors: HP2 · HP3 · HP9 · HP5 (200MP)</text>
+        <text x="736" y="182" class="t-mono">World-1st DL 16-Cell &amp; E2E AI ISP</text>
+
+        <!-- Bottom unification bar -->
+        <line x1="186" y1="202" x2="186" y2="218" class="s-acc" stroke-width="1.8" marker-end="url(#adap-arr)" />
+        <line x1="534" y1="202" x2="534" y2="218" class="s-acc" stroke-width="1.8" marker-end="url(#adap-arr)" />
+        <line x1="888" y1="202" x2="888" y2="218" class="s-acc" stroke-width="1.8" marker-end="url(#adap-arr)" />
+
+        <rect x="24" y="220" width="1032" height="46" rx="8" class="f-ok-soft" />
+        <text x="540" y="241" text-anchor="middle" class="t-ok">PIXELS REMAPPED · RESOLUTION REDEFINED — FULL-STACK AI ISP &amp; E2E REMOSAIC</text>
+        <text x="540" y="258" text-anchor="middle" class="t-dim">Standard Bayer (RGGB) Output → Camera ISP across Qualcomm Snapdragon · MediaTek Dimensity · Samsung Exynos</text>
+      </svg>
+      <figcaption><b>그림 1-1A.</b> 삼성 반도체 공식 3종 적응형 픽셀 비닝 &amp; 리모자이크 아키텍처(<code>Tetrapixel</code> · <code>Nonapixel</code> · <code>Tetra²pixel</code>)와 송용준 박사의 풀스택 센서 ISP 기여 범위(<code>DL BPC → DL QMSC</code> &amp; <code>E2E AI Remosaic</code>) 매핑.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>삼성 공식 기술명</th>
+            <th>CFA 배열 &amp; 동작 모드</th>
+            <th>해상도 및 인센서 줌 매핑</th>
+            <th>공식 카탈로그 센서</th>
+            <th>송용준 박사 알고리즘 및 양산 기여 내용</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tetrapixel</strong></td>
+            <td><strong>2×2 (4-Cell)</strong><br>비닝 + 2×2 리모자이크 (2모드)</td>
+            <td>50MP ↔ 12.5MP 비닝<br>2× 인센서 크롭</td>
+            <td><code>ISOCELL JN1 · JN5 · JNP · GN9 · GNJ</code></td>
+            <td>풀스택 센서 ISP(<code>DL BPC → DL QMSC</code>) 및 <strong>Qualcomm · MediaTek · Exynos</strong> 멀티 AP 상용 릴리즈 생태계 구축.</td>
+          </tr>
+          <tr>
+            <td><strong>Nonapixel</strong></td>
+            <td><strong>3×3 (9-Cell)</strong><br>비닝 + 3×3 리모자이크 (2모드)</td>
+            <td>108MP ↔ 12MP 비닝<br>3× 무손실 센서 크롭</td>
+            <td><code>ISOCELL HM6</code></td>
+            <td>딥러닝 기반 논베이어 센서 ISP(<code>DL BPC → DL QMSC</code>) 적용 및 108MP 상용 스마트폰(<strong>HONOR X50 / X60</strong>, <strong>Infinix GT 20 Pro</strong> 등) 양산.</td>
+          </tr>
+          <tr>
+            <td><strong>Tetra²pixel</strong></td>
+            <td><strong>4×4 (16-Cell)</strong><br>4×4 비닝 + 2×2 + 4×4 리모자이크 (3모드)</td>
+            <td>12.5MP (저조도) ↔ 50MP (2×2 · 8K) ↔ <strong>200MP</strong> (4×4) · 2×/4× ISZ</td>
+            <td><strong><code>ISOCELL HP2 · HP3 · HP9 · HP5</code></strong></td>
+            <td><strong>핵심 100% 오너십:</strong> 인센서 AI <code>QMSC</code>(<code>HP2</code>), <strong>세계 최초 DL Hexadeca Remosaic S/W</strong>(<code>HP3/HP9</code>), <code>HP5</code>(0.5µm) AI ISP 기술 리더 및 <strong>E2E AI Remosaic (Gen 1–4)</strong> 50+ 스마트폰 양산.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section id="sec-remosaic-principle">
     <h2>Remosaic이란 무엇인가? (CFA 구조와 멀티모드 동작 원리)</h2>
@@ -122,7 +222,7 @@
   <section id="sec-sensor-history">
     <h2>연대기별 200MP ISOCELL 센서 개발 이력 (2021 – 현재)</h2>
     <p>
-      2021년 4월 삼성전자 S.LSI 센서사업팀 입사 이래, 송용준 박사는 삼성전자의 대표 200MP ISOCELL 센서 3세대 라인업에 걸쳐 Remosaic 및 Neural ISP 알고리즘을 개발하고 리딩해 왔습니다:
+      2021년 4월 삼성전자 S.LSI 센서사업팀 입사 이래, 송용준 박사는 삼성전자의 대표 200MP ISOCELL 센서 3세대 라인업에 걸쳐 Remosaic 및 AI ISP 알고리즘을 개발하고 리딩해 왔습니다:
     </p>
 
     <figure class="diagram">
@@ -166,7 +266,7 @@
         <text x="754" y="68" class="t-ok">STAGE 3 · JAN 2025 – PRESENT</text>
         <text x="754" y="92" class="t" font-weight="700">ISOCELL HP5 (0.5µm, 200MP, 1/1.56&quot;)</text>
         <text x="754" y="114" class="t-dim">• Role: Staff Engineer / Technical Leader</text>
-        <text x="754" y="134" class="t-dim">• Leading Neural ISP &amp; DL S/W algorithm</text>
+        <text x="754" y="134" class="t-dim">• Leading AI ISP &amp; DL S/W algorithm</text>
         <text x="754" y="152" class="t-dim">  development for World's smallest 200MP</text>
         <text x="754" y="172" class="t-dim">• Defining mass-production DL S/W roadmap</text>
         <text x="754" y="192" class="t-dim">• Cross-functional silicon-ISP co-design</text>
@@ -195,7 +295,7 @@
           <span class="eyebrow" style="font-size:11px">2025.01 – 현재</span><span class="badge b-area">Tech Lead</span>
         </div>
         <h3>ISOCELL HP5 (0.5µm, 1/1.56")</h3>
-        <p><strong>세계 최소형 200MP 모바일 이미지 센서</strong>를 위한 Neural ISP 알고리즘 개발을 총괄하고 양산형 딥러닝 S/W 알고리즘 로드맵을 정의하는 <strong>Technical Leader (기술 리더)</strong>로 활동 중입니다.</p>
+        <p><strong>세계 최소형 200MP 모바일 이미지 센서</strong>를 위한 AI ISP 알고리즘 개발을 총괄하고 양산형 딥러닝 S/W 알고리즘 로드맵을 정의하는 <strong>Technical Leader (기술 리더)</strong>로 활동 중입니다.</p>
       </article>
     </div>
   </section>
@@ -213,7 +313,7 @@
             <th>센서 모델</th>
             <th>개발 기간</th>
             <th>센서 사양 (픽셀 피치 · 해상도 · 옵티컬 포맷)</th>
-            <th>핵심 Remosaic &amp; Neural ISP 기여 내용</th>
+            <th>핵심 Remosaic &amp; AI ISP 기여 내용</th>
             <th>상용 탑재 스마트폰 및 카메라 역할</th>
             <th>공식 레퍼런스</th>
           </tr>
@@ -223,8 +323,11 @@
             <td><strong>ISOCELL HP5</strong></td>
             <td>2025.01 – 현재</td>
             <td><code>0.5µm</code> · 200MP · <code>1/1.56"</code><br><em>(세계 최소형 200MP)</em></td>
-            <td><strong>Technical Leader</strong>: 초미세 0.5µm 픽셀 한계를 극복하기 위한 딥러닝 기반 S/W Remosaic 및 Neural ISP 알고리즘 로드맵 리딩.</td>
-            <td>차세대 슬림·컴팩트 플래그십 200MP 메인 및 잠망경 망원 스마트폰</td>
+            <td><strong>Technical Leader</strong>: 초미세 0.5µm 픽셀 한계를 극복하기 위한 딥러닝 기반 S/W Remosaic 및 AI ISP 알고리즘 로드맵 리딩.</td>
+            <td>
+              • <strong>vivo Y500 Pro</strong>, <strong>realme 16 Pro / 16 Pro+</strong>, <strong>iQOO Z11 Turbo</strong>, <strong>iQOO 15T</strong> (200MP 메인)<br>
+              • <strong>HONOR Magic9</strong> (듀얼 200MP) · 200MP Correction IP (<strong>OPPO Find X9 Pro</strong>, <strong>Xiaomi 18 Pro / Pro Max</strong>)
+            </td>
             <td><a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">Samsung HP5 페이지 ↗</a></td>
           </tr>
           <tr>
@@ -233,8 +336,8 @@
             <td><code>0.56µm</code> · 200MP · <code>1/1.4"</code><br><em>(Tetra²pixel 16-Cell)</em></td>
             <td>플래그십 망원 광학계 및 인센서 줌에 특화된 <strong>세계 최초 DL 기반 Hexadeca (16-cell) Remosaic S/W 알고리즘</strong> 개발.</td>
             <td>
-              • <strong>vivo X200 Pro</strong> (200MP ZEISS APO 망원 카메라)<br>
-              • <strong>HONOR Magic7 Pro</strong> (200MP 잠망경 망원 카메라)
+              • <strong>vivo X100 / X200 / X300 / X500</strong> Pro · Ultra 계열 (200MP ZEISS / APO 망원)<br>
+              • <strong>HONOR Magic6 Ultimate · Magic7 · Magic8 · Magic9 Pro Max</strong> &amp; <strong>Xiaomi 15 / 17 Ultra</strong> (200MP 망원)
             </td>
             <td><a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">Samsung HP9 페이지 ↗</a></td>
           </tr>
@@ -318,8 +421,8 @@
   <section class="keypoints" id="summary">
     <h2>Chapter 01 핵심 요약</h2>
     <ol>
-      <li><strong>Remosaic 원리:</strong> 200MP ISOCELL 센서는 저조도 픽셀 비닝을 위해 $4\times 4$ Non-Bayer CFA(<code>Tetra²pixel</code>)를 사용하며, <strong>Remosaic</strong>은 이를 표준 $2\times 2$ Bayer 패턴으로 변환하여 Camera ISP가 200MP 풀해상도 영상과 무손실 $2\times / 4\times$ 인센서 줌을 생성할 수 있게 한다.</li>
-      <li><strong>50+ 상용 안드로이드 스마트폰 탑재:</strong> 인센서 AI <code>QMSC</code>(<strong>HP2</strong>, Galaxy S23 Ultra), <strong>세계 최초 DL Hexadeca Remosaic S/W</strong>(<strong>HP3/HP9</strong>, vivo X200 Pro ZEISS 등), 그리고 <strong>세계 최소형 200MP 센서 기술 리더</strong>(<strong>HP5, 0.5µm</strong>)에 걸쳐 50개 이상의 상용 안드로이드 스마트폰 모델에 적용되었다.</li>
+      <li><strong>삼성 공식 적응형 픽셀 비닝 &amp; Remosaic 체계:</strong> <code>Tetrapixel (2×2)</code>, <code>Nonapixel (3×3)</code>, <code>Tetra²pixel (4×4)</code> 세 가지 픽셀 비닝 구조는 저조도 환경에서 수광량과 SNR을 높이고, 고조도 환경에서 <strong>Remosaic</strong>을 통해 200MP/108MP/50MP 풀해상도 및 무손실 $2\times / 4\times$ 인센서 줌을 구현한다.</li>
+      <li><strong>50+ 상용 안드로이드 스마트폰 &amp; 풀스택 센서 ISP:</strong> 인센서 AI <code>QMSC</code>(<strong>HP2</strong>), <strong>세계 최초 DL Hexadeca Remosaic S/W</strong>(<strong>HP3/HP9</strong>), <strong>세계 최소형 200MP 센서 기술 리더</strong>(<strong>HP5, 0.5µm</strong>)를 주축으로 100MP+(<code>HM6</code>) 및 50MP(<code>JN5/JN1</code>) <code>DL BPC → DL QMSC</code> 풀스택 양산에 기여했다.</li>
       <li><strong>미국 등록·공개 특허 및 수상:</strong> 삼성전자 미국 특허 <strong>US 12,574,659 B2</strong>, <strong>US 12,363,458 B2</strong>, <strong>US 2025-0363601 A1</strong> 및 <strong>Samsung Best Paper Awards 2026 — Silver Award (AI &amp; Software)</strong>로 기술적 독창성을 입증했다.</li>
     </ol>
   </section>

@@ -8,39 +8,140 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=763e30f">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=763e30f">
-<script src="../js/glossary-data.js?v=763e30f"></script>
-<script src="../js/common.js?v=763e30f"></script>
-<script defer src="../js/glossary-tooltips.js?v=763e30f"></script>
+<link rel="stylesheet" href="../css/style.css?v=41354a2">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=41354a2">
+<script src="../js/glossary-data.js?v=41354a2"></script>
+<script src="../js/common.js?v=41354a2"></script>
+<script defer src="../js/glossary-tooltips.js?v=41354a2"></script>
 </head>
 <body data-chapter="isocell_sensors" data-root="../">
 <main class="chapter">
 
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 01 · PILLAR 1 — 200MP ISOCELL SENSOR DEVELOPMENT (APR 2021 – PRESENT)</div>
-    <h1>200MP ISOCELL Sensor Development — Remosaic Principle &amp; Sensor History</h1>
+    <div class="eyebrow">CHAPTER 01 · PILLAR 1 — ISOCELL REMOSAIC TECHNOLOGY &amp; SENSOR ARCHITECTURE (APR 2021 – PRESENT)</div>
+    <h1>ISOCELL Remosaic Technology &amp; Sensor Architecture (HP2 · HP3/HP9 · HP5)</h1>
     <p class="lead">
-      This chapter explains the core principle of <strong>Remosaic</strong> on ultra-high-resolution (200MP) non-Bayer image sensors and documents Dr. Yongjoon Song's chronological sensor algorithm development track record at Samsung Electronics S.LSI across
-      <strong>ISOCELL HP2 (<code>0.6µm</code>)</strong>, <strong>ISOCELL HP3 / HP9 (<code>0.56µm</code>)</strong>, and <strong>ISOCELL HP5 (<code>0.5µm</code>)</strong>.
+      This chapter aligns <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener"><strong>Samsung Semiconductor's Official Remosaic Technology Specification</strong> ↗</a> (adaptive pixel binning <code>Tetrapixel · Nonapixel · Tetra²pixel</code>) with the non-Bayer <strong>Remosaic</strong> operating principle, documenting Dr. Yongjoon Song's track record across
+      <strong>ISOCELL HP2 (<code>0.6µm</code>)</strong>, <strong>ISOCELL HP3 / HP9 (<code>0.56µm</code>)</strong>, <strong>ISOCELL HP5 (<code>0.5µm</code>)</strong>, and full-stack <code>DL BPC → DL QMSC</code> sensor ISP engineering.
     </p>
     <ul class="objectives">
-      <li><strong>Core Principle of Remosaic:</strong> Why 200MP sensors adopt non-Bayer Color Filter Arrays (<code>2×2 Q-cell</code> / <code>4×4 Hexadeca</code>) and how Remosaic converts them into the standard <code>2×2 Bayer (RGGB)</code> pattern required by the Camera ISP for 200MP capture and 2×/4× In-Sensor Zoom.</li>
-      <li><strong>Chronological Sensor Development History (2021 – Present):</strong> From in-sensor AI 4×4 Q-cell Remosaic (<code>QMSC</code> on <strong>HP2</strong>) and the <strong>World's 1st Deep Learning-based Hexadeca (16-cell) Remosaic S/W</strong> (<strong>HP3 / HP9</strong>) to leading Neural ISP algorithm development as Technical Leader for the <strong>World's smallest 200MP sensor</strong> (<strong>HP5, 0.5µm</strong>).</li>
-      <li><strong>Commercialized Smartphones &amp; Specifications:</strong> Complete table and list of commercial smartphones powered by each 200MP sensor generation.</li>
+      <li><strong>Samsung Adaptive Pixel Binning &amp; Remosaic Taxonomy:</strong> Understand <code>Tetrapixel (2×2)</code>, <code>Nonapixel (3×3)</code>, and <code>Tetra²pixel (4×4)</code> binning/remosaic transitions and optical-clarity In-Sensor Zoom across ambient lighting regimes.</li>
+      <li><strong>Chronological Sensor Development History (2021 – Present):</strong> From in-sensor AI 4×4 Q-cell Remosaic (<code>QMSC</code> on <strong>HP2</strong>) and the <strong>World's 1st DL Hexadeca (16-cell) Remosaic S/W</strong> (<strong>HP3 / HP9</strong>) to leading AI ISP algorithms for the <strong>World's smallest 200MP sensor</strong> (<strong>HP5, 0.5µm</strong>) and full-stack <code>DL BPC → DL QMSC</code> across 100MP+/50MP families.</li>
+      <li><strong>Commercialized Smartphones &amp; Specifications:</strong> Complete table and references covering commercial smartphones powered by each sensor generation.</li>
     </ul>
     <div class="ch-pubs" role="region" aria-label="Official Samsung ISOCELL Product Pages &amp; US Patents">
-      <span class="ch-pubs-label">OFFICIAL PRODUCTS &amp; US PATENTS</span>
+      <span class="ch-pubs-label">OFFICIAL TECH · PRODUCTS · US PATENTS</span>
+      <a class="pub-tag paper" href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener">🔬 Samsung Remosaic Technology ↗</a>
+      <a class="pub-tag paper" href="https://semiconductor.samsung.com/technologies/image-sensor/ultra-high-resolution/" target="_blank" rel="noopener">🔎 Ultra-High Resolution Guide ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">📷 ISOCELL HP5 (0.5µm, 1/1.56") ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">📷 ISOCELL HP9 (0.56µm, Tele) ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp3/" target="_blank" rel="noopener">📷 ISOCELL HP3 (0.56µm, Main) ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp2/" target="_blank" rel="noopener">📷 ISOCELL HP2 (0.6µm, 1/1.3") ↗</a>
-      <a class="pub-tag paper" href="https://semiconductor.samsung.com/technologies/sensor/remosaic/" target="_blank" rel="noopener">🔬 Samsung Remosaic Technology ↗</a>
       <a class="pub-tag patent" href="https://patents.google.com/patent/US12574659B2/en" target="_blank" rel="noopener">📜 US 12,574,659 B2 (Granted) ↗</a>
       <a class="pub-tag patent" href="https://patents.google.com/patent/US12363458B2/en" target="_blank" rel="noopener">📜 US 12,363,458 B2 (Granted) ↗</a>
       <a class="pub-tag patent" href="https://patents.google.com/patent/US20250363601A1/en" target="_blank" rel="noopener">📜 US 2025-0363601 A1 ↗</a>
     </div>
   </header>
+
+  <section id="sec-samsung-remosaic-tech">
+    <h2>Samsung Official Remosaic Technology &amp; Adaptive Pixel Binning</h2>
+    <p>
+      As defined in <a href="https://semiconductor.samsung.com/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener"><strong>Samsung Semiconductor's Official Remosaic Technology Specification</strong> ↗</a>
+      (<em>"Pixels remapped, Resolution redefined"</em>) and <a href="https://semiconductor.samsung.com/technologies/image-sensor/ultra-high-resolution/" target="_blank" rel="noopener"><strong>Ultra-High Resolution Sensor Guide</strong> ↗</a>,
+      ultra-high-resolution mobile image sensors adapt dynamically to ambient lighting through two complementary mechanisms:
+    </p>
+    <ul>
+      <li><strong>Understanding Pixel Binning ("Light Buckets"):</strong> Smaller pixels deliver higher spatial resolution but capture fewer photons per pixel in dim light. By merging adjacent pixels into a single larger super-pixel, <strong>pixel binning</strong> increases light sensitivity, reduces noise and grain, and expands dynamic range across both bright highlights and deep shadows.</li>
+      <li><strong>Adaptive Lighting Transition via Remosaic:</strong> Under bright illumination, <strong>Remosaic</strong> remaps those grouped pixels back into fine-grained individual pixel grids (or intermediate high-resolution grids), unlocking full-detail capture and optical-clarity <strong>2× / 4× In-Sensor Zoom</strong> (reaching up to <strong>12×</strong> on a wide+3× telephoto setup with ISOCELL HP5).</li>
+      <li><strong>Dr. Song's Full-Stack Ownership Scope:</strong> Spanning Samsung's three pixel-binning families, our engineering leadership focuses primarily on <strong>200MP <code>Tetra²pixel</code> Core AI ISP</strong> (100% architecture ownership across <code>HP2</code>, <code>HP3/HP9</code>, and <code>HP5</code>) alongside full-stack deep-learning sensor ISP modules (<code>DL BPC → DL QMSC</code>) across <strong>108MP <code>Nonapixel</code></strong> and <strong>50MP <code>Tetrapixel</code></strong> families.</li>
+    </ul>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 1080 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Samsung Official Adaptive Pixel Binning and Remosaic Architecture">
+        <defs>
+          <marker id="adap-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="4" y="4" width="1072" height="277" rx="12" class="f-surface" />
+        <text x="24" y="28" class="t-acc">SAMSUNG OFFICIAL REMOSAIC TAXONOMY · ADAPTIVE PIXEL BINNING &amp; FULL-STACK SENSOR ISP</text>
+
+        <!-- Tier 1: Tetrapixel -->
+        <rect x="24" y="44" width="324" height="156" rx="9" class="f-elev" />
+        <text x="40" y="68" class="t-acc">1. TETRAPIXEL (2×2 · 4-CELL)</text>
+        <text x="40" y="90" class="t" font-weight="700">2 Modes: Binning &amp; 2×2 Remosaic</text>
+        <text x="40" y="112" class="t-dim">• Low Light: 4-pixel merge (12.5MP)</text>
+        <text x="40" y="132" class="t-dim">• High Light: 2×2 Remosaic (50MP)</text>
+        <text x="40" y="152" class="t-dim">• Sensors: JN1 · JN5 · JNP · GN9 (50MP)</text>
+        <text x="40" y="182" class="t-mono">DL BPC → DL QMSC &amp; Multi-AP</text>
+
+        <!-- Tier 2: Nonapixel -->
+        <rect x="372" y="44" width="324" height="156" rx="9" class="f-acc2-soft" />
+        <text x="388" y="68" class="t-acc2">2. NONAPIXEL (3×3 · 9-CELL)</text>
+        <text x="388" y="90" class="t" font-weight="700">2 Modes: Binning &amp; 3×3 Remosaic</text>
+        <text x="388" y="112" class="t-dim">• Low Light: 9-pixel merge (12MP)</text>
+        <text x="388" y="132" class="t-dim">• High Light: 3×3 Remosaic (108MP)</text>
+        <text x="388" y="152" class="t-dim">• Sensor: ISOCELL HM6 (108MP)</text>
+        <text x="388" y="182" class="t-mono">100MP+ DL BPC → DL QMSC ISP</text>
+
+        <!-- Tier 3: Tetra2pixel -->
+        <rect x="720" y="44" width="336" height="156" rx="9" class="f-acc-soft" />
+        <text x="736" y="68" class="t-acc">3. TETRA²PIXEL (4×4 · 16-CELL · CORE)</text>
+        <text x="736" y="90" class="t" font-weight="700">3 Modes: Bin · 2×2 · 4×4 Remosaic</text>
+        <text x="736" y="112" class="t-dim">• 4×4 Bin (12.5MP) · 2×2 (50MP / 8K)</text>
+        <text x="736" y="132" class="t-dim">• 4×4 RMSC (200MP · 2×/4× In-Sensor Zoom)</text>
+        <text x="736" y="152" class="t-dim">• Sensors: HP2 · HP3 · HP9 · HP5 (200MP)</text>
+        <text x="736" y="182" class="t-mono">World-1st DL 16-Cell &amp; E2E AI ISP</text>
+
+        <!-- Bottom unification bar -->
+        <line x1="186" y1="202" x2="186" y2="218" class="s-acc" stroke-width="1.8" marker-end="url(#adap-arr)" />
+        <line x1="534" y1="202" x2="534" y2="218" class="s-acc" stroke-width="1.8" marker-end="url(#adap-arr)" />
+        <line x1="888" y1="202" x2="888" y2="218" class="s-acc" stroke-width="1.8" marker-end="url(#adap-arr)" />
+
+        <rect x="24" y="220" width="1032" height="46" rx="8" class="f-ok-soft" />
+        <text x="540" y="241" text-anchor="middle" class="t-ok">PIXELS REMAPPED · RESOLUTION REDEFINED — FULL-STACK AI ISP &amp; E2E REMOSAIC</text>
+        <text x="540" y="258" text-anchor="middle" class="t-dim">Standard Bayer (RGGB) Output → Camera ISP across Qualcomm Snapdragon · MediaTek Dimensity · Samsung Exynos</text>
+      </svg>
+      <figcaption><b>Figure 1-1A.</b> Samsung Semiconductor official 3-tier Adaptive Pixel Binning &amp; Remosaic taxonomy (<code>Tetrapixel</code> · <code>Nonapixel</code> · <code>Tetra²pixel</code>) mapped to Dr. Song\'s full-stack sensor ISP contributions (<code>DL BPC → DL QMSC</code> &amp; <code>E2E AI Remosaic</code>).</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Official Samsung Tech</th>
+            <th>CFA Geometry &amp; Modes</th>
+            <th>Resolution &amp; Zoom Mapping</th>
+            <th>Catalog Sensors</th>
+            <th>Dr. Song's Algorithm &amp; Mass-Production Contribution</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tetrapixel</strong></td>
+            <td><strong>2×2 (4-Cell)</strong><br>Binning + 2×2 Remosaic (2 modes)</td>
+            <td>50MP ↔ 12.5MP binned<br>2× In-Sensor Crop</td>
+            <td><code>ISOCELL JN1 · JN5 · JNP · GN9 · GNJ</code></td>
+            <td>Full-stack sensor ISP (<code>DL BPC → DL QMSC</code>) &amp; multi-AP commercialization ecosystem across <strong>Qualcomm · MediaTek · Exynos</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Nonapixel</strong></td>
+            <td><strong>3×3 (9-Cell)</strong><br>Binning + 3×3 Remosaic (2 modes)</td>
+            <td>108MP ↔ 12MP binned<br>3× Lossless Sensor Crop</td>
+            <td><code>ISOCELL HM6</code></td>
+            <td>Deep-learning non-Bayer sensor ISP (<code>DL BPC → DL QMSC</code>) deployed in commercial 108MP smartphones (e.g., <strong>HONOR X50 / X60</strong>, <strong>Infinix GT 20 Pro</strong>).</td>
+          </tr>
+          <tr>
+            <td><strong>Tetra²pixel</strong></td>
+            <td><strong>4×4 (16-Cell)</strong><br>4×4 Bin + 2×2 RMSC + 4×4 RMSC (3 modes)</td>
+            <td>12.5MP (low light) ↔ 50MP (2×2 / 8K) ↔ <strong>200MP</strong> (4×4) · 2×/4× ISZ</td>
+            <td><strong><code>ISOCELL HP2 · HP3 · HP9 · HP5</code></strong></td>
+            <td><strong>Core 100% Ownership:</strong> In-sensor AI <code>QMSC</code> (<code>HP2</code>), World's 1st DL Hexadeca Remosaic S/W (<code>HP3/HP9</code>), Technical Leader for <code>HP5</code> (0.5µm) AI ISP, &amp; <strong>E2E AI Remosaic (Gen 1–4)</strong> across <strong>50+ Android smartphones</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section id="sec-remosaic-principle">
     <h2>What Is Remosaic? (CFA Structure &amp; Multi-Mode Operating Principle)</h2>
@@ -122,7 +223,7 @@
   <section id="sec-sensor-history">
     <h2>Chronological 200MP ISOCELL Sensor Development History (2021 – Present)</h2>
     <p>
-      Since joining Samsung Electronics S.LSI Sensor Business Team in April 2021, Dr. Yongjoon Song has developed and led Remosaic and Neural ISP algorithms across three successive generations of Samsung's flagship 200MP ISOCELL sensor lineup:
+      Since joining Samsung Electronics S.LSI Sensor Business Team in April 2021, Dr. Yongjoon Song has developed and led Remosaic and AI ISP algorithms across three successive generations of Samsung's flagship 200MP ISOCELL sensor lineup:
     </p>
 
     <figure class="diagram">
@@ -166,7 +267,7 @@
         <text x="754" y="68" class="t-ok">STAGE 3 · JAN 2025 – PRESENT</text>
         <text x="754" y="92" class="t" font-weight="700">ISOCELL HP5 (0.5µm, 200MP, 1/1.56&quot;)</text>
         <text x="754" y="114" class="t-dim">• Role: Staff Engineer / Technical Leader</text>
-        <text x="754" y="134" class="t-dim">• Leading Neural ISP &amp; DL S/W algorithm</text>
+        <text x="754" y="134" class="t-dim">• Leading AI ISP &amp; DL S/W algorithm</text>
         <text x="754" y="152" class="t-dim">  development for World's smallest 200MP</text>
         <text x="754" y="172" class="t-dim">• Defining mass-production DL S/W roadmap</text>
         <text x="754" y="192" class="t-dim">• Cross-functional silicon-ISP co-design</text>
@@ -195,7 +296,7 @@
           <span class="eyebrow" style="font-size:11px">JAN 2025 – PRESENT</span><span class="badge b-area">Tech Lead</span>
         </div>
         <h3>ISOCELL HP5 (0.5µm, 1/1.56")</h3>
-        <p>Serving as <strong>Technical Leader</strong> driving Neural ISP algorithm development and defining the mass-production DL S/W algorithm roadmap for the <strong>world's smallest 200MP mobile image sensor</strong>.</p>
+        <p>Serving as <strong>Technical Leader</strong> driving AI ISP algorithm development and defining the mass-production DL S/W algorithm roadmap for the <strong>world's smallest 200MP mobile image sensor</strong>.</p>
       </article>
     </div>
   </section>
@@ -213,7 +314,7 @@
             <th>Sensor Model</th>
             <th>Development Period</th>
             <th>Sensor Spec (Pitch · Resolution · Format)</th>
-            <th>Core Remosaic &amp; Neural ISP Contribution</th>
+            <th>Core Remosaic &amp; AI ISP Contribution</th>
             <th>Commercial Smartphones &amp; Camera Role</th>
             <th>Official Reference</th>
           </tr>
@@ -223,8 +324,11 @@
             <td><strong>ISOCELL HP5</strong></td>
             <td>Jan 2025 – Present</td>
             <td><code>0.5µm</code> · 200MP · <code>1/1.56"</code><br><em>(World's Smallest 200MP)</em></td>
-            <td><strong>Technical Leader</strong>: Deep learning-based S/W Remosaic &amp; Neural ISP algorithm roadmap for ultra-fine 0.5µm sub-micron pixels.</td>
-            <td>Next-generation slim &amp; compact flagship 200MP Main &amp; Periscope Telephoto smartphones</td>
+            <td><strong>Technical Leader</strong>: Deep learning-based S/W Remosaic &amp; AI ISP algorithm roadmap for ultra-fine 0.5µm sub-micron pixels.</td>
+            <td>
+              • <strong>vivo Y500 Pro</strong>, <strong>realme 16 Pro / 16 Pro+</strong>, <strong>iQOO Z11 Turbo</strong>, <strong>iQOO 15T</strong> (200MP Main)<br>
+              • <strong>HONOR Magic9</strong> (Dual 200MP) · 200MP Correction IP (<strong>OPPO Find X9 Pro</strong>, <strong>Xiaomi 18 Pro / Pro Max</strong>)
+            </td>
             <td><a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp5/" target="_blank" rel="noopener">Samsung HP5 Page ↗</a></td>
           </tr>
           <tr>
@@ -233,8 +337,8 @@
             <td><code>0.56µm</code> · 200MP · <code>1/1.4"</code><br><em>(Tetra²pixel 16-Cell)</em></td>
             <td><strong>World's 1st DL-based Hexadeca (16-cell) Remosaic S/W algorithm</strong> tailored for flagship telephoto optics &amp; in-sensor zoom.</td>
             <td>
-              • <strong>vivo X200 Pro</strong> (200MP ZEISS APO Telephoto Camera)<br>
-              • <strong>HONOR Magic7 Pro</strong> (200MP Periscope Telephoto)
+              • <strong>vivo X100 / X200 / X300 / X500</strong> Pro &amp; Ultra Series (200MP ZEISS / APO Telephoto)<br>
+              • <strong>HONOR Magic6 Ultimate · Magic7 · Magic8 · Magic9 Pro Max</strong> &amp; <strong>Xiaomi 15 / 17 Ultra</strong> (200MP Telephoto)
             </td>
             <td><a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp9/" target="_blank" rel="noopener">Samsung HP9 Page ↗</a></td>
           </tr>
@@ -318,8 +422,8 @@
   <section class="keypoints" id="summary">
     <h2>Chapter 01 Key Takeaways</h2>
     <ol>
-      <li><strong>Remosaic Principle:</strong> 200MP ISOCELL sensors use a $4\times 4$ non-Bayer CFA (<code>Tetra²pixel</code>) to enable low-light pixel binning; <strong>Remosaic</strong> converts this non-Bayer mosaic into a standard $2\times 2$ Bayer pattern so the Camera ISP can produce full 200MP images and lossless $2\times / 4\times$ In-Sensor Zoom.</li>
-      <li><strong>Deployed Across 50+ Android Smartphones:</strong> Spanning in-sensor AI <code>QMSC</code> (<strong>HP2</strong>, Galaxy S23 Ultra), the <strong>World's 1st DL Hexadeca Remosaic S/W</strong> (<strong>HP3/HP9</strong>, vivo X200 Pro ZEISS, HONOR Magic7 Pro), and <strong>Technical Leadership for the World's Smallest 200MP Sensor</strong> (<strong>HP5, 0.5µm</strong>) across 50+ commercial Android smartphone models.</li>
+      <li><strong>Samsung Adaptive Pixel Binning &amp; Remosaic Taxonomy:</strong> <code>Tetrapixel (2×2)</code>, <code>Nonapixel (3×3)</code>, and <code>Tetra²pixel (4×4)</code> boost low-light sensitivity and dynamic range via pixel binning while restoring 200MP/108MP/50MP full resolution and lossless $2\times / 4\times$ In-Sensor Zoom via Remosaic.</li>
+      <li><strong>Deployed Across 50+ 200MP &amp; 60+ 100M/50M Smartphones:</strong> Led by core 200MP ownership across in-sensor AI <code>QMSC</code> (<strong>HP2</strong>), <strong>World's 1st DL Hexadeca Remosaic S/W</strong> (<strong>HP3/HP9</strong>), and <strong>Technical Leadership for the World's Smallest 200MP Sensor</strong> (<strong>HP5, 0.5µm</strong>), alongside full-stack <code>DL BPC → DL QMSC</code> deployment on 100MP+(<code>HM6</code>) and 50MP(<code>JN5/JN1</code>) sensors.</li>
       <li><strong>Samsung US Patents &amp; Recognition:</strong> Recognized with granted/published Samsung US patents <strong>US 12,574,659 B2</strong>, <strong>US 12,363,458 B2</strong>, and <strong>US 2025-0363601 A1</strong> alongside the <strong>Samsung Best Paper Awards 2026 — Silver Award (AI &amp; Software)</strong>.</li>
     </ol>
   </section>

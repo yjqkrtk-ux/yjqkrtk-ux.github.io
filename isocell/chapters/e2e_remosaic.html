@@ -3,34 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.02 — E2E AI Remosaic (Gen 1–4): 이기종 병렬화 &amp; 세대별 기능 연대기 · 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 가이드북</title>
-<meta name="description" content="Ch.02 — E2E AI Remosaic (Gen 1–4): 이기종 병렬화 &amp; 세대별 기능 연대기 — 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북">
+<title>Ch.02 — E2E AI Remosaic (Gen 1–4) &amp; 2022–2026 양산 이력 · 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 가이드북</title>
+<meta name="description" content="Ch.02 — E2E AI Remosaic (Gen 1–4) &amp; 2022–2026 양산 이력 — 삼성전자 S.LSI 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=763e30f">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=763e30f">
-<script src="../js/glossary-data.js?v=763e30f"></script>
-<script src="../js/common.js?v=763e30f"></script>
-<script defer src="../js/glossary-tooltips.js?v=763e30f"></script>
+<link rel="stylesheet" href="../css/style.css?v=41354a2">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=41354a2">
+<script src="../js/glossary-data.js?v=41354a2"></script>
+<script src="../js/common.js?v=41354a2"></script>
+<script defer src="../js/glossary-tooltips.js?v=41354a2"></script>
 </head>
 <body data-chapter="e2e_remosaic" data-root="../">
 <main class="chapter">
 
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 02 · PILLAR 2 — E2E AI REMOSAIC TURN-KEY PLATFORM (2022.09 – 현재)</div>
-    <h1>E2E AI Remosaic (Gen 1–4) — Camera ISP 파이프라인 이기종 병렬화</h1>
+    <div class="eyebrow">CHAPTER 02 · PILLAR 2 — E2E AI REMOSAIC &amp; MASS-PRODUCTION TRACK RECORD (2022.09 – 현재)</div>
+    <h1>E2E AI Remosaic (Gen 1–4) &amp; 2022–2026 양산 이력</h1>
     <p class="lead">
-      글로벌 스마트폰 OEM에 200MP 이미지 센서를 공급하기 위해서는 단독 Remosaic 모델만으로는 충분하지 않습니다. 만약 딥러닝 Remosaic과 Camera ISP가 직렬로 순차 실행되면 단일 200MP 촬영(<code>cfa2yuv</code>)에 약 3초가 소요됩니다.
-      <strong>E2E AI Remosaic</strong>은 <strong>DL Remosaic</strong>과 <strong>Camera ISP</strong> 연산을 모바일 이기종 연산 장치(<code>CPU / GPU / NPU / ISP</code>)에 적절히 분배하고 이를 <strong>Camera ISP 파이프라인 상단</strong>에 직접 탑재함으로써, 200MP 캡처 지연시간을 <strong>최대 3배 가속(<code>3s → 1s @ SM8550</code>)</strong>하여 <strong>30개 이상 상용 OEM 스마트폰 모델</strong>(200MP 센서군 전체 <strong>50+ 안드로이드 스마트폰</strong>)에 탑재되었으며 <strong>Samsung Best Paper Awards 2026 — Silver Award (AI &amp; Software)</strong> 및 <strong>SEC Annual Awards 2023 (Silver Award)</strong>을 수상했습니다.
+      글로벌 스마트폰 OEM에 200MP 이미지 센서를 공급하기 위해서는 단독 Remosaic 모델만으로는 충분하지 않습니다. 기존 200MP 구조에서는 RAW 출력 이후 리모자이크, DRAM 메모리 버퍼 저장, Camera ISP, JPEG 출력이 직렬 실행되어 약 3초의 지연이 발생했습니다.
+      <strong>E2E AI Remosaic</strong>은 Remosaic과 Camera ISP 연산을 모바일 이기종 연산 장치(<code>CPU / GPU / NPU / ISP</code>)에 분배해 <strong>Camera ISP 파이프라인 상단에서 병렬 실행함으로써 중간 메모리 버퍼 접근을 제거</strong>하고, 200MP 캡처 지연시간을 <strong>2초 미만 / 최대 3배 가속(<code>3s → 1s @ SM8550</code>)</strong>하여 <strong>30개 이상 상용 OEM 스마트폰 모델</strong>(200MP 전체 <strong>50+ 양산</strong>, 웹 교차 검증 <strong>42종 공개 카탈로그</strong>)에 탑재되었으며 <strong>Samsung Best Paper Awards 2026 Silver</strong> 및 <strong>SEC Annual Awards 2023 Silver</strong>을 수상했습니다.
     </p>
     <ul class="objectives">
-      <li><strong>Camera ISP 파이프라인 상단 이기종 병렬화 원리:</strong> Camera ISP와 DL Remosaic 연산을 <code>CPU</code>, <code>NPU</code>, <code>GPU</code>, <code>ISP</code>에 잘 분배하고 이를 Camera ISP 파이프라인 위에 올려놓아 스테이지들이 직렬 대기 없이 병렬로 실행되는 구조를 이해한다.</li>
-      <li><strong>세대별 기능 추가 연대기 (Gen 1 → Gen 4):</strong> <strong>Gen 1</strong>(초기 턴키 ISP 구축)과 <strong>Gen 2</strong>(이기종 SoC 병렬화, 3배 가속)에서 <strong>Gen 3</strong>(인센서 줌 및 멀티프레임 확장), <strong>Gen 4</strong>(플래그십 AP NPU 기반 DL Multi-frame Remosaic)로 이어진 진화 이력을 확인한다.</li>
-      <li><strong>상용화 스마트폰 라인업 (Table &amp; List):</strong> E2E AI Remosaic(30+ OEM 단말) 및 200MP ISOCELL 라인업(50+ 안드로이드 스마트폰) 상용 제품 종합 테이블과 모델 리스트를 확인한다.</li>
+      <li><strong>중간 버퍼 제거 &amp; Camera ISP 병렬화 원리:</strong> <code>RAW → Remosaic → DRAM 버퍼 → ISP</code> 직렬 구조 대신, <code>CPU / GPU / NPU / ISP</code>가 Remosaic과 ISP를 동시에 병렬 실행하여 메모리 대역폭과 지연을 절반 이하(최대 3×)로 단축하는 구조를 이해한다.</li>
+      <li><strong>세대별 기능 추가 연대기 (Gen 1 → Gen 4):</strong> <strong>Gen 1</strong>(초기 턴키 ISP)과 <strong>Gen 2</strong>(이기종 SoC 병렬화)에서 <strong>Gen 3</strong>(인센서 줌 및 멀티프레임 확장), <strong>Gen 4</strong>(플래그십 AP NPU 기반 DL Multi-frame Remosaic)로 이어진 진화 이력을 확인한다.</li>
+      <li><strong>2022–2026 상용화 양산 이력 &amp; 풀스택 포트폴리오:</strong> 웹 검증 완료된 42종 200MP 스마트폰의 연도별 E2E 전환 추이(<code>0% → 83%</code>), 인터랙티브 필터 카탈로그, 그리고 100MP+/50MP 풀스택 생태계 요약을 탐색한다.</li>
     </ul>
     <div class="ch-pubs" role="region" aria-label="삼성전자 E2E AI Remosaic 공식 보도자료, 수상 및 특허">
       <span class="ch-pubs-label">OFFICIAL PRESS · AWARDS · US PATENTS</span>
+      <a class="pub-tag paper" href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener">🔬 Samsung Remosaic Tech (KR) ↗</a>
       <a class="pub-tag paper" href="https://semiconductor.samsung.com/news-events/news/samsung-electronics-introduces-isocell-zoom-anyplace-and-e2e-ai-remosaic-solutions-for-the-200-megapixel-image-sensor/" target="_blank" rel="noopener">📰 Samsung Newsroom: E2E AI Remosaic Solution ↗</a>
       <a class="pub-tag code" href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener">🏆 Samsung Best Paper Awards 2026 — Silver (AI &amp; SW) ↗</a>
       <a class="pub-tag code" href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener">🏆 SEC Annual Awards 2023 — Silver (E2E AI RMSC) ↗</a>
@@ -43,13 +44,13 @@
   <section id="sec-isp-parallelization">
     <h2>Camera ISP 파이프라인 상단에서의 이기종(CPU / GPU / NPU / ISP) 병렬화 원리</h2>
     <p>
-      모바일 카메라 시스템에서 센서가 촬영한 200MP Non-Bayer RAW 프레임이 MIPI를 통해 SoC 메모리에 적재되면, 시스템은 <strong>DL Remosaic</strong>($4\times 4$ Non-Bayer 모자이크를 표준 Bayer로 변환)과 <strong>Camera ISP 처리</strong>(Demosaic, Denoising, Sharpening, Tone Mapping, YUV 색공간 변환 — 통칭 <code>cfa2yuv</code>)를 모두 수행해야 합니다.
+      <a href="https://semiconductor.samsung.com/kr/technologies/image-sensor/remosaic-technology/" target="_blank" rel="noopener"><strong>삼성 반도체 공식 Remosaic 테크놀로지</strong> ↗</a>(<em>"E2E AI Remosaic: Faster, Better, Sharper"</em>)가 정의하듯, 200MP Non-Bayer RAW 프레임이 MIPI를 통해 SoC에 적재되면 <strong>DL Remosaic</strong>과 <strong>Camera ISP 처리</strong>(<code>cfa2yuv</code>)가 동시에 요구됩니다:
     </p>
     <ul>
-      <li><strong>기존 직렬 파이프라인의 한계 (~3.0초 지연):</strong> 기존 구조에서는 200MP 전체 프레임에 대해 DL Remosaic이 완전히 끝난 뒤 DRAM에 200MP Bayer 프레임을 기록하고, 그제서야 후단 Camera ISP 파이프라인이 순차 실행됩니다. 2억 화소 전체가 Remosaic과 ISP를 직렬로 통과해야 하므로 <code>cfa2yuv</code> 캡처에 약 3초가 소요됩니다.</li>
-      <li><strong>E2E AI Remosaic — CPU/GPU/NPU/ISP 분배 및 Camera ISP 파이프라인 탑재 (~1.0초, 최대 3배 가속):</strong>
-        Remosaic을 ISP 앞단의 분리된 전처리 단계로 두는 대신, <strong>E2E AI Remosaic</strong>은 <strong>DL Remosaic</strong>과 <strong>S/W ISP</strong>를 공동 최적화(Joint Optimization)하여 모바일 SoC 내 이기종 연산 장치(<strong>CPU, NPU, GPU, H/W ISP</strong>)에 연산을 분배하고, 이를 <strong>Camera ISP 파이프라인 위에 직접 올려놓아</strong> 병렬 실행합니다.
-        NPU가 딥러닝 Remosaic 추론을 수행하는 동안 GPU, CPU, ISP가 후속 Camera ISP 단계(<code>cfa2yuv</code>)를 동시에 파이프라인 병렬 처리함으로써, Qualcomm Snapdragon 및 MediaTek Dimensity 플랫폼에서 200MP 촬영 지연시간을 최대 3배 단축했습니다.
+      <li><strong>기존 직렬 파이프라인의 한계 (~3.0초 지연 &amp; 메모리 버퍼 병목):</strong> 기존 구조는 RAW 출력 후 200MP 전체 프레임에 대한 Remosaic이 끝날 때까지 기다렸다가 중간 DRAM 버퍼에 쓰고, 그다음 Camera ISP → JPEG 출력이 순차 진행되어 처리 시간이 길고 지연으로 인한 데이터 손실이 발생했습니다.</li>
+      <li><strong>E2E AI Remosaic — 중간 메모리 버퍼 제거 &amp; 병렬 실행 (2초 미만 · 최대 3배 가속):</strong>
+        <strong>E2E AI Remosaic</strong>은 Remosaic과 Camera ISP를 이기종 연산 장치(<strong>CPU, NPU, GPU, H/W ISP</strong>) 상에서 <strong>동시에 병렬 실행(Parallel Processing)</strong>하여 Remosaic과 ISP 사이에 필요했던 <strong>중간 메모리 버퍼 접근을 제거</strong>합니다.
+        메모리 사용 효율이 획기적으로 개선되고 200MP 이미지 촬영·저장 시간이 2초 미만(<code>3s → 1s @ SM8550</code>, 최대 3× 가속)으로 단축되어 더욱 풍부한 디테일과 생생한 색감을 구현합니다.
       </li>
     </ul>
 
@@ -187,7 +188,7 @@
         <text x="572" y="152" class="t-dim">• Expanded Multi-frame &amp; Zoom</text>
         <text x="572" y="170" class="t-dim">  processing capability</text>
         <text x="572" y="190" class="t-dim">• Broader sensor/OEM coverage</text>
-        <text x="572" y="210" class="t-mono">REDMI Note 15 Pro+ 5G (HPE)</text>
+        <text x="572" y="210" class="t-mono">REDMI Note 15 Pro+ 5G (4× ISZ)</text>
 
         <line x1="802" y1="133" x2="820" y2="133" class="s-acc" stroke-width="2" marker-end="url(#gen-arr)" />
 
@@ -205,7 +206,11 @@
       <figcaption><b>그림 2-2.</b> 초기 턴키 S/W ISP(Gen 1)부터 플래그십 AP NPU 기반 DL Multi-Frame Remosaic(Gen 4)까지 E2E AI Remosaic의 4세대 기능 진화 과정.</figcaption>
     </figure>
 
-    <div class="grid-2">
+    <style>
+      .gen-grid-2x2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0; }
+      @media (max-width: 720px) { .gen-grid-2x2 { grid-template-columns:1fr; } }
+    </style>
+    <div class="gen-grid-2x2">
       <article class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span class="eyebrow" style="font-size:11px">GEN 1 · 2022.09</span><span class="badge b-area">Turn-Key Foundation</span>
@@ -225,114 +230,343 @@
           <span class="eyebrow" style="font-size:11px">GEN 3 · 2025.01 – 2025.12</span><span class="badge b-sim">In-Sensor Zoom &amp; MF</span>
         </div>
         <h3>인센서 줌(In-Sensor Zoom) 및 멀티프레임 확장</h3>
-        <p>폭넓은 센서 및 OEM 단말 커버리지를 위해 E2E AI Remosaic 내부에 멀티프레임(Multi-frame) 및 $2\times / 4\times$ 인센서 줌 처리 기능을 확장했습니다 (HPE 센서 기반 <strong>Xiaomi REDMI Note 15 Pro+ 5G</strong> 탑재).</p>
+        <p>폭넓은 센서 및 OEM 단말 커버리지를 위해 E2E AI Remosaic 내부에 멀티프레임(Multi-frame) 및 $2\times / 4\times$ 인센서 줌 처리 기능을 확장했습니다 (<strong>Xiaomi REDMI Note 15 Pro+ 5G</strong> 및 <strong>REDMI Note 15 Pro 5G</strong> 탑재).</p>
       </article>
       <article class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span class="eyebrow" style="font-size:11px">GEN 4 · 2026.01 – 현재</span><span class="badge b-measured">Flagship AP NPU</span>
         </div>
         <h3>DL 기반 Multi-Frame Remosaic</h3>
-        <p>뉴럴 리모자이크 단계에서 다중 프레임을 결합 복원하여 미세 디테일 복원력과 노이즈 저감 성능을 극대화하고 최신 플래그십 AP NPU 아키텍처에 최적화했습니다 (<strong>HONOR Magic 9 &amp; Magic 9 Pro Max</strong> 탑재).</p>
+        <p>AI 리모자이크 단계에서 다중 프레임을 결합 복원하여 미세 디테일 복원력과 노이즈 저감 성능을 극대화하고 최신 플래그십 AP NPU 아키텍처에 최적화했습니다 (<strong>HONOR Magic9</strong>, <strong>Magic9 Pro Max</strong>, <strong>HONOR WIN2</strong> 탑재).</p>
       </article>
     </div>
   </section>
 
   <section id="sec-commercial-products">
-    <h2>상용화 스마트폰 제품 라인업 (종합 테이블 &amp; 리스트)</h2>
-    <p>
-      아래는 이력서(Resume) 및 LinkedIn 프로필에 기재된 송용준 박사의 <strong>E2E AI Remosaic (Gen 1–4)</strong> 및 <strong>200MP ISOCELL Remosaic</strong> 기술이 실제 탑재된 상용 스마트폰 테이블과 세부 리스트입니다:
-    </p>
+    <h2>상용화 양산 이력 &amp; 연도별 트렌드 (2022–2026 · 웹 검증 42종 200MP 단말)</h2>
+    <p>송용준 박사가 개발·리딩한 <strong>200MP Core AI ISP 및 E2E AI Remosaic</strong> 기반 상용 스마트폰 중 외부 공개 출시가 교차 검증된 <strong>42종 리테일 모델(전체 50+ 양산 기종 · E2E 30+ 기종 중 공개 검증분)</strong>의 양산 이력과 연도별 전환 트렌드입니다. OEM 커스텀 1/1.4&quot; 200MP 파생형은 삼성 공식 카탈로그 패밀리(<code>ISOCELL HP3 / HP9</code>)로 표준화 표기하였으며, 비공개 내부 코드명과 미출시 프로젝트는 제외했습니다.</p>
+
+    <style>
+      .crh-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:16px 0; }
+      .crh-kpi { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; box-shadow:var(--shadow); }
+      .crh-kpi b { display:block; font-family:var(--mono); font-size:17px; color:var(--accent); margin-bottom:2px; }
+      .crh-kpi span { display:block; font-size:12.5px; color:var(--text-dim); line-height:1.4; }
+      .crh-analytics { display:grid; grid-template-columns:1.1fr 1.4fr; gap:14px; margin:14px 0 18px; }
+      .crh-panel { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 16px; }
+      .crh-panel-hd { font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; margin-bottom:10px; }
+      .crh-yr-chart { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; align-items:end; height:168px; padding-top:24px; border-bottom:1px solid var(--border); }
+      .crh-yr-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+      .crh-yr-cnt { font-family:var(--mono); font-size:11px; font-weight:700; color:var(--text); margin-bottom:4px; white-space:nowrap; }
+      .crh-yr-stack { width:100%; max-width:44px; display:flex; flex-direction:column-reverse; border-radius:4px 4px 0 0; overflow:hidden; background:color-mix(in srgb,var(--border) 35%,transparent); transition:height .18s ease; }
+      .crh-seg-e2e { background:var(--accent); transition:height .18s ease; }
+      .crh-seg-dl { background:#2da44e; transition:height .18s ease; }
+      .crh-seg-qmsc { background:#e67e22; transition:height .18s ease; }
+      .crh-yr-lbls { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-top:6px; text-align:center; }
+      .crh-yr-lbls span { font-family:var(--mono); font-size:11.5px; color:var(--text-dim); font-weight:600; }
+      .crh-yr-pct { display:block; font-size:10.5px; color:var(--accent); font-weight:700; }
+      .crh-legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; font-size:11.5px; color:var(--text-dim); }
+      .crh-dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+      .crh-dist-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
+      .crh-axis-title { font-size:11.5px; font-weight:700; color:var(--text); margin-bottom:5px; }
+      .crh-bar-row { display:grid; grid-template-columns:76px 1fr 28px; align-items:center; gap:6px; margin-bottom:4px; font-size:11.5px; }
+      .crh-bar-lbl { color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .crh-bar-track { height:8px; border-radius:4px; background:color-mix(in srgb,var(--border) 45%,transparent); overflow:hidden; }
+      .crh-bar-fill { height:100%; border-radius:4px; background:var(--accent); transition:width .18s ease; }
+      .crh-bar-num { font-family:var(--mono); font-size:11px; text-align:right; color:var(--text); font-weight:600; }
+      .crh-filters { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:14px; display:flex; flex-direction:column; gap:8px; }
+      .crh-f-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+      .crh-f-lbl { font-family:var(--mono); font-size:11px; font-weight:700; color:var(--text-dim); min-width:72px; text-transform:uppercase; }
+      .crh-btn { height:28px; padding:0 10px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; line-height:1; transition:all .12s ease; }
+      .crh-btn:hover { border-color:var(--accent); color:var(--text); }
+      .crh-btn.active { background:var(--accent); border-color:var(--accent); color:#ffffff; }
+      .crh-search-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between; margin-top:2px; padding-top:8px; border-top:1px solid var(--border); }
+      .crh-input { flex:1; min-width:200px; max-width:340px; height:30px; padding:0 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12.5px; }
+      .crh-status { font-family:var(--mono); font-size:12px; color:var(--text-dim); }
+      #crh-table { table-layout:fixed; width:100%; }
+      #crh-table th, #crh-table td { overflow-wrap:break-word; word-break:break-word; vertical-align:top; }
+      @media (max-width: 960px) {
+        .crh-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .crh-analytics { grid-template-columns:1fr; }
+        .crh-dist-grid { grid-template-columns:1fr; }
+      }
+    </style>
+
+    <div class="crh-kpis">
+      <div class="crh-kpi"><b>42종 검증</b><span>웹 교차 검증 200MP 리테일 출시 (전체 50+ 양산)</span></div>
+      <div class="crh-kpi"><b>29 E2E (69%)</b><span>E2E 채택 비중 0% (2022) → 83% (2026) 급증</span></div>
+      <div class="crh-kpi"><b>HP2/HP3/HP9/HP5</b><span>삼성 공식 200MP 센서 패밀리 (0.6µm → 0.5µm)</span></div>
+      <div class="crh-kpi"><b>30 QCT · 12 MTK</b><span>Qualcomm · MediaTek 이기종 AP 상용화</span></div>
+    </div>
+
+    <div class="crh-analytics" id="crh-analytics">
+      <div class="crh-panel">
+        <div class="crh-panel-hd">2022–2026 연도별 상용 출시 및 E2E AI Remosaic 전환 추이</div>
+        <div class="crh-yr-chart" id="crh-yr-chart"></div>
+        <div class="crh-yr-lbls" id="crh-yr-lbls"></div>
+        <div class="crh-legend">
+          <span><i class="crh-dot" style="background:var(--accent)"></i>E2E AI Remosaic</span>
+          <span><i class="crh-dot" style="background:#2da44e"></i>DL 16-Cell S/W</span>
+          <span><i class="crh-dot" style="background:#e67e22"></i>In-Sensor QMSC</span>
+        </div>
+      </div>
+      <div class="crh-panel">
+        <div class="crh-panel-hd">축별 분포 현황 (파이프라인 · 공식 센서 · OEM · AP 벤더)</div>
+        <div class="crh-dist-grid" id="crh-dist-grid"></div>
+      </div>
+    </div>
+
+    <div class="crh-filters" id="crh-filters">
+      <div class="crh-f-row">
+        <span class="crh-f-lbl">연도</span>
+        <button type="button" class="crh-btn active" data-dim="year" data-val="ALL">전체</button>
+        <button type="button" class="crh-btn" data-dim="year" data-val="2022">2022</button>
+        <button type="button" class="crh-btn" data-dim="year" data-val="2023">2023</button>
+        <button type="button" class="crh-btn" data-dim="year" data-val="2024">2024</button>
+        <button type="button" class="crh-btn" data-dim="year" data-val="2025">2025</button>
+        <button type="button" class="crh-btn" data-dim="year" data-val="2026">2026</button>
+      </div>
+      <div class="crh-f-row">
+        <span class="crh-f-lbl">아키텍처</span>
+        <button type="button" class="crh-btn active" data-dim="pipe" data-val="ALL">전체</button>
+        <button type="button" class="crh-btn" data-dim="pipe" data-val="E2E">E2E AI Remosaic</button>
+        <button type="button" class="crh-btn" data-dim="pipe" data-val="DL">DL 16-Cell S/W</button>
+        <button type="button" class="crh-btn" data-dim="pipe" data-val="QMSC">In-Sensor QMSC</button>
+      </div>
+      <div class="crh-f-row">
+        <span class="crh-f-lbl">공식 센서</span>
+        <button type="button" class="crh-btn active" data-dim="sensor" data-val="ALL">전체</button>
+        <button type="button" class="crh-btn" data-dim="sensor" data-val="HP2">HP2</button>
+        <button type="button" class="crh-btn" data-dim="sensor" data-val="HP3">HP3</button>
+        <button type="button" class="crh-btn" data-dim="sensor" data-val="HP9">HP9</button>
+        <button type="button" class="crh-btn" data-dim="sensor" data-val="HP5">HP5</button>
+      </div>
+      <div class="crh-f-row">
+        <span class="crh-f-lbl">AP 벤더</span>
+        <button type="button" class="crh-btn active" data-dim="ap" data-val="ALL">전체</button>
+        <button type="button" class="crh-btn" data-dim="ap" data-val="Qualcomm">Qualcomm</button>
+        <button type="button" class="crh-btn" data-dim="ap" data-val="MediaTek">MediaTek</button>
+      </div>
+      <div class="crh-search-bar">
+        <input type="search" class="crh-input" id="crh-search" placeholder="모델명·센서·AP 검색..." aria-label="모델명·센서·AP 검색...">
+        <span class="crh-status" id="crh-status">표시 중: 42 / 42</span>
+        <button type="button" class="crh-btn" id="crh-reset">필터 초기화</button>
+      </div>
+    </div>
 
     <div class="tbl-wrap">
-      <table class="tbl">
+      <table class="tbl" id="crh-table">
+        <colgroup>
+          <col style="width:7%">
+          <col style="width:11%">
+          <col style="width:24%">
+          <col style="width:12%">
+          <col style="width:21%">
+          <col style="width:25%">
+        </colgroup>
         <thead>
           <tr>
-            <th>OEM 브랜드</th>
-            <th>상용 스마트폰 모델명</th>
-            <th>적용 플랫폼 / 세대</th>
-            <th>탑재 센서 및 카메라 모드</th>
-            <th>핵심 기술 하이라이트</th>
+            <th>연도</th>
+            <th>OEM</th>
+            <th>상용 스마트폰 모델</th>
+            <th>공식 센서</th>
+            <th>모바일 AP (SoC)</th>
+            <th>적용 플랫폼 &amp; 카메라 역할</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td><strong>Samsung</strong></td>
-            <td><strong>Galaxy S23 Ultra</strong></td>
-            <td>인센서 QMSC</td>
-            <td><strong>ISOCELL HP2</strong> (<code>0.6µm</code>, 200MP 메인 카메라)</td>
-            <td>센서 내부에 탑재된 AI 기반 4×4 Q-cell Remosaic(<code>QMSC</code>)으로 200MP 촬영 및 <strong>12MP 4× 인센서 줌</strong> 구현.</td>
-          </tr>
-          <tr>
-            <td><strong>HONOR</strong></td>
-            <td><strong>HONOR Magic 9 &amp; Magic 9 Pro Max</strong></td>
-            <td>E2E AI Remosaic · <strong>Gen 4</strong></td>
-            <td>200MP 플래그십 카메라</td>
-            <td>최신 플래그십 AP NPU 아키텍처에 최적화된 <strong>DL 기반 Multi-frame Remosaic</strong> (다중 프레임 디테일 복원 및 노이즈 저감).</td>
-          </tr>
-          <tr>
-            <td><strong>Xiaomi</strong></td>
-            <td><strong>REDMI Note 15 Pro+ 5G</strong></td>
-            <td>E2E AI Remosaic · <strong>Gen 3</strong></td>
-            <td>200MP 메인 카메라 모드 (<strong>ISOCELL HPE</strong> 센서)</td>
-            <td><strong>In-Sensor Zoom</strong> 기능 고도화: E2E AI Remosaic 내 멀티프레임 및 줌 처리 기능 확장.</td>
-          </tr>
-          <tr>
-            <td><strong>HONOR</strong></td>
-            <td><strong>HONOR Magic7 Pro</strong></td>
-            <td>E2E AI Remosaic · <strong>Gen 2</strong> + <strong>HP9</strong></td>
-            <td>200MP 잠망경 망원 카메라</td>
-            <td><code>CPU/GPU/NPU/ISP</code> 이기종 병렬화를 통한 DL Remosaic &amp; S/W ISP 동시 실행 (200MP 캡처 속도 약 3배 향상).</td>
-          </tr>
-          <tr>
-            <td><strong>vivo</strong></td>
-            <td><strong>vivo X200 Pro</strong></td>
-            <td>E2E AI Remosaic · <strong>Gen 2</strong> + <strong>HP9</strong></td>
-            <td><strong>200MP ZEISS APO 망원 카메라</strong> (<code>ISOCELL HP9</code>, <code>0.56µm</code>)</td>
-            <td>세계 최초 DL Hexadeca (16-cell) Remosaic S/W + Gen 2 이기종 SoC E2E AI Remosaic을 결합한 플래그십 망원 줌.</td>
-          </tr>
-          <tr>
-            <td><strong>Xiaomi</strong></td>
-            <td><strong>Redmi Note 13 Pro+ 5G</strong></td>
-            <td>E2E AI Remosaic · <strong>Gen 2</strong> + <strong>HP3</strong></td>
-            <td>200MP 메인 카메라 (<code>ISOCELL HP3</code>, <code>0.56µm</code>)</td>
-            <td>이기종 모바일 SoC 상에서 고속 200MP 풀해상도 캡처 및 2×/4× 무손실 인센서 줌 구현.</td>
-          </tr>
-          <tr>
-            <td><strong>HONOR</strong></td>
-            <td><strong>HONOR 80 Pro</strong></td>
-            <td>DL Hexadeca Remosaic + <strong>HP3</strong></td>
-            <td>메인 카메라 160MP 모드 (<code>ISOCELL HP3</code>)</td>
-            <td>세계 최초 딥러닝 기반 Hexadeca (16-cell) Remosaic S/W 알고리즘의 초기 상용화 모델.</td>
-          </tr>
-          <tr>
-            <td><strong>Global / CN OEMs</strong></td>
-            <td><strong>30+ E2E 상용 단말 / 50+ 200MP 안드로이드 스마트폰</strong></td>
-            <td>E2E AI Remosaic · <strong>Gen 1–4</strong> &amp; 200MP 라인업</td>
-            <td>200MP 메인 및 망원 카메라 (<code>HP2 / HP3 / HP9 / HPE / HP5</code>)</td>
-            <td>HONOR, vivo, Xiaomi, Samsung 등 글로벌 OEM 전반에 배포된 표준 200MP 플랫폼 (<strong>Samsung Best Paper Awards 2026 Silver &amp; SEC Annual Award 2023 Silver</strong>).</td>
-          </tr>
+        <tbody id="crh-tbody">
+<tr data-year="2022" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2022</td><td><strong>HONOR</strong></td><td><strong>HONOR 80</strong></td><td><code>HP3</code></td><td>Snapdragon 778G+ <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">160MP 메인 카메라 모드</span></td></tr>
+<tr data-year="2022" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2022</td><td><strong>HONOR</strong></td><td><strong>HONOR 80 Pro</strong></td><td><code>HP3</code></td><td>Snapdragon 8+ Gen 1 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">160MP 메인 카메라 모드</span></td></tr>
+<tr data-year="2023" data-oem="Samsung" data-sensor="HP2" data-ap="Qualcomm" data-pipe="QMSC"><td class="mono">2023</td><td><strong>Samsung</strong></td><td><strong>Galaxy S23 Ultra</strong></td><td><code>HP2</code></td><td>Snapdragon 8 Gen 2 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-area">In-Sensor AI QMSC</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 · 12MP 4× ISZ</span></td></tr>
+<tr data-year="2023" data-oem="realme" data-sensor="HP3" data-ap="MediaTek" data-pipe="DL"><td class="mono">2023</td><td><strong>realme</strong></td><td><strong>realme 11 Pro+</strong></td><td><code>HP3</code></td><td>Dimensity 7050 <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 · 12MP 4× ISZ</span></td></tr>
+<tr data-year="2023" data-oem="Xiaomi" data-sensor="HP3" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2023</td><td><strong>Xiaomi</strong></td><td><strong>Redmi Note 13 Pro+ 5G</strong></td><td><code>HP3</code></td><td>Dimensity 7200-Ultra <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 · 2×/4× ISZ</span></td></tr>
+<tr data-year="2023" data-oem="Xiaomi" data-sensor="HP3" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2023</td><td><strong>Xiaomi</strong></td><td><strong>Redmi Note 13 Pro 5G</strong></td><td><code>HP3</code></td><td>Snapdragon 7s Gen 2 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2023" data-oem="HONOR" data-sensor="HP9" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2023</td><td><strong>HONOR</strong></td><td><strong>HONOR Magic6 Ultimate</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Gen 3 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">180MP 잠망경 망원 · 4× ISZ</span></td></tr>
+<tr data-year="2023" data-oem="Meizu" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2023</td><td><strong>Meizu</strong></td><td><strong>Meizu 21</strong></td><td><code>HP3</code></td><td>Snapdragon 8 Gen 3 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2024" data-oem="vivo" data-sensor="HP9" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2024</td><td><strong>vivo</strong></td><td><strong>vivo X100 Ultra</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Gen 3 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP ZEISS APO 망원</span></td></tr>
+<tr data-year="2024" data-oem="vivo" data-sensor="HP9" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2024</td><td><strong>vivo</strong></td><td><strong>vivo X200 Pro</strong></td><td><code>HP9</code></td><td>Dimensity 9400 <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP ZEISS APO 망원</span></td></tr>
+<tr data-year="2024" data-oem="HONOR" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2024</td><td><strong>HONOR</strong></td><td><strong>HONOR Magic7 RSR / Ultimate</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 잠망경 망원</span></td></tr>
+<tr data-year="2024" data-oem="HONOR" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2024</td><td><strong>HONOR</strong></td><td><strong>HONOR Magic7 Pro</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 잠망경 망원</span></td></tr>
+<tr data-year="2024" data-oem="Xiaomi" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2024</td><td><strong>Xiaomi</strong></td><td><strong>Redmi Note 14 Pro+ 5G (Global)</strong></td><td><code>HP3</code></td><td>Snapdragon 7s Gen 3 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2024" data-oem="Xiaomi" data-sensor="HP3" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2024</td><td><strong>Xiaomi</strong></td><td><strong>Redmi Note 14 Pro 5G (Global)</strong></td><td><code>HP3</code></td><td>Dimensity 7300-Ultra <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2024" data-oem="Xiaomi" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2024</td><td><strong>Xiaomi</strong></td><td><strong>Xiaomi 15 Ultra</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 잠망경 망원</span></td></tr>
+<tr data-year="2024" data-oem="vivo" data-sensor="HP9" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2024</td><td><strong>vivo</strong></td><td><strong>vivo X200 Ultra</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP ZEISS 망원</span></td></tr>
+<tr data-year="2025" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2025</td><td><strong>HONOR</strong></td><td><strong>HONOR 400 Pro</strong></td><td><code>HP3</code></td><td>Snapdragon 8 Gen 3 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2025" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2025</td><td><strong>HONOR</strong></td><td><strong>HONOR 400 (CN / Global)</strong></td><td><code>HP3</code></td><td>Snapdragon 7 Gen 4 / 7 Gen 3 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2025" data-oem="vivo" data-sensor="HP9" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2025</td><td><strong>vivo</strong></td><td><strong>vivo X300 Pro</strong></td><td><code>HP9</code></td><td>Dimensity 9500 <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP APO 망원</span></td></tr>
+<tr data-year="2025" data-oem="vivo" data-sensor="HP3" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2025</td><td><strong>vivo</strong></td><td><strong>vivo X300</strong></td><td><code>HP3</code></td><td>Dimensity 9500 <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2025" data-oem="vivo" data-sensor="HP5" data-ap="MediaTek" data-pipe="DL"><td class="mono">2025</td><td><strong>vivo</strong></td><td><strong>vivo Y500 Pro</strong></td><td><code>HP5</code></td><td>Dimensity 7400 <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 (0.5µm)</span></td></tr>
+<tr data-year="2025" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2025</td><td><strong>HONOR</strong></td><td><strong>HONOR 500 Pro</strong></td><td><code>HP3</code></td><td>Snapdragon 8 Elite <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2025" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2025</td><td><strong>HONOR</strong></td><td><strong>HONOR 500</strong></td><td><code>HP3</code></td><td>Snapdragon 8s Gen 4 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2025" data-oem="Xiaomi" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2025</td><td><strong>Xiaomi</strong></td><td><strong>REDMI Note 15 Pro+ 5G</strong></td><td><code>HP3</code></td><td>Snapdragon 7s Gen 4 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 3</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 · 12MP 4× ISZ</span></td></tr>
+<tr data-year="2025" data-oem="Xiaomi" data-sensor="HP3" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2025</td><td><strong>Xiaomi</strong></td><td><strong>REDMI Note 15 Pro 5G</strong></td><td><code>HP3</code></td><td>Dimensity 7400-Ultra <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 3</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 · 12MP 4× ISZ</span></td></tr>
+<tr data-year="2025" data-oem="Xiaomi" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2025</td><td><strong>Xiaomi</strong></td><td><strong>Xiaomi 17 Ultra</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 연속 광학줌 망원</span></td></tr>
+<tr data-year="2025" data-oem="realme" data-sensor="HP5" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2025</td><td><strong>realme</strong></td><td><strong>realme 16 Pro+</strong></td><td><code>HP5</code></td><td>Snapdragon 7 Gen 4 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 (0.5µm)</span></td></tr>
+<tr data-year="2025" data-oem="realme" data-sensor="HP5" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2025</td><td><strong>realme</strong></td><td><strong>realme 16 Pro</strong></td><td><code>HP5</code></td><td>Dimensity 7300 Max <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 (0.5µm)</span></td></tr>
+<tr data-year="2025" data-oem="vivo" data-sensor="HP5" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2025</td><td><strong>vivo</strong></td><td><strong>iQOO Z11 Turbo</strong></td><td><code>HP5</code></td><td>Snapdragon 8 Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 (0.5µm)</span></td></tr>
+<tr data-year="2025" data-oem="vivo" data-sensor="HP9" data-ap="Qualcomm" data-pipe="DL"><td class="mono">2025</td><td><strong>vivo</strong></td><td><strong>vivo X300 Ultra</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP 망원 카메라</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR Magic8 Pro (Pro+)</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 망원 카메라</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR Magic8 Pro Edition</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 망원 파생</span></td></tr>
+<tr data-year="2026" data-oem="Xiaomi" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>Xiaomi</strong></td><td><strong>Xiaomi 17 Max</strong></td><td><code>HP3</code></td><td>Snapdragon 8 Elite Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 (1/1.4")</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR 600 Pro (Global)</strong></td><td><code>HP3</code></td><td>Snapdragon 8 Elite <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR 600</strong></td><td><code>HP3</code></td><td>Snapdragon 7 Gen 4 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP3" data-ap="MediaTek" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR 600 Pro (CN)</strong></td><td><code>HP3</code></td><td>Dimensity 8550 Elite <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 카메라</span></td></tr>
+<tr data-year="2026" data-oem="vivo" data-sensor="HP5" data-ap="MediaTek" data-pipe="DL"><td class="mono">2026</td><td><strong>vivo</strong></td><td><strong>iQOO 15T</strong></td><td><code>HP5</code></td><td>Dimensity 9500 <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP 메인 (0.5µm)</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR Robot Phone</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 2</span><br><span style="color:var(--text-dim);font-size:12px">200MP 짐벌/망원</span></td></tr>
+<tr data-year="2026" data-oem="vivo" data-sensor="HP9" data-ap="MediaTek" data-pipe="DL"><td class="mono">2026</td><td><strong>vivo</strong></td><td><strong>vivo X500 Pro Max</strong></td><td><code>HP9</code></td><td>Dimensity 9600 <span style="color:var(--text-dim);font-size:11.5px">(MediaTek)</span></td><td><span class="badge b-sim">DL 16-Cell S/W</span><br><span style="color:var(--text-dim);font-size:12px">200MP 망원 카메라</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP9" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR Magic9 Pro Max</strong></td><td><code>HP9</code></td><td>Snapdragon 8 Elite Extreme Gen 6 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 4 · NPU MF</span><br><span style="color:var(--text-dim);font-size:12px">200MP 멀티프레임 망원</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP3 / HP5" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR Magic9</strong></td><td><code>HP3 / HP5</code></td><td>Snapdragon 8 Elite Gen 5 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 4 · NPU MF</span><br><span style="color:var(--text-dim);font-size:12px">듀얼 200MP 메인 · 망원</span></td></tr>
+<tr data-year="2026" data-oem="HONOR" data-sensor="HP3" data-ap="Qualcomm" data-pipe="E2E"><td class="mono">2026</td><td><strong>HONOR</strong></td><td><strong>HONOR WIN2</strong></td><td><code>HP3</code></td><td>Snapdragon 8 Elite Extreme Gen 6 <span style="color:var(--text-dim);font-size:11.5px">(Qualcomm)</span></td><td><span class="badge b-measured">E2E Gen 4 · NPU MF</span><br><span style="color:var(--text-dim);font-size:12px">200MP 멀티프레임 메인</span></td></tr>
         </tbody>
       </table>
     </div>
 
-    <h3>주요 상용 탑재 단말 리스트 및 공식 링크</h3>
-    <ul>
-      <li><strong>Samsung Galaxy S23 Ultra</strong> — <code>ISOCELL HP2 (0.6µm, 200MP, 1/1.3")</code>: 인센서 AI $4\times 4$ Q-cell Remosaic(<code>QMSC</code>)을 통해 12MP $4\times$ 인센서 줌 및 200MP 메인 카메라 촬영 구현 (<a href="https://semiconductor.samsung.com/image-sensor/mobile-image-sensor/isocell-hp2/" target="_blank" rel="noopener">ISOCELL HP2 공식 페이지 ↗</a>).</li>
-      <li><strong>HONOR Magic 9 &amp; HONOR Magic 9 Pro Max</strong> — <code>E2E AI Remosaic (Gen 4)</code>: 플래그십 AP NPU 아키텍처에 최적화된 상용 200MP DL 기반 Multi-frame Remosaic 탑재.</li>
-      <li><strong>Xiaomi REDMI Note 15 Pro+ 5G</strong> — <code>E2E AI Remosaic (Gen 3)</code>: HPE 센서 기반 메인 카메라 모드에 탑재되어 확장된 멀티프레임 및 인센서 줌 처리 수행 (<a href="https://www.mi.com/global/" target="_blank" rel="noopener">Xiaomi Global ↗</a>).</li>
-      <li><strong>vivo X200 Pro (200MP ZEISS 카메라)</strong> — <code>ISOCELL HP9 (0.56µm, 200MP, 1/1.4")</code> &amp; <code>E2E AI Remosaic (Gen 2)</code>: 세계 최초 DL Hexadeca Remosaic S/W와 이기종 SoC E2E AI Remosaic으로 200MP ZEISS 잠망경 망원 카메라 구동 (<a href="https://www.vivo.com/en/products/x200-pro" target="_blank" rel="noopener">vivo X200 Pro 공식 페이지 ↗</a>).</li>
-      <li><strong>HONOR Magic7 Pro</strong> — <code>E2E AI Remosaic (Gen 2)</code> &amp; <code>ISOCELL HP9</code>: DL Remosaic과 S/W ISP 이기종 SoC 병렬화가 적용된 200MP 망원 카메라 (<a href="https://www.honor.com/global/phones/honor-magic7-pro/" target="_blank" rel="noopener">HONOR Magic7 Pro 공식 페이지 ↗</a>).</li>
-      <li><strong>Xiaomi Redmi Note 13 Pro+ 5G</strong> — <code>E2E AI Remosaic (Gen 2)</code> &amp; <code>ISOCELL HP3 (0.56µm, 200MP)</code>: 가속화된 <code>cfa2yuv</code> 캡처 지연시간 및 2×/4× 인센서 줌을 지원하는 200MP 메인 카메라.</li>
-      <li><strong>HONOR 80 Pro</strong> — <code>ISOCELL HP3 (0.56µm)</code>: 딥러닝 Hexadeca Remosaic S/W 기반의 메인 카메라 160MP 모드 탑재.</li>
-    </ul>
+    <script>
+    (function () {
+      "use strict";
+      const DATA = [{"year": 2022, "oem": "HONOR", "model": "HONOR 80", "sensor": "HP3", "ap": "Snapdragon 778G+", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "160MP 메인 카메라 모드"}, {"year": 2022, "oem": "HONOR", "model": "HONOR 80 Pro", "sensor": "HP3", "ap": "Snapdragon 8+ Gen 1", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "160MP 메인 카메라 모드"}, {"year": 2023, "oem": "Samsung", "model": "Galaxy S23 Ultra", "sensor": "HP2", "ap": "Snapdragon 8 Gen 2", "ap_vendor": "Qualcomm", "pipe": "QMSC", "gen": "In-Sensor AI QMSC", "mode": "200MP 메인 · 12MP 4× ISZ"}, {"year": 2023, "oem": "realme", "model": "realme 11 Pro+", "sensor": "HP3", "ap": "Dimensity 7050", "ap_vendor": "MediaTek", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP 메인 · 12MP 4× ISZ"}, {"year": 2023, "oem": "Xiaomi", "model": "Redmi Note 13 Pro+ 5G", "sensor": "HP3", "ap": "Dimensity 7200-Ultra", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 · 2×/4× ISZ"}, {"year": 2023, "oem": "Xiaomi", "model": "Redmi Note 13 Pro 5G", "sensor": "HP3", "ap": "Snapdragon 7s Gen 2", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP 메인 카메라"}, {"year": 2023, "oem": "HONOR", "model": "HONOR Magic6 Ultimate", "sensor": "HP9", "ap": "Snapdragon 8 Gen 3", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "180MP 잠망경 망원 · 4× ISZ"}, {"year": 2023, "oem": "Meizu", "model": "Meizu 21", "sensor": "HP3", "ap": "Snapdragon 8 Gen 3", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2024, "oem": "vivo", "model": "vivo X100 Ultra", "sensor": "HP9", "ap": "Snapdragon 8 Gen 3", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP ZEISS APO 망원"}, {"year": 2024, "oem": "vivo", "model": "vivo X200 Pro", "sensor": "HP9", "ap": "Dimensity 9400", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP ZEISS APO 망원"}, {"year": 2024, "oem": "HONOR", "model": "HONOR Magic7 RSR / Ultimate", "sensor": "HP9", "ap": "Snapdragon 8 Elite", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 잠망경 망원"}, {"year": 2024, "oem": "HONOR", "model": "HONOR Magic7 Pro", "sensor": "HP9", "ap": "Snapdragon 8 Elite", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 잠망경 망원"}, {"year": 2024, "oem": "Xiaomi", "model": "Redmi Note 14 Pro+ 5G (Global)", "sensor": "HP3", "ap": "Snapdragon 7s Gen 3", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2024, "oem": "Xiaomi", "model": "Redmi Note 14 Pro 5G (Global)", "sensor": "HP3", "ap": "Dimensity 7300-Ultra", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2024, "oem": "Xiaomi", "model": "Xiaomi 15 Ultra", "sensor": "HP9", "ap": "Snapdragon 8 Elite", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 잠망경 망원"}, {"year": 2024, "oem": "vivo", "model": "vivo X200 Ultra", "sensor": "HP9", "ap": "Snapdragon 8 Elite", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP ZEISS 망원"}, {"year": 2025, "oem": "HONOR", "model": "HONOR 400 Pro", "sensor": "HP3", "ap": "Snapdragon 8 Gen 3", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2025, "oem": "HONOR", "model": "HONOR 400 (CN / Global)", "sensor": "HP3", "ap": "Snapdragon 7 Gen 4 / 7 Gen 3", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2025, "oem": "vivo", "model": "vivo X300 Pro", "sensor": "HP9", "ap": "Dimensity 9500", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP APO 망원"}, {"year": 2025, "oem": "vivo", "model": "vivo X300", "sensor": "HP3", "ap": "Dimensity 9500", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2025, "oem": "vivo", "model": "vivo Y500 Pro", "sensor": "HP5", "ap": "Dimensity 7400", "ap_vendor": "MediaTek", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP 메인 (0.5µm)"}, {"year": 2025, "oem": "HONOR", "model": "HONOR 500 Pro", "sensor": "HP3", "ap": "Snapdragon 8 Elite", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2025, "oem": "HONOR", "model": "HONOR 500", "sensor": "HP3", "ap": "Snapdragon 8s Gen 4", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2025, "oem": "Xiaomi", "model": "REDMI Note 15 Pro+ 5G", "sensor": "HP3", "ap": "Snapdragon 7s Gen 4", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 3", "mode": "200MP 메인 · 12MP 4× ISZ"}, {"year": 2025, "oem": "Xiaomi", "model": "REDMI Note 15 Pro 5G", "sensor": "HP3", "ap": "Dimensity 7400-Ultra", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 3", "mode": "200MP 메인 · 12MP 4× ISZ"}, {"year": 2025, "oem": "Xiaomi", "model": "Xiaomi 17 Ultra", "sensor": "HP9", "ap": "Snapdragon 8 Elite Gen 5", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 연속 광학줌 망원"}, {"year": 2025, "oem": "realme", "model": "realme 16 Pro+", "sensor": "HP5", "ap": "Snapdragon 7 Gen 4", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 (0.5µm)"}, {"year": 2025, "oem": "realme", "model": "realme 16 Pro", "sensor": "HP5", "ap": "Dimensity 7300 Max", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 (0.5µm)"}, {"year": 2025, "oem": "vivo", "model": "iQOO Z11 Turbo", "sensor": "HP5", "ap": "Snapdragon 8 Gen 5", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP 메인 (0.5µm)"}, {"year": 2025, "oem": "vivo", "model": "vivo X300 Ultra", "sensor": "HP9", "ap": "Snapdragon 8 Elite Gen 5", "ap_vendor": "Qualcomm", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP 망원 카메라"}, {"year": 2026, "oem": "HONOR", "model": "HONOR Magic8 Pro (Pro+)", "sensor": "HP9", "ap": "Snapdragon 8 Elite Gen 5", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 망원 카메라"}, {"year": 2026, "oem": "HONOR", "model": "HONOR Magic8 Pro Edition", "sensor": "HP9", "ap": "Snapdragon 8 Elite Gen 5", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 망원 파생"}, {"year": 2026, "oem": "Xiaomi", "model": "Xiaomi 17 Max", "sensor": "HP3", "ap": "Snapdragon 8 Elite Gen 5", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 (1/1.4\")"}, {"year": 2026, "oem": "HONOR", "model": "HONOR 600 Pro (Global)", "sensor": "HP3", "ap": "Snapdragon 8 Elite", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2026, "oem": "HONOR", "model": "HONOR 600", "sensor": "HP3", "ap": "Snapdragon 7 Gen 4", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2026, "oem": "HONOR", "model": "HONOR 600 Pro (CN)", "sensor": "HP3", "ap": "Dimensity 8550 Elite", "ap_vendor": "MediaTek", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 메인 카메라"}, {"year": 2026, "oem": "vivo", "model": "iQOO 15T", "sensor": "HP5", "ap": "Dimensity 9500", "ap_vendor": "MediaTek", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP 메인 (0.5µm)"}, {"year": 2026, "oem": "HONOR", "model": "HONOR Robot Phone", "sensor": "HP9", "ap": "Snapdragon 8 Elite Gen 5", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 2", "mode": "200MP 짐벌/망원"}, {"year": 2026, "oem": "vivo", "model": "vivo X500 Pro Max", "sensor": "HP9", "ap": "Dimensity 9600", "ap_vendor": "MediaTek", "pipe": "DL", "gen": "DL 16-Cell S/W", "mode": "200MP 망원 카메라"}, {"year": 2026, "oem": "HONOR", "model": "HONOR Magic9 Pro Max", "sensor": "HP9", "ap": "Snapdragon 8 Elite Extreme Gen 6", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 4 · NPU MF", "mode": "200MP 멀티프레임 망원"}, {"year": 2026, "oem": "HONOR", "model": "HONOR Magic9", "sensor": "HP3 / HP5", "ap": "Snapdragon 8 Elite Gen 5", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 4 · NPU MF", "mode": "듀얼 200MP 메인 · 망원"}, {"year": 2026, "oem": "HONOR", "model": "HONOR WIN2", "sensor": "HP3", "ap": "Snapdragon 8 Elite Extreme Gen 6", "ap_vendor": "Qualcomm", "pipe": "E2E", "gen": "E2E Gen 4 · NPU MF", "mode": "200MP 멀티프레임 메인"}];
+      const YEARS = [2022, 2023, 2024, 2025, 2026];
+      const FIXED_AXES = [
+        { key: "pipe", title: "\uc544\ud0a4\ud14d\ucc98", order: ["E2E", "DL", "QMSC"] },
+        { key: "sensor", title: "\uacf5\uc2dd \uc13c\uc11c", order: ["HP3", "HP9", "HP5", "HP2"] },
+        { key: "oem", title: "\uace0\uac1d\uc0ac OEM", order: ["HONOR", "Xiaomi", "vivo", "realme", "Samsung", "Meizu"] },
+        { key: "ap_vendor", title: "AP \ubca4\ub354", order: ["Qualcomm", "MediaTek"] }
+      ];
+      const state = { year: "ALL", pipe: "ALL", sensor: "ALL", ap: "ALL", q: "" };
+      const tbody = document.getElementById("crh-tbody");
+      const yrChart = document.getElementById("crh-yr-chart");
+      const yrLbls = document.getElementById("crh-yr-lbls");
+      const distGrid = document.getElementById("crh-dist-grid");
+      const statusEl = document.getElementById("crh-status");
+      const searchEl = document.getElementById("crh-search");
+      const resetEl = document.getElementById("crh-reset");
+      if (!tbody || !yrChart || !distGrid) return;
+
+      function matches(row) {
+        if (state.year !== "ALL" && String(row.year) !== state.year) return false;
+        if (state.pipe !== "ALL" && row.pipe !== state.pipe) return false;
+        if (state.sensor !== "ALL" && !row.sensor.split(" / ").includes(state.sensor)) return false;
+        if (state.ap !== "ALL" && row.ap_vendor !== state.ap) return false;
+        if (state.q) {
+          const hay = (row.year + " " + row.oem + " " + row.model + " " + row.sensor + " " + row.ap + " " + row.gen).toLowerCase();
+          if (!hay.includes(state.q)) return false;
+        }
+        return true;
+      }
+
+      function render() {
+        const filtered = DATA.filter(matches);
+        // 1. Update visible rows without DOM rebuild flicker
+        const trs = tbody.querySelectorAll("tr");
+        trs.forEach((tr, i) => {
+          const row = DATA[i];
+          tr.style.display = matches(row) ? "" : "none";
+        });
+        statusEl.textContent = "\ud45c\uc2dc \uc911" + ": " + filtered.length + " / " + DATA.length;
+
+        // 2. Render fixed-axis 2022-2026 annual trend
+        const baseMax = Math.max.apply(null, YEARS.map(y => DATA.filter(d => d.year === y).length));
+        yrChart.innerHTML = YEARS.map(y => {
+          const sub = filtered.filter(d => d.year === y);
+          const e2e = sub.filter(d => d.pipe === "E2E").length;
+          const dl = sub.filter(d => d.pipe === "DL").length;
+          const qm = sub.filter(d => d.pipe === "QMSC").length;
+          const tot = sub.length;
+          const hTot = Math.round((tot / baseMax) * 124);
+          const hE = tot ? Math.round((e2e / tot) * hTot) : 0;
+          const hD = tot ? Math.round((dl / tot) * hTot) : 0;
+          const hQ = Math.max(0, hTot - hE - hD);
+          return `<div class="crh-yr-col"><span class="crh-yr-cnt">${tot}</span><div class="crh-yr-stack" style="height:${hTot}px"><div class="crh-seg-e2e" style="height:${hE}px"></div><div class="crh-seg-dl" style="height:${hD}px"></div><div class="crh-seg-qmsc" style="height:${hQ}px"></div></div></div>`;
+        }).join("");
+        yrLbls.innerHTML = YEARS.map(y => {
+          const sub = filtered.filter(d => d.year === y);
+          const e2e = sub.filter(d => d.pipe === "E2E").length;
+          const pct = sub.length ? Math.round((e2e / sub.length) * 100) + "% E2E" : "0%";
+          return `<span>${y}<span class="crh-yr-pct">${pct}</span></span>`;
+        }).join("");
+
+        // 3. Render 4-axis fixed-order distribution bars
+        distGrid.innerHTML = FIXED_AXES.map(ax => {
+          const counts = ax.order.map(val => {
+            const cnt = filtered.filter(d => ax.key === "sensor" ? d.sensor.split(" / ").includes(val) : d[ax.key] === val).length;
+            const fullCnt = DATA.filter(d => ax.key === "sensor" ? d.sensor.split(" / ").includes(val) : d[ax.key] === val).length;
+            return { val, cnt, fullCnt };
+          });
+          const mx = Math.max(1, Math.max.apply(null, counts.map(c => c.fullCnt)));
+          const bars = counts.map(c => `<div class="crh-bar-row"><span class="crh-bar-lbl">${c.val}</span><div class="crh-bar-track"><div class="crh-bar-fill" style="width:${Math.round((c.cnt / mx) * 100)}%"></div></div><span class="crh-bar-num">${c.cnt}</span></div>`).join("");
+          return `<div><div class="crh-axis-title">${ax.title}</div>${bars}</div>`;
+        }).join("");
+      }
+
+      document.querySelectorAll("#crh-filters .crh-btn[data-dim]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const dim = btn.dataset.dim;
+          state[dim] = btn.dataset.val;
+          document.querySelectorAll(`#crh-filters .crh-btn[data-dim="${dim}"]`).forEach(b => b.classList.toggle("active", b === btn));
+          render();
+        });
+      });
+      searchEl.addEventListener("input", () => { state.q = searchEl.value.trim().toLowerCase(); render(); });
+      resetEl.addEventListener("click", () => {
+        state.year = state.pipe = state.sensor = state.ap = "ALL";
+        state.q = "";
+        searchEl.value = "";
+        document.querySelectorAll("#crh-filters .crh-btn[data-dim]").forEach(b => b.classList.toggle("active", b.dataset.val === "ALL"));
+        render();
+      });
+      render();
+    })();
+    </script>
+  </section>
+
+  <section id="sec-ecosystem-summary">
+    <h2>전체 포트폴리오 기여 범위 요약 (200MP · 100MP+ · 50MP 풀스택)</h2>
+    <p>상단의 <strong>200MP Tetra²pixel AI ISP &amp; E2E Remosaic</strong>가 100% 아키텍처 오너십을 보유한 핵심 주력 라인업이며, 이와 함께 <strong>200MP Correction IP</strong> 최적화 및 <strong>100MP+ Nonapixel · 50MP Tetrapixel</strong> 센서 ISP 생태계(<code>DL BPC → DL QMSC</code> 및 <strong>Qualcomm · MediaTek · Exynos</strong> 멀티 AP)까지 폭넓게 양산 기여해 왔습니다:</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>포트폴리오 구분</th>
+            <th>공식 센서 라인업</th>
+            <th>기여 범위 &amp; 핵심 알고리즘</th>
+            <th>검증 규모 &amp; AP 플랫폼</th>
+            <th>대표 상용화 스마트폰</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr>
+            <td><strong>200MP Core AI ISP (핵심 주력)</strong></td>
+            <td><code>ISOCELL HP2 · HP3 · HP9 · HP5</code><br><em>(Tetra²pixel 16-Cell)</em></td>
+            <td><strong>100% 아키텍처 오너십 &amp; 기술 리딩</strong><br>QMSC · 세계 최초 DL 16-Cell · E2E Gen 1–4 · HP5 TL</td>
+            <td><strong>42종 검증</strong> (전체 50+ / E2E 30+ 양산)<br>Qualcomm (30) · MediaTek (12)</td>
+            <td>Galaxy S23 Ultra, vivo X200 Pro / X300 Pro, HONOR Magic6/7/8/9, Xiaomi 15/17 Ultra, Redmi Note 13/14/15 Pro+, realme 16 Pro+</td>
+          </tr>
+          <tr>
+            <td><strong>200MP Correction IP</strong></td>
+            <td><code>ISOCELL HP5</code><br><em>(0.5µm 플래그십 망원)</em></td>
+            <td><strong>S/W 최적화 &amp; 고객사 양산 릴리즈</strong><br>초미세 픽셀 결함·크로스토크 보정 IP 상용화</td>
+            <td><strong>3+ 검증</strong> 플래그십 단말<br>Qualcomm · MediaTek</td>
+            <td>OPPO Find X9 Pro, Xiaomi 18 Pro, Xiaomi 18 Pro Max</td>
+          </tr>
+          <tr>
+            <td><strong>100MP+ Nonapixel &amp; 50MP Tetrapixel 생태계</strong></td>
+            <td><code>ISOCELL HM6</code> (108MP)<br><code>ISOCELL JN5 · JN1 · GN9 · JNP</code> (50MP)</td>
+            <td><strong>풀스택 센서 ISP (<code>DL BPC → DL QMSC</code>)</strong><br>딥러닝 논베이어 ISP &amp; 멀티 AP 유지보수·릴리즈</td>
+            <td><strong>60+ 검증</strong> 상용 스마트폰<br><strong>Qualcomm · MediaTek · Exynos</strong></td>
+            <td>HONOR X50/X60, Infinix GT 20 Pro (HM6); Xiaomi 15/17/18 Fold (JN5/JNP); Galaxy A/M/XCover 시리즈 (Exynos/SD/MTK); Nothing Phone (2a)/(3a)/(4a) Pro &amp; CMF Phone 2 Pro; Moto Edge 30 Ultra; HTC U24 Pro; Tecno Camon Premier</td>
+          </tr>
+        
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="keypoints" id="summary">
     <h2>Chapter 02 핵심 요약</h2>
     <ol>
-      <li><strong>Camera ISP 파이프라인 상단 이기종 병렬화:</strong> Remosaic과 Camera ISP를 직렬로 실행(~3.0초)하는 대신, <strong>E2E AI Remosaic</strong>은 DL Remosaic과 S/W ISP 스테이지를 <code>CPU</code>, <code>GPU</code>, <code>NPU</code>, <code>ISP</code>에 분배하고 이를 <strong>Camera ISP 파이프라인 상단</strong>에 직접 탑재하여 200MP <code>cfa2yuv</code> 캡처 속도를 <strong>최대 3배 가속(<code>3s → 1s @ SM8550</code>)</strong>했다.</li>
-      <li><strong>4세대 기능 진화 및 수상 실적:</strong> <strong>Gen 1</strong>(초기 200MP 턴키 ISP)과 <strong>Gen 2</strong>(이기종 SoC 병렬화, <strong>SEC Annual Awards 2023 Silver Award</strong>)에서 <strong>Gen 3</strong>(인센서 줌 및 멀티프레임 확장), <strong>Gen 4</strong>(플래그십 AP NPU 기반 DL Multi-frame Remosaic, <strong>Samsung Best Paper Awards 2026 — Silver Award [AI &amp; Software]</strong>)로 고도화되었다.</li>
-      <li><strong>30+ E2E 상용 단말 &amp; 50+ 200MP 스마트폰 적용:</strong> <strong>HONOR Magic 9 / 9 Pro Max</strong>, <strong>vivo X200 Pro ZEISS 200MP</strong>, <strong>HONOR Magic7 Pro</strong>, <strong>REDMI Note 15 Pro+ 5G</strong>, <strong>Redmi Note 13 Pro+ 5G</strong> 등 30개 이상의 E2E 상용 OEM 단말(200MP ISOCELL 전체 50+ 안드로이드 스마트폰)에 탑재되었다.</li>
+      <li><strong>중간 버퍼 제거 &amp; Camera ISP 병렬화:</strong> Remosaic → DRAM 버퍼 → ISP 직렬 실행(~3.0초) 대신 <strong>E2E AI Remosaic</strong>은 <code>CPU/GPU/NPU/ISP</code> 병렬 실행으로 중간 메모리 버퍼 접근을 제거하여 200MP 캡처를 <strong>2초 미만 / 최대 3배 가속(<code>3s → 1s @ SM8550</code>)</strong>했다.</li>
+      <li><strong>4세대 기능 진화 및 수상 실적:</strong> <strong>Gen 1</strong>(초기 200MP 턴키 ISP)과 <strong>Gen 2</strong>(이기종 SoC 병렬화, <strong>SEC 2023 Silver Award</strong>)에서 <strong>Gen 3</strong>(인센서 줌 및 멀티프레임 확장), <strong>Gen 4</strong>(플래그십 AP NPU 기반 DL Multi-frame Remosaic, <strong>Best Paper Awards 2026 Silver</strong>)로 고도화되었다.</li>
+      <li><strong>42종 공개 검증 200MP &amp; 100MP/50MP 풀스택 양산 이력:</strong> 2022–2026년 웹 교차 검증된 <strong>42종 200MP 리테일 모델</strong>(전체 50+ 양산, E2E 비중 <code>0% → 83%</code>)과 더불어 100MP+(<code>HM6</code>) 및 50MP(<code>JN5/JN1</code>) 60+ 검증 기종을 Qualcomm·MediaTek·Exynos 전반에 양산했다.</li>
     </ol>
   </section>
 

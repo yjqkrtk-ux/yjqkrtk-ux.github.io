@@ -384,7 +384,7 @@
 
       const foot = document.createElement("footer");
       foot.className = "sb-foot";
-      foot.innerHTML = `GoogleDrive Master Workspace (Development · Documents · Photos) · 인터랙티브 아키텍처 가이드북 · Build 2026-11-20 (<code>763e30f</code>) · <code>docs/build_spec_portal.py</code> 자동 생성`;
+      foot.innerHTML = `GoogleDrive Master Workspace (Development · Documents · Photos) · 인터랙티브 아키텍처 가이드북 · Build 2026-11-30 (<code>41354a2</code>) · <code>docs/build_spec_portal.py</code> 자동 생성`;
       main.appendChild(foot);
     });
   }

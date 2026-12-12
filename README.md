@@ -2,7 +2,7 @@
 
 [![Executive Resume](https://img.shields.io/badge/📄_Executive_Resume-yjqkrtk--ux.github.io-0a84c6?style=for-the-badge)](https://yjqkrtk-ux.github.io/)
 [![Samsung S.LSI Guidebook](https://img.shields.io/badge/🏢_ISOCELL_200MP_&_E2E_AI_Remosaic-/isocell/-1428a0?style=for-the-badge)](https://yjqkrtk-ux.github.io/isocell/en/)
-[![Research Portal](https://img.shields.io/badge/🔬_Research_(연구_·_Guidebook_&_Papers)-/aicamera/-7a4ce0?style=for-the-badge)](https://yjqkrtk-ux.github.io/aicamera/en/)
+[![Research Portal](https://img.shields.io/badge/🔬_Research_(Guidebook_&_Papers)-/aicamera/-7a4ce0?style=for-the-badge)](https://yjqkrtk-ux.github.io/aicamera/en/)
 [![KAIST Grad Works](https://img.shields.io/badge/🎓_KAIST_Ph.D._Research-/gradworks/-1f9d55?style=for-the-badge)](https://yjqkrtk-ux.github.io/gradworks/en/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Yongjoon_Song-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/yongjoon-song-52b03a208/)
 [![Google Scholar](https://img.shields.io/badge/Scholar-Citations-4285F4?style=for-the-badge&logo=googlescholar&logoColor=white)](https://scholar.google.com/citations?user=H3AQNpAAAAAJ)
@@ -18,7 +18,7 @@
 | :--- | :--- | :--- | :---: |
 | **📄&nbsp;Resume**<br><small>Executive&nbsp;CV</small> | **Executive Web Resume**<br><small>`yjqkrtk-ux.github.io`</small> | <small>• **Neural ISP & On-Device AI Technical Leader** (Samsung S.LSI, 2021–Present)<br>• **3 Granted US Patents** (`US 12,574,659 B2`, `12,363,458 B2`, `12,496,917 B2`) & 4 First-Author IEEE Papers<br>• **Samsung Best Paper Awards 2026 (Silver)** & **SEC Annual Awards 2023 (Silver)**; print-ready A4 CV (`Ctrl+P`)</small> | <small>[**📄&nbsp;Open**](https://yjqkrtk-ux.github.io/)</small> |
 | **🏢&nbsp;Industry**<br><small>Samsung&nbsp;S.LSI</small> | **ISOCELL 200MP & E2E AI Remosaic**<br><small>Neural ISP Guidebook</small> | <small>• **200MP Sensors (`50+ Android Smartphones`)**: `HP5` (0.50µm TL), `HP3/HP9` (1st DL 16-cell), `HP2` (`QMSC` S23 Ultra)<br>• **E2E AI Remosaic (Gen 1–4)**: Heterogeneous `CPU/GPU/NPU/ISP` parallelization (**3× faster: `3s → 1s`**)<br>• Deployed across **30+ E2E OEM flagships** (**Samsung Best Paper 2026 Silver** & **SEC Award 2023 Silver**)</small> | <small>[**🇺🇸&nbsp;EN**](https://yjqkrtk-ux.github.io/isocell/en/)<br>[**🇰🇷&nbsp;KO**](https://yjqkrtk-ux.github.io/isocell/)</small> |
-| **🔬&nbsp;Research**<br><small>연구&nbsp;(AICAMERA)</small> | **AICAMERA — Edge Neural Imaging & Papers**<br><small>Unified Guidebook &amp; 2-Col Papers Viewer</small> | <small>• **LSP (IEEE ICASSP 2027)**: Raspberry Pi AI Camera + Hailo-8 (`48×` FP32/INT8, `12×` vs. 8-bit RGB, `15.9×` AP offload, `22.90 ms` / `30.0 FPS`, zero secondary exposure)<br>• **White-Box Comp-LSP 2.0 (CVPR 2027)**: 16-Ch `FLUX.1` 3-Class ops, `16.7×` Halide SIMD & Zero-Encode `FluxSR` (`27.79 dB`)<br>• **Universal CFA (IEEE TIP / CVPR 2027)** & **Halide SW ISP**: `64.0 KB` INT8 16-Ch (`29.03/28.57/27.29 dB`)</small> | <small>[**🇺🇸&nbsp;EN**](https://yjqkrtk-ux.github.io/aicamera/en/)<br>[**🇰🇷&nbsp;KO**](https://yjqkrtk-ux.github.io/aicamera/)<br>[**📑&nbsp;Papers**](https://yjqkrtk-ux.github.io/aicamera/papers/)</small> |
+| **🔬&nbsp;Research**<br><small>AICAMERA</small> | **AICAMERA — Edge Neural Imaging & Papers**<br><small>Unified Guidebook &amp; 2-Col Papers Viewer</small> | <small>• **LSP (IEEE ICASSP 2027)**: Raspberry Pi AI Camera + Hailo-8 (`48×` FP32/INT8, `12×` vs. 8-bit RGB, `15.9×` AP offload, `22.90 ms` / `30.0 FPS`, zero secondary exposure)<br>• **White-Box Comp-LSP 2.0 (CVPR 2027)**: 16-Ch `FLUX.1` 3-Class ops, `16.7×` Halide SIMD & Zero-Encode `FluxSR` (`27.79 dB`)<br>• **Universal CFA (IEEE TIP / CVPR 2027)** & **Halide SW ISP**: `64.0 KB` INT8 16-Ch (`29.03/28.57/27.29 dB`)</small> | <small>[**🇺🇸&nbsp;EN**](https://yjqkrtk-ux.github.io/aicamera/en/)<br>[**🇰🇷&nbsp;KO**](https://yjqkrtk-ux.github.io/aicamera/)<br>[**📑&nbsp;Papers**](https://yjqkrtk-ux.github.io/aicamera/papers/)</small> |
 | **🎓&nbsp;Academic**<br><small>KAIST&nbsp;Ph.D.</small> | **KAIST Grad Works & Systems**<br><small>Ph.D. Research & Workspace Guidebook</small> | <small>• **Bioinformatics & DRL**: `DQNAlign` $O(L)$ deep RL DNA alignment (*IEEE OJEMB* 2021) & `REminerII` C++ engine<br>• **3D WPT & Edge Vision**: Tsai 11-DoF stereo + Coral EdgeTPU / FLIR thermal safety (**US `12,496,917 B2`**)<br>• **Systems & Life Suites**: `ReverseFactory` AI dark-factory sim, `2_Travel_Hub`, `3_Photo_Memory_Studio` (`11` sims)</small> | <small>[**🇺🇸&nbsp;EN**](https://yjqkrtk-ux.github.io/gradworks/en/)<br>[**🇰🇷&nbsp;KO**](https://yjqkrtk-ux.github.io/gradworks/)</small> |
 
 ---
@@ -34,7 +34,7 @@
 
 ---
 
-## 🔬 2. Research (연구) — AICAMERA Guidebook & Interactive Papers
+## 🔬 2. Research — AICAMERA Guidebook & Interactive Papers
 🔗 **Unified Viewer**: [**🇺🇸 English Guidebook (`/aicamera/en/`)**](https://yjqkrtk-ux.github.io/aicamera/en/) · [**🇰🇷 Korean Guidebook (`/aicamera/`)**](https://yjqkrtk-ux.github.io/aicamera/) · [**📑 Interactive 2-Col Papers (`/aicamera/papers/`)**](https://yjqkrtk-ux.github.io/aicamera/papers/)
 
 | Unit | Title | Core Topics, Manuscripts &amp; Interactive Simulators | Link |
@@ -92,6 +92,6 @@
 yjqkrtk-ux.github.io/
 ├── index.html          # 📄 Executive Web Resume & CV (https://yjqkrtk-ux.github.io/)
 ├── isocell/            # 🏢 Samsung S.LSI: ISOCELL 200MP & E2E AI Remosaic (KO: /isocell/ · EN: /isocell/en/)
-├── aicamera/           # 🔬 Research (연구): Unified Guidebook & Papers (KO: /aicamera/ · EN: /aicamera/en/ · Papers: /aicamera/papers/)
+├── aicamera/           # 🔬 Research: Unified Guidebook & Papers (KO: /aicamera/ · EN: /aicamera/en/ · Papers: /aicamera/papers/)
 └── gradworks/          # 🎓 KAIST Ph.D. Research & Systems Guidebook (KO: /gradworks/ · EN: /gradworks/en/)
 ```

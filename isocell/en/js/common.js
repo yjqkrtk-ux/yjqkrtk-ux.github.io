@@ -168,12 +168,8 @@
           <span>LinkedIn Profile<div class="sub">linkedin.com/in/yongjoon-song-52b03a208</div></span>
         </a>
         <a href="https://yjqkrtk-ux.github.io/aicamera/" target="_blank" rel="noopener">
-          <span class="num">LSP</span>
-          <span>AICAMERA (Edge LSP) Guidebook<div class="sub">Sony IMX500 + Hailo-8 Split Inference &amp; Comp-LSP</div></span>
-        </a>
-        <a href="https://yjqkrtk-ux.github.io/papers/" target="_blank" rel="noopener">
-          <span class="num">PAP</span>
-          <span>Academic Paper Reader Hub<div class="sub">ICASSP · CVPR · TIP Interactive Manuscripts</div></span>
+          <span class="num">RES</span>
+          <span>Research Portal (AICAMERA &amp; Papers)<div class="sub">Edge LSP Guidebook + ICASSP · CVPR · TIP 2-Col Readers</div></span>
         </a>
         <a href="https://yjqkrtk-ux.github.io/gradworks/" target="_blank" rel="noopener">
           <span class="num">PHD</span>

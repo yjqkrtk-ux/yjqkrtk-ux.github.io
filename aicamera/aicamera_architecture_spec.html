@@ -38,6 +38,7 @@
       <p>센서 내장 NPU(Sony IMX500), 호스트 NPU(Hailo-8), 멀티코어 CPU·GPU(Raspberry Pi 5) 사이에서 <strong>영상 신호 처리를 어디서, 어떤 표현으로 나눌 것인가?</strong> 실제 하드웨어 측정치와 C99·PyTorch·Halide 소스를 슬라이더와 3D 구조로 직접 만지며 탐구하는 인터랙티브 가이드북입니다.</p>
       <div class="cta">
         <a class="primary" href="chapters/overview.html">1장부터 시작하기 →</a>
+        <a class="ghost" href="papers/index.html">📑 인터랙티브 논문 (3편)</a>
         <a class="ghost" href="chapters/comp_lsp.html">White-Box 잠재 ISP (Ch.05)</a>
         <a class="ghost" href="chapters/lsp.html">LSP 분할 인코더 보기</a>
         <a class="ghost" href="chapters/isp.html#isp-sim-sec">10단계 ISP 시뮬레이터</a>
@@ -150,6 +151,31 @@
   <h2>전체 챕터</h2>
   <p class="sub">각 장은 <b>개념 → 직관 도해(SVG) → 수식(KaTeX) → 인터랙티브 시뮬레이터 → 실제 측정치·소스 코드 링크 → 핵심 정리</b> 순서로 깊이 있게 전개됩니다.</p>
   <div class="ch-grid" id="chgrid"></div>
+</section>
+
+<section class="home-section" style="padding-top:0">
+  <h2>인터랙티브 2단 논문 리더 (3편 통합 뷰어)</h2>
+  <p class="sub">아키텍처 가이드북과 동일한 상단바·내비게이션 서랍·테마 환경 안에서 <b>Paper I–III 원문 전체(2-Col / 1-Col · PDF)</b>를 바로 전환하며 읽을 수 있습니다.</p>
+  <div class="ch-grid">
+    <a class="ch-card" href="papers/lsp.html">
+      <span class="num">PAPER I · SENSOR–AP SPLIT LSP</span>
+      <h3>LSP: Sensor-AP Collaborative Inference</h3>
+      <p>Raspberry Pi AI Camera + Hailo-8 듀얼 NPU 분할 인코더. 48× FP32 / 16 KB INT8 (8-bit RGB 대비 12×), 15.9× AP 오프로드, 30.0 FPS 실시간 프리뷰 &amp; 비재노출 생성형 캡처.</p>
+      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">PDF</span></span>
+    </a>
+    <a class="ch-card" href="papers/universal_cfa.html">
+      <span class="num">PAPER II · UNIVERSAL CFA LSP</span>
+      <h3>16-Ch Phase-Aware Implicit Remosaicing</h3>
+      <p>Bayer·Tetracell·Hexadecacell 이종 CFA를 FLUX.1/TAEF1 16채널 단일 스트림(64.0 KB INT8)으로 통합. No-Raw-Retention 하 100% z-단독 디코딩(BJDD 29.03 dB · Kodak24 29.36 dB).</p>
+      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">PDF</span></span>
+    </a>
+    <a class="ch-card" href="papers/comp_lsp.html">
+      <span class="num">PAPER III · WHITE-BOX COMP-LSP 2.0</span>
+      <h3>White-Box 16-Ch Latent ISP &amp; FluxSR</h3>
+      <p>1차 제트 분해(1:4:1 구적법·3×3 할선 야코비안) + 0-Net(z₄) 직결 Pure 1-Step Zero-Encode FluxSR(27.79 dB, 0.8745 SSIM, 0.0987 LPIPS, 10/10 승리) 및 16.7× Halide 가속.</p>
+      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">Live Simulator</span></span>
+    </a>
+  </div>
 </section>
 
 <section class="home-section" style="padding-top:0">

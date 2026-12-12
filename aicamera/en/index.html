@@ -38,6 +38,7 @@
       <p>Across an in-sensor NPU (Sony IMX500), a host NPU (Hailo-8), and a multi-core CPU/GPU (Raspberry Pi 5), <strong>where and in what representation should visual signal processing be partitioned?</strong> Explore hardware-measured benchmarks and C99, PyTorch, and Halide source code hands-on through interactive sliders and 3D structures.</p>
       <div class="cta">
         <a class="primary" href="chapters/overview.html">Start at Chapter 1 →</a>
+        <a class="ghost" href="../papers/index.html">📑 Interactive Papers (3)</a>
         <a class="ghost" href="chapters/comp_lsp.html">White-Box Latent ISP (Ch.05)</a>
         <a class="ghost" href="chapters/lsp.html">Explore LSP Split Encoder</a>
         <a class="ghost" href="chapters/isp.html#isp-sim-sec">10-Stage ISP Simulator</a>
@@ -150,6 +151,31 @@
   <h2>All Chapters</h2>
   <p class="sub">Each chapter progresses in depth from <b>Concept → Intuitive Diagram (SVG) → Mathematical Formulation (KaTeX) → Interactive Simulator → Hardware Measurements &amp; Source Links → Key Takeaways</b>.</p>
   <div class="ch-grid" id="chgrid"></div>
+</section>
+
+<section class="home-section" style="padding-top:0">
+  <h2>Interactive 2-Column Research Papers (3 Manuscripts)</h2>
+  <p class="sub">Integrated directly into the same top bar, navigation drawer, and theme shell—switch seamlessly between architecture chapters and <b>Paper I–III interactive 2-column HTML readers &amp; PDFs</b>.</p>
+  <div class="ch-grid">
+    <a class="ch-card" href="../papers/lsp.html">
+      <span class="num">PAPER I · SENSOR–AP SPLIT LSP</span>
+      <h3>LSP: Sensor-AP Collaborative Inference</h3>
+      <p>Raspberry Pi AI Camera + Hailo-8 dual-NPU split encoder. 48× FP32 / 16 KB INT8 (12× vs. 8-bit RGB), 15.9× AP offload, 30.0 FPS live preview &amp; zero-secondary-exposure capture.</p>
+      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">PDF</span></span>
+    </a>
+    <a class="ch-card" href="../papers/universal_cfa.html">
+      <span class="num">PAPER II · UNIVERSAL CFA LSP</span>
+      <h3>16-Ch Phase-Aware Implicit Remosaicing</h3>
+      <p>Unifies Bayer, Tetracell, and Hexadecacell CFAs onto a 16-Ch FLUX.1/TAEF1 single stream (64.0 KB INT8). 100% z-only decoding under No-Raw-Retention (BJDD 29.03 dB · Kodak24 29.36 dB).</p>
+      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">PDF</span></span>
+    </a>
+    <a class="ch-card" href="../papers/comp_lsp.html">
+      <span class="num">PAPER III · WHITE-BOX COMP-LSP 2.0</span>
+      <h3>White-Box 16-Ch Latent ISP &amp; FluxSR</h3>
+      <p>1st-order Jet bundle (1:4:1 quadrature &amp; 3×3 secant Jacobians) + Pure 1-Step Zero-Encode FluxSR on 0-Net z₄ (27.79 dB, 0.8745 SSIM, 0.0987 LPIPS, 10/10 wins) and 16.7× Halide SIMD.</p>
+      <span class="tags"><span class="tag-sim">2-Col Reader</span><span class="d3">Live Simulator</span></span>
+    </a>
+  </div>
 </section>
 
 <section class="home-section" style="padding-top:0">

@@ -133,6 +133,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
   font: inherit; font-size: 13.5px; cursor: pointer; text-decoration: none;
 }
 .sb-btn:hover, .sb-iconbtn:hover { border-color: var(--accent); text-decoration: none; }
+.sb-btn.series-link[aria-current="page"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .sb-btn.icon { width: 36px; padding: 0; }
 .sb-lang-toggle { font-family: var(--mono); font-weight: 700; font-size: 12.5px; letter-spacing: 0.02em; padding: 0 10px; gap: 4px; }
 .sb-lang-toggle .lg-on { color: var(--accent); }
@@ -153,6 +154,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
 body.drawer-open .sb-drawer { transform: none; }
 body.drawer-open .sb-drawer-backdrop { opacity: 1; pointer-events: auto; }
 .sb-drawer h4 { margin: 8px 10px 10px; font-size: 12px; letter-spacing: .12em; color: var(--text-faint); text-transform: uppercase; }
+.sb-drawer h4.sb-drawer-sep { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 .sb-chlist { list-style: none; margin: 0; padding: 0; }
 .sb-chlist a { display: flex; gap: 12px; align-items: baseline; padding: 9px 10px; border-radius: 10px; color: var(--text); line-height: 1.4; }
 .sb-chlist a:hover { background: var(--surface); text-decoration: none; }

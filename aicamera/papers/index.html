@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AICAMERA Research Papers — Latent Signal Processing Series</title>
+
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('sb-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../en/js/common.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <!-- KaTeX for Math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-soft: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --surface-border: #d0d7de;
+      --text: #24292f;
+      --text-bright: #0d1117;
+      --text-muted: #57606a;
+      --accent: #0969da;
+      --accent-glow: color-mix(in srgb, var(--accent) 9%, transparent);
+      --green: #1a7f37;
+      --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
+      --orange: #bc4c00;
+      --purple: #8250df;
+      --font-body: 'Newsreader', Georgia, serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-soft: #161b22;
+      --surface: #161b22;
+      --surface-alt: #1f242d;
+      --surface-border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
+      --green: #3fb950;
+      --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
+      --orange: #f0883e;
+      --purple: #bc8cff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.72;
+      padding: 0;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Unified Paper Sub-bar (integrated directly below SensorBook topbar) */
+    .paper-subbar {
+      --bg: #f6f8fa;
+      --bg-soft: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --surface-border: #d0d7de;
+      --text: #24292f;
+      --text-bright: #0d1117;
+      --text-muted: #57606a;
+      --accent: #0969da;
+      --accent-glow: color-mix(in srgb, var(--accent) 10%, transparent);
+      --green: #1a7f37;
+      --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
+      --orange: #bc4c00;
+      --purple: #8250df;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      position: sticky;
+      top: var(--nav-h, 58px);
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border-bottom: 1px solid var(--surface-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    html[data-theme="dark"] .paper-subbar,
+    html[data-theme="dark"] .paper-container {
+      --bg: #0d1117;
+      --bg-soft: #161b22;
+      --surface: #161b22;
+      --surface-alt: #1f242d;
+      --surface-border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
+      --green: #3fb950;
+      --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
+      --orange: #f0883e;
+      --purple: #bc8cff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme="light"]) .paper-subbar,
+      html:not([data-theme="light"]) .paper-container {
+        --bg: #0d1117;
+        --bg-soft: #161b22;
+        --surface: #161b22;
+        --surface-alt: #1f242d;
+        --surface-border: #30363d;
+        --text: #c9d1d9;
+        --text-bright: #f0f6fc;
+        --text-muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
+        --green: #3fb950;
+        --green-bg: color-mix(in srgb, var(--green) 14%, transparent);
+        --orange: #f0883e;
+        --purple: #bc8cff;
+      }
+    }
+
+    /* Standalone Sticky Top Control Bar (used only by repo HTML files opened standalone) */
+    .top-bar {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-border: #d0d7de;
+      --text: #24292f;
+      --text-bright: #0d1117;
+      --text-muted: #57606a;
+      --accent: #0969da;
+      --accent-glow: color-mix(in srgb, var(--accent) 9%, transparent);
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--surface);
+      border-bottom: 1px solid var(--surface-border);
+      backdrop-filter: blur(12px);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    html[data-theme="dark"] .top-bar {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-glow: color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+
+    .top-bar-left,
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-bright);
+    }
+
+    .nav-pill.active,
+    .nav-pill[aria-current="page"] {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    html[data-theme="dark"] body.paper-page {
+      background-color: #0b0f17;
+    }
+
+    html[data-theme="light"] body.paper-page {
+      background-color: #f6f8fa;
+    }
+
+    .nav-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--surface-border);
+      margin: 0 2px;
+    }
+
+    .btn {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Unified Paper Container */
+    .paper-container {
+      --bg: #f6f8fa;
+      --bg-soft: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --surface-border: #d0d7de;
+      --text: #24292f;
+      --text-bright: #0d1117;
+      --text-muted: #57606a;
+      --accent: #0969da;
+      --accent-glow: color-mix(in srgb, var(--accent) 9%, transparent);
+      --green: #1a7f37;
+      --green-bg: color-mix(in srgb, var(--green) 10%, transparent);
+      --orange: #bc4c00;
+      --purple: #8250df;
+      --font-body: 'Newsreader', Georgia, serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      max-width: 1320px;
+      margin: 24px auto 72px;
+      padding: 44px 52px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.72;
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      box-shadow: 0 12px 36px color-mix(in srgb, var(--text-bright) 10%, transparent);
+    }
+
+    /* Unified Paper Header */
+    .paper-header {
+      text-align: center;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 26px;
+      margin-bottom: 28px;
+    }
+
+    .header-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-family: var(--font-ui);
+    }
+
+    .badge,
+    .badge-venue {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      letter-spacing: 0.3px;
+    }
+
+    .badge-green,
+    .badge-done {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+    }
+
+    .paper-title {
+      font-family: var(--font-ui);
+      font-size: 27px;
+      line-height: 1.32;
+      color: var(--text-bright);
+      font-weight: 700;
+      max-width: 1080px;
+      margin: 0 auto 14px;
+      letter-spacing: -0.25px;
+    }
+
+    .paper-authors,
+    .author-name {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .paper-affil,
+    .author-affil {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Unified 4-Card KPI Strip */
+    .kpi-strip,
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+      font-family: var(--font-ui);
+    }
+
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 3px;
+    }
+
+    /* Unified Abstract Box */
+    .abstract-box {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.68;
+    }
+
+    .abstract-box p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .abstract-title,
+    .abstract-box > strong:first-child {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .keywords {
+      margin-top: 10px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .keywords strong {
+      display: inline;
+      text-transform: none;
+      color: var(--text);
+    }
+
+    /* Unified 2-Column Academic Body */
+    .paper-body.two-col,
+    .two-col,
+    .two-column-layout {
+      column-count: 2;
+      column-gap: 32px;
+      column-rule: 1px solid var(--surface-border);
+      column-fill: balance;
+      text-align: justify;
+    }
+
+    .paper-body.one-col,
+    .one-col {
+      column-count: 1;
+      text-align: justify;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .paper-container {
+        padding: 28px 22px;
+        margin: 16px 12px 60px;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-gap: 20px;
+        font-size: 14.5px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: 1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-container {
+        padding: 20px 16px 48px;
+      }
+    }
+
+    .span-all,
+    .full-width {
+      column-span: all;
+      margin: 22px 0;
+    }
+
+    .paper-container h2,
+    .paper-container h2.sec-title {
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 26px 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--surface-border);
+      break-after: avoid;
+    }
+
+    .paper-container h2:first-child,
+    .paper-container h2.sec-title:first-child {
+      margin-top: 0;
+    }
+
+    .paper-container h3,
+    .paper-container h3.subsec-title {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 18px 0 8px 0;
+      break-after: avoid;
+    }
+
+    .paper-container p {
+      margin-bottom: 13px;
+    }
+
+    .paper-container .no-indent {
+      text-indent: 0;
+    }
+
+    .paper-container ul,
+    .paper-container ol {
+      margin: 0 0 15px 22px;
+    }
+
+    .paper-container li {
+      margin-bottom: 6px;
+    }
+
+    .equation {
+      margin: 10px 0;
+      padding: 6px 0;
+      text-align: center;
+      overflow-x: auto;
+      max-width: 100%;
+      break-inside: avoid;
+    }
+
+    .paper-body.two-col .katex-display {
+      font-size: 0.90em;
+      margin: 0.45em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }
+
+    /* Figures & Tables */
+    .paper-container figure,
+    .paper-container .fig-card,
+    .paper-container .figure-card,
+    .paper-container .table-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .paper-container figure img,
+    .paper-container .fig-card img,
+    .paper-container .figure-card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--surface-border);
+      background: #ffffff;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .paper-container figcaption,
+    .paper-container .caption,
+    .paper-container .figure-caption {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: justify;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .table-container,
+    .table-card,
+    .table-scroll {
+      margin: 18px 0;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .table-caption {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .table-footnote {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .paper-container table,
+    .paper-container table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin: 10px 0;
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+    }
+
+    .paper-container th,
+    .paper-container td,
+    .paper-container table.academic-table th,
+    .paper-container table.academic-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--surface-border);
+      text-align: left;
+    }
+
+    .paper-container th,
+    .paper-container table.academic-table th {
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    tr.baseline-row td,
+    table.academic-table tr.baseline-row td {
+      color: var(--text-muted);
+      background: var(--bg-soft);
+    }
+
+    tr.highlight-row td,
+    table.academic-table tr.highlight-row td {
+      background: var(--green-bg);
+      font-weight: 600;
+    }
+
+    tr.section-row td {
+      background: color-mix(in srgb, var(--purple) 11%, var(--surface));
+      color: var(--purple);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    tr.summary-row td,
+    table.academic-table tr.summary-row td {
+      border-top: 2px solid var(--accent);
+      font-weight: 700;
+    }
+
+    tr.subtotal-row td,
+    table.academic-table tr.subtotal-row td {
+      border-top: 1.5px solid var(--surface-border);
+      font-weight: 700;
+    }
+
+    .highlight-val {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .dim-note {
+      font-size: 11px;
+      opacity: 0.82;
+    }
+
+    .metric-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .pill-green {
+      background: color-mix(in srgb, var(--green) 16%, transparent);
+      color: var(--green);
+    }
+
+    .pill-orange {
+      background: color-mix(in srgb, var(--orange) 16%, transparent);
+      color: var(--orange);
+    }
+
+    .pill-purple {
+      background: color-mix(in srgb, var(--purple) 16%, transparent);
+      color: var(--purple);
+    }
+
+    .paper-container code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--surface-border);
+    }
+
+    /* Reusable Academic Algorithm Box */
+    .algo-box {
+      background: var(--bg);
+      border-top: 2.5px solid var(--text-bright);
+      border-bottom: 2.5px solid var(--text-bright);
+      padding: 14px 18px;
+      margin: 20px 0;
+      font-family: var(--font-body);
+      text-align: left;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .algo-head {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .algo-sub {
+      font-size: 13.2px;
+      line-height: 1.68;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .algo-body {
+      border-top: 1px solid var(--surface-border);
+      padding-top: 8px;
+      font-size: 13.2px;
+      line-height: 1.78;
+      color: var(--text);
+    }
+
+    .algo-line {
+      white-space: normal;
+    }
+
+    .algo-line.algo-phase {
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .algo-line.algo-phase:first-child {
+      margin-top: 0;
+    }
+
+    .algo-ln {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-block;
+      width: 28px;
+      font-weight: 400;
+    }
+
+    .algo-indent {
+      padding-left: 24px;
+    }
+
+    .algo-phase-bright { color: var(--text-bright); }
+    .algo-phase-accent { color: var(--accent); }
+    .algo-phase-green { color: var(--green); }
+    .algo-phase-purple { color: var(--purple); }
+    .algo-phase-orange { color: var(--orange); }
+    .algo-comment { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+
+    .appendix-section {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 2.5px solid var(--surface-border);
+    }
+
+    .reference-list {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.55;
+      padding-left: 20px;
+    }
+
+    .reference-list li {
+      margin-bottom: 6px;
+    }
+
+    @media print {
+      html,
+      html[data-theme="dark"] {
+        --bg: #ffffff;
+        --bg-soft: #f8fafc;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --surface-border: #cbd5e1;
+        --text: #111827;
+        --text-bright: #000000;
+        --text-muted: #4b5563;
+        --accent: #1d4ed8;
+        --accent-glow: rgba(29, 78, 216, 0.08);
+        --green: #15803d;
+        --green-bg: rgba(21, 128, 61, 0.08);
+        --orange: #c2410c;
+        --purple: #6d28d9;
+      }
+      body {
+        background: #ffffff;
+        color: #111827;
+        font-size: 10pt;
+      }
+      .top-bar,
+      .sb-topbar,
+      .paper-subbar,
+      .sb-foot,
+      .sb-drawer,
+      .sb-drawer-backdrop {
+        display: none !important;
+      }
+      .paper-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: 1 !important;
+      }
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-top: 24px;
+    }
+    .hub-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 26px 30px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hub-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .hub-card .header-badges {
+      justify-content: flex-start;
+      margin-bottom: 0;
+    }
+    .hub-card-title {
+      font-family: var(--font-ui);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-bright);
+      text-decoration: none;
+      line-height: 1.35;
+    }
+    .hub-card-title:hover {
+      color: var(--accent);
+    }
+    .hub-card-authors {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: -4px;
+    }
+    .hub-card-desc {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.65;
+      margin: 0;
+    }
+    .hub-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .hub-kpi {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--text-bright);
+    }
+    .hub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+</head>
+
+<body class="paper-page" data-root="../" data-paper="hub">
+  <!-- Unified Paper Sub-bar (mounted directly under SensorBook Topbar) -->
+  <div class="paper-subbar" role="navigation" aria-label="Paper reader controls">
+    <div class="top-bar-left">
+      <a class="nav-pill active" aria-current="page" href="index.html">📑 Papers Hub</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill" href="lsp.html">Paper I · LSP</a>
+      <a class="nav-pill" href="universal_cfa.html">Paper II · Universal CFA</a>
+      <a class="nav-pill" href="comp_lsp.html">Paper III · White-Box Comp-LSP</a>
+    </div>
+    <div class="top-bar-right">
+      <span class="nav-pill">3 Interactive 2-Col Manuscripts · Integrated into AICAMERA Research</span>
+    </div>
+  </div>
+
+  <div class="paper-container">
+<header class="paper-header">
+      <div class="header-badges">
+        <span class="badge">AICAMERA Research Series</span>
+        <span class="badge-green">Unified Guidebook &amp; 3 Interactive 2-Column Manuscripts</span>
+      </div>
+      <h1 class="paper-title">From Image Signal Processing to Latent Signal Processing: Research Manuscript Portal</h1>
+      <div class="paper-authors">Yongjoon Song, Wonju Seo, Chanwoo Ahn, Changheon Lee, Han-sol Lee, Yeolmin Seong</div>
+      <div class="paper-affil">Samsung Electronics, Republic of Korea</div>
+    </header>
+
+    <div class="hub-grid">
+      <!-- Paper I -->
+      <article class="hub-card">
+        <div class="header-badges">
+          <span class="badge">Paper I · Core LSP Architecture</span>
+          <span class="badge">IEEE ICASSP 2027 &amp; Sensors</span>
+          <span class="badge-green">Physical Dual-NPU Verified</span>
+        </div>
+        <a class="hub-card-title" href="lsp.html">
+          1. From Image Signal Processing to Latent Signal Processing: Sensor-AP Collaborative Inference for Real-Time Generative Imaging
+        </a>
+        <p class="hub-card-desc">
+          Resolves the MIPI CSI-2 inter-chip serialization bottleneck (52.91 ms for 3,072 KB FP32 API frames, 14.9 FPS) by factoring the neural encoder across the Raspberry Pi AI Camera (Sony IMX500 in-sensor NPU: Stage A, 5.92K conv / 9.59K packaged params, 2.76 MB [35%] SRAM, 64 KB FP32 / 16 KB INT8, 2.90 ms DMA) and Hailo-8 host NPU (Stage B, 0.97 ms; 15.9× AP encoding offload vs. 15.9 ms TAESD-enc), concurrently driving 30.0 FPS live viewfinder preview and off-loop 25-step ControlNet capture (2.44 s on RTX 5060 Ti) with zero secondary exposure.
+        </p>
+        <div class="hub-kpis">
+          <span class="hub-kpi">48× FP32 / 16 KB INT8 (12× vs. 8-bit RGB)</span>
+          <span class="hub-kpi">30.0 FPS Live Sync (43.7 FPS Compute)</span>
+          <span class="hub-kpi">15.9× AP Offload (22.90 ms Serial)</span>
+          <span class="hub-kpi">W8A8 PTQ: 23.21–24.15 dB (&le;0.14 dB Kodak-24)</span>
+        </div>
+        <div class="hub-actions">
+          <a class="btn active" href="lsp.html">Read Paper I (2-Col Interactive HTML) →</a>
+          <a class="btn" href="icassp_paper.pdf" target="_blank" rel="noopener">📄 Compiled PDF (5p)</a>
+        </div>
+      </article>
+
+      <!-- Paper II -->
+      <article class="hub-card">
+        <div class="header-badges">
+          <span class="badge">Paper II · Universal CFA LSP</span>
+          <span class="badge">IEEE TIP / CVPR 2027 Track</span>
+          <span class="badge-green">16-Ch Single-Stream (FLUX.1 / TAEF1) Unified</span>
+        </div>
+        <a class="hub-card-title" href="universal_cfa.html">
+          2. Universal In-Sensor Latent Signal Processing for Heterogeneous CFAs: Phase-Aware Implicit Remosaicing and 16-Channel Single-Stream Latent Unification
+        </a>
+        <p class="hub-card-desc">
+          Unifies Standard Bayer (1×1, p=2), Tetracell (2×2, p=4), and Hexadecacell (4×4, p=8) high-megapixel sensors onto a single 16-channel host translator (T_B: 16→16, 1.36M params, cos = 0.8767–0.9122) and a 100% CFA-agnostic host decoder (D_rec, 3.21M params decoding 100% from z alone) on the FLUX.1 / TAEF1 latent manifold via in-sensor phase-aware PixelUnshuffle + SE-ResNet compressors (16.3K–582.5K params, 0.84–4.65 MB of 8.00 MB IMX500 SRAM, 64.0 KB INT8 single-stream bus: 5.0×–8.0× vs. packed RAW, 48.0× vs. FP32 RGB), achieving 29.03 / 28.57 / 27.29 dB on BJDD_CVPR21 and 29.36 / 29.13 / 28.30 dB on Kodak24 under strict No-Raw-Retention.
+        </p>
+        <div class="hub-kpis">
+          <span class="hub-kpi">BJDD_CVPR21 (b64 INT8): 29.03 / 28.57 / 27.29 dB</span>
+          <span class="hub-kpi">Kodak24: 29.36 / 29.13 / 28.30 dB (+6.14–6.70 dB vs. 4-Ch LSP)</span>
+          <span class="hub-kpi">Surpasses 27.86 dB SVD-16 Bound (+0.78 / +4.53 dB vs. Binning)</span>
+          <span class="hub-kpi">64.0 KB INT8 Bus (5–8× vs. RAW · 100% z-Only Decode)</span>
+        </div>
+        <div class="hub-actions">
+          <a class="btn active" href="universal_cfa.html">Read Paper II (2-Col Interactive HTML) →</a>
+          <a class="btn" href="universal_cfa_paper.pdf" target="_blank" rel="noopener">📄 Compiled PDF</a>
+        </div>
+      </article>
+
+      <!-- Paper III -->
+      <article class="hub-card">
+        <div class="header-badges">
+          <span class="badge">Paper III · IEEE/CVF CVPR 2027 Track</span>
+          <span class="badge">FLUX.1 &amp; TAEF1 16-Ch VAE</span>
+          <span class="badge-green">Pure 1-Step OpenDB FluxSR on 0-Net (10/10 Wins)</span>
+        </div>
+        <a class="hub-card-title" href="comp_lsp.html">
+          3. White-Box Computational Latent Signal Processing: Step-by-Step Radiometric &amp; Colorimetric Operators and Zero-Encode Flow Priors in 16-Channel VAEs
+        </a>
+        <div class="hub-card-authors">
+          <strong>Authors:</strong> Yongjoon Song, Han-sol Lee, Jeisung Lee, Yeolmin Seong &bull; <em>Samsung Electronics, Republic of Korea</em>
+        </div>
+        <p class="hub-card-desc">
+          Generalizes the emergent 16-channel FLUX.1 latent color subspace (Pach et al., ICML 2026) into a 1st-Order Jet Bundle (<code>R<sup>16</sup> = S<sub>DC</sub><sup>3</sup> &oplus; S<sub>AC</sub><sup>13</sup></code>) executing (I) Pointwise Linear/Affine, (II) Pointwise Non-Linear (<code>1:4:1</code> Simpson Quadrature + 3&times;3 Secant Jacobians), and (III) Spatial Kernels (<code>EEH</code> 30.01 dB, <code>NR</code> 32.20 dB, <code>LTM</code> 29.53 dB), feeding Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code> directly on white-box <code>0-Net</code> <code>z<sub>4</sub></code> (&tau;<sub>c</sub>=0.05 calibrated strictly on 8 held-out training DNGs, skipping 82.2&ndash;1,407.0 ms VAE IO, zero auxiliary networks/projections/gates). Across 10 unseen cameras (201-DNG 0%-overlap), it preserves R&sup2;=0.9936 (<code>0-Net</code> 150-pt) / 0.9914 (<code>+FluxSR</code> 180-pt @ 512&sup2;) colorimetry, wins <strong>10/10 scenes</strong> unanimously on PSNR, SSIM, and LPIPS at 512&sup2; (<code>27.37 &rarr; 27.79 dB</code>, <strong>0.8745 SSIM</strong>, <strong>0.0987 LPIPS</strong>, &minus;10.8% vs. <code>0-Net</code> and &minus;3.0% vs. scratch 4S DDIM ablation), with 128.4 dB Halide parity and 290.8&times; faster inverse 3A tuning.
+        </p>
+        <div class="hub-kpis">
+          <span class="hub-kpi">Zero-Encode Pure 1-Step OpenDB FluxSR (&tau;<sub>c</sub>=0.05)</span>
+          <span class="hub-kpi">512&sup2; Zero-Shot: 27.37 &rarr; 27.79 dB (0.8745 SSIM · 0.0987 LPIPS · 10/10 Wins)</span>
+          <span class="hub-kpi">Chromatic R&sup2;=0.9936 (0-Net) / 0.9914 (+FluxSR @ 512&sup2;)</span>
+          <span class="hub-kpi">6.24 ms @ 1MP · 50.78 ms @ 12MP (16.7&times;) · 0 ms VAE IO</span>
+        </div>
+        <div class="hub-actions">
+          <a class="btn active" href="comp_lsp.html">Read Paper III (2-Col Interactive HTML) →</a>
+          <a class="btn" href="comp_lsp_paper.pdf" target="_blank" rel="noopener">📄 Compiled PDF</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    function syncThemeButton() {
+      var root = document.documentElement;
+      var btn = document.getElementById('btn-theme');
+      if (!btn) return;
+      var isDark = root.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? '🌙 Theme: Dark' : '☀️ Theme: Light';
+      btn.setAttribute('title', 'Toggle Light / Dark theme');
+    }
+
+    function setPaperCols(n, persist) {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      var b1 = document.getElementById('btn-1col');
+      var b2 = document.getElementById('btn-2col');
+      var cols = (Number(n) === 1) ? 1 : 2;
+      if (body) {
+        if (cols === 2) {
+          body.classList.add('two-col');
+          body.classList.remove('one-col');
+        } else {
+          body.classList.remove('two-col');
+          body.classList.remove('two-column-layout');
+          body.classList.add('one-col');
+        }
+      }
+      if (b2) b2.classList.toggle('active', cols === 2);
+      if (b1) b1.classList.toggle('active', cols === 1);
+      if (persist !== false) {
+        try {
+          localStorage.setItem('sb-paper-cols', String(cols));
+        } catch (e) {}
+      }
+    }
+
+    function togglePaperTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('sb-theme', next);
+      } catch (e) {}
+      syncThemeButton();
+    }
+
+    var _paperMathRendered = false;
+    function renderPaperMath() {
+      if (_paperMathRendered || typeof window.renderMathInElement !== 'function') return;
+      _paperMathRendered = true;
+      window.renderMathInElement(document.body, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg'],
+        strict: false,
+        throwOnError: false
+      });
+    }
+
+    function initPaperPortal() {
+      syncThemeButton();
+      var savedCols = '2';
+      try {
+        var c = localStorage.getItem('sb-paper-cols');
+        if (c === '1' || c === '2') savedCols = c;
+      } catch (e) {}
+      setPaperCols(Number(savedCols), false);
+      renderPaperMath();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPaperPortal);
+    } else {
+      initPaperPortal();
+    }
+    window.addEventListener('load', renderPaperMath);
+
+    // Legacy aliases for backward compatibility
+    window.setCols = setPaperCols;
+    window.toggleCols = function() {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      setPaperCols(body && body.classList.contains('one-col') ? 2 : 1);
+    };
+    window.toggleLayout = window.toggleCols;
+    window.toggleTheme = togglePaperTheme;
+  </script>
+</body>
+
+</html>

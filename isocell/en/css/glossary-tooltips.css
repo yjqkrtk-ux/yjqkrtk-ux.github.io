@@ -1,6 +1,6 @@
-/* Shared Glossary Hover Tooltips (exact SensorBook match) */
+/* Shared Glossary Hover Tooltips (Samsung Studio Theme) */
 .gl-term {
-  border-bottom: 1px dotted color-mix(in srgb, var(--accent, #38b6f5) 65%, transparent);
+  border-bottom: 1px dotted color-mix(in srgb, var(--accent, #006ff2) 65%, transparent);
   cursor: help;
   text-decoration: none;
   color: inherit;
@@ -9,18 +9,18 @@
   padding: 0 1px;
 }
 .gl-term:hover, .gl-term:focus {
-  background-color: var(--accent-soft, rgba(56, 182, 245, 0.14));
-  border-bottom-color: var(--accent, #38b6f5);
+  background-color: var(--accent-soft, rgba(0, 111, 242, 0.10));
+  border-bottom-color: var(--accent, #006ff2);
   outline: none;
 }
 .gl-tooltip {
   position: fixed;
   z-index: 9999;
   max-width: min(380px, calc(100vw - 24px));
-  background: var(--bg-elev, #121826);
-  color: var(--text, #e6ebf5);
-  border: 1px solid var(--accent, #38b6f5);
-  border-radius: 10px;
+  background: var(--bg-elev, #111113);
+  color: var(--text, #ffffff);
+  border: 1px solid var(--accent, #006ff2);
+  border-radius: 12px;
   padding: 11px 14px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
   font-family: var(--font, sans-serif);
@@ -43,29 +43,29 @@
   flex-wrap: wrap;
   margin-bottom: 5px;
   padding-bottom: 5px;
-  border-bottom: 1px solid var(--border, #273248);
+  border-bottom: 1px solid var(--border, #27272a);
 }
 .gl-tooltip-ko {
   font-weight: 700;
   font-size: 13.5px;
-  color: var(--text, #e6ebf5);
+  color: var(--text, #ffffff);
 }
 .gl-tooltip-abbr {
   font-family: var(--mono, monospace);
   font-size: 11px;
   font-weight: 600;
   padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--accent-soft, rgba(56, 182, 245, 0.14));
-  color: var(--accent, #38b6f5);
+  border-radius: 999px;
+  background: var(--accent-soft, rgba(0, 111, 242, 0.10));
+  color: var(--accent, #006ff2);
 }
 .gl-tooltip-en {
   font-size: 11.5px;
-  color: var(--text-dim, #9aa6bf);
+  color: var(--text-dim, #a1a1a6);
   font-family: var(--mono, monospace);
 }
 .gl-tooltip-def {
-  color: var(--text, #e6ebf5);
+  color: var(--text, #ffffff);
   font-size: 12.6px;
   line-height: 1.55;
 }

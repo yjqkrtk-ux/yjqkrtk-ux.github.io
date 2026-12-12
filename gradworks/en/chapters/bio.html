@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=d644f93">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=d644f93">
-<script src="../js/glossary-data.js?v=d644f93"></script>
-<script src="../js/common.js?v=d644f93"></script>
-<script defer src="../js/glossary-tooltips.js?v=d644f93"></script>
+<link rel="stylesheet" href="../css/style.css?v=246557a">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=246557a">
+<script src="../js/glossary-data.js?v=246557a"></script>
+<script src="../js/common.js?v=246557a"></script>
+<script defer src="../js/glossary-tooltips.js?v=246557a"></script>
 </head>
 <body data-chapter="bio" data-root="../">
 <main class="chapter">
@@ -52,71 +52,79 @@
     </p>
 
     <figure class="diagram">
-      <svg id="bio-svg" viewBox="0 0 1080 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Theme 2 Bioinformatics and Deep RL Pipeline">
+      <svg class="studio-svg" id="bio-svg" viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Theme 2 Bioinformatics and Deep RL Pipeline">
         <defs>
+          <linearGradient id="sg-bio-en-tile" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a1f"/>
+            <stop offset="100%" stop-color="#111114"/>
+          </linearGradient>
+          <linearGradient id="sg-bio-en-blue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f1f3d"/>
+            <stop offset="100%" stop-color="#091120"/>
+          </linearGradient>
           <marker id="bio-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent-2)" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#2189ff" />
           </marker>
         </defs>
-        <rect x="4" y="4" width="1072" height="312" rx="12" class="f-surface" />
-        <text x="24" y="28" class="t-acc2">CLICKABLE PIPELINE · THEME 2 BIOINFORMATICS, DQNALIGN DRL &amp; GENOMIC MINING (17 SUBMODULES)</text>
+        <rect x="0" y="0" width="1080" height="310" rx="20" fill="#000000" stroke="#222226" stroke-width="1" />
+        <text x="24" y="28" font-size="11" class="st-eyebrow">CLICKABLE PIPELINE · THEME 2 BIOINFORMATICS, DQNALIGN DRL &amp; GENOMIC MINING (17 SUBMODULES)</text>
 
         <!-- Stage 1: Exact Skip & Local Window -->
         <g class="svg-node is-selected" data-node="bio-window">
-          <rect x="24" y="48" width="240" height="184" rx="9" class="f-ok-soft" />
-          <text x="38" y="74" class="t-ok">STAGE 1 · MDP &amp; EXACT SKIP</text>
-          <text x="38" y="98" class="t" font-weight="700">Pairwise Environment</text>
-          <text x="38" y="120" class="t-dim">State: W x W One-Hot Window</text>
-          <text x="38" y="140" class="t-dim">Exact Match Skip (agent.skip)</text>
-          <text x="38" y="160" class="t-dim">Zipfian Indel (s = 1.6)</text>
-          <text x="38" y="180" class="t-dim">Forward &amp; RC Strand Modes</text>
-          <text x="38" y="212" class="t-mono">alignment.py · agent.py</text>
+          <rect x="24" y="46" width="240" height="186" rx="14" fill="url(#sg-bio-en-blue)" stroke="#2189ff" stroke-width="1.4" />
+          <text x="38" y="72" font-size="10.5" class="st-kicker-ok">STAGE 1 · MDP &amp; EXACT SKIP</text>
+          <text x="38" y="96" font-size="13" class="st-title">Pairwise Environment</text>
+          <text x="38" y="120" font-size="11" class="st-dim">State: W x W One-Hot Window</text>
+          <text x="38" y="140" font-size="11" class="st-dim">Exact Match Skip (agent.skip)</text>
+          <text x="38" y="160" font-size="11" class="st-dim">Zipfian Indel (s = 1.6)</text>
+          <text x="38" y="180" font-size="11" class="st-dim">Forward &amp; RC Strand Modes</text>
+          <text x="38" y="212" font-size="10.5" class="st-mono">alignment.py · agent.py</text>
         </g>
 
         <!-- Stage 2: Dueling DDQN & SSDnetwork -->
         <g class="svg-node" data-node="bio-ddqn">
-          <rect x="290" y="48" width="248" height="184" rx="9" class="f-acc2-soft" />
-          <text x="304" y="74" class="t-acc2">STAGE 2 · DUELING DOUBLE DQN</text>
-          <text x="304" y="98" class="t" font-weight="700">Qnetwork &amp; SSDnetwork</text>
-          <text x="304" y="120" class="t-dim">Separable Conv2D Backbone</text>
-          <text x="304" y="140" class="t-dim">Split h=256 -&gt; V(s) + A(s,a)</text>
-          <text x="304" y="160" class="t-dim">Replay Buffer (N = 50,000)</text>
-          <text x="304" y="180" class="t-dim">Polyak Target (tau = 0.001)</text>
-          <text x="304" y="212" class="t-mono">Learning.py · param/SSD.py</text>
+          <rect x="290" y="46" width="248" height="186" rx="14" fill="url(#sg-bio-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="304" y="72" font-size="10.5" class="st-kicker">STAGE 2 · DUELING DOUBLE DQN</text>
+          <text x="304" y="96" font-size="13" class="st-title">Qnetwork &amp; SSDnetwork</text>
+          <text x="304" y="120" font-size="11" class="st-dim">Separable Conv2D Backbone</text>
+          <text x="304" y="140" font-size="11" class="st-dim">Split h=256 -&gt; V(s) + A(s,a)</text>
+          <text x="304" y="160" font-size="11" class="st-dim">Replay Buffer (N = 50,000)</text>
+          <text x="304" y="180" font-size="11" class="st-dim">Polyak Target (tau = 0.001)</text>
+          <text x="304" y="212" font-size="10.5" class="st-mono">Learning.py · param/SSD.py</text>
         </g>
 
         <!-- Stage 3: REminerII & PixelRE -->
         <g class="svg-node" data-node="bio-reminer">
-          <rect x="564" y="48" width="240" height="184" rx="9" class="f-acc-soft" />
-          <text x="578" y="74" class="t-acc">STAGE 3 · REPEAT MINING</text>
-          <text x="578" y="98" class="t" font-weight="700">REminerII &amp; PixelRE</text>
-          <text x="578" y="120" class="t-dim">Seed W=14 · Space=2 · Allow=1</text>
-          <text x="578" y="140" class="t-dim">Greedy X-Drop = 30, L &gt;= 28</text>
-          <text x="578" y="160" class="t-dim">PixelRE w=[7,8,10,12,14]</text>
-          <text x="578" y="180" class="t-dim">7 Win32 MFC RE_* Viewers</text>
-          <text x="578" y="212" class="t-mono">Insilico.py · PixelRE.m</text>
+          <rect x="564" y="46" width="240" height="186" rx="14" fill="url(#sg-bio-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="578" y="72" font-size="10.5" class="st-kicker">STAGE 3 · REPEAT MINING</text>
+          <text x="578" y="96" font-size="13" class="st-title">REminerII &amp; PixelRE</text>
+          <text x="578" y="120" font-size="11" class="st-dim">Seed W=14 · Space=2 · Allow=1</text>
+          <text x="578" y="140" font-size="11" class="st-dim">Greedy X-Drop = 30, L &gt;= 28</text>
+          <text x="578" y="160" font-size="11" class="st-dim">PixelRE w=[7,8,10,12,14]</text>
+          <text x="578" y="180" font-size="11" class="st-dim">7 Win32 MFC RE_* Viewers</text>
+          <text x="578" y="212" font-size="10.5" class="st-mono">Insilico.py · PixelRE.m</text>
         </g>
 
         <!-- Stage 4: REDNN, RERNN & Population Genetics -->
         <g class="svg-node" data-node="bio-rednn">
-          <rect x="830" y="48" width="226" height="184" rx="9" class="f-bad-soft" />
-          <text x="844" y="74" class="t-bad">STAGE 4 · CLINICAL &amp; POP</text>
-          <text x="844" y="98" class="t" font-weight="700">REDNN · RERNN · EvolDist</text>
-          <text x="844" y="120" class="t-dim">12,288-D · 6-Layer FC DNN</text>
-          <text x="844" y="140" class="t-dim">RERNN Sequential LSTM</text>
-          <text x="844" y="160" class="t-dim">1092x (1000 Genomes C++)</text>
-          <text x="844" y="180" class="t-dim">clustering205 · EvolDist</text>
-          <text x="844" y="212" class="t-mono">REDNN.py · EvolDist</text>
+          <rect x="830" y="46" width="226" height="186" rx="14" fill="url(#sg-bio-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="844" y="72" font-size="10.5" class="st-kicker-bad">STAGE 4 · CLINICAL &amp; POP</text>
+          <text x="844" y="96" font-size="13" class="st-title">REDNN · RERNN · EvolDist</text>
+          <text x="844" y="120" font-size="11" class="st-dim">12,288-D · 6-Layer FC DNN</text>
+          <text x="844" y="140" font-size="11" class="st-dim">RERNN Sequential LSTM</text>
+          <text x="844" y="160" font-size="11" class="st-dim">1092x (1000 Genomes C++)</text>
+          <text x="844" y="180" font-size="11" class="st-dim">clustering205 · EvolDist</text>
+          <text x="844" y="212" font-size="10.5" class="st-mono">REDNN.py · EvolDist</text>
         </g>
 
-        <line x1="264" y1="140" x2="287" y2="140" class="s-acc2" stroke-width="2" marker-end="url(#bio-arr)" />
-        <line x1="538" y1="140" x2="561" y2="140" class="s-acc2" stroke-width="2" marker-end="url(#bio-arr)" />
-        <line x1="804" y1="140" x2="827" y2="140" class="s-acc2" stroke-width="2" marker-end="url(#bio-arr)" />
+        <line x1="264" y1="139" x2="287" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#bio-arr)" />
+        <line x1="538" y1="139" x2="561" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#bio-arr)" />
+        <line x1="804" y1="139" x2="827" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#bio-arr)" />
 
-        <!-- Bottom Complexity Comparison Banner -->
-        <rect x="24" y="248" width="1032" height="48" rx="8" class="f-elev" />
-        <text x="40" y="277" class="t-ok">COMPLEXITY BREAKTHROUGH:</text>
-        <text x="242" y="277" class="t" font-weight="600">Needleman-Wunsch DP: O(N1 * N2) Time &amp; Memory  ---&gt;  DQNAlign + Exact Skip: O(N) Linear Time &amp; O(W^2) Window Memory</text>
+        <!-- Bottom Hairline Telemetry Divider (No nested box) -->
+        <line x1="24" y1="254" x2="1056" y2="254" stroke="#242428" stroke-width="1" />
+        <text x="24" y="282" font-size="11" class="st-kicker-ok">COMPLEXITY BREAKTHROUGH:</text>
+        <text x="232" y="282" font-size="11.5" class="st-foot">Needleman-Wunsch DP: O(N1 * N2) Time &amp; Memory  ---&gt;  DQNAlign + Exact Skip: O(N) Linear Time &amp; O(W^2) Window Memory</text>
       </svg>
       <div class="inspector-box" id="bio-insp">
         <div class="insp-title" id="bio-insp-title">📌 STAGE 1 · Pairwise MDP Environment &amp; Exact Match Skip</div>

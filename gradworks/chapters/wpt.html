@@ -9,11 +9,11 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=d644f93">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=d644f93">
-<script src="../js/glossary-data.js?v=d644f93"></script>
-<script src="../js/common.js?v=d644f93"></script>
-<script defer src="../js/glossary-tooltips.js?v=d644f93"></script>
+<link rel="stylesheet" href="../css/style.css?v=246557a">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=246557a">
+<script src="../js/glossary-data.js?v=246557a"></script>
+<script src="../js/common.js?v=246557a"></script>
+<script defer src="../js/glossary-tooltips.js?v=246557a"></script>
 </head>
 <body data-chapter="wpt" data-root="../">
 <main class="chapter">
@@ -48,71 +48,79 @@
     </p>
 
     <figure class="diagram">
-      <svg id="wpt-svg" viewBox="0 0 1080 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Theme 1 3D WPT Vision and OLEV Telematics Pipeline">
+      <svg class="studio-svg" id="wpt-svg" viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Theme 1 3D WPT Vision and OLEV Telematics Pipeline">
         <defs>
+          <linearGradient id="sg-wpt-tile" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a1f"/>
+            <stop offset="100%" stop-color="#111114"/>
+          </linearGradient>
+          <linearGradient id="sg-wpt-blue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f1f3d"/>
+            <stop offset="100%" stop-color="#091120"/>
+          </linearGradient>
           <marker id="wpt-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--ok)" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#2189ff" />
           </marker>
         </defs>
-        <rect x="4" y="4" width="1072" height="312" rx="12" class="f-surface" />
-        <text x="24" y="28" class="t-ok">CLICKABLE PIPELINE · THEME 1 3D RESONANT WPT VISION CONTROL &amp; 85kHz OLEV TELEMATICS (11 SUBMODULES)</text>
+        <rect x="0" y="0" width="1080" height="310" rx="20" fill="#000000" stroke="#222226" stroke-width="1" />
+        <text x="24" y="28" font-size="11" class="st-eyebrow">CLICKABLE PIPELINE · THEME 1 3D RESONANT WPT VISION CONTROL &amp; 85kHz OLEV TELEMATICS (11 SUBMODULES)</text>
 
         <!-- Node 1: Tsai DLT Calibration -->
         <g class="svg-node" data-node="wpt-calib">
-          <rect x="24" y="48" width="240" height="184" rx="9" class="f-ok-soft" />
-          <text x="38" y="74" class="t-ok">STAGE 1 · TSAI CALIBRATION</text>
-          <text x="38" y="98" class="t" font-weight="700">Find_K_Matrix (11-DoF DLT)</text>
-          <text x="38" y="120" class="t-dim">3D World (X,Y,Z) &lt;-&gt; 2D (u,v)</text>
-          <text x="38" y="140" class="t-dim">k = (A^T A)^(-1) A^T b</text>
-          <text x="38" y="160" class="t-dim">3x4 Projection Matrix K1, K2</text>
-          <text x="38" y="180" class="t-dim">Dual Camera Extrinsic Lock</text>
-          <text x="38" y="212" class="t-mono">TsaiCalibration.py:Find_K_Matrix</text>
+          <rect x="24" y="46" width="240" height="186" rx="14" fill="url(#sg-wpt-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="38" y="72" font-size="10.5" class="st-kicker-ok">STAGE 1 · TSAI CALIBRATION</text>
+          <text x="38" y="96" font-size="13" class="st-title">Find_K_Matrix (11-DoF DLT)</text>
+          <text x="38" y="120" font-size="11" class="st-dim">3D World (X,Y,Z) &lt;-&gt; 2D (u,v)</text>
+          <text x="38" y="140" font-size="11" class="st-dim">k = (A^T A)^(-1) A^T b</text>
+          <text x="38" y="160" font-size="11" class="st-dim">3x4 Projection Matrix K1, K2</text>
+          <text x="38" y="180" font-size="11" class="st-dim">Dual Camera Extrinsic Lock</text>
+          <text x="38" y="212" font-size="10" class="st-mono">TsaiCalibration.py:Find_K_Matrix</text>
         </g>
 
         <!-- Node 2: Skew-Ray 3D Triangulation -->
         <g class="svg-node is-selected" data-node="wpt-ray">
-          <rect x="290" y="48" width="244" height="184" rx="9" class="f-acc-soft" />
-          <text x="304" y="74" class="t-acc">STAGE 2 · 3D RAY MIDPOINT</text>
-          <text x="304" y="98" class="t" font-weight="700">Line_gen &amp; Est_Point</text>
-          <text x="304" y="120" class="t-dim">Plane Cross Product v = n_u x n_v</text>
-          <text x="304" y="140" class="t-dim">Skew Rays L1(t1), L2(t2)</text>
-          <text x="304" y="160" class="t-dim">Closest Midpoint P* = (X,Y,Z)</text>
-          <text x="304" y="180" class="t-dim">ImgTo3D Real-Time Tracking</text>
-          <text x="304" y="212" class="t-mono">TsaiCalibration.py:Est_Point</text>
+          <rect x="290" y="46" width="244" height="186" rx="14" fill="url(#sg-wpt-blue)" stroke="#2189ff" stroke-width="1.4" />
+          <text x="304" y="72" font-size="10.5" class="st-kicker">STAGE 2 · 3D RAY MIDPOINT</text>
+          <text x="304" y="96" font-size="13" class="st-title">Line_gen &amp; Est_Point</text>
+          <text x="304" y="120" font-size="11" class="st-dim">Plane Cross Product v = n_u x n_v</text>
+          <text x="304" y="140" font-size="11" class="st-dim">Skew Rays L1(t1), L2(t2)</text>
+          <text x="304" y="160" font-size="11" class="st-dim">Closest Midpoint P* = (X,Y,Z)</text>
+          <text x="304" y="180" font-size="11" class="st-dim">ImgTo3D Real-Time Tracking</text>
+          <text x="304" y="212" font-size="10.5" class="st-mono">TsaiCalibration.py:Est_Point</text>
         </g>
 
         <!-- Node 3: FLIR Thermal & Coral EdgeTPU -->
         <g class="svg-node" data-node="wpt-safety">
-          <rect x="560" y="48" width="244" height="184" rx="9" class="f-warn-soft" />
-          <text x="574" y="74" class="t-warn">STAGE 3 · SAFETY INTERLOCK</text>
-          <text x="574" y="98" class="t" font-weight="700">FIR Thermal &amp; Coral EdgeTPU</text>
-          <text x="574" y="120" class="t-dim">FLIR Lepton 8-14um Human Detect</text>
-          <text x="574" y="140" class="t-dim">INT8 Quantized MobileNet SSD</text>
-          <text x="574" y="160" class="t-dim">ICNIRP EMF Exposure Cutoff</text>
-          <text x="574" y="180" class="t-dim">US 12,496,917 B2 Granted</text>
-          <text x="574" y="212" class="t-mono">FIR · edgetpu_models</text>
+          <rect x="560" y="46" width="244" height="186" rx="14" fill="url(#sg-wpt-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="574" y="72" font-size="10.5" class="st-kicker-warn">STAGE 3 · SAFETY INTERLOCK</text>
+          <text x="574" y="96" font-size="13" class="st-title">FIR Thermal &amp; Coral EdgeTPU</text>
+          <text x="574" y="120" font-size="11" class="st-dim">FLIR Lepton 8-14um Human Detect</text>
+          <text x="574" y="140" font-size="11" class="st-dim">INT8 Quantized MobileNet SSD</text>
+          <text x="574" y="160" font-size="11" class="st-dim">ICNIRP EMF Exposure Cutoff</text>
+          <text x="574" y="180" font-size="11" class="st-dim">US 12,496,917 B2 Granted</text>
+          <text x="574" y="212" font-size="10.5" class="st-mono">FIR · edgetpu_models</text>
         </g>
 
         <!-- Node 4: OLEV 85kHz Telematics -->
         <g class="svg-node" data-node="wpt-olev">
-          <rect x="830" y="48" width="226" height="184" rx="9" class="f-acc2-soft" />
-          <text x="844" y="74" class="t-acc2">STAGE 4 · OLEV TELEMATICS</text>
-          <text x="844" y="98" class="t" font-weight="700">85kHz Dynamic EV Charging</text>
-          <text x="844" y="120" class="t-dim">WGS84 -&gt; UTM Meter Projection</text>
-          <text x="844" y="140" class="t-dim">25% Trimmed Lane Deviation</text>
-          <text x="844" y="160" class="t-dim">0.9x Velocity Margin ETA</text>
-          <text x="844" y="180" class="t-dim">Android InverterGPS Trigger</text>
-          <text x="844" y="212" class="t-mono">get_lane_distance.m · EVGPS</text>
+          <rect x="830" y="46" width="226" height="186" rx="14" fill="url(#sg-wpt-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="844" y="72" font-size="10.5" class="st-kicker">STAGE 4 · OLEV TELEMATICS</text>
+          <text x="844" y="96" font-size="13" class="st-title">85kHz Dynamic EV Charging</text>
+          <text x="844" y="120" font-size="11" class="st-dim">WGS84 -&gt; UTM Meter Projection</text>
+          <text x="844" y="140" font-size="11" class="st-dim">25% Trimmed Lane Deviation</text>
+          <text x="844" y="160" font-size="11" class="st-dim">0.9x Velocity Margin ETA</text>
+          <text x="844" y="180" font-size="11" class="st-dim">Android InverterGPS Trigger</text>
+          <text x="844" y="212" font-size="10" class="st-mono">get_lane_distance.m · EVGPS</text>
         </g>
 
-        <line x1="264" y1="140" x2="287" y2="140" class="s-ok" stroke-width="2" marker-end="url(#wpt-arr)" />
-        <line x1="534" y1="140" x2="557" y2="140" class="s-ok" stroke-width="2" marker-end="url(#wpt-arr)" />
-        <line x1="804" y1="140" x2="827" y2="140" class="s-ok" stroke-width="2" marker-end="url(#wpt-arr)" />
+        <line x1="264" y1="139" x2="287" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#wpt-arr)" />
+        <line x1="534" y1="139" x2="557" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#wpt-arr)" />
+        <line x1="804" y1="139" x2="827" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#wpt-arr)" />
 
-        <!-- Bottom Patent Strip -->
-        <rect x="24" y="248" width="1032" height="48" rx="8" class="f-elev" />
-        <text x="40" y="277" class="t-ok">PATENT PORTFOLIO:</text>
-        <text x="195" y="277" class="t" font-weight="600">US 12,496,917 B2 · KR 10-2788256 B1 (Vision WPT) · KR 10-2189983 B1 (SWIPT) · KR 10-1988844 B1 · KR 10-1812028 B1</text>
+        <!-- Bottom Hairline Patent Strip (No nested box) -->
+        <line x1="24" y1="254" x2="1056" y2="254" stroke="#242428" stroke-width="1" />
+        <text x="24" y="282" font-size="11" class="st-kicker-ok">PATENT PORTFOLIO:</text>
+        <text x="176" y="282" font-size="11.5" class="st-foot">US 12,496,917 B2 · KR 10-2788256 B1 (Vision WPT) · KR 10-2189983 B1 (SWIPT) · KR 10-1988844 B1 · KR 10-1812028 B1</text>
       </svg>
       <div class="inspector-box" id="wpt-insp">
         <div class="insp-title" id="wpt-insp-title">📌 STAGE 2 · Skew-Ray Closest Midpoint 3D Triangulation (Line_gen &amp; Est_Point)</div>
@@ -380,13 +388,13 @@
         var THREE = T3.THREE;
         THREE_REF = THREE;
         var scene = T3.scene;
-        var grid = new THREE.GridHelper(10, 10, 0x0a84c6, 0x8a93a8);
+        var grid = new THREE.GridHelper(10, 10, 0x006ff2, 0x52525b);
         grid.position.y = -1.2;
         scene.add(grid);
 
         var txCoil = new THREE.Mesh(
           new THREE.TorusGeometry(1.05, 0.09, 18, 56),
-          new THREE.MeshStandardMaterial({ color: 0x1f9d55, metalness: 0.4, roughness: 0.3 })
+          new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.4, roughness: 0.3 })
         );
         txCoil.rotation.x = Math.PI / 2;
         txCoil.position.set(0, -1.0, 0);
@@ -394,7 +402,7 @@
 
         hazardRing = new THREE.Mesh(
           new THREE.RingGeometry(0.95, 1.02, 48),
-          new THREE.MeshBasicMaterial({ color: 0x1f9d55, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+          new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
         );
         hazardRing.rotation.x = Math.PI / 2;
         hazardRing.position.set(0, -1.15, 0);
@@ -402,7 +410,7 @@
 
         rxCoilMesh = new THREE.Mesh(
           new THREE.TorusGeometry(0.62, 0.07, 16, 48),
-          new THREE.MeshStandardMaterial({ color: 0x0a84c6, metalness: 0.4, roughness: 0.3 })
+          new THREE.MeshStandardMaterial({ color: 0x006ff2, metalness: 0.4, roughness: 0.3 })
         );
         rxCoilMesh.rotation.x = Math.PI / 2;
         scene.add(rxCoilMesh);
@@ -413,7 +421,7 @@
         );
         scene.add(estSphere);
 
-        var camMat = new THREE.MeshStandardMaterial({ color: 0x7a4ce0 });
+        var camMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46 });
         var cam1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.36), camMat);
         cam1.position.set(-2.4, 1.8, 1.6);
         scene.add(cam1);
@@ -421,25 +429,25 @@
         cam2.position.set(2.4, 1.8, 1.6);
         scene.add(cam2);
 
-        var rMat1 = new THREE.LineBasicMaterial({ color: 0x0a84c6 });
+        var rMat1 = new THREE.LineBasicMaterial({ color: 0x006ff2 });
         var rGeo1 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.4, 1.8, 1.6), new THREE.Vector3(0, 0, 0)]);
         rayLine1 = new THREE.Line(rGeo1, rMat1);
         scene.add(rayLine1);
 
-        var rMat2 = new THREE.LineBasicMaterial({ color: 0x7a4ce0 });
+        var rMat2 = new THREE.LineBasicMaterial({ color: 0x10b981 });
         var rGeo2 = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(2.4, 1.8, 1.6), new THREE.Vector3(0, 0, 0)]);
         rayLine2 = new THREE.Line(rGeo2, rMat2);
         scene.add(rayLine2);
 
         humanMesh = new THREE.Mesh(
           new THREE.CylinderGeometry(0.22, 0.22, 1.35, 20),
-          new THREE.MeshStandardMaterial({ color: 0xd64545, roughness: 0.35 })
+          new THREE.MeshStandardMaterial({ color: 0xd92d20, roughness: 0.35 })
         );
         scene.add(humanMesh);
 
-        T3.label("Cam 1 (K1)", new THREE.Vector3(-2.4, 2.15, 1.6), "#7a4ce0");
-        T3.label("Cam 2 (K2)", new THREE.Vector3(2.4, 2.15, 1.6), "#7a4ce0");
-        T3.label("TX Resonant Coil (1kW)", new THREE.Vector3(0, -1.45, 0), "#1f9d55");
+        T3.label("Cam 1 (K1)", new THREE.Vector3(-2.4, 2.15, 1.6), "#2189ff");
+        T3.label("Cam 2 (K2)", new THREE.Vector3(2.4, 2.15, 1.6), "#34d399");
+        T3.label("TX Resonant Coil (1kW)", new THREE.Vector3(0, -1.45, 0), "#34d399");
         updateWptSim();
       });
     }

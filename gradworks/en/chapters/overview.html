@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=d644f93">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=d644f93">
-<script src="../js/glossary-data.js?v=d644f93"></script>
-<script src="../js/common.js?v=d644f93"></script>
-<script defer src="../js/glossary-tooltips.js?v=d644f93"></script>
+<link rel="stylesheet" href="../css/style.css?v=246557a">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=246557a">
+<script src="../js/glossary-data.js?v=246557a"></script>
+<script src="../js/common.js?v=246557a"></script>
+<script defer src="../js/glossary-tooltips.js?v=246557a"></script>
 </head>
 <body data-chapter="overview" data-root="../">
 <main class="chapter">
@@ -44,85 +44,95 @@
     </p>
 
     <figure class="diagram">
-      <svg id="ov-svg" viewBox="0 0 1080 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-Pillar Master Workspace and 5-Theme Topology">
-        <rect x="4" y="4" width="1072" height="332" rx="12" class="f-surface" />
-        <text x="24" y="28" class="t-acc">CLICKABLE TOPOLOGY · MASTER WORKSPACE (3 PILLARS) &amp; DEVELOPMENT MONOREPO (5 THEMES)</text>
+      <svg class="studio-svg" id="ov-svg" viewBox="0 0 1080 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-Pillar Master Workspace and 5-Theme Topology">
+        <defs>
+          <linearGradient id="sg-ov-en-tile" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a1f"/>
+            <stop offset="100%" stop-color="#111114"/>
+          </linearGradient>
+          <linearGradient id="sg-ov-en-blue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f1f3d"/>
+            <stop offset="100%" stop-color="#091120"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1080" height="344" rx="20" fill="#000000" stroke="#222226" stroke-width="1" />
+        <text x="24" y="28" font-size="11" class="st-eyebrow">CLICKABLE TOPOLOGY · MASTER WORKSPACE (3 PILLARS) &amp; DEVELOPMENT MONOREPO (5 THEMES)</text>
 
         <!-- Top Row: 3 Master Pillars -->
         <g class="svg-node is-selected" data-node="pillar-dev">
-          <rect x="24" y="44" width="330" height="84" rx="9" class="f-acc-soft" />
-          <text x="40" y="68" class="t-acc">PILLAR 1 · Development/ (kaist-grad-works)</text>
-          <text x="40" y="90" class="t" font-weight="600">40 Submodules (Themes 1–4) + Theme 5</text>
-          <text x="40" y="110" class="t-dim">C/C++ · Python/TF · MATLAB · Java · C#</text>
+          <rect x="24" y="44" width="330" height="86" rx="14" fill="url(#sg-ov-en-blue)" stroke="#2189ff" stroke-width="1.4" />
+          <text x="40" y="69" font-size="10.5" class="st-kicker">PILLAR 1 · Development/ (kaist-grad-works)</text>
+          <text x="40" y="92" font-size="13" class="st-title">40 Submodules (Themes 1–4) + Theme 5</text>
+          <text x="40" y="113" font-size="11" class="st-dim">C/C++ · Python/TF · MATLAB · Java · C#</text>
         </g>
 
         <g class="svg-node" data-node="pillar-doc">
-          <rect x="375" y="44" width="330" height="84" rx="9" class="f-acc2-soft" />
-          <text x="391" y="68" class="t-acc2">PILLAR 2 · Documents/ (Academic &amp; Career)</text>
-          <text x="391" y="90" class="t" font-weight="600">KAIST Thesis · Lab Seminars · Web Resume</text>
-          <text x="391" y="110" class="t-dim">Resume Deploy Parity + Personal/ (.gitignore)</text>
+          <rect x="375" y="44" width="330" height="86" rx="14" fill="url(#sg-ov-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="391" y="69" font-size="10.5" class="st-kicker">PILLAR 2 · Documents/ (Academic &amp; Career)</text>
+          <text x="391" y="92" font-size="13" class="st-title">KAIST Thesis · Lab Seminars · Web Resume</text>
+          <text x="391" y="113" font-size="11" class="st-dim">Resume Deploy Parity + Personal/ (.gitignore)</text>
         </g>
 
         <g class="svg-node" data-node="pillar-photo">
-          <rect x="726" y="44" width="330" height="84" rx="9" class="f-ok-soft" />
-          <text x="742" y="68" class="t-ok">PILLAR 3 · Photos/ (Lifetime Media Archive)</text>
-          <text x="742" y="90" class="t" font-weight="600">Zero-ZIP Policy &amp; Zero Non-Media Policy</text>
-          <text x="742" y="110" class="t-dim">Read-Only Mount for Theme 5 Photo Studio</text>
+          <rect x="726" y="44" width="330" height="86" rx="14" fill="url(#sg-ov-en-tile)" stroke="#34d399" stroke-width="1.3" />
+          <text x="742" y="69" font-size="10.5" class="st-kicker-ok">PILLAR 3 · Photos/ (Lifetime Media Archive)</text>
+          <text x="742" y="92" font-size="13" class="st-title">Zero-ZIP Policy &amp; Zero Non-Media Policy</text>
+          <text x="742" y="113" font-size="11" class="st-dim">Read-Only Mount for Theme 5 Photo Studio</text>
         </g>
 
         <!-- Connector Line from Pillar 1 to 5 Themes -->
-        <line x1="189" y1="128" x2="189" y2="158" class="s-acc" stroke-width="2" />
-        <line x1="115" y1="158" x2="965" y2="158" class="s-acc" stroke-width="1.5" stroke-dasharray="5,4" />
+        <line x1="189" y1="130" x2="189" y2="158" stroke="#2189ff" stroke-width="2" />
+        <line x1="115" y1="158" x2="965" y2="158" stroke="#2189ff" stroke-width="1.5" stroke-dasharray="5,4" />
 
         <!-- Bottom Row: 5 Engineering Themes -->
         <g class="svg-node" data-node="theme-1">
-          <rect x="24" y="174" width="196" height="142" rx="8" class="f-ok-soft" />
-          <text x="36" y="198" class="t-ok">THEME 1 · WPT &amp; EV</text>
-          <text x="36" y="220" class="t" font-weight="700">3D WPT &amp; OLEV</text>
-          <text x="36" y="240" class="t-dim">Tsai 3D Stereo Vision</text>
-          <text x="36" y="258" class="t-dim">FLIR + Coral EdgeTPU</text>
-          <text x="36" y="276" class="t-dim">85kHz GPS Telematics</text>
-          <text x="36" y="300" class="t-mono">11 Submodules · Ch.03</text>
+          <rect x="24" y="176" width="196" height="144" rx="12" fill="url(#sg-ov-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="36" y="200" font-size="10" class="st-kicker-ok">THEME 1 · WPT &amp; EV</text>
+          <text x="36" y="222" font-size="12" class="st-title">3D WPT &amp; OLEV</text>
+          <text x="36" y="242" font-size="10.5" class="st-dim">Tsai 3D Stereo Vision</text>
+          <text x="36" y="260" font-size="10.5" class="st-dim">FLIR + Coral EdgeTPU</text>
+          <text x="36" y="278" font-size="10.5" class="st-dim">85kHz GPS Telematics</text>
+          <text x="36" y="302" font-size="10" class="st-mono">11 Submodules · Ch.03</text>
         </g>
 
         <g class="svg-node" data-node="theme-2">
-          <rect x="236" y="174" width="196" height="142" rx="8" class="f-acc2-soft" />
-          <text x="248" y="198" class="t-acc2">THEME 2 · BIO &amp; DRL</text>
-          <text x="248" y="220" class="t" font-weight="700">DQNAlign &amp; Genomics</text>
-          <text x="248" y="240" class="t-dim">Dueling DDQN + Skip</text>
-          <text x="248" y="258" class="t-dim">REminerII · PixelRE</text>
-          <text x="248" y="276" class="t-dim">REDNN · 1092x · QLOBAL</text>
-          <text x="248" y="300" class="t-mono">17 Submodules · Ch.02</text>
+          <rect x="236" y="176" width="196" height="144" rx="12" fill="url(#sg-ov-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="248" y="200" font-size="10" class="st-kicker">THEME 2 · BIO &amp; DRL</text>
+          <text x="248" y="222" font-size="12" class="st-title">DQNAlign &amp; Genomics</text>
+          <text x="248" y="242" font-size="10.5" class="st-dim">Dueling DDQN + Skip</text>
+          <text x="248" y="260" font-size="10.5" class="st-dim">REminerII · PixelRE</text>
+          <text x="248" y="278" font-size="10.5" class="st-dim">REDNN · 1092x · QLOBAL</text>
+          <text x="248" y="302" font-size="10" class="st-mono">17 Submodules · Ch.02</text>
         </g>
 
         <g class="svg-node" data-node="theme-3">
-          <rect x="448" y="174" width="196" height="142" rx="8" class="f-warn-soft" />
-          <text x="460" y="198" class="t-warn">THEME 3 · AUTOMATION</text>
-          <text x="460" y="220" class="t" font-weight="700">Vision · Markov · AI Sim</text>
-          <text x="460" y="240" class="t-dim">CMaple · PyMaple 13-FSM</text>
-          <text x="460" y="258" class="t-dim">StarForce · Lophago</text>
-          <text x="460" y="276" class="t-dim">ReverseFactory (62-Node)</text>
-          <text x="460" y="300" class="t-mono">8+1 Projects · Ch.04</text>
+          <rect x="448" y="176" width="196" height="144" rx="12" fill="url(#sg-ov-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="460" y="200" font-size="10" class="st-kicker-warn">THEME 3 · AUTOMATION</text>
+          <text x="460" y="222" font-size="12" class="st-title">Vision · Markov · AI Sim</text>
+          <text x="460" y="242" font-size="10.5" class="st-dim">CMaple · PyMaple 13-FSM</text>
+          <text x="460" y="260" font-size="10.5" class="st-dim">StarForce · Lophago</text>
+          <text x="460" y="278" font-size="10.5" class="st-dim">ReverseFactory (62-Node)</text>
+          <text x="460" y="302" font-size="10" class="st-mono">8+1 Projects · Ch.04</text>
         </g>
 
         <g class="svg-node" data-node="theme-4">
-          <rect x="660" y="174" width="196" height="142" rx="8" class="f-acc-soft" />
-          <text x="672" y="198" class="t-acc">THEME 4 · SPECIALTY</text>
-          <text x="672" y="220" class="t" font-weight="700">3D MIMO &amp; Casio SDK</text>
-          <text x="672" y="240" class="t-dim">WINNER II 11-Step MIMO</text>
-          <text x="672" y="258" class="t-dim">60GHz mmWave Backhaul</text>
-          <text x="672" y="276" class="t-dim">Casio FX-9860G RPG/RTS</text>
-          <text x="672" y="300" class="t-mono">4 Submodules · Ch.04</text>
+          <rect x="660" y="176" width="196" height="144" rx="12" fill="url(#sg-ov-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="672" y="200" font-size="10" class="st-kicker">THEME 4 · SPECIALTY</text>
+          <text x="672" y="222" font-size="12" class="st-title">3D MIMO &amp; Casio SDK</text>
+          <text x="672" y="242" font-size="10.5" class="st-dim">WINNER II 11-Step MIMO</text>
+          <text x="672" y="260" font-size="10.5" class="st-dim">60GHz mmWave Backhaul</text>
+          <text x="672" y="278" font-size="10.5" class="st-dim">Casio FX-9860G RPG/RTS</text>
+          <text x="672" y="302" font-size="10" class="st-mono">4 Submodules · Ch.04</text>
         </g>
 
         <g class="svg-node" data-node="theme-5">
-          <rect x="872" y="174" width="184" height="142" rx="8" class="f-bad-soft" />
-          <text x="884" y="198" class="t-bad">THEME 5 · LIFE AI</text>
-          <text x="884" y="220" class="t" font-weight="700">Finance &amp; Travel &amp; AI</text>
-          <text x="884" y="240" class="t-dim">Refund -tx['amount']</text>
-          <text x="884" y="258" class="t-dim">2_Travel_Hub (85 Spots)</text>
-          <text x="884" y="276" class="t-dim">SFace (.cache/*.json)</text>
-          <text x="884" y="300" class="t-mono">3 Suites · Ch.05</text>
+          <rect x="872" y="176" width="184" height="144" rx="12" fill="url(#sg-ov-en-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="884" y="200" font-size="10" class="st-kicker-bad">THEME 5 · LIFE AI</text>
+          <text x="884" y="222" font-size="12" class="st-title">Finance &amp; Travel &amp; AI</text>
+          <text x="884" y="242" font-size="10.5" class="st-dim">Refund -tx['amount']</text>
+          <text x="884" y="260" font-size="10.5" class="st-dim">2_Travel_Hub (85 Spots)</text>
+          <text x="884" y="278" font-size="10.5" class="st-dim">SFace (.cache/*.json)</text>
+          <text x="884" y="302" font-size="10" class="st-mono">3 Suites · Ch.05</text>
         </g>
       </svg>
       <div class="inspector-box" id="ov-insp">

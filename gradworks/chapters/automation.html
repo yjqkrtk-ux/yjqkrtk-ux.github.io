@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=d644f93">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=d644f93">
-<script src="../js/glossary-data.js?v=d644f93"></script>
-<script src="../js/common.js?v=d644f93"></script>
-<script defer src="../js/glossary-tooltips.js?v=d644f93"></script>
+<link rel="stylesheet" href="../css/style.css?v=246557a">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=246557a">
+<script src="../js/glossary-data.js?v=246557a"></script>
+<script src="../js/common.js?v=246557a"></script>
+<script defer src="../js/glossary-tooltips.js?v=246557a"></script>
 </head>
 <body data-chapter="automation" data-root="../">
 <main class="chapter">
@@ -40,84 +40,92 @@
     </p>
 
     <figure class="diagram">
-      <svg id="auto-svg" viewBox="0 0 1080 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Themes 3 and 4 Intelligent Automation, ReverseFactory, and Specialty Systems Pipeline">
+      <svg class="studio-svg" id="auto-svg" viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Themes 3 and 4 Intelligent Automation, ReverseFactory, and Specialty Systems Pipeline">
         <defs>
+          <linearGradient id="sg-auto-tile" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a1a1f"/>
+            <stop offset="100%" stop-color="#111114"/>
+          </linearGradient>
+          <linearGradient id="sg-auto-blue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f1f3d"/>
+            <stop offset="100%" stop-color="#091120"/>
+          </linearGradient>
           <marker id="auto-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--warn)" />
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="#2189ff" />
           </marker>
         </defs>
-        <rect x="4" y="4" width="1072" height="312" rx="12" class="f-surface" />
-        <text x="24" y="28" class="t-warn">CLICKABLE ARCHITECTURE · THEME 3 VISION/MARKOV/REVERSEFACTORY (8+1) &amp; THEME 4 MIMO/CASIO (4 MODS)</text>
+        <rect x="0" y="0" width="1080" height="310" rx="20" fill="#000000" stroke="#222226" stroke-width="1" />
+        <text x="24" y="28" font-size="11" class="st-eyebrow">CLICKABLE ARCHITECTURE · THEME 3 VISION/MARKOV/REVERSEFACTORY (8+1) &amp; THEME 4 MIMO/CASIO (4 MODS)</text>
 
         <!-- Node 1: Vision FSM & Driver -->
         <g class="svg-node" data-node="auto-fsm">
-          <rect x="24" y="48" width="194" height="184" rx="9" class="f-warn-soft" />
-          <text x="35" y="74" class="t-warn">THEME 3A · VISION FSM</text>
-          <text x="35" y="98" class="t" font-weight="700">PyMaple · CMaple · Click</text>
-          <text x="35" y="120" class="t-dim">DirectInput DIK Scancode</text>
-          <text x="35" y="140" class="t-dim">13-State Priority FSM</text>
-          <text x="35" y="160" class="t-dim">Faster R-CNN + FCM Push</text>
-          <text x="35" y="180" class="t-dim">Autohotkey · LOSTARK</text>
-          <text x="35" y="212" class="t-mono">pydetect.py · CMaple</text>
+          <rect x="24" y="46" width="194" height="186" rx="12" fill="url(#sg-auto-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="35" y="72" font-size="10" class="st-kicker-warn">THEME 3A · VISION FSM</text>
+          <text x="35" y="96" font-size="12" class="st-title">PyMaple · CMaple · Click</text>
+          <text x="35" y="120" font-size="10.5" class="st-dim">DirectInput DIK Scancode</text>
+          <text x="35" y="140" font-size="10.5" class="st-dim">13-State Priority FSM</text>
+          <text x="35" y="160" font-size="10.5" class="st-dim">Faster R-CNN + FCM Push</text>
+          <text x="35" y="180" font-size="10.5" class="st-dim">Autohotkey · LOSTARK</text>
+          <text x="35" y="212" font-size="10" class="st-mono">pydetect.py · CMaple</text>
         </g>
 
         <!-- Node 2: StarForce Markov & Lophago -->
         <g class="svg-node is-selected" data-node="auto-markov">
-          <rect x="236" y="48" width="194" height="184" rx="9" class="f-acc2-soft" />
-          <text x="247" y="74" class="t-acc2">THEME 3B · MARKOV &amp; OPT</text>
-          <text x="247" y="98" class="t" font-weight="700">StarForce &amp; Lophago</text>
-          <text x="247" y="120" class="t-dim">0-&gt;22 Absorbing Markov</text>
-          <text x="247" y="140" class="t-dim">Chance Time (fail==2)</text>
-          <text x="247" y="160" class="t-dim">Destroy Reset (lv = 12)</text>
-          <text x="247" y="180" class="t-dim">5-Slot Engraving Solver</text>
-          <text x="247" y="212" class="t-mono">StarForce.m · Lophago</text>
+          <rect x="236" y="46" width="194" height="186" rx="12" fill="url(#sg-auto-blue)" stroke="#2189ff" stroke-width="1.4" />
+          <text x="247" y="72" font-size="10" class="st-kicker">THEME 3B · MARKOV &amp; OPT</text>
+          <text x="247" y="96" font-size="12" class="st-title">StarForce &amp; Lophago</text>
+          <text x="247" y="120" font-size="10.5" class="st-dim">0-&gt;22 Absorbing Markov</text>
+          <text x="247" y="140" font-size="10.5" class="st-dim">Chance Time (fail==2)</text>
+          <text x="247" y="160" font-size="10.5" class="st-dim">Destroy Reset (lv = 12)</text>
+          <text x="247" y="180" font-size="10.5" class="st-dim">5-Slot Engraving Solver</text>
+          <text x="247" y="212" font-size="10" class="st-mono">StarForce.m · Lophago</text>
         </g>
 
         <!-- Node 3: ReverseFactory AI Dark-Factory -->
         <g class="svg-node" data-node="auto-revfac">
-          <rect x="448" y="48" width="196" height="184" rx="9" class="f-bad-soft" />
-          <text x="459" y="74" class="t-bad">THEME 3C · AI FACTORY</text>
-          <text x="459" y="98" class="t" font-weight="700">ReverseFactory (62-Node)</text>
-          <text x="459" y="120" class="t-dim">7 Div · 22 Dept · 62 Node</text>
-          <text x="459" y="140" class="t-dim">Veteran LLM &amp; Sniffer</text>
-          <text x="459" y="160" class="t-dim">RuleDSL &amp; Shadow Parity</text>
-          <text x="459" y="180" class="t-dim">60-Tick SLA &amp; Cash Gate</text>
-          <text x="459" y="212" class="t-mono">.NET 10 · Unity · HTML5</text>
+          <rect x="448" y="46" width="196" height="186" rx="12" fill="url(#sg-auto-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="459" y="72" font-size="10" class="st-kicker-bad">THEME 3C · AI FACTORY</text>
+          <text x="459" y="96" font-size="12" class="st-title">ReverseFactory (62-Node)</text>
+          <text x="459" y="120" font-size="10.5" class="st-dim">7 Div · 22 Dept · 62 Node</text>
+          <text x="459" y="140" font-size="10.5" class="st-dim">Veteran LLM &amp; Sniffer</text>
+          <text x="459" y="160" font-size="10.5" class="st-dim">RuleDSL &amp; Shadow Parity</text>
+          <text x="459" y="180" font-size="10.5" class="st-dim">60-Tick SLA &amp; Cash Gate</text>
+          <text x="459" y="212" font-size="10" class="st-mono">.NET 10 · Unity · HTML5</text>
         </g>
 
         <!-- Node 4: Embedded Casio Engines -->
         <g class="svg-node" data-node="auto-casio">
-          <rect x="662" y="48" width="194" height="184" rx="9" class="f-ok-soft" />
-          <text x="673" y="74" class="t-ok">THEME 4A · CASIO SDK</text>
-          <text x="673" y="98" class="t" font-weight="700">FX-9860G RPG &amp; RTS</text>
-          <text x="673" y="120" class="t-dim">SuperH-3 Bare-Metal C</text>
-          <text x="673" y="140" class="t-dim">128x64 1-Bit VRAM Blit</text>
-          <text x="673" y="160" class="t-dim">Tile Collision &amp; Unit AI</text>
-          <text x="673" y="180" class="t-dim">Algorithm_Sandbox (ETC)</text>
-          <text x="673" y="212" class="t-mono">Casio_Engines/RPG,RTS</text>
+          <rect x="662" y="46" width="194" height="186" rx="12" fill="url(#sg-auto-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="673" y="72" font-size="10" class="st-kicker-ok">THEME 4A · CASIO SDK</text>
+          <text x="673" y="96" font-size="12" class="st-title">FX-9860G RPG &amp; RTS</text>
+          <text x="673" y="120" font-size="10.5" class="st-dim">SuperH-3 Bare-Metal C</text>
+          <text x="673" y="140" font-size="10.5" class="st-dim">128x64 1-Bit VRAM Blit</text>
+          <text x="673" y="160" font-size="10.5" class="st-dim">Tile Collision &amp; Unit AI</text>
+          <text x="673" y="180" font-size="10.5" class="st-dim">Algorithm_Sandbox (ETC)</text>
+          <text x="673" y="212" font-size="10" class="st-mono">Casio_Engines/RPG,RTS</text>
         </g>
 
         <!-- Node 5: WINNER II 3D MIMO -->
         <g class="svg-node" data-node="auto-mimo">
-          <rect x="874" y="48" width="182" height="184" rx="9" class="f-acc-soft" />
-          <text x="885" y="74" class="t-acc">THEME 4B · 3D MIMO</text>
-          <text x="885" y="98" class="t" font-weight="700">WinnerIIChannel</text>
-          <text x="885" y="120" class="t-dim">Azimuth + Elevation</text>
-          <text x="885" y="140" class="t-dim">3D Antenna &amp; Doppler</text>
-          <text x="885" y="160" class="t-dim">60GHz mmWave Backhaul</text>
-          <text x="885" y="180" class="t-dim">Massive MIMO Beamform</text>
-          <text x="885" y="212" class="t-mono">Main.m · Step1..11.m</text>
+          <rect x="874" y="46" width="182" height="186" rx="12" fill="url(#sg-auto-tile)" stroke="#2e2e36" stroke-width="1.2" />
+          <text x="885" y="72" font-size="10" class="st-kicker">THEME 4B · 3D MIMO</text>
+          <text x="885" y="96" font-size="12" class="st-title">WinnerIIChannel</text>
+          <text x="885" y="120" font-size="10.5" class="st-dim">Azimuth + Elevation</text>
+          <text x="885" y="140" font-size="10.5" class="st-dim">3D Antenna &amp; Doppler</text>
+          <text x="885" y="160" font-size="10.5" class="st-dim">60GHz mmWave Backhaul</text>
+          <text x="885" y="180" font-size="10.5" class="st-dim">Massive MIMO Beamform</text>
+          <text x="885" y="212" font-size="10" class="st-mono">Main.m · Step1..11.m</text>
         </g>
 
-        <line x1="218" y1="140" x2="233" y2="140" class="s-warn" stroke-width="2" marker-end="url(#auto-arr)" />
-        <line x1="430" y1="140" x2="445" y2="140" class="s-warn" stroke-width="2" marker-end="url(#auto-arr)" />
-        <line x1="644" y1="140" x2="659" y2="140" class="s-warn" stroke-width="2" marker-end="url(#auto-arr)" />
-        <line x1="856" y1="140" x2="871" y2="140" class="s-warn" stroke-width="2" marker-end="url(#auto-arr)" />
+        <line x1="218" y1="139" x2="233" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#auto-arr)" />
+        <line x1="430" y1="139" x2="445" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#auto-arr)" />
+        <line x1="644" y1="139" x2="659" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#auto-arr)" />
+        <line x1="856" y1="139" x2="871" y2="139" stroke="#2189ff" stroke-width="2" marker-end="url(#auto-arr)" />
 
-        <!-- Bottom Summary Strip -->
-        <rect x="24" y="248" width="1032" height="48" rx="8" class="f-elev" />
-        <text x="40" y="277" class="t-warn">MATHEMATICAL CORE:</text>
-        <text x="200" y="277" class="t" font-weight="600">N = (I - Q)^(-1) · RuleDSL Shadow Parity · Combinatorial Pruning · 1-Bit VRAM · 3D GBSM MIMO</text>
+        <!-- Bottom Hairline Summary Divider (No nested box) -->
+        <line x1="24" y1="254" x2="1056" y2="254" stroke="#242428" stroke-width="1" />
+        <text x="24" y="282" font-size="11" class="st-kicker-warn">MATHEMATICAL CORE:</text>
+        <text x="184" y="282" font-size="11.5" class="st-foot">N = (I - Q)^(-1) · RuleDSL Shadow Parity · Combinatorial Pruning · 1-Bit VRAM · 3D GBSM MIMO</text>
       </svg>
       <div class="inspector-box" id="auto-insp">
         <div class="insp-title" id="auto-insp-title">📌 THEME 3B · StarForce Absorbing Markov Chain &amp; Lophago Combinatorics</div>

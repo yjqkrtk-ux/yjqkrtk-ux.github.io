@@ -169,7 +169,7 @@
         </a>
         <a href="https://yjqkrtk-ux.github.io/aicamera/" target="_blank" rel="noopener">
           <span class="num">RES</span>
-          <span>Research Portal (AICAMERA &amp; Papers)<div class="sub">Edge LSP Guidebook + ICASSP · CVPR · TIP 2-Col Readers</div></span>
+          <span>Research Portal (AICAMERA &amp; Technical Reports)<div class="sub">Edge Neural Imaging Guidebook &amp; Working Reports (In Prep)</div></span>
         </a>
         <a href="https://yjqkrtk-ux.github.io/gradworks/" target="_blank" rel="noopener">
           <span class="num">PHD</span>
@@ -287,7 +287,7 @@
 
       const foot = document.createElement("footer");
       foot.className = "sb-foot";
-      foot.innerHTML = `삼성전자 S.LSI 센서사업팀 — 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북 · 송용준 박사 (Yongjoon Song, Ph.D.) · Build 2026-12-12 (<code>d644f93</code>)`;
+      foot.innerHTML = `삼성전자 S.LSI 센서사업팀 — 200MP ISOCELL &amp; E2E AI Remosaic 프로젝트 가이드북 · 송용준 박사 (Yongjoon Song, Ph.D.) · Build 2026-12-12 (<code>246557a</code>)`;
       main.appendChild(foot);
     });
   }

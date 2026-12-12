@@ -137,8 +137,8 @@
   <h2>Key Figures Verified by Hardware Measurements &amp; Source Code</h2>
   <p class="sub">Every number in this guidebook is extracted directly from repository benchmark JSONs and C99 headers at build time.</p>
   <div class="numbers">
-    <div><b>64 KB (48×↓)</b><span>SA8 MIPI bus payload — cuts extraction latency from 52.91 ms to 2.90 ms vs. uncompressed 3072 KB</span></div>
-    <div><b>30.0 FPS</b><span>Camera-synchronized live preview — reaches the 30 FPS sensor ceiling with 22.90 ms serial latency (43.7 FPS pipelined)</span></div>
+    <div><b>64 KB (48×↓)</b><span>SA8 MIPI bus payload — 48× vs. 3072 KB FP32 (12× vs. 8-bit RGB · 16 KB INT8), cutting 52.91 ms → 2.90 ms</span></div>
+    <div><b>30.0 FPS · 15.9×</b><span>Camera-sync preview (22.90 ms serial · 43.7 FPS headroom) &amp; 15.9× AP encoding offload (15.91 ms → 1.00 ms)</span></div>
     <div><b>5,924 / 9.59K</b><span>In-sensor Stage A (SA8) Conv2d weights (5,924) / exported graph params (9.59K) — 0.122 GMACs in 2.76 / 8.00 MB SRAM (35%, &lt;41% across modes)</span></div>
     <div><b>128.78 ms (×3.68)</b><span>12.3MP 10-stage ISP Halide fused CPU latency — 3.68× speedup over sequential C99 (474.04 ms)</span></div>
     <div><b>13.8× Saved</b><span>Per-frame 12MP DRAM traffic reduction via kernel fusion — shrunk from 811 MB to 59 MB</span></div>

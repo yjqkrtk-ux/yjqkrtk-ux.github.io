@@ -33,7 +33,7 @@
   <section id="s-paradigm">
     <h2>Why Split Sensor–Host Inference: MIPI CSI-2 Bandwidth &amp; Serialization Bottlenecks</h2>
     <p>Conventional camera pipelines start after the sensor converts light into digital values by shipping the <strong>entire uncompressed pixel frame</strong> across the MIPI CSI-2 serial bus into the host SoC's DRAM. Even if you attach a fast NPU (e.g., a 26 TOPS Hailo-8) to the host, if the frame takes too long to arrive in host memory and be extracted by the driver, the overall frame rate remains locked to bus latency.</p>
-    <p>On our physical testbed (Sony IMX500 + Raspberry Pi 5 + Hailo-8), measuring the <code>IDENTITY</code> baseline—which forwards an unmodified \(512\times 512\) 3-channel FP32 frame (<strong>3072 KB</strong>) over the metadata path—shows that host-side tensor extraction (<code>bus_ms</code>) alone takes <strong>52.91 ms</strong>, capping camera-synchronized throughput at <strong>14.9 FPS</strong>. By contrast, when the in-sensor NPU reduces spatial resolution by \(s_A=8\times\) and emits only a 4-channel latent feature \(r\) (<strong>64 KB</strong>, \(48\times\) reduction), bus extraction drops to <strong>2.90 ms</strong>, reaching the camera's physical ceiling of <strong>30.0 FPS</strong>.</p>
+    <p>On our physical testbed (Sony IMX500 + Raspberry Pi 5 + Hailo-8), measuring the uncompressed FP32 API baseline—which forwards an unmodified \(512\times 512\) 3-channel post-ISP RGB frame (<strong>3072 KB</strong>) over the metadata path—shows that host-side tensor extraction (<code>bus_ms</code>) alone takes <strong>52.91 ms</strong>, capping camera-synchronized throughput at <strong>14.9 FPS</strong>. By contrast, when the in-sensor NPU reduces spatial resolution by \(s_A=8\times\) and emits only a 4-channel latent feature \(r\) (<strong>64 KB</strong> FP32, \(48\times\) in FP32 / \(12\times\) vs. 8-bit RGB / 16 KB INT8), bus extraction drops to <strong>2.90 ms</strong>, reaching the camera's physical ceiling of <strong>30.0 FPS</strong> with a <strong>15.9× AP encoding offload</strong> (15.91 ms → 1.00 ms).</p>
 
     <figure class="diagram" id="fig-ov-paradigm">
       <svg viewBox="0 0 860 285" role="img" aria-label="Comparison of conventional uncompressed pixel transfer vs in-sensor split compressed transfer">
@@ -127,7 +127,7 @@
           <span class="eyebrow">Project 1 · lsp/</span><span class="badge b-measured">HW Measured</span>
         </div>
         <h3>Latent Signal Processing</h3>
-        <p>Asymmetrically splits the encoder across the sensor NPU (Stage A, <code>.rpk</code>, 5,924 Conv2d / 9.59K graph params) and host NPU (Stage B, <code>.hef</code>) to transmit only a 64 KB tensor <code>r</code>, driving both a real-time preview (30.0 FPS) and ZSL generative capture from the standard SD VAE latent space <code>ẑ</code>.</p>
+        <p>Asymmetrically splits the encoder across the sensor NPU (Stage A, <code>.rpk</code>, 5.92K Conv2d / 9.59K graph params) and host NPU (Stage B, <code>.hef</code>, 1.00 ms @ 300 runs) to transmit only 64 KB FP32 (48× FP32 / 12× vs. 8-bit RGB / 16 KB INT8, 15.9× AP offload), driving live preview (30.0 FPS, W8A8 PTQ 23.21–24.15 dB) and off-loop 25-step capture (2.44 s) from SD 2.1 latent <code>ẑ</code>.</p>
         <p class="note">Canonical source: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/README.md" title="lsp/README.md" target="_blank" rel="noopener">lsp/README.md</a> · <a href="lsp.html"><b>Go to Chapter 02 →</b></a></p>
       </article>
       <article class="card">
@@ -196,8 +196,8 @@
         <tbody>
           <tr><td><b>Sensor Input Domain</b></td><td>IMX500 on-chip ISP output RGB (512×512×3)</td><td>10-bit Bayer RGGB RAW (3MP / 12.3MP uint16)</td><td>1-ch clustered CFA RAW (Bayer 1×1 · Tetra 2×2 · Hexa 4×4)</td><td>10-camera 14-bit Bayer RAW → 16-Ch latent \(\mathbf{z}_0\)</td></tr>
           <tr><td><b>Sensor NPU (.rpk) Role</b></td><td>Stage A compressor (<code>EncoderStageA</code>, 5,924 Conv2d / 9.59K params · 2.37–3.24 MB SRAM)</td><td>In-sensor face detection (SSD MobileNetV2 / BlazeFace)</td><td>Phase-aware SE compressor + implicit remosaicing (16.3K–17.1K b16 · 413.7K–582.5K b64 · 0.84–4.65 MB SRAM)</td><td>16-Ch latent encoder (\(\mathcal{S}_{\mathrm{DC}}^3 \oplus \mathcal{S}_{\mathrm{AC}}^{13}\) split)</td></tr>
-          <tr><td><b>MIPI Payload</b></td><td>Metadata tensor \(r \in \mathbb{R}^{64\times 64\times 4}\) (64 KB)</td><td>Uncompressed Bayer RAW frame (~24.6 MB at 12MP)</td><td>Single-stream tensor \(r \in \mathbb{R}^{16\times 64\times 64}\) (64 KB INT8 · 5–8× smaller vs. RAW)</td><td>16-channel latent \(\mathbf{z}_0 \in \mathbb{R}^{\frac{H}{8}\times\frac{W}{8}\times 16}\) (64 KB INT8)</td></tr>
-          <tr><td><b>Host NPU (.hef) Role</b></td><td>Stage B translator (0.97 ms) + TAESD_ft decoder (16.44 ms)</td><td>HDRnet Bilateral Grid coeff inference + YOLOv5n person seg</td><td>100% sensor-invariant Unified Translator (\(\mathcal{T}_B: 16\to 16\), 1.36M)</td><td>Stage 6 Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code> (\(\tau_c=0.05\) directly on \(\mathbf{z}_4\), 879.5 ms, 27.79 dB / 0.0987 LPIPS)</td></tr>
+          <tr><td><b>MIPI Payload</b></td><td>Metadata tensor \(r \in \mathbb{R}^{64\times 64\times 4}\) (64 KB FP32 · 12× vs. 8-bit · 16 KB INT8)</td><td>Uncompressed Bayer RAW frame (~24.6 MB at 12MP)</td><td>Single-stream tensor \(r \in \mathbb{R}^{16\times 64\times 64}\) (64 KB INT8 · 5–8× smaller vs. RAW)</td><td>16-channel latent \(\mathbf{z}_0 \in \mathbb{R}^{\frac{H}{8}\times\frac{W}{8}\times 16}\) (64 KB INT8)</td></tr>
+          <tr><td><b>Host NPU (.hef) Role</b></td><td>Stage B translator (0.97 ms · 15.9× AP offload) + TAESD_ft decoder (16.44 ms)</td><td>HDRnet Bilateral Grid coeff inference + YOLOv5n person seg</td><td>100% sensor-invariant Unified Translator (\(\mathcal{T}_B: 16\to 16\), 1.36M)</td><td>Stage 6 Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code> (\(\tau_c=0.05\) directly on \(\mathbf{z}_4\), 879.5 ms, 27.79 dB / 0.0987 LPIPS)</td></tr>
           <tr><td><b>Host CPU / GPU Role</b></td><td>MJPEG viewfinder serving + ZSL capture trigger</td><td>Halide 4-Tier 10-stage ISP + 3A EMA control + ZAP tracking</td><td>Frozen <code>TAEF1</code> + <code>DemosaicPixelShuffleDecoder</code> (3.21M, 100% <code>z</code>-only) / ZSL</td><td>Class I–III white-box operators (Halide SIMD 6.24 ms @ 1MP · 2.15 ms @ 512² · 0.79 ms @ 256²)</td></tr>
           <tr><td><b>Key Bottleneck Solved</b></td><td>MIPI bus serialization latency 52.91 ms → 2.90 ms (18.2× faster)</td><td>Inter-stage DRAM round-trips 811.4 MB → 58.8 MB (13.8× reduction, 128.78 ms · 3.68×)</td><td>Eliminates clustered CFA remosaicing &amp; RAW transfer (BJDD 29.03/28.57/27.29 dB · Kodak24 29.36 dB)</td><td>White-box latent ISP transparency · 12MP 16.7× SIMD (50.78 ms) · 290.8× inverse 3A</td></tr>
         </tbody>
@@ -1004,7 +1004,7 @@ PYTHONPATH=. ~/py311_train/bin/pytest comp_lsp/tests/ -o testpaths=comp_lsp/test
     rpk: {
       venv: "~/py311_train → ~/aicamera/venv → RPi 5",
       art: "network.rpk (2.22 KB · 2.59 ms)",
-      basePsnr: 27.31,
+      basePsnr: 23.21,
       baseMs: 22.90,
       baseFps: 30.0,
       stages: [
@@ -1018,7 +1018,7 @@ PYTHONPATH=. ~/py311_train/bin/pytest comp_lsp/tests/ -o testpaths=comp_lsp/test
     stgb: {
       venv: "~/py311_train → ~/aicamera/py310 → RPi 5",
       art: "enc_stgb_sa8_c4.hef (0.97 ms)",
-      basePsnr: 27.31,
+      basePsnr: 23.21,
       baseMs: 22.90,
       baseFps: 30.0,
       stages: [
@@ -1032,7 +1032,7 @@ PYTHONPATH=. ~/py311_train/bin/pytest comp_lsp/tests/ -o testpaths=comp_lsp/test
     taesd: {
       venv: "~/py311_train → ~/aicamera/py310 → RPi 5",
       art: "taesd_decoder_ft.hef (16.44 ms)",
-      basePsnr: 24.22,
+      basePsnr: 24.28,
       baseMs: 22.90,
       baseFps: 30.0,
       stages: [

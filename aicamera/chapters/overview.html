@@ -33,7 +33,7 @@
   <section id="s-paradigm">
     <h2>왜 센서–호스트 분할인가: MIPI CSI-2 대역폭과 직렬화 병목</h2>
     <p>전통적인 카메라 파이프라인은 센서가 빛을 디지털 값으로 바꾼 뒤, <strong>비압축 픽셀 프레임 전체</strong>를 MIPI CSI-2 직렬 버스를 통해 호스트 SoC의 DRAM으로 넘기는 것에서 출발합니다. 호스트에 아무리 빠른 NPU(예: 26 TOPS급 Hailo-8)를 달아도, 프레임이 호스트 메모리에 도착하고 드라이버가 이를 추출하는 시간이 길면 전체 프레임레이트는 버스 지연에 묶입니다.</p>
-    <p>우리의 물리 테스트베드(Sony IMX500 + Raspberry Pi 5 + Hailo-8)에서 \(512\times 512\) 해상도의 3채널 FP32 프레임(<strong>3072 KB</strong>)을 가공 없이 메타데이터 경로로 전달하는 <code>IDENTITY</code> 기준선을 측정하면, 호스트 측 텐서 추출 시간(<code>bus_ms</code>)만 <strong>52.91 ms</strong>가 걸려 카메라 동기 처리량이 <strong>14.9 FPS</strong>에 머뭅니다. 반면 센서 내부 NPU에서 공간 해상도를 \(s_A=8\)배 줄인 4채널 잠재 특징 \(r\)(<strong>64 KB</strong>, 48× 축소)만 내보내면 버스 추출 시간이 <strong>2.90 ms</strong>로 줄어 카메라 물리 상한인 <strong>30.0 FPS</strong>에 도달합니다.</p>
+    <p>우리의 물리 테스트베드(Sony IMX500 + Raspberry Pi 5 + Hailo-8)에서 \(512\times 512\) 해상도의 3채널 post-ISP RGB(FP32 API 출력, <strong>3072 KB</strong>)를 가공 없이 메타데이터 경로로 전달하는 비압축 기준선을 측정하면, 호스트 측 텐서 추출 시간(<code>bus_ms</code>)만 <strong>52.91 ms</strong>가 걸려 카메라 동기 처리량이 <strong>14.9 FPS</strong>에 머뭅니다. 반면 센서 내부 NPU에서 공간 해상도를 \(s_A=8\)배 줄인 4채널 잠재 특징 \(r\)(<strong>64 KB</strong> FP32 · 48× 축소 · 표준 8-bit RGB 768 KB 대비 12× · INT8 시 16 KB)만 내보내면 버스 추출 시간이 <strong>2.90 ms</strong>로 줄어 카메라 물리 상한인 <strong>30.0 FPS</strong>(AP 인코딩 15.9× 오프로드: 15.91 ms → 1.00 ms)에 도달합니다.</p>
 
     <figure class="diagram" id="fig-ov-paradigm">
       <svg viewBox="0 0 860 285" role="img" aria-label="전통적 비압축 픽셀 전송 vs 인센서 분할 압축 전송 비교">
@@ -127,7 +127,7 @@
           <span class="eyebrow">Project 1 · lsp/</span><span class="badge b-measured">HW 실측</span>
         </div>
         <h3>Latent Signal Processing</h3>
-        <p>인코더를 센서 NPU(Stage A, <code>.rpk</code>, 5,924 Conv2d / 9.59K 그래프 params)와 호스트 NPU(Stage B, <code>.hef</code>)로 비대칭 분할해 64 KB 텐서 <code>r</code>만 전송하고, 표준 SD VAE 잠재 공간 <code>ẑ</code>로 실시간 프리뷰(30.0 FPS)와 ZSL 생성형 캡처를 동시에 구동합니다.</p>
+        <p>인코더를 센서 NPU(Stage A, <code>.rpk</code>, 5.92K Conv2d / 9.59K 그래프 params)와 호스트 NPU(Stage B, <code>.hef</code>, 1.00 ms @ 300 runs)로 비대칭 분할해 64 KB FP32 텐서 <code>r</code>만 전송(48× FP32 / 12× vs 8-bit RGB / 16 KB INT8 · 15.9× AP 오프로드)하고, 표준 SD 2.1 잠재 공간 <code>ẑ</code>로 실시간 프리뷰(30.0 FPS, W8A8 PTQ 23.21–24.15 dB)와 오프루프 25-step 생성형 캡처(2.44 s)를 동시에 구동합니다.</p>
         <p class="note">정본: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/README.md" title="lsp/README.md" target="_blank" rel="noopener">lsp/README.md</a> · <a href="lsp.html"><b>Chapter 02 이동 →</b></a></p>
       </article>
       <article class="card">
@@ -196,8 +196,8 @@
         <tbody>
           <tr><td><b>센서 입력 도메인</b></td><td>IMX500 온칩 ISP 출력 RGB (512×512×3)</td><td>10-bit Bayer RGGB RAW (3MP / 12.3MP uint16)</td><td>1채널 군집형 CFA RAW (Bayer 1×1 · Tetra 2×2 · Hexa 4×4)</td><td>10대 카메라 14-bit Bayer RAW → 16-Ch 잠재 \(\mathbf{z}_0\)</td></tr>
           <tr><td><b>센서 NPU (.rpk) 역할</b></td><td>Stage A 압축기 (<code>EncoderStageA</code>, 5,924 Conv2d / 9.59K params · 2.37~3.24 MB SRAM)</td><td>센서 내 얼굴 검출 (SSD MobileNetV2 / BlazeFace)</td><td>위상 인식 SE 압축 + 암묵적 리모자이킹 (16.3K~17.1K b16 · 413.7K~582.5K b64 · 0.84~4.65 MB SRAM)</td><td>16-Ch 잠재 인코더 (\(\mathcal{S}_{\mathrm{DC}}^3 \oplus \mathcal{S}_{\mathrm{AC}}^{13}\) 분해)</td></tr>
-          <tr><td><b>MIPI 전송 데이터</b></td><td>메타데이터 텐서 \(r \in \mathbb{R}^{64\times 64\times 4}\) (64 KB)</td><td>비압축 Bayer RAW 프레임 (12MP 기준 ~24.6 MB)</td><td>단일 버스 텐서 \(r \in \mathbb{R}^{16\times 64\times 64}\) (64 KB INT8 · RAW 대비 5~8× 축소)</td><td>16채널 잠재 텐서 \(\mathbf{z}_0 \in \mathbb{R}^{\frac{H}{8}\times\frac{W}{8}\times 16}\) (64 KB INT8)</td></tr>
-          <tr><td><b>호스트 NPU (.hef) 역할</b></td><td>Stage B 번역기 (0.97 ms) + TAESD_ft 디코더 (16.44 ms)</td><td>HDRnet Bilateral Grid 계수 추론 + YOLOv5n 인물 분할</td><td>100% 센서 불변 통합 번역기 (\(\mathcal{T}_B: 16\to 16\), 1.36M)</td><td>Stage 6 Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code> (\(\tau_c=0.05\) directly on \(\mathbf{z}_4\), 879.5 ms, 27.79 dB / 0.0987 LPIPS)</td></tr>
+          <tr><td><b>MIPI 전송 데이터</b></td><td>메타데이터 텐서 \(r \in \mathbb{R}^{64\times 64\times 4}\) (64 KB FP32 · 12× vs 8-bit · 16 KB INT8)</td><td>비압축 Bayer RAW 프레임 (12MP 기준 ~24.6 MB)</td><td>단일 버스 텐서 \(r \in \mathbb{R}^{16\times 64\times 64}\) (64 KB INT8 · RAW 대비 5~8× 축소)</td><td>16채널 잠재 텐서 \(\mathbf{z}_0 \in \mathbb{R}^{\frac{H}{8}\times\frac{W}{8}\times 16}\) (64 KB INT8)</td></tr>
+          <tr><td><b>호스트 NPU (.hef) 역할</b></td><td>Stage B 번역기 (0.97 ms · 15.9× AP 오프로드) + TAESD_ft 디코더 (16.44 ms)</td><td>HDRnet Bilateral Grid 계수 추론 + YOLOv5n 인물 분할</td><td>100% 센서 불변 통합 번역기 (\(\mathcal{T}_B: 16\to 16\), 1.36M)</td><td>Stage 6 Pure 1-Step Zero-Encode OpenDB <code>FluxSR</code> (\(\tau_c=0.05\) directly on \(\mathbf{z}_4\), 879.5 ms, 27.79 dB / 0.0987 LPIPS)</td></tr>
           <tr><td><b>호스트 CPU / GPU 역할</b></td><td>MJPEG 뷰파인더 서빙 + ZSL 캡처 트리거</td><td>Halide 4-Tier 10단계 ISP + 3A EMA 제어 + ZAP 추적</td><td>동결 <code>TAEF1</code> + <code>DemosaicPixelShuffleDecoder</code> (3.21M, 100% <code>z</code>-단독) / ZSL</td><td>Class I–III 화이트박스 연산자 (Halide SIMD 6.24 ms @ 1MP · 2.15 ms @ 512² · 0.79 ms @ 256²)</td></tr>
           <tr><td><b>핵심 병목 해결</b></td><td>MIPI 버스 직렬화 지연 52.91 ms → 2.90 ms (18.2× 단축)</td><td>단계 간 DRAM 왕복 811.4 MB → 58.8 MB (13.8× 절감, 128.78 ms · 3.68×)</td><td>군집형 CFA 리모자이킹·RAW 재전송 제거 (BJDD 29.03/28.57/27.29 dB · Kodak24 29.36 dB)</td><td>잠재 공간 물리 ISP 투명성 · 12MP 16.7× SIMD (50.78 ms) · 역방향 3A 290.8×</td></tr>
         </tbody>
@@ -1004,7 +1004,7 @@ PYTHONPATH=. ~/py311_train/bin/pytest comp_lsp/tests/ -o testpaths=comp_lsp/test
     rpk: {
       venv: "~/py311_train → ~/aicamera/venv → RPi 5",
       art: "network.rpk (2.22 KB · 2.59 ms)",
-      basePsnr: 27.31,
+      basePsnr: 23.21,
       baseMs: 22.90,
       baseFps: 30.0,
       stages: [
@@ -1018,7 +1018,7 @@ PYTHONPATH=. ~/py311_train/bin/pytest comp_lsp/tests/ -o testpaths=comp_lsp/test
     stgb: {
       venv: "~/py311_train → ~/aicamera/py310 → RPi 5",
       art: "enc_stgb_sa8_c4.hef (0.97 ms)",
-      basePsnr: 27.31,
+      basePsnr: 23.21,
       baseMs: 22.90,
       baseFps: 30.0,
       stages: [
@@ -1032,7 +1032,7 @@ PYTHONPATH=. ~/py311_train/bin/pytest comp_lsp/tests/ -o testpaths=comp_lsp/test
     taesd: {
       venv: "~/py311_train → ~/aicamera/py310 → RPi 5",
       art: "taesd_decoder_ft.hef (16.44 ms)",
-      basePsnr: 24.22,
+      basePsnr: 24.28,
       baseMs: 22.90,
       baseFps: 30.0,
       stages: [

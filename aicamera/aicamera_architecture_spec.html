@@ -137,8 +137,8 @@
   <h2>측정과 코드로 검증된 핵심 수치</h2>
   <p class="sub">이 가이드북의 모든 수치는 빌드 시점에 저장소의 벤치마크 JSON과 C99 헤더에서 직접 추출됩니다.</p>
   <div class="numbers">
-    <div><b>64 KB (48×↓)</b><span>SA8 MIPI 버스 페이로드 — 비압축 3072 KB 대비 52.91 ms → 2.90 ms로 단축</span></div>
-    <div><b>30.0 FPS</b><span>실시간 카메라 동기 프리뷰 — 직렬 지연 22.90 ms, 파이프라인 처리량 43.7 FPS로 30 FPS 상한 도달</span></div>
+    <div><b>64 KB (48×↓)</b><span>SA8 MIPI 버스 페이로드 — 3072 KB FP32 대비 48× (8-bit RGB 대비 12× · INT8 시 16 KB), 52.91 ms → 2.90 ms</span></div>
+    <div><b>30.0 FPS · 15.9×</b><span>실시간 카메라 동기 (22.90 ms 직렬 · 43.7 FPS 연산 여유) &amp; AP 인코딩 15.9× 오프로드 (15.91 ms → 1.00 ms)</span></div>
     <div><b>5,924 / 9.59K</b><span>IMX500 센서 내 Stage A(SA8) Conv2d 가중치(5,924) / 내보내기 그래프(9.59K) 파라미터 — 0.122 GMACs, 2.76 / 8.00 MB SRAM (35%, 전 모드 &lt;41%)</span></div>
     <div><b>128.78 ms (×3.68)</b><span>12.3MP 10단계 ISP Halide 단일 커널 융합 지연 — 순차 C99(474.04 ms) 대비 3.68배 가속</span></div>
     <div><b>13.8× 절감</b><span>커널 융합을 통한 12MP 프레임당 DRAM 트래픽 감소 — 811 MB에서 59 MB로 축소</span></div>

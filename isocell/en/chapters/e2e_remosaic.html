@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="../css/style.css?v=6b1908e">
-<link rel="stylesheet" href="../css/glossary-tooltips.css?v=6b1908e">
-<script src="../js/glossary-data.js?v=6b1908e"></script>
-<script src="../js/common.js?v=6b1908e"></script>
-<script defer src="../js/glossary-tooltips.js?v=6b1908e"></script>
+<link rel="stylesheet" href="../css/style.css?v=d644f93">
+<link rel="stylesheet" href="../css/glossary-tooltips.css?v=d644f93">
+<script src="../js/glossary-data.js?v=d644f93"></script>
+<script src="../js/common.js?v=d644f93"></script>
+<script defer src="../js/glossary-tooltips.js?v=d644f93"></script>
 </head>
 <body data-chapter="e2e_remosaic" data-root="../">
 <main class="chapter">
@@ -63,84 +63,106 @@
     </figure>
 
     <figure class="diagram">
-      <svg viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Conventional Serial Remosaic + S/W ISP vs E2E AI Remosaic Heterogeneous Parallelization RAW2YUV to YUV2JPG">
+      <svg viewBox="0 0 1080 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Conventional Serial Remosaic + S/W ISP vs E2E AI Remosaic Heterogeneous Parallelization RAW2YUV to YUV2JPG">
         <defs>
-          <marker id="e2e-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <linearGradient id="f21-satin" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1a1a1f" />
+            <stop offset="100%" stop-color="#111114" />
+          </linearGradient>
+          <linearGradient id="f21-blue" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0f1f3d" />
+            <stop offset="100%" stop-color="#091120" />
+          </linearGradient>
+          <marker id="f21-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 9 5 L 0 9 z" fill="#2189ff" />
           </marker>
-          <marker id="e2e-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <marker id="f21-arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 9 5 L 0 9 z" fill="#71717a" />
           </marker>
         </defs>
-        <rect x="4" y="4" width="1072" height="302" rx="16" class="f-surface" style="fill:#111113;stroke:#27272a;stroke-width:1.2" />
+        <rect x="2" y="2" width="1076" height="326" rx="20" fill="#000000" stroke="#222226" stroke-width="1" />
 
-        <!-- Top: Conventional Serial Flow -->
-        <text x="24" y="28" class="t-warn" style="fill:#f87171">A. CONVENTIONAL SERIAL 200MP CAPTURE FLOW (REMOSAIC → DRAM → RAW2YUV → YUV2JPG · ~3.0s)</text>
-        <rect x="24" y="38" width="210" height="68" rx="10" class="f-elev" style="fill:#18181b;stroke:#2c2c31" />
-        <text x="38" y="64" class="t" font-weight="700" style="fill:#ffffff">1. 200MP Sensor RAW</text>
-        <text x="38" y="86" class="t-dim" style="fill:#a1a1a6">4×4 Non-Bayer CFA in DRAM</text>
+        <!-- Top Band: Conventional Serial (~3.0s) in matte #141416 strip matching Samsung f05 legacy charcoal -->
+        <rect x="22" y="18" width="1036" height="106" rx="14" fill="#141416" />
+        <text x="38" y="40" fill="#d4d4d8" font-family="var(--font)" font-size="12px" font-weight="700">A. Conventional Serial Capture Flow</text>
+        <text x="1040" y="40" text-anchor="end" fill="#f87171" font-family="var(--mono)" font-size="10.5px" font-weight="700">~3.0s · Intermediate DRAM Buffer Stall</text>
 
-        <line x1="236" y1="72" x2="266" y2="72" stroke="#71717a" stroke-width="1.8" marker-end="url(#e2e-arr-muted)" />
+        <rect x="38" y="54" width="206" height="56" rx="10" fill="#1d1d21" />
+        <text x="54" y="76" fill="#ffffff" font-family="var(--font)" font-size="12px" font-weight="700">1. 200MP Sensor RAW</text>
+        <text x="54" y="96" fill="#a1a1a6" font-family="var(--font)" font-size="10.5px">4×4 Non-Bayer CFA</text>
 
-        <rect x="268" y="38" width="260" height="68" rx="10" class="f-warn-soft" style="fill:#291518;stroke:#ef4444" />
-        <text x="284" y="64" class="t-warn" style="fill:#f87171">2. Standalone DL Remosaic</text>
-        <text x="284" y="86" class="t-dim" style="fill:#d4d4d8">Writes full 200MP DRAM buffer</text>
+        <line x1="246" y1="82" x2="272" y2="82" stroke="#71717a" stroke-width="1.6" marker-end="url(#f21-arr-m)" />
 
-        <line x1="530" y1="72" x2="560" y2="72" stroke="#71717a" stroke-width="1.8" marker-end="url(#e2e-arr-muted)" />
+        <rect x="274" y="54" width="234" height="56" rx="10" fill="#241417" stroke="#ef4444" stroke-dasharray="3 2" stroke-width="1" />
+        <text x="290" y="76" fill="#f87171" font-family="var(--font)" font-size="12px" font-weight="700">2. Standalone DL Remosaic</text>
+        <text x="290" y="96" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">Writes full 200MP DRAM buffer</text>
 
-        <rect x="562" y="38" width="260" height="68" rx="10" class="f-warn-soft" style="fill:#291518;stroke:#ef4444" />
-        <text x="578" y="64" class="t-warn" style="fill:#f87171">3. Sequential S/W ISP</text>
-        <text x="578" y="86" class="t-dim" style="fill:#d4d4d8">RAW2YUV (Tone·EE·NR) → YUV2JPG</text>
+        <line x1="510" y1="82" x2="536" y2="82" stroke="#71717a" stroke-width="1.6" marker-end="url(#f21-arr-m)" />
 
-        <line x1="824" y1="72" x2="854" y2="72" stroke="#71717a" stroke-width="1.8" marker-end="url(#e2e-arr-muted)" />
+        <rect x="538" y="54" width="266" height="56" rx="10" fill="#241417" stroke="#ef4444" stroke-dasharray="3 2" stroke-width="1" />
+        <text x="554" y="76" fill="#f87171" font-family="var(--font)" font-size="12px" font-weight="700">3. Sequential S/W ISP</text>
+        <text x="554" y="96" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">RAW2YUV (Tone·EE·NR) → YUV2JPG</text>
 
-        <rect x="856" y="38" width="200" height="68" rx="10" class="f-elev" style="fill:#18181b;stroke:#2c2c31" />
-        <text x="872" y="64" class="t" font-weight="700" style="fill:#ffffff">4. 200MP JPG Out</text>
-        <text x="872" y="86" class="t-warn" style="fill:#f87171">Total latency: ~3.0 sec</text>
+        <line x1="806" y1="82" x2="832" y2="82" stroke="#71717a" stroke-width="1.6" marker-end="url(#f21-arr-m)" />
 
-        <!-- Divider -->
-        <line x1="24" y1="124" x2="1056" y2="124" stroke="#27272a" stroke-dasharray="4 4" />
+        <rect x="834" y="54" width="206" height="56" rx="10" fill="#1d1d21" />
+        <text x="850" y="76" fill="#ffffff" font-family="var(--font)" font-size="12px" font-weight="700">4. 200MP JPG Out</text>
+        <text x="850" y="96" fill="#f87171" font-family="var(--mono)" font-size="10.5px" font-weight="700">Total latency: ~3.0 sec</text>
 
-        <!-- Bottom: E2E AI Remosaic Parallel Flow (Unified S/W ISP RAW2YUV -> YUV2JPG) -->
-        <text x="24" y="148" class="t-ok" style="fill:#2189ff">B. E2E AI REMOSAIC · ZERO-BUFFER PARALLEL ACROSS NPU / GPU / CPU (RAW2YUV → YUV2JPG · ~1.0s · UP TO 3×)</text>
+        <!-- Bottom Band: E2E AI Remosaic Parallel Flow directly on #000000 (ZERO outer container box) -->
+        <text x="28" y="156" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">B. E2E AI Remosaic — Unified Zero-Buffer Parallel Pipeline</text>
+        <rect x="912" y="138" width="140" height="24" rx="12" fill="#0d261c" stroke="#1fd178" stroke-width="1" />
+        <circle cx="927" cy="150" r="4" fill="#1fd178" />
+        <text x="989" y="154" text-anchor="middle" fill="#ffffff" font-family="var(--mono)" font-size="10px" font-weight="700">Up to 3× (&lt;2s)</text>
 
-        <rect x="24" y="160" width="206" height="126" rx="10" class="f-elev" style="fill:#18181b;stroke:#2c2c31" />
-        <text x="38" y="192" class="t" font-weight="700" style="fill:#ffffff">1. 200MP Sensor RAW</text>
-        <text x="38" y="214" class="t-dim" style="fill:#d4d4d8">4×4 Non-Bayer CFA</text>
-        <text x="38" y="234" class="t-dim" style="fill:#a1a1a6">Tile-partitioned input</text>
-        <text x="38" y="254" class="t-dim" style="fill:#a1a1a6">Zero full-frame stall</text>
+        <!-- 5 Single-Layer Satin Nodes -->
+        <rect x="28" y="176" width="178" height="100" rx="14" fill="url(#f21-satin)" stroke="#2a2a30" stroke-width="1" />
+        <text x="44" y="200" fill="#a1a1a6" font-family="var(--mono)" font-size="9.5px" font-weight="700">1. SENSOR RAW</text>
+        <text x="44" y="224" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">200MP 4×4 CFA</text>
+        <text x="44" y="246" fill="#a1a1a6" font-family="var(--font)" font-size="10.5px">Tile-partitioned input</text>
+        <text x="44" y="264" fill="#71717a" font-family="var(--font)" font-size="10px">Zero full-frame stall</text>
 
-        <line x1="232" y1="223" x2="262" y2="223" stroke="#2189ff" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <line x1="208" y1="226" x2="228" y2="226" stroke="#2189ff" stroke-width="2" marker-end="url(#f21-arr-b)" />
 
-        <!-- Unified Parallel Engine Container -->
-        <rect x="264" y="160" width="558" height="126" rx="12" class="f-acc-soft" style="fill:#101726;stroke:#2189ff;stroke-width:1.2" />
-        <text x="280" y="182" class="t-acc" style="fill:#2189ff">2. UNIFIED E2E PARALLEL ENGINE (NPU ∥ GPU ∥ CPU · ZERO DRAM BUFFER)</text>
+        <rect x="230" y="176" width="182" height="100" rx="14" fill="url(#f21-satin)" stroke="#2a2a30" stroke-width="1" />
+        <text x="246" y="200" fill="#2189ff" font-family="var(--mono)" font-size="9.5px" font-weight="700">2A. NPU ENGINE</text>
+        <text x="246" y="224" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">AI Remosaic</text>
+        <text x="246" y="246" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">BPC · 16-Cell &amp; MF</text>
+        <text x="246" y="264" fill="#a1a1a6" font-family="var(--font)" font-size="10px">Detail reconstruction</text>
 
-        <rect x="280" y="192" width="166" height="80" rx="8" class="f-surface" style="fill:#18181b;stroke:#2c2c31" />
-        <text x="294" y="214" class="t-acc2" style="fill:#2189ff">NPU Engine</text>
-        <text x="294" y="234" class="t-dim" style="fill:#d4d4d8">AI Remosaic &amp;</text>
-        <text x="294" y="252" class="t-dim" style="fill:#a1a1a6">MF Reconstruction</text>
+        <line x1="414" y1="226" x2="428" y2="226" stroke="#2189ff" stroke-width="2" marker-end="url(#f21-arr-b)" />
 
-        <rect x="460" y="192" width="166" height="80" rx="8" class="f-surface" style="fill:#18181b;stroke:#2189ff" />
-        <text x="474" y="214" class="t-acc" style="fill:#ffffff">GPU · S/W ISP</text>
-        <text x="474" y="234" class="t-dim" style="fill:#d4d4d8">RAW2YUV: Demosaic,</text>
-        <text x="474" y="252" class="t-dim" style="fill:#d4d4d8">NR, Color, Tone &amp; EE</text>
+        <rect x="430" y="176" width="210" height="100" rx="14" fill="url(#f21-blue)" stroke="#2189ff" stroke-width="1.2" />
+        <text x="446" y="200" fill="#2189ff" font-family="var(--mono)" font-size="9.5px" font-weight="700">2B. GPU · S/W ISP</text>
+        <text x="446" y="224" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">RAW2YUV</text>
+        <text x="446" y="246" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">Demosaic · NR · Color</text>
+        <text x="446" y="264" fill="#ffffff" font-family="var(--font)" font-size="10.5px" font-weight="600">Tone Mapping &amp; EE</text>
 
-        <rect x="640" y="192" width="166" height="80" rx="8" class="f-surface" style="fill:#18181b;stroke:#2c2c31" />
-        <text x="654" y="214" class="t" font-weight="700" style="fill:#d4d4d8">CPU Scheduler</text>
-        <text x="654" y="234" class="t-dim" style="fill:#a1a1a6">Tile Sync, Control &amp;</text>
-        <text x="654" y="252" class="t-dim" style="fill:#a1a1a6">S/W ISP Ops</text>
+        <line x1="642" y1="226" x2="656" y2="226" stroke="#2189ff" stroke-width="2" marker-end="url(#f21-arr-b)" />
 
-        <line x1="824" y1="223" x2="854" y2="223" stroke="#2189ff" stroke-width="2" marker-end="url(#e2e-arr)" />
+        <rect x="658" y="176" width="174" height="100" rx="14" fill="url(#f21-satin)" stroke="#2a2a30" stroke-width="1" />
+        <text x="674" y="200" fill="#a1a1a6" font-family="var(--mono)" font-size="9.5px" font-weight="700">2C. CPU ENGINE</text>
+        <text x="674" y="224" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">Tile Scheduler</text>
+        <text x="674" y="246" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">Multi-thread Sync</text>
+        <text x="674" y="264" fill="#a1a1a6" font-family="var(--font)" font-size="10px">&amp; S/W ISP Ops</text>
 
-        <rect x="856" y="160" width="200" height="126" rx="10" class="f-ok-soft" style="fill:#101726;stroke:#2189ff;stroke-width:1.2" />
-        <text x="872" y="192" class="t-ok" style="fill:#2189ff">3. YUV2JPG Encoder</text>
-        <text x="872" y="216" class="t" font-weight="700" style="fill:#ffffff">200MP JPG Output</text>
-        <text x="872" y="238" class="t-dim" style="fill:#d4d4d8">3s → 1s (@ SM8550)</text>
-        <text x="872" y="258" class="t-mono" style="fill:#a1a1a6">Up to 3× Faster</text>
+        <line x1="834" y1="226" x2="854" y2="226" stroke="#2189ff" stroke-width="2" marker-end="url(#f21-arr-b)" />
+
+        <rect x="856" y="176" width="196" height="100" rx="14" fill="url(#f21-blue)" stroke="#2189ff" stroke-width="1.2" />
+        <circle cx="1032" cy="197" r="4.5" fill="#1fd178" />
+        <text x="872" y="200" fill="#2189ff" font-family="var(--mono)" font-size="9.5px" font-weight="700">3. ENCODE OUT</text>
+        <text x="872" y="224" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">YUV2JPG</text>
+        <text x="872" y="246" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5px" font-weight="700">200MP · 3s→1s</text>
+        <text x="872" y="264" fill="#a1a1a6" font-family="var(--font)" font-size="10px">Qualcomm &amp; MediaTek</text>
+
+        <!-- Open Parallel Bracket Rail directly on #000000 -->
+        <path d="M 321 278 L 321 292 L 745 292 L 745 278" stroke="#2189ff" stroke-width="1.2" fill="none" />
+        <line x1="535" y1="278" x2="535" y2="292" stroke="#2189ff" stroke-width="1.2" />
+        <text x="535" y="311" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10px">Zero DRAM Buffer · Concurrent NPU ∥ GPU ∥ CPU Execution (RAW2YUV → YUV2JPG)</text>
       </svg>
       <figcaption><b>Figure 2-1.</b> Comparison between conventional serial 200MP processing (top) and <strong>E2E AI Remosaic</strong> parallel architecture (bottom), running DL Remosaic and unified S/W ISP (<code>RAW2YUV</code>: Demosaic, NR, Color, Tone &amp; EE) concurrently across <code>NPU</code>, <code>GPU</code>, and <code>CPU</code> with zero DRAM buffers into <code>YUV2JPG</code>.</figcaption>
     </figure>
+
   </section>
 
   <section id="sec-e2e-history">
@@ -150,64 +172,64 @@
     </p>
 
     <figure class="diagram">
-      <svg viewBox="0 0 1080 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="E2E AI Remosaic Gen 1 to Gen 4 Feature Evolution Timeline">
+      <svg viewBox="0 0 1080 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="E2E AI Remosaic Gen 1 to Gen 4 Feature Evolution Timeline">
         <defs>
-          <marker id="gen-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
+          <linearGradient id="f22-satin" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1a1a1f" />
+            <stop offset="100%" stop-color="#111114" />
+          </linearGradient>
+          <linearGradient id="f22-blue" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0f1f3d" />
+            <stop offset="100%" stop-color="#091120" />
+          </linearGradient>
         </defs>
-        <rect x="4" y="4" width="1072" height="237" rx="12" class="f-surface" />
-        <text x="24" y="28" class="t-acc">E2E AI REMOSAIC FEATURE EVOLUTION · GEN 1 (SEP 2022) → GEN 4 (PRESENT)</text>
+        <rect x="2" y="2" width="1076" height="268" rx="20" fill="#000000" stroke="#222226" stroke-width="1" />
+        <text x="28" y="30" fill="#2189ff" font-family="var(--mono)" font-size="10px" font-weight="700" letter-spacing="0.06em">FOUR-GENERATION COMMERCIAL EVOLUTION · 30+ OEM SMARTPHONES</text>
+        <text x="28" y="51" fill="#ffffff" font-family="var(--font)" font-size="15px" font-weight="700">E2E AI Remosaic Roadmap · Gen 1 (Sep 2022) → Gen 4 (Present)</text>
+
+        <!-- Open Horizontal Milestone Rail -->
+        <line x1="150" y1="73" x2="930" y2="73" stroke="#2c2c31" stroke-width="2" />
+        <line x1="670" y1="73" x2="930" y2="73" stroke="#2189ff" stroke-width="2" />
+        <circle cx="150" cy="73" r="4.5" fill="#71717a" />
+        <circle cx="410" cy="73" r="4.5" fill="#71717a" />
+        <circle cx="670" cy="73" r="4.5" fill="#a1a1a6" />
+        <circle cx="930" cy="73" r="5.5" fill="#2189ff" stroke="#ffffff" stroke-width="1.4" />
 
         <!-- Gen 1 -->
-        <rect x="20" y="44" width="242" height="178" rx="9" class="f-acc-soft" />
-        <text x="34" y="68" class="t-acc">GEN 1 · SEP 2022</text>
-        <text x="34" y="92" class="t" font-weight="700">Foundational Turn-Key ISP</text>
-        <text x="34" y="114" class="t-dim">• End-to-End Remosaic + SW ISP</text>
-        <text x="34" y="132" class="t-dim">  architecture for 200MP sensors</text>
-        <text x="34" y="152" class="t-dim">• Unified RAW2YUV → YUV2JPG</text>
-        <text x="34" y="172" class="t-dim">• Established production-ready</text>
-        <text x="34" y="190" class="t-dim">  OEM turn-key delivery model</text>
-        <text x="34" y="210" class="t-mono">200MP Turn-Key Foundation</text>
-
-        <line x1="264" y1="133" x2="282" y2="133" class="s-acc" stroke-width="2" marker-end="url(#gen-arr)" />
+        <rect x="28" y="90" width="244" height="158" rx="14" fill="url(#f22-satin)" stroke="#2a2a30" stroke-width="1" />
+        <text x="44" y="112" fill="#a1a1a6" font-family="var(--mono)" font-size="10px" font-weight="700">GEN 1 · SEP 2022</text>
+        <text x="44" y="134" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">Turn-Key S/W ISP</text>
+        <text x="44" y="156" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">End-to-End Remosaic + S/W ISP</text>
+        <text x="44" y="176" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">Unified RAW2YUV → YUV2JPG</text>
+        <text x="44" y="196" fill="#a1a1a6" font-family="var(--font)" font-size="10px">OEM turn-key delivery foundation</text>
+        <text x="44" y="232" fill="#2189ff" font-family="var(--mono)" font-size="10px" font-weight="700">200MP Turn-Key Foundation</text>
 
         <!-- Gen 2 -->
-        <rect x="284" y="44" width="252" height="178" rx="9" class="f-acc2-soft" />
-        <text x="298" y="68" class="t-acc2">GEN 2 · JAN 2023 – DEC 2024</text>
-        <text x="298" y="92" class="t" font-weight="700">Heterogeneous SoC Parallel</text>
-        <text x="298" y="114" class="t-dim">• Joint optimization &amp; parallel</text>
-        <text x="298" y="132" class="t-dim">  DL Remosaic + S/W ISP on</text>
-        <text x="298" y="150" class="t-dim">  CPU / GPU / NPU (RAW2YUV)</text>
-        <text x="298" y="170" class="t-dim">• Up to 3× faster (3s→1s @SM8550)</text>
-        <text x="298" y="190" class="t-dim">• SEC 2023 Silver Award</text>
-        <text x="298" y="210" class="t-mono">Magic7 Pro · vivo X200 Pro</text>
-
-        <line x1="538" y1="133" x2="556" y2="133" class="s-acc" stroke-width="2" marker-end="url(#gen-arr)" />
+        <rect x="288" y="90" width="244" height="158" rx="14" fill="url(#f22-satin)" stroke="#2a2a30" stroke-width="1" />
+        <text x="304" y="112" fill="#a1a1a6" font-family="var(--mono)" font-size="10px" font-weight="700">GEN 2 · 2023 – 2024</text>
+        <text x="304" y="134" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">HetSoC 3× Parallel</text>
+        <text x="304" y="156" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">CPU / GPU / NPU parallel ISP</text>
+        <text x="304" y="176" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">3× faster (3s→1s @ SM8550)</text>
+        <text x="304" y="196" fill="#a1a1a6" font-family="var(--font)" font-size="10px">SEC 2023 Silver Award</text>
+        <text x="304" y="232" fill="#2189ff" font-family="var(--mono)" font-size="10px" font-weight="700">Magic7 Pro · vivo X200 Pro</text>
 
         <!-- Gen 3 -->
-        <rect x="558" y="44" width="242" height="178" rx="9" class="f-ok-soft" />
-        <text x="572" y="68" class="t-ok">GEN 3 · JAN 2025 – DEC 2025</text>
-        <text x="572" y="92" class="t" font-weight="700">In-Sensor Zoom &amp; Multi-Frame</text>
-        <text x="572" y="114" class="t-dim">• Feature upgrade for In-Sensor</text>
-        <text x="572" y="132" class="t-dim">  Zoom (2× / 4× lossless crop)</text>
-        <text x="572" y="152" class="t-dim">• Expanded Multi-frame &amp; Zoom</text>
-        <text x="572" y="170" class="t-dim">  processing capability</text>
-        <text x="572" y="190" class="t-dim">• Broader sensor/OEM coverage</text>
-        <text x="572" y="210" class="t-mono">REDMI Note 15 Pro+ 5G (4× ISZ)</text>
-
-        <line x1="802" y1="133" x2="820" y2="133" class="s-acc" stroke-width="2" marker-end="url(#gen-arr)" />
+        <rect x="548" y="90" width="244" height="158" rx="14" fill="url(#f22-satin)" stroke="#2a2a30" stroke-width="1" />
+        <text x="564" y="112" fill="#a1a1a6" font-family="var(--mono)" font-size="10px" font-weight="700">GEN 3 · 2025</text>
+        <text x="564" y="134" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">In-Sensor Zoom &amp; MF</text>
+        <text x="564" y="156" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">2× / 4× lossless In-Sensor Zoom</text>
+        <text x="564" y="176" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">Multi-frame zoom expansion</text>
+        <text x="564" y="196" fill="#a1a1a6" font-family="var(--font)" font-size="10px">Broader sensor/OEM coverage</text>
+        <text x="564" y="232" fill="#2189ff" font-family="var(--mono)" font-size="10px" font-weight="700">REDMI Note 15 Pro+ (4× ISZ)</text>
 
         <!-- Gen 4 -->
-        <rect x="822" y="44" width="238" height="178" rx="9" class="f-warn-soft" />
-        <text x="836" y="68" class="t-warn">GEN 4 · JAN 2026 – PRESENT</text>
-        <text x="836" y="92" class="t" font-weight="700">DL Multi-Frame on AP NPU</text>
-        <text x="836" y="114" class="t-dim">• DL-based Multi-frame Remosaic</text>
-        <text x="836" y="132" class="t-dim">• Joint MF reconstruction for</text>
-        <text x="836" y="150" class="t-dim">  detail recovery &amp; denoising</text>
-        <text x="836" y="170" class="t-dim">• Optimized for flagship AP NPU</text>
-        <text x="836" y="190" class="t-dim">• Commercial 200MP MF capture</text>
-        <text x="836" y="210" class="t-mono">HONOR Magic 9 &amp; 9 Pro Max</text>
+        <rect x="808" y="90" width="244" height="158" rx="14" fill="url(#f22-blue)" stroke="#2189ff" stroke-width="1.2" />
+        <text x="824" y="112" fill="#2189ff" font-family="var(--mono)" font-size="10px" font-weight="700">GEN 4 · 2026 – PRESENT</text>
+        <text x="824" y="134" fill="#ffffff" font-family="var(--font)" font-size="13px" font-weight="700">DL Multi-Frame NPU</text>
+        <text x="824" y="156" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">Joint MF Remosaic &amp; denoising</text>
+        <text x="824" y="176" fill="#d4d4d8" font-family="var(--font)" font-size="10.5px">Optimized for flagship AP NPU</text>
+        <text x="824" y="196" fill="#a1a1a6" font-family="var(--font)" font-size="10px">Best Paper '26 Silver Award</text>
+        <text x="824" y="232" fill="#ffffff" font-family="var(--mono)" font-size="10px" font-weight="700">HONOR Magic 9 &amp; 9 Pro Max</text>
       </svg>
       <figcaption><b>Figure 2-2.</b> Four-generation feature evolution of E2E AI Remosaic from foundational turn-key S/W ISP (Gen 1) to DL-based Multi-Frame Remosaic on flagship AP NPUs (Gen 4).</figcaption>
     </figure>

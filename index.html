@@ -292,6 +292,11 @@
     }
 
     .sec h2 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
       font-size: .82rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -300,6 +305,15 @@
       border-bottom: 2px solid var(--ss-black);
       padding-bottom: 5px;
       margin-bottom: 10px;
+    }
+
+    .sec-count {
+      font-family: var(--mono);
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: none;
+      color: var(--ss-ink-muted);
     }
 
     /* Sub-group header inside a section */
@@ -399,7 +413,7 @@
       font-size: .88rem;
       color: var(--ss-ink-soft);
       margin-bottom: 6px;
-      padding-left: 24px;
+      padding-left: 30px;
       position: relative;
       line-height: 1.5;
     }
@@ -484,6 +498,106 @@
 
     .sum-text + .sum-text {
       margin-top: 8px;
+    }
+
+    .pub-tag {
+      display: inline-block;
+      background: var(--ss-surface-alt);
+      color: var(--ss-ink-muted);
+      border: 1px solid var(--ss-border);
+      border-radius: 999px;
+      font-size: .68rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      margin-left: 5px;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+
+    .pub-list-more {
+      counter-reset: pub 5;
+      margin-top: 10px;
+    }
+
+    .pat-list-more {
+      margin-top: 10px;
+    }
+
+    .more-list {
+      margin-top: 10px;
+    }
+
+    .more-list > summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--ss-border);
+      background: var(--ss-surface-alt);
+      color: var(--ss-ink);
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color .15s, border-color .15s, color .15s;
+    }
+
+    .more-list > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .more-list > summary:hover {
+      border-color: var(--ss-black);
+      background: var(--ss-black);
+      color: #ffffff;
+    }
+
+    .more-list > summary:focus-visible {
+      outline: 2px solid var(--ss-blue);
+      outline-offset: 2px;
+    }
+
+    .more-list > summary::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-right: 1.8px solid currentColor;
+      border-bottom: 1.8px solid currentColor;
+      transform: translateY(-1px) rotate(-45deg);
+    }
+
+    .more-list[open] > summary::before {
+      transform: translateY(-2px) rotate(45deg);
+    }
+
+    .more-list[open] > summary .more-open-lbl,
+    .more-list:not([open]) > summary .more-close-lbl {
+      display: none;
+    }
+
+    .more-list::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    .more-list:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .more-list > summary::before {
+        transition: transform .18s ease;
+      }
+
+      .more-list::details-content {
+        transition: block-size .28s ease, content-visibility .28s ease, display .28s ease;
+        transition-behavior: allow-discrete;
+      }
     }
 
     /* Sub-generation list inside project entry */
@@ -701,6 +815,10 @@
         font-size: .72rem;
         padding: 3px 9px;
       }
+
+      .more-list > summary {
+        min-height: 44px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -717,7 +835,9 @@
       .gen-badge,
       .pat-granted,
       .mobile-contact,
-      .mc-links a {
+      .mc-links a,
+      .more-list > summary,
+      .pub-tag {
         border: 1px solid ButtonText !important;
       }
     }
@@ -757,6 +877,14 @@
 
       .mobile-contact {
         display: none !important;
+      }
+
+      .more-list > summary {
+        display: none;
+      }
+
+      .more-list:not([open]) {
+        display: none;
       }
 
       .mhdr {
@@ -1027,9 +1155,16 @@
     </div>
 
     <!-- Publications -->
-    <div class="sec">
-      <h2>Publications</h2>
+    <div class="sec" id="publications">
+      <h2>Publications <span class="sec-count">5 Selected &middot; 10 Total</span></h2>
       <ol class="pub-list">
+        <li>
+          S.-Y. Yoo, <strong>Y.-J. Song</strong>, B.-W. Jung, J. Jung, S. Lee, and M.-W. Seo,
+          &ldquo;DSR-QBD: A Multi-Frame Approach for Disparity-Robust Reconstruction in 2&times;2 OCL Quad-Bayer Sensors,&rdquo;
+          <em>IS&amp;T Electronic Imaging</em>,
+          vol.&nbsp;38, no.&nbsp;9, pp.&nbsp;242-1&ndash;242-5, Mar. 2026.
+          DOI:&nbsp;<a href="https://doi.org/10.2352/EI.2026.38.9.IPAS-242">10.2352/EI.2026.38.9.IPAS-242</a>
+        </li>
         <li>
           <strong>Y.-J. Song</strong> and D.-H. Cho,
           &ldquo;Local Alignment of DNA Sequence Based on Deep Reinforcement Learning,&rdquo;
@@ -1060,11 +1195,45 @@
           IEEE Xplore:&nbsp;<a href="https://ieeexplore.ieee.org/document/8037707">8037707</a>
         </li>
       </ol>
+      <details class="more-list">
+        <summary><span class="more-open-lbl">Show all 10 publications (+5 more: co-authored, domestic &amp; dissertation)</span><span class="more-close-lbl">Hide additional publications</span></summary>
+        <ol class="pub-list pub-list-more">
+          <li>
+            H. Seo, <strong>Y.-J. Song</strong>, K. Cho, and D.-H. Cho,
+            &ldquo;Specificity Analysis of Genome Based on Statistically Identical K-Words With Same Base Combination,&rdquo;
+            <em>IEEE Open Journal of Engineering in Medicine and Biology (OJEMB)</em>,
+            vol.&nbsp;1, pp.&nbsp;214&ndash;219, Jul. 2020.
+            DOI:&nbsp;<a href="https://doi.org/10.1109/OJEMB.2020.3009055">10.1109/OJEMB.2020.3009055</a><span class="pub-tag">Co-Authored</span>
+          </li>
+          <li>
+            H.-M. Kim, <strong>Y.-J. Song</strong>, Y.-J. Sim, G.-H. Jung, and D.-H. Cho,
+            &ldquo;Power Control of Wireless Charging System Using GPS Signal for Moving Electric Vehicle,&rdquo;
+            <em>The Journal of Korean Institute of Communications and Information Sciences (J-KICS)</em>,
+            vol.&nbsp;45, no.&nbsp;2, pp.&nbsp;383&ndash;388, Feb. 2020.
+            DOI:&nbsp;<a href="https://doi.org/10.7840/kics.2020.45.2.383">10.7840/kics.2020.45.2.383</a><span class="pub-tag">Domestic Journal</span>
+          </li>
+          <li>
+            D.-J. Ji, <strong>Y.-J. Song</strong>, and D.-H. Cho,
+            &ldquo;Classification of Renal Cancer Subtypes Using Protein Expression Data&rdquo; <em>(in Korean)</em>,
+            <em>Proc. KICS Winter Conference</em>, 2019.<span class="pub-tag">Domestic Conf.</span>
+          </li>
+          <li>
+            <strong>Y.-J. Song</strong> and D.-H. Cho,
+            &ldquo;Classification of Hepatitis C Virus Based on Repetitive Properties of K-Word&rdquo; <em>(in Korean)</em>,
+            <em>Proc. KICS Conference</em>, pp.&nbsp;851&ndash;852, 2017.<span class="pub-tag">Domestic Conf.</span>
+          </li>
+          <li>
+            <strong>Y.-J. Song</strong>,
+            &ldquo;Deep Reinforcement Learning Based Heuristic DNA Sequence Alignment Algorithm,&rdquo;
+            <em>Ph.D. Dissertation</em>, School of Electrical Engineering, KAIST, Daejeon, S. Korea, Feb. 2021 (Advisor: Prof. Dong-Ho Cho).<span class="pub-tag">Ph.D. Dissertation</span>
+          </li>
+        </ol>
+      </details>
     </div>
 
     <!-- Patents -->
-    <div class="sec">
-      <h2>Patents</h2>
+    <div class="sec" id="patents">
+      <h2>Patents <span class="sec-count">6 Selected &middot; 13 Total &middot; 8 Granted</span></h2>
       <ul class="pat-list">
         <li>
           <strong><a href="https://patents.google.com/patent/US12574659B2/en">US 12,574,659 B2</a></strong> — Image signal processor, image sensor, and operating method of the image
@@ -1099,6 +1268,39 @@
             for beamforming power control</span>
         </li>
       </ul>
+      <details class="more-list">
+        <summary><span class="more-open-lbl">Show all 13 patents (+7 Republic of Korea filings)</span><span class="more-close-lbl">Hide additional patents</span></summary>
+        <ul class="pat-list pat-list-more">
+          <li>
+            <strong><a href="https://patents.google.com/patent/KR102996228B1/en">KR 10-2996228 B1</a></strong> — Image Signal Processor, Image Sensor, and Operating Method of Image Sensor<span class="pat-granted">GRANTED</span>
+            <span class="pat-meta">Samsung Electronics Co., Ltd. · Granted Jul 2026 · KR family of US 12,574,659 B2</span>
+          </li>
+          <li>
+            <strong><a href="https://patents.google.com/patent/KR102370592B1/en">KR 10-2370592 B1</a></strong> — Power Control Method and Apparatus of Vehicle Position-Based Wireless Charging Inverter<span class="pat-granted">GRANTED</span>
+            <span class="pat-meta">KAIST &amp; WiPowerOne Inc. · Granted Mar 2022 · KR family of US 12,496,917 B2</span>
+          </li>
+          <li>
+            <strong><a href="https://patents.google.com/patent/KR102265529B1/en">KR 10-2265529 B1</a></strong> — Method for Predicting Disease Risk Based on Analysis of Complex Genetic Information<span class="pat-granted">GRANTED</span>
+            <span class="pat-meta">KAIST · Granted Jun 2021 · KR family of US 2019-0385696 A1</span>
+          </li>
+          <li>
+            <strong><a href="https://patents.google.com/patent/KR102217272B1/en">KR 10-2217272 B1</a></strong> — Extracting Method of Disease Diagnosis Biomarkers Using Mutation Information in Whole Genome Sequence<span class="pat-granted">GRANTED</span>
+            <span class="pat-meta">KAIST · Granted Feb 2021</span>
+          </li>
+          <li>
+            <strong><a href="https://patents.google.com/patent/KR20250168985A/en">KR 10-2025-0168985 A</a></strong> — Image Sensor, Apparatus and Method for Processing Images
+            <span class="pat-meta">Samsung Electronics Co., Ltd. · Published Dec 2025 · Priority of US 2025-0363601 A1</span>
+          </li>
+          <li>
+            <strong><a href="https://patents.google.com/patent/KR20250038002A/en">KR 10-2025-0038002 A</a></strong> — Model Learning Device Including Multi-Teacher Devices, and Method of Operating the Same
+            <span class="pat-meta">Samsung Electronics Co., Ltd. · Published Mar 2025</span>
+          </li>
+          <li>
+            <strong><a href="https://patents.google.com/patent/KR20240061204A/en">KR 10-2024-0061204 A</a></strong> — Image Sensor and Operating Method of Image Sensor
+            <span class="pat-meta">Samsung Electronics Co., Ltd. · Published May 2024 · KR family of US 12,363,458 B2</span>
+          </li>
+        </ul>
+      </details>
     </div>
 
     <!-- Honors & Awards -->

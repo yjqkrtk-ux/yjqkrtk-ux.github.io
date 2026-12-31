@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Module 2 · VOSR 2.0 Teacher (1-Step Vision-Only Latent SR) — Mirror-ISP Graph Inspector</title>
+  <script>
+    (function(){try{var t=localStorage.getItem('sb-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+  </script>
+  <style>
+    :root,[data-theme="light"]{
+      --bg:#f8fafc;--canvas:#ffffff;--dot:#e2e8f0;--surface:#ffffff;--surface-2:#f1f5f9;
+      --border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--muted:#475569;--dim:#64748b;
+      --accent:#0f766e;--accent-soft:rgba(15,118,110,.10);--blue:#2563eb;--blue-soft:#eff6ff;
+      --peach:#fff1e6;--peach-bd:#d97736;--peach-tx:#7c2d12;
+      --ice:#e8f2fc;--ice-bd:#3b82f6;--ice-tx:#1e3a8a;
+      --op:#f1f5f9;--op-bd:#64748b;--op-tx:#1e293b;
+      --loss:#ecfdf5;--loss-bd:#10b981;--loss-tx:#065f46;
+      --kd:#fffbeb;--kd-bd:#d97706;--kd-tx:#92400e;
+      --scope:rgba(241,245,249,.72);--scope-bd:#cbd5e1;
+      --heat-lo:#fef9c3;--heat-mid:#f59e0b;--heat-hi:#b91c1c;
+      --shadow:0 12px 32px rgba(15,23,42,.12);
+      --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+    }
+    [data-theme="dark"]{
+      --bg:#090b10;--canvas:#0f131a;--dot:#1e293b;--surface:#151a24;--surface-2:#1c2330;
+      --border:#263042;--border-strong:#38465e;--text:#f1f5f9;--muted:#cbd5e1;--dim:#94a3b8;
+      --accent:#2dd4bf;--accent-soft:rgba(45,212,191,.12);--blue:#60a5fa;--blue-soft:rgba(59,130,246,.14);
+      --peach:#352116;--peach-bd:#fb923c;--peach-tx:#fed7aa;
+      --ice:#15253a;--ice-bd:#60a5fa;--ice-tx:#bfdbfe;
+      --op:#1e2532;--op-bd:#94a3b8;--op-tx:#e2e8f0;
+      --loss:#0f2a22;--loss-bd:#34d399;--loss-tx:#a7f3d0;
+      --kd:#33240d;--kd-bd:#fbbf24;--kd-tx:#fde68a;
+      --scope:rgba(30,41,59,.45);--scope-bd:#334155;
+      --heat-lo:#1e293b;--heat-mid:#d97706;--heat-hi:#dc2626;
+      --shadow:0 18px 44px rgba(0,0,0,.55);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+    .app{display:flex;flex-direction:column;height:100vh}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap;z-index:20}
+    .brand-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .back-link{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;padding:5px 10px;border:1px solid var(--border);border-radius:999px;transition:.15s}
+    .back-link:hover{border-color:var(--accent);color:var(--accent)}
+    .switcher{display:flex;gap:6px;flex-wrap:wrap}
+    .sw-pill{font-size:12px;font-weight:600;text-decoration:none;color:var(--muted);padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg);transition:.15s}
+    .sw-pill:hover{border-color:var(--accent);color:var(--text)}
+    .sw-pill.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+    .btn{font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:4px 10px;min-block-size:26px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+    .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    @media(hover:hover){.btn:hover{border-color:var(--accent);color:var(--accent)}}
+    @media(prefers-reduced-motion:no-preference){.btn,.node-g,.edge-g{transition:all .15s ease}}
+    .btn.active,.btn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .btn-heat[aria-pressed="true"]{background:#b91c1c;color:#fff;border-color:#b91c1c}
+    .header-band{padding:9px 18px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .h-title{font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+    .h-sub{font-size:11.5px;color:var(--dim);margin-top:2px}
+    .kpi-row{display:flex;gap:7px;flex-wrap:wrap}
+    .kpi{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:5px 10px;min-width:118px}
+    .kpi-l{font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:700}
+    .kpi-v{font-family:var(--mono);font-size:12.8px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+    .kpi-s{font-size:10px;color:var(--accent);font-weight:600}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-wrap:wrap}
+    .tb-group{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+    .tb-sep{width:1px;height:18px;border-left:1px solid var(--border);margin:0 5px}
+    .tb-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin-right:3px}
+    .chip{font-family:var(--sans);font-size:11px;font-weight:600;padding:4px 9px;min-block-size:24px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer}
+    .chip:hover{border-color:var(--accent);color:var(--text)}
+    .chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+    .search-box{font-family:var(--sans);font-size:11.5px;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text);width:162px;outline:none}
+    .search-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    .workspace{flex:1;position:relative;display:flex;min-height:0;overflow:hidden}
+    .viewport{flex:1;position:relative;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1.15px,transparent 1.15px);background-size:20px 20px;overflow:hidden;cursor:grab;user-select:none}
+    .viewport.dragging{cursor:grabbing}
+    #graph-svg{width:100%;height:100%;display:block}
+    .zoom-hud{position:absolute;left:14px;bottom:14px;display:flex;gap:4px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 8px;box-shadow:var(--shadow);z-index:10}
+    .zoom-val{font-family:var(--mono);font-size:11px;min-width:42px;text-align:center;color:var(--muted)}
+    .legend-hud{position:absolute;left:14px;top:12px;display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:11px;color:var(--muted);box-shadow:0 4px 14px rgba(0,0,0,.06);z-index:10;flex-wrap:wrap}
+    .lg-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:middle}
+    /* Floating Heatmap Legend + Clickable Hotspot Distribution Bar */
+    .heat-hud{position:absolute;right:14px;bottom:14px;width:430px;max-width:calc(100% - 220px);background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;padding:9px 12px;box-shadow:var(--shadow);z-index:11;font-size:11px}
+    .heat-hud.hidden{display:none}
+    .heat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+    .heat-ramp{height:7px;flex:1;max-width:130px;border-radius:999px;background:linear-gradient(90deg,var(--heat-lo),var(--heat-mid),var(--heat-hi));border:1px solid var(--border)}
+    .dist-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);gap:1px}
+    .dist-seg{border:none;padding:0;cursor:pointer;height:100%;transition:opacity .12s}
+    .dist-seg:hover{opacity:.82;outline:1.5px solid var(--text)}
+    .dist-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+    .dist-tag{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer}
+    .dist-tag:hover{border-color:var(--accent)}
+    .dist-sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+    .drawer{width:386px;max-width:92vw;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;z-index:15}
+    .drawer.closed{display:none}
+    .drawer-head{padding:12px 15px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .drawer-body{padding:13px 15px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;font-size:12px}
+    .role-badge{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+    .rb-train{background:var(--peach);color:var(--peach-tx);border:1px solid var(--peach-bd)}
+    .rb-frozen{background:var(--ice);color:var(--ice-tx);border:1px solid var(--ice-bd)}
+    .rb-op{background:var(--op);color:var(--op-tx);border:1px solid var(--op-bd)}
+    .rb-io{background:var(--surface-2);color:var(--muted);border:1px solid var(--border-strong)}
+    .rb-loss{background:var(--loss);color:var(--loss-tx);border:1px solid var(--loss-bd)}
+    .spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .spec-cell{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+    .spec-k{font-size:9.2px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:700}
+    .spec-v{font-family:var(--mono);font-size:10.8px;font-weight:700;color:var(--text);word-break:break-word;margin-top:2px;font-variant-numeric:tabular-nums}
+    .math-box{font-family:var(--mono);font-size:10.8px;line-height:1.45;background:var(--surface-2);border-left:3px solid var(--accent);padding:8px 10px;border-radius:6px;word-break:break-word}
+    .share-bar{height:6px;border-radius:999px;background:var(--border);overflow:hidden;margin-top:4px}
+    .share-fill{height:100%;background:var(--accent);border-radius:999px}
+    .share-fill.heat{background:#dc2626}
+    .sub-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:9.8px}
+    .sub-table th,.sub-table td{padding:4px 5px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    .sub-table th{color:var(--dim);font-weight:700;background:var(--surface-2)}
+    .mini-bar-bg{width:46px;height:5px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:2px}
+    .mini-bar-fg{height:100%;border-radius:999px;background:#dc2626}
+    .jump-list{display:flex;flex-wrap:wrap;gap:5px}
+    .jump-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+    .jump-pill:hover{border-color:var(--accent);color:var(--accent)}
+    .op-hist{position:absolute;right:14px;top:12px;width:270px;max-height:58vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow);z-index:16}
+    .op-hist.hidden{display:none}
+    .op-row{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;margin:5px 0}
+    .op-bar-bg{flex:1;height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+    .op-bar-fg{height:100%;background:var(--accent);border-radius:999px}
+    /* WCAG 1.4.13 Hoverable & Escape-Dismissible Tooltip */
+    #tooltip{position:fixed;z-index:50;width:316px;max-width:92vw;background:var(--surface);border:1px solid var(--border-strong);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow);font-size:11.2px;line-height:1.42;pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .12s ease}
+    #tooltip.visible{opacity:1;visibility:visible}
+    .tt-title{font-weight:800;font-size:12.6px;margin-bottom:2px}
+    .tt-mono{font-family:var(--mono);font-size:10.2px;color:var(--accent);margin-bottom:6px;word-break:break-word}
+    .tt-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+    .tt-mbox{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:5px 7px}
+    .tt-ml{font-size:9px;text-transform:uppercase;color:var(--dim);font-weight:700;letter-spacing:.04em}
+    .tt-mv{font-family:var(--mono);font-size:10.8px;font-weight:800;font-variant-numeric:tabular-nums}
+    .tt-top{margin-top:6px;padding-top:5px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9.8px;color:var(--muted)}
+    .tt-top-row{display:flex;justify-content:space-between;gap:6px}
+    .node-g{cursor:pointer}
+    .node-g:focus{outline:none}
+    .node-g:focus-visible rect.node-rect{stroke:var(--accent)!important;stroke-width:2.8!important}
+    .node-g.dimmed{opacity:.20}
+    .node-g.selected rect.node-rect{stroke:var(--accent)!important;stroke-width:2.8!important}
+    .edge-g.dimmed{opacity:.12}
+    .edge-g.hot path{stroke-width:2.4!important}
+    .edge-label{font-family:var(--mono);font-size:9.1px;fill:var(--dim);pointer-events:none}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-group">
+      <a class="back-link" href="../mirror_isp_paper.html">← Report IV</a>
+      <nav class="switcher" aria-label="Model Graph Switcher">
+        <a class="sw-pill" href="burstsr_hexadeca_1x_graph.html">BurstSR 1× (No-s2d)</a>
+        <a class="sw-pill" href="burstsr_hexadeca_4x_mfsr_graph.html">BurstSR 4× MFSR (Full-Res Enc)</a>
+        <a class="sw-pill active" href="vosr2_teacher_graph.html">VOSR 2.0 Teacher</a>
+      </nav>
+    </div>
+    <div class="brand-group">
+      <button class="btn" id="btn-hist" type="button" aria-expanded="false">Op Histogram</button>
+      <button class="btn" id="btn-theme" type="button" aria-label="Toggle color theme">Theme</button>
+    </div>
+  </div>
+
+  <div class="header-band">
+    <div>
+      <div class="h-title">Module 2 · VOSR 2.0 Teacher (1-Step Vision-Only Latent SR)</div>
+      <div class="h-sub">Frozen Qwen-Image VAE &amp; DINOv2-L + Trainable LightningDiT 1.4B + YUV Wavelet Color Lock (Standalone Teacher)</div>
+    </div>
+    <div class="kpi-row" id="kpi-row"></div>
+  </div>
+
+  <div class="toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Graph view and heatmap controls" aria-controls="graph-svg">
+    <div class="tb-group" role="group" aria-label="Graph detail level">
+      <button class="btn active" id="btn-macro" type="button" aria-pressed="true">Macro Flow</button>
+      <button class="btn" id="btn-expanded" type="button" aria-pressed="false">Expanded Sub-Blocks</button>
+    </div>
+    <span class="tb-sep" role="separator" aria-orientation="vertical"></span>
+    <div class="tb-group" role="group" aria-label="Compute and parameter heatmap">
+      <span class="tb-label">Heatmap</span>
+      <button class="btn btn-heat" id="hm-off" type="button" aria-pressed="true">Off</button>
+      <button class="btn btn-heat" id="hm-macs" type="button" aria-pressed="false">MACs</button>
+      <button class="btn btn-heat" id="hm-params" type="button" aria-pressed="false">Params</button>
+    </div>
+    <span class="tb-sep" role="separator" aria-orientation="vertical"></span>
+    <div class="tb-group" role="group" aria-label="Stage filters" id="filter-chips"></div>
+    <div class="tb-group" style="margin-left:auto">
+      <input id="node-search" class="search-box" type="search" placeholder="Search node ( / )" aria-label="Search nodes">
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="viewport" id="viewport">
+      <div class="legend-hud">
+        <span><i class="lg-dot" style="background:var(--peach-bd)"></i>Trainable</span>
+        <span><i class="lg-dot" style="background:var(--ice-bd)"></i>Frozen</span>
+        <span><i class="lg-dot" style="background:var(--op-bd)"></i>Fixed Op</span>
+        <span><i class="lg-dot" style="background:var(--loss-bd)"></i>Train Loss</span>
+      </div>
+
+      <div class="op-hist hidden" id="op-hist"></div>
+
+      <svg id="graph-svg" role="img" aria-label="Module 2 · VOSR 2.0 Teacher (1-Step Vision-Only Latent SR) architecture graph">
+        <defs>
+          <marker id="arr-def" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#64748b"/></marker>
+          <marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#2563eb"/></marker>
+          <marker id="arr-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#10b981"/></marker>
+        </defs>
+        <g id="panzoom-layer"></g>
+      </svg>
+
+      <div class="zoom-hud">
+        <button class="btn" id="z-out" type="button" aria-label="Zoom out">−</button>
+        <span class="zoom-val" id="z-val">100%</span>
+        <button class="btn" id="z-in" type="button" aria-label="Zoom in">+</button>
+        <button class="btn" id="z-fit" type="button">Fit</button>
+      </div>
+
+      <div class="heat-hud hidden" id="heat-hud" aria-label="Distribution heatmap legend"></div>
+    </div>
+
+    <aside class="drawer closed" id="inspector" aria-label="Node Inspector">
+      <div class="drawer-head">
+        <div>
+          <span class="role-badge" id="ins-role"></span>
+          <div style="font-size:15px;font-weight:800" id="ins-title">Select a node</div>
+          <div style="font-size:11px;color:var(--dim);font-family:var(--mono)" id="ins-sub"></div>
+        </div>
+        <button class="btn" id="ins-close" type="button" aria-label="Close inspector">×</button>
+      </div>
+      <div class="drawer-body" id="ins-body"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="tooltip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+const GRAPH = {"id": "vosr2", "filename": "vosr2_teacher_graph.html", "title": "Module 2 · VOSR 2.0 Teacher (1-Step Vision-Only Latent SR)", "subtitle": "Frozen Qwen-Image VAE & DINOv2-L + Trainable LightningDiT 1.4B + YUV Wavelet Color Lock (Standalone Teacher)", "badge": "Stage 3 · Teacher 1.4B · 940.5 ms Server", "total_params": 1787250000, "total_macs": 2796279884416, "macs_note": "Analytical 512×512 reference estimate (server teacher, PyTorch)", "kpis": [{"label": "Total Params (Est.)", "value": "1.79B", "sub": "DiT 1.4B + Frozen Enc/Dec"}, {"label": "Total MACs (@512²)", "value": "2.80T", "sub": "Analytical 1-step estimate"}, {"label": "Frozen Encoders", "value": "VAE + DINOv2-L", "sub": "Zero text prompt extraction"}, {"label": "Wavelet Color Lock", "value": "σ_Y=9, σ_UV=5", "sub": "Zero hue/tone drift vs ISP"}, {"label": "Server Latency", "value": "940.5 ms", "sub": "1-Step · RTX 5060 Ti"}], "onnx": {"exists": false, "source_label": "Server Teacher (PyTorch)", "file_name": "vosr2_teacher_pytorch", "input_names": ["x_L"], "file_mb": 0.0, "total_nodes": 0, "op_counts": {"CrossAttn": 28, "SwiGLU": 28, "Conv2d (VAE)": 44, "ViT-L Block": 24}, "qnn_ok": true, "violations": [], "gridsample_ops": 0, "resize_ops": 0, "softmax_ops": 28}, "macro_scope": {"x": 208, "y": 78, "w": 1062, "h": 196, "label": "1-Step Inference Scope · Standalone Teacher Forward Pass"}, "expanded_scope": {"x": 208, "y": 78, "w": 1062, "h": 196, "label": "1-Step Inference Scope · Standalone Teacher Forward Pass"}, "nodes": [{"id": "in_lr", "label": "Bicubic YUV → RGB", "sub": "x_L [1, 3, 512, 512]", "role": "io", "stage": "backbone", "x": 24, "y": 176, "w": 160, "h": 64, "in_shape": "Halide raw2yuv + Bicubic", "out_shape": "[1, 3, 512, 512]", "params": 0, "macs": 0, "math": "Arbitrary zoom 1×–6.25× pre-scaled input", "qnn": "Server Teacher (PyTorch)", "desc": "Pre-scaled image entering both frozen structural and semantic encoders.", "sublayers": [], "mode": "both"}, {"id": "vae_enc", "label": "Qwen-Image VAE Enc", "sub": "Frozen · f8 · 16-ch", "role": "frozen", "stage": "backbone", "x": 232, "y": 96, "w": 176, "h": 76, "in_shape": "[1, 3, 512, 512]", "out_shape": "[1, 16, 64, 64]", "params": 34000000, "macs": 128000000000, "math": "z_L = E_Qwen(x_L)  (frozen weights)", "qnn": "Frozen ❄ (excluded from optimizer)", "desc": "Maps pixels into compact 16-channel structural latent space (analytical @512²).", "sublayers": [{"name": "encoder.down_blocks", "op": "ResNet/Attn", "detail": "8× spatial downsample (est.)", "params": 34000000, "macs": 128000000000}], "mode": "both"}, {"id": "patchify", "label": "Patchify Proj", "sub": "Trainable · 16→D", "role": "train", "stage": "backbone", "x": 452, "y": 96, "w": 156, "h": 76, "in_shape": "[1, 16, 64, 64]", "out_shape": "[1, 1024, 1536]", "params": 150000, "macs": 150000000, "math": "tokens = Linear(patch_2×2(z_L))", "qnn": "Trainable 🔥", "desc": "Converts latent feature maps into transformer tokens.", "sublayers": [{"name": "x_embedder", "op": "Conv2d", "detail": "patchify projection (est.)", "params": 150000, "macs": 150000000}], "mode": "both"}, {"id": "dino", "label": "DINOv2-L Encoder", "sub": "Frozen · ViT-L/14", "role": "frozen", "stage": "semantic", "x": 232, "y": 244, "w": 196, "h": 76, "in_shape": "[1, 3, 518, 518]", "out_shape": "[1, 1369, 1024]", "params": 304000000, "macs": 418000000000, "math": "c_sem = E_DINOv2-L(x_L)  (vision-only)", "qnn": "Frozen ❄ (zero text prompt needed)", "desc": "Supplies high-level semantic conditioning without LLM captioning (analytical @518²).", "sublayers": [{"name": "vit_large_patch14", "op": "ViT-L/14", "detail": "24 blocks, frozen semantic tokens", "params": 304000000, "macs": 418000000000}], "mode": "both"}, {"id": "dit", "label": "LightningDiT (1.4B)", "sub": "Trainable · 1-Step", "role": "train", "stage": "backbone", "x": 652, "y": 156, "w": 200, "h": 92, "in_shape": "[1,1024,1536] + c_sem", "out_shape": "[1, 1024, 1536]", "params": 1400000000, "macs": 1960000000000, "math": "ẑ_H = z_L − τ · v_θ(z_L, c_sem, t=1)", "qnn": "1-Step Flow Distillation (teacher)", "desc": "Core single-step diffusion transformer restoring high-frequency texture (~70% of MACs & ~78% of params).", "sublayers": [{"name": "dit_blocks", "op": "CrossAttn + SwiGLU", "detail": "28 blocks, 1.4B params (est. @512²)", "params": 1400000000, "macs": 1960000000000}], "mode": "both"}, {"id": "unpatch", "label": "Unpatchify Head", "sub": "Trainable · D→16", "role": "train", "stage": "backbone", "x": 894, "y": 168, "w": 148, "h": 68, "in_shape": "[1, 1024, 1536]", "out_shape": "[1, 16, 64, 64]", "params": 100000, "macs": 100000000, "math": "ẑ_H = unpatch(Linear(tokens))", "qnn": "Trainable 🔥", "desc": "Reshapes refined tokens back to 16-ch spatial latent grid.", "sublayers": [{"name": "final_layer", "op": "Linear", "detail": "unpatchify head (est.)", "params": 100000, "macs": 100000000}], "mode": "both"}, {"id": "vae_dec", "label": "Qwen-Image VAE Dec", "sub": "Frozen · f8", "role": "frozen", "stage": "backbone", "x": 1080, "y": 164, "w": 170, "h": 76, "in_shape": "[1, 16, 64, 64]", "out_shape": "x_V2 [1, 3, 512, 512]", "params": 49000000, "macs": 290000000000, "math": "x_V2 = D_Qwen(ẑ_H)", "qnn": "Frozen ❄", "desc": "Decodes refined latent into full-resolution RGB (analytical @512²).", "sublayers": [{"name": "decoder.up_blocks", "op": "ResNet/Attn", "detail": "8× spatial upsample (est.)", "params": 49000000, "macs": 290000000000}], "mode": "both"}, {"id": "wlock", "label": "YUV Wavelet Color Lock", "sub": "σ_Y=9.0 · σ_UV=5.0", "role": "op", "stage": "post", "x": 1080, "y": 292, "w": 170, "h": 68, "in_shape": "YUV_bic + YUV_V2", "out_shape": "YUV_out [1, 3, 512, 512]", "params": 0, "macs": 29884416, "math": "Y = G_9*Y_bic + (Y_V2 − G_9*Y_V2); C = G_5*C_bic + (C_V2 − G_5*C_V2)", "qnn": "Deterministic Halide/GPU post-op", "desc": "Locks low-frequency tone & colorimetry to Halide raw2yuv output while preserving DiT texture.", "sublayers": [], "mode": "both"}, {"id": "loss_sr", "label": "L_SR (Teacher Loss)", "sub": "Train-Only", "role": "loss", "stage": "loss", "x": 652, "y": 24, "w": 200, "h": 46, "in_shape": "x̂_H vs x_H GT", "out_shape": "scalar", "params": 0, "macs": 0, "math": "L1 + LPIPS + GAN / VSD", "qnn": "Offline training only", "desc": "Updates only Patchify, LightningDiT 1.4B, and Unpatchify.", "sublayers": [], "mode": "both"}], "expanded_pos": {}, "macro_edges": [{"from": "in_lr", "to": "vae_enc", "label": "x_L", "stage": "backbone"}, {"from": "vae_enc", "to": "patchify", "label": "64²×16", "stage": "backbone"}, {"from": "patchify", "to": "dit", "label": "1024×1536", "stage": "backbone"}, {"from": "in_lr", "to": "dino", "label": "x_L", "stage": "semantic"}, {"from": "dino", "to": "dit", "label": "1369×1024", "stage": "semantic", "accent": "blue"}, {"from": "dit", "to": "unpatch", "label": "1024×1536", "stage": "backbone"}, {"from": "unpatch", "to": "vae_dec", "label": "64²×16", "stage": "backbone"}, {"from": "vae_dec", "to": "wlock", "label": "HF texture", "stage": "post"}, {"from": "in_lr", "to": "wlock", "label": "LF color/tone", "stage": "post", "accent": "blue"}, {"from": "dit", "to": "loss_sr", "label": "grad", "stage": "loss", "dashed": true, "accent": "green"}, {"from": "patchify", "to": "loss_sr", "label": "grad", "stage": "loss", "dashed": true, "accent": "green"}, {"from": "unpatch", "to": "loss_sr", "label": "grad", "stage": "loss", "dashed": true, "accent": "green"}], "expanded_edges": [{"from": "in_lr", "to": "vae_enc", "label": "x_L", "stage": "backbone"}, {"from": "vae_enc", "to": "patchify", "label": "64²×16", "stage": "backbone"}, {"from": "patchify", "to": "dit", "label": "1024×1536", "stage": "backbone"}, {"from": "in_lr", "to": "dino", "label": "x_L", "stage": "semantic"}, {"from": "dino", "to": "dit", "label": "1369×1024", "stage": "semantic", "accent": "blue"}, {"from": "dit", "to": "unpatch", "label": "1024×1536", "stage": "backbone"}, {"from": "unpatch", "to": "vae_dec", "label": "64²×16", "stage": "backbone"}, {"from": "vae_dec", "to": "wlock", "label": "HF texture", "stage": "post"}, {"from": "in_lr", "to": "wlock", "label": "LF color/tone", "stage": "post", "accent": "blue"}, {"from": "dit", "to": "loss_sr", "label": "grad", "stage": "loss", "dashed": true, "accent": "green"}, {"from": "patchify", "to": "loss_sr", "label": "grad", "stage": "loss", "dashed": true, "accent": "green"}, {"from": "unpatch", "to": "loss_sr", "label": "grad", "stage": "loss", "dashed": true, "accent": "green"}], "filters": [{"id": "all", "label": "All"}, {"id": "backbone", "label": "VAE + DiT"}, {"id": "semantic", "label": "DINOv2-L"}, {"id": "post", "label": "Wavelet Lock"}, {"id": "loss", "label": "Train-Only Loss"}]};
+const SVG_NS = 'http://www.w3.org/2000/svg';
+let viewMode = 'macro';
+let heatMode = 'off'; // 'off' | 'macs' | 'params'
+let activeFilter = 'all';
+let searchTerm = '';
+let selectedId = null;
+let hoverId = null;
+let ttTimer = null;
+let scale = 1, tx = 0, ty = 0;
+
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function fmtNum(n){ return Math.round(n || 0).toLocaleString('en-US'); }
+function fmtShort(n){
+  const v = n || 0;
+  if (v >= 1e12) return (v/1e12).toFixed(2)+'T';
+  if (v >= 1e9) return (v/1e9).toFixed(2)+'G';
+  if (v >= 1e6) return (v/1e6).toFixed(2)+'M';
+  if (v >= 1e3) return (v/1e3).toFixed(1)+'K';
+  return String(Math.round(v));
+}
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+
+function hexToRgb(h){ const x = parseInt(h.slice(1),16); return [(x>>16)&255,(x>>8)&255,x&255]; }
+function rgbToHex(r,g,b){ return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+function lerpRgb(c1,c2,t){ const a=hexToRgb(c1), b=hexToRgb(c2); return rgbToHex(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t); }
+function relLum(hex){
+  const [r,g,b] = hexToRgb(hex).map(v => { v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); });
+  return 0.2126*r + 0.7152*g + 0.0722*b;
+}
+function heatColor(ratio){
+  // Perceptual sqrt ramp for mid-tier visibility; dark/light theme calibrated
+  const t = Math.max(0, Math.min(1, Math.sqrt(Math.max(0, ratio))));
+  if (isDark()) {
+    return t < 0.5 ? lerpRgb('#1e293b', '#d97706', t*2) : lerpRgb('#d97706', '#dc2626', (t-0.5)*2);
+  }
+  return t < 0.5 ? lerpRgb('#fef9c3', '#f59e0b', t*2) : lerpRgb('#f59e0b', '#b91c1c', (t-0.5)*2);
+}
+function contrastText(bgHex){
+  return relLum(bgHex) > 0.22 ? '#0f172a' : '#f8fafc';
+}
+function contrastSubText(bgHex){
+  return relLum(bgHex) > 0.22 ? '#334155' : '#e2e8f0';
+}
+
+function roleColors(r){
+  const map = {
+    train: ['var(--peach)','var(--peach-bd)','var(--peach-tx)','Trainable 🔥'],
+    frozen: ['var(--ice)','var(--ice-bd)','var(--ice-tx)','Frozen ❄'],
+    op: ['var(--op)','var(--op-bd)','var(--op-tx)','Fixed Op'],
+    io: ['var(--surface-2)','var(--border-strong)','var(--text)','Tensor I/O'],
+    loss: ['var(--loss)','var(--loss-bd)','var(--loss-tx)','Train-Only Loss'],
+  };
+  return map[r] || map.op;
+}
+function activeNodes(){
+  return GRAPH.nodes.filter(n => n.mode === 'both' || n.mode === viewMode).map(n => {
+    const pos = (viewMode === 'expanded' && GRAPH.expanded_pos && GRAPH.expanded_pos[n.id]) || [n.x, n.y];
+    return {...n, rx: pos[0], ry: pos[1]};
+  });
+}
+function activeEdges(){
+  return viewMode === 'expanded' ? GRAPH.expanded_edges : GRAPH.macro_edges;
+}
+function activeTotals(){
+  const nodes = activeNodes();
+  const tp = Math.max(1, nodes.reduce((s, n) => s + (n.params || 0), 0));
+  const tm = Math.max(1, nodes.reduce((s, n) => s + (n.macs || 0), 0));
+  return {params: tp, macs: tm};
+}
+
+function buildKPIs(){
+  document.getElementById('kpi-row').innerHTML = GRAPH.kpis.map(k =>
+    `<div class="kpi"><div class="kpi-l">${esc(k.label)}</div><div class="kpi-v">${esc(k.value)}</div><div class="kpi-s">${esc(k.sub)}</div></div>`
+  ).join('');
+}
+function buildFilters(){
+  const wrap = document.getElementById('filter-chips');
+  wrap.innerHTML = '';
+  GRAPH.filters.forEach(f => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.setAttribute('aria-pressed', activeFilter === f.id ? 'true' : 'false');
+    b.textContent = f.label;
+    b.onclick = () => { activeFilter = f.id; buildFilters(); applyHighlights(); };
+    wrap.appendChild(b);
+  });
+}
+function buildOpHist(){
+  const box = document.getElementById('op-hist');
+  const o = GRAPH.onnx || {};
+  const ops = Object.entries(o.op_counts || {});
+  const maxV = Math.max(1, ...ops.map(kv => kv[1]));
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong style="font-size:12px">ONNX Op Histogram</strong>
+    <span class="role-badge ${o.qnn_ok?'rb-loss':'rb-op'}" style="margin:0">${o.qnn_ok?'HTP PASS':'CHECK'}</span>
+  </div>
+  <div style="font-size:10.3px;color:var(--dim);margin-bottom:8px;font-family:var(--mono)">${esc(o.file_name||'')} · ${o.file_mb||0} MB · ${o.total_nodes||0} nodes</div>
+  ${ops.map(([k,v]) => `<div class="op-row"><span style="width:96px;overflow:hidden;text-overflow:ellipsis">${esc(k)}</span><div class="op-bar-bg"><div class="op-bar-fg" style="width:${(v/maxV*100).toFixed(1)}%"></div></div><span style="width:30px;text-align:right;font-weight:700">${v}</span></div>`).join('')}`;
+}
+
+function buildHeatHud(){
+  const hud = document.getElementById('heat-hud');
+  if (heatMode === 'off') { hud.classList.add('hidden'); return; }
+  hud.classList.remove('hidden');
+  const totals = activeTotals();
+  const denom = heatMode === 'macs' ? totals.macs : totals.params;
+  const label = heatMode === 'macs' ? 'MACs' : 'Params';
+  const items = activeNodes()
+    .map(n => ({id: n.id, label: n.label, val: (heatMode === 'macs' ? n.macs : n.params) || 0}))
+    .filter(x => x.val > 0)
+    .sort((a,b) => b.val - a.val);
+  const maxV = Math.max(1, items.length ? items[0].val : 1);
+  const top = items.slice(0, 5);
+  const rest = items.slice(5).reduce((s,x)=>s+x.val, 0);
+  const segs = top.map(x => {
+    const col = heatColor(x.val / maxV);
+    const pct = (x.val / denom) * 100;
+    return `<button type="button" class="dist-seg" data-jump="${x.id}" title="${esc(x.label)}: ${fmtShort(x.val)} (${pct.toFixed(1)}%)" style="width:${pct.toFixed(2)}%;background:${col}"></button>`;
+  }).join('') + (rest > 0 ? `<button type="button" class="dist-seg" title="Others: ${fmtShort(rest)} (${((rest/denom)*100).toFixed(1)}%)" style="width:${((rest/denom)*100).toFixed(2)}%;background:var(--border-strong)"></button>` : '');
+  const tags = top.map(x => {
+    const col = heatColor(x.val / maxV);
+    const pct = (x.val / denom) * 100;
+    return `<button type="button" class="dist-tag" data-jump="${x.id}"><i class="dist-sw" style="background:${col}"></i>${esc(x.label.split(' (')[0])} <strong>${pct.toFixed(1)}%</strong></button>`;
+  }).join('');
+  hud.innerHTML = `<div class="heat-top">
+      <strong>${label} Distribution <span style="font-weight:500;color:var(--dim)">(${fmtShort(denom)} total)</span></strong>
+      <div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--dim)"><span>0%</span><div class="heat-ramp"></div><span>${((maxV/denom)*100).toFixed(0)}%</span></div>
+    </div>
+    <div class="dist-bar">${segs}</div>
+    <div class="dist-tags">${tags}</div>`;
+  hud.querySelectorAll('[data-jump]').forEach(btn => {
+    btn.onclick = () => selectNode(btn.dataset.jump);
+  });
+}
+
+function edgePath(a, b){
+  const ax = a.rx + a.w * 0.5, ay = a.ry + a.h * 0.5;
+  const bx = b.rx + b.w * 0.5, by = b.ry + b.h * 0.5;
+  const dx = bx - ax, dy = by - ay;
+  let x1, y1, x2, y2, d;
+  if (Math.abs(dx) >= Math.abs(dy) * 0.7) {
+    x1 = dx >= 0 ? a.rx + a.w : a.rx; y1 = ay;
+    x2 = dx >= 0 ? b.rx : b.rx + b.w; y2 = by;
+    const cx = Math.max(24, Math.abs(x2 - x1) * 0.44) * (dx >= 0 ? 1 : -1);
+    d = `M${x1},${y1} C${x1+cx},${y1} ${x2-cx},${y2} ${x2},${y2}`;
+  } else {
+    x1 = ax; y1 = dy >= 0 ? a.ry + a.h : a.ry;
+    x2 = bx; y2 = dy >= 0 ? b.ry : b.ry + b.h;
+    const cy = Math.max(20, Math.abs(y2 - y1) * 0.45) * (dy >= 0 ? 1 : -1);
+    d = `M${x1},${y1} C${x1},${y1+cy} ${x2},${y2-cy} ${x2},${y2}`;
+  }
+  return {d, mx: (x1 + x2) * 0.5, my: (y1 + y2) * 0.5};
+}
+
+function render(shouldFit = true){
+  const layer = document.getElementById('panzoom-layer');
+  layer.innerHTML = '';
+  const sc = viewMode === 'expanded' ? GRAPH.expanded_scope : GRAPH.macro_scope;
+  if (sc) {
+    el('rect', {x: sc.x, y: sc.y, width: sc.w, height: sc.h, rx: 14, fill: 'var(--scope)', stroke: 'var(--scope-bd)', 'stroke-width': 1.1, 'stroke-dasharray': '5 4'}, layer);
+    const st = el('text', {x: sc.x + 14, y: sc.y + sc.h - 10, fill: 'var(--dim)', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'var(--sans)'}, layer);
+    st.textContent = sc.label;
+  }
+
+  const nodes = activeNodes();
+  const totals = activeTotals();
+  const metricDenom = heatMode === 'macs' ? totals.macs : totals.params;
+  const maxVal = Math.max(1, ...nodes.map(n => (heatMode === 'macs' ? n.macs : n.params) || 0));
+  const nMap = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const edges = activeEdges().filter(e => nMap[e.from] && nMap[e.to]);
+
+  const eGroup = el('g', {id: 'edges-layer'}, layer);
+  edges.forEach((e, idx) => {
+    const g = el('g', {class: 'edge-g', 'data-from': e.from, 'data-to': e.to, 'data-stage': e.stage, 'data-idx': idx}, eGroup);
+    const p = edgePath(nMap[e.from], nMap[e.to]);
+    const color = e.accent === 'blue' ? '#2563eb' : (e.accent === 'green' ? '#10b981' : '#64748b');
+    const mk = e.accent === 'blue' ? 'url(#arr-blue)' : (e.accent === 'green' ? 'url(#arr-green)' : 'url(#arr-def)');
+    el('path', {d: p.d, fill: 'none', stroke: color, 'stroke-width': 1.45, 'stroke-dasharray': e.dashed ? '4 3' : '', 'marker-end': mk}, g);
+    if (e.label) {
+      const tw = e.label.length * 5.5 + 8;
+      el('rect', {x: p.mx - tw/2, y: p.my - 7, width: tw, height: 13, rx: 4, fill: 'var(--canvas)', opacity: .90}, g);
+      const t = el('text', {x: p.mx, y: p.my + 2.8, 'text-anchor': 'middle', class: 'edge-label'}, g);
+      t.textContent = e.label;
+    }
+  });
+
+  const nGroup = el('g', {id: 'nodes-layer'}, layer);
+  nodes.forEach(n => {
+    let [fill, bd, txCol] = roleColors(n.role);
+    let subCol = 'var(--muted)';
+    let dimCol = 'var(--dim)';
+    let heatPct = 0;
+    const val = heatMode === 'macs' ? (n.macs || 0) : (n.params || 0);
+    if (heatMode !== 'off' && val > 0) {
+      const hHex = heatColor(val / maxVal);
+      fill = hHex;
+      bd = relLum(hHex) > 0.25 ? '#9a3412' : '#fecaca';
+      txCol = contrastText(hHex);
+      subCol = contrastSubText(hHex);
+      dimCol = subCol;
+      heatPct = (val / metricDenom) * 100;
+    }
+    const g = el('g', {class: 'node-g', 'data-id': n.id, 'data-stage': n.stage, 'tabindex': '0', role: 'button', 'aria-label': n.label}, nGroup);
+    el('rect', {x: n.rx, y: n.ry, width: n.w, height: n.h, rx: 10, fill, stroke: bd, 'stroke-width': 1.5, class: 'node-rect'}, g);
+    el('rect', {x: n.rx, y: n.ry, width: 5, height: n.h, rx: 2.5, fill: bd}, g);
+
+    const title = el('text', {x: n.rx + 11, y: n.ry + 22, fill: txCol, 'font-size': 11.4, 'font-weight': 800, 'font-family': 'var(--sans)'}, g);
+    title.textContent = n.label;
+    const sub = el('text', {x: n.rx + 11, y: n.ry + 38, fill: subCol, 'font-size': 9.4, 'font-family': 'var(--mono)'}, g);
+    sub.textContent = n.sub;
+
+    const pCount = n.params || 0, mCount = n.macs || 0;
+    if (pCount > 0 || mCount > 0) {
+      const statsStr = [pCount > 0 ? fmtShort(pCount)+' P' : '', mCount > 0 ? fmtShort(mCount)+' MAC' : ''].filter(Boolean).join(' · ');
+      const stTxt = el('text', {x: n.rx + n.w - 8, y: n.ry + n.h - 8, 'text-anchor': 'end', fill: dimCol, 'font-size': 8.6, 'font-weight': 700, 'font-family': 'var(--mono)'}, g);
+      stTxt.textContent = statsStr;
+    }
+    if (heatMode !== 'off' && val > 0) {
+      const badgeTxt = heatPct >= 1 ? heatPct.toFixed(1)+'%' : '<1%';
+      const bw = badgeTxt.length * 6.0 + 10;
+      const bx = n.rx + n.w - bw - 6, by = n.ry + 6;
+      const bFill = relLum(fill) > 0.25 ? '#0f172a' : '#f8fafc';
+      const bText = relLum(fill) > 0.25 ? '#f8fafc' : '#0f172a';
+      el('rect', {x: bx, y: by, width: bw, height: 15, rx: 7.5, fill: bFill, opacity: 0.92}, g);
+      const bt = el('text', {x: bx + bw/2, y: by + 10.6, 'text-anchor': 'middle', fill: bText, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'var(--mono)'}, g);
+      bt.textContent = badgeTxt;
+    }
+
+    g.addEventListener('pointerenter', ev => { hoverId = n.id; showTooltip(n, ev); applyHighlights(); });
+    g.addEventListener('pointermove', ev => positionTooltip(ev));
+    g.addEventListener('pointerleave', () => { hoverId = null; scheduleHideTooltip(); applyHighlights(); });
+    g.addEventListener('focus', () => { hoverId = n.id; const r = g.getBoundingClientRect(); showTooltip(n, {clientX: r.right + 10, clientY: r.top}); applyHighlights(); });
+    g.addEventListener('blur', () => { hoverId = null; scheduleHideTooltip(); applyHighlights(); });
+    g.addEventListener('click', ev => { ev.stopPropagation(); selectNode(n.id); });
+    g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectNode(n.id); } });
+  });
+
+  buildHeatHud();
+  applyHighlights();
+  if (shouldFit) fitView();
+  else applyTransform();
+}
+
+function applyHighlights(){
+  const nodes = activeNodes();
+  const edges = activeEdges();
+  const q = searchTerm.trim().toLowerCase();
+  const focus = hoverId || selectedId;
+  const connected = new Set();
+  if (focus) {
+    connected.add(focus);
+    edges.forEach(e => {
+      if (e.from === focus) connected.add(e.to);
+      if (e.to === focus) connected.add(e.from);
+    });
+  }
+  document.querySelectorAll('.node-g').forEach(g => {
+    const id = g.dataset.id, st = g.dataset.stage;
+    const n = nodes.find(x => x.id === id);
+    const matchF = activeFilter === 'all' || st === activeFilter;
+    const matchQ = !q || (n && (n.label+' '+n.sub+' '+n.math+' '+n.desc).toLowerCase().includes(q));
+    const matchH = !focus || connected.has(id);
+    g.classList.toggle('dimmed', !(matchF && matchQ && matchH));
+    g.classList.toggle('selected', id === selectedId);
+  });
+  document.querySelectorAll('.edge-g').forEach(g => {
+    const st = g.dataset.stage, fr = g.dataset.from, to = g.dataset.to;
+    const matchF = activeFilter === 'all' || st === activeFilter;
+    const isHot = focus && (fr === focus || to === focus);
+    g.classList.toggle('hot', !!isHot);
+    g.classList.toggle('dimmed', !matchF || (focus && !isHot));
+  });
+}
+
+const tt = document.getElementById('tooltip');
+tt.addEventListener('pointerenter', () => { clearTimeout(ttTimer); });
+tt.addEventListener('pointerleave', () => { scheduleHideTooltip(); });
+function scheduleHideTooltip(){ clearTimeout(ttTimer); ttTimer = setTimeout(() => { tt.classList.remove('visible'); tt.setAttribute('aria-hidden','true'); }, 120); }
+function positionTooltip(ev){
+  const pad = 14, w = tt.offsetWidth || 316, h = tt.offsetHeight || 150;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w + pad > window.innerWidth) x = Math.max(pad, ev.clientX - w - 14);
+  if (y + h + pad > window.innerHeight) y = Math.max(pad, ev.clientY - h - 14);
+  tt.style.left = x + 'px';
+  tt.style.top = y + 'px';
+}
+function showTooltip(n, ev){
+  clearTimeout(ttTimer);
+  const totals = activeTotals();
+  const [,,,rLabel] = roleColors(n.role);
+  const pPct = n.params > 0 ? (n.params / totals.params) * 100 : 0;
+  const mPct = n.macs > 0 ? (n.macs / totals.macs) * 100 : 0;
+  const ai = n.params > 0 && n.macs > 0 ? (n.macs / n.params).toFixed(0) + ' MACs/P' : '—';
+  const topSubs = (n.sublayers || []).slice().sort((a,b) => (heatMode==='params' ? (b.params-a.params) : (b.macs-a.macs))).slice(0,3);
+  const topHtml = topSubs.length ? `<div class="tt-top"><strong style="font-size:9px;text-transform:uppercase;color:var(--dim)">Top Sub-Layers (${heatMode==='params'?'Params':'MACs'})</strong>${topSubs.map(s=>`<div class="tt-top-row"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.name)}</span><span style="flex-shrink:0;font-weight:700">${heatMode==='params'?fmtShort(s.params):fmtShort(s.macs)}</span></div>`).join('')}</div>` : '';
+  tt.innerHTML = `<div class="tt-title">${esc(n.label)} <span style="font-weight:600;color:var(--dim);font-size:10px">· ${esc(rLabel)}</span></div>
+    <div class="tt-mono">${esc(n.in_shape)} → ${esc(n.out_shape)}</div>
+    <div class="tt-metrics">
+      <div class="tt-mbox"><div class="tt-ml">MACs (${mPct.toFixed(1)}%)</div><div class="tt-mv">${fmtShort(n.macs)}</div><div class="share-bar"><div class="share-fill heat" style="width:${Math.min(100, mPct).toFixed(1)}%"></div></div></div>
+      <div class="tt-mbox"><div class="tt-ml">Params (${pPct.toFixed(1)}%)</div><div class="tt-mv">${fmtNum(n.params)}</div><div class="share-bar"><div class="share-fill" style="width:${Math.min(100, pPct).toFixed(1)}%"></div></div></div>
+    </div>
+    <div style="font-size:10.3px;margin-bottom:3px"><strong>Intensity:</strong> ${ai} · <strong>QNN:</strong> ${esc(n.qnn)}</div>
+    <div style="color:var(--muted);font-size:10.4px">${esc(n.math)}</div>${topHtml}`;
+  tt.classList.add('visible');
+  tt.setAttribute('aria-hidden','false');
+  positionTooltip(ev);
+}
+
+function selectNode(id){
+  selectedId = id;
+  const n = activeNodes().find(x => x.id === id);
+  if (!n) return;
+  const totals = activeTotals();
+  const [,,,rLabel] = roleColors(n.role);
+  document.getElementById('inspector').classList.remove('closed');
+  const rb = document.getElementById('ins-role');
+  rb.className = 'role-badge rb-' + n.role;
+  rb.textContent = rLabel;
+  document.getElementById('ins-title').textContent = n.label;
+  document.getElementById('ins-sub').textContent = n.sub;
+
+  const pPct = n.params > 0 ? (n.params / totals.params) * 100 : 0;
+  const mPct = n.macs > 0 ? (n.macs / totals.macs) * 100 : 0;
+  const ai = n.params > 0 && n.macs > 0 ? (n.macs / n.params).toFixed(1) + ' MACs/param' : '—';
+  const edges = activeEdges();
+  const upIds = [...new Set(edges.filter(e => e.to === id).map(e => e.from))];
+  const dnIds = [...new Set(edges.filter(e => e.from === id).map(e => e.to))];
+  const nMap = Object.fromEntries(activeNodes().map(x => [x.id, x]));
+
+  const subRows = (n.sublayers || []).map(s => {
+    const smPct = s.macs > 0 ? (s.macs / totals.macs) * 100 : 0;
+    return `<tr><td>${esc(s.name)}</td><td>${esc(s.op)}</td><td style="text-align:right">${fmtShort(s.params)}</td><td style="text-align:right">${fmtShort(s.macs)}<div class="mini-bar-bg"><div class="mini-bar-fg" style="width:${Math.min(100, smPct * 3).toFixed(1)}%"></div></div></td></tr>`;
+  }).join('');
+
+  document.getElementById('ins-body').innerHTML = `
+    <p style="color:var(--muted);line-height:1.48">${esc(n.desc)}</p>
+    <div class="spec-grid">
+      <div class="spec-cell"><div class="spec-k">Input Shape</div><div class="spec-v">${esc(n.in_shape)}</div></div>
+      <div class="spec-cell"><div class="spec-k">Output Shape</div><div class="spec-v">${esc(n.out_shape)}</div></div>
+      <div class="spec-cell"><div class="spec-k">MACs (${mPct.toFixed(1)}%)</div><div class="spec-v">${fmtNum(n.macs)}<div class="share-bar"><div class="share-fill heat" style="width:${Math.min(100,mPct).toFixed(1)}%"></div></div></div></div>
+      <div class="spec-cell"><div class="spec-k">Parameters (${pPct.toFixed(1)}%)</div><div class="spec-v">${fmtNum(n.params)}<div class="share-bar"><div class="share-fill" style="width:${Math.min(100,pPct).toFixed(1)}%"></div></div></div></div>
+      <div class="spec-cell"><div class="spec-k">Arithmetic Intensity</div><div class="spec-v">${ai}</div></div>
+      <div class="spec-cell"><div class="spec-k">QNN HTP Mapping</div><div class="spec-v">${esc(n.qnn)}</div></div>
+    </div>
+    <div style="font-size:10.3px;color:var(--dim)">${esc(GRAPH.macs_note || '')}</div>
+    <div><div class="spec-k" style="margin-bottom:4px">Operation / Formula</div><div class="math-box">${esc(n.math)}</div></div>
+    ${upIds.length ? `<div><div class="spec-k" style="margin-bottom:5px">Upstream Sources</div><div class="jump-list">${upIds.filter(u=>nMap[u]).map(u=>`<button class="jump-pill" data-jump="${u}">← ${esc(nMap[u].label)}</button>`).join('')}</div></div>` : ''}
+    ${dnIds.length ? `<div><div class="spec-k" style="margin-bottom:5px">Downstream Consumers</div><div class="jump-list">${dnIds.filter(u=>nMap[u]).map(u=>`<button class="jump-pill" data-jump="${u}">${esc(nMap[u].label)} →</button>`).join('')}</div></div>` : ''}
+    ${subRows ? `<div><div class="spec-k" style="margin-bottom:5px">Sub-Layers (${n.sublayers.length})</div><div style="overflow-x:auto"><table class="sub-table"><thead><tr><th>Layer</th><th>Op</th><th style="text-align:right">Params</th><th style="text-align:right">MACs</th></tr></thead><tbody>${subRows}</tbody></table></div></div>` : ''}
+  `;
+  document.querySelectorAll('#ins-body [data-jump]').forEach(btn => { btn.onclick = () => selectNode(btn.dataset.jump); });
+  applyHighlights();
+}
+
+function applyTransform(){
+  document.getElementById('panzoom-layer').setAttribute('transform', `translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${scale.toFixed(3)})`);
+  document.getElementById('z-val').textContent = Math.round(scale * 100) + '%';
+}
+function fitView(){
+  const vp = document.getElementById('viewport');
+  const nodes = activeNodes();
+  const minX = Math.min(...nodes.map(n => n.rx)) - 42;
+  const maxX = Math.max(...nodes.map(n => n.rx + n.w)) + 42;
+  const minY = Math.min(...nodes.map(n => n.ry)) - 46;
+  const maxY = Math.max(...nodes.map(n => n.ry + n.h)) + 68;
+  const vw = Math.max(320, vp.clientWidth), vh = Math.max(240, vp.clientHeight);
+  scale = Math.max(0.35, Math.min(1.45, Math.min(vw / (maxX - minX), vh / (maxY - minY))));
+  tx = (vw - (maxX - minX) * scale) * 0.5 - minX * scale;
+  ty = (vh - (maxY - minY) * scale) * 0.5 - minY * scale;
+  applyTransform();
+}
+
+const vp = document.getElementById('viewport');
+let dragging = false, sx = 0, sy = 0, stx = 0, sty = 0;
+vp.addEventListener('pointerdown', ev => {
+  if (ev.target.closest('.node-g') || ev.target.closest('.zoom-hud') || ev.target.closest('.op-hist') || ev.target.closest('.heat-hud')) return;
+  dragging = true; sx = ev.clientX; sy = ev.clientY; stx = tx; sty = ty;
+  vp.classList.add('dragging');
+});
+window.addEventListener('pointermove', ev => {
+  if (!dragging) return;
+  tx = stx + (ev.clientX - sx); ty = sty + (ev.clientY - sy);
+  applyTransform();
+});
+window.addEventListener('pointerup', () => { dragging = false; vp.classList.remove('dragging'); });
+vp.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = vp.getBoundingClientRect();
+  const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const prev = scale;
+  scale = Math.max(0.3, Math.min(2.8, scale * (ev.deltaY < 0 ? 1.12 : 0.89)));
+  tx = mx - (mx - tx) * (scale / prev);
+  ty = my - (my - ty) * (scale / prev);
+  applyTransform();
+}, {passive: false});
+vp.addEventListener('click', () => { selectedId = null; document.getElementById('inspector').classList.add('closed'); applyHighlights(); });
+
+function setHeat(mode){
+  heatMode = mode;
+  document.getElementById('hm-off').setAttribute('aria-pressed', mode==='off'?'true':'false');
+  document.getElementById('hm-macs').setAttribute('aria-pressed', mode==='macs'?'true':'false');
+  document.getElementById('hm-params').setAttribute('aria-pressed', mode==='params'?'true':'false');
+  render(false);
+}
+document.getElementById('hm-off').onclick = () => setHeat('off');
+document.getElementById('hm-macs').onclick = () => setHeat('macs');
+document.getElementById('hm-params').onclick = () => setHeat('params');
+
+document.getElementById('z-in').onclick = () => { scale = Math.min(2.8, scale * 1.18); applyTransform(); };
+document.getElementById('z-out').onclick = () => { scale = Math.max(0.3, scale * 0.84); applyTransform(); };
+document.getElementById('z-fit').onclick = fitView;
+document.getElementById('ins-close').onclick = () => { selectedId = null; document.getElementById('inspector').classList.add('closed'); applyHighlights(); };
+document.getElementById('btn-macro').onclick = () => {
+  viewMode = 'macro';
+  document.getElementById('btn-macro').setAttribute('aria-pressed','true');
+  document.getElementById('btn-expanded').setAttribute('aria-pressed','false');
+  render(true);
+};
+document.getElementById('btn-expanded').onclick = () => {
+  viewMode = 'expanded';
+  document.getElementById('btn-macro').setAttribute('aria-pressed','false');
+  document.getElementById('btn-expanded').setAttribute('aria-pressed','true');
+  render(true);
+};
+document.getElementById('btn-hist').onclick = () => {
+  const h = document.getElementById('op-hist');
+  const open = h.classList.toggle('hidden');
+  document.getElementById('btn-hist').setAttribute('aria-expanded', open ? 'false' : 'true');
+};
+document.getElementById('btn-theme').onclick = () => {
+  const cur = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  try { localStorage.setItem('sb-theme', cur); } catch(e) {}
+  if (heatMode !== 'off') render(false);
+};
+document.getElementById('node-search').addEventListener('input', ev => { searchTerm = ev.target.value; applyHighlights(); });
+window.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') {
+    tt.classList.remove('visible'); tt.setAttribute('aria-hidden','true');
+    document.getElementById('op-hist').classList.add('hidden');
+    document.getElementById('btn-hist').setAttribute('aria-expanded','false');
+  }
+  if (ev.key === '/' && document.activeElement.tagName !== 'INPUT') { ev.preventDefault(); document.getElementById('node-search').focus(); }
+});
+window.addEventListener('resize', fitView);
+
+// Roving-tabindex fallback when native focusgroup is unsupported
+if (!('focusGroup' in HTMLElement.prototype)) {
+  const bar = document.querySelector('[role="toolbar"]');
+  if (bar) {
+    const getItems = () => Array.from(bar.querySelectorAll('button')).filter(b => b.offsetParent !== null);
+    bar.addEventListener('focusin', ({target}) => {
+      const items = getItems();
+      if (items.includes(target)) items.forEach(b => b.tabIndex = b === target ? 0 : -1);
+    });
+    bar.addEventListener('keydown', ev => {
+      const items = getItems();
+      const idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      const rtl = getComputedStyle(bar).direction === 'rtl';
+      let next = -1;
+      if (ev.key === 'ArrowRight') next = (idx + (rtl ? -1 : 1) + items.length) % items.length;
+      else if (ev.key === 'ArrowLeft') next = (idx + (rtl ? 1 : -1) + items.length) % items.length;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = items.length - 1;
+      if (next >= 0) { ev.preventDefault(); items[next].focus(); }
+    });
+  }
+}
+
+buildKPIs(); buildFilters(); buildOpHist(); render(true);
+</script>
+</body>
+</html>

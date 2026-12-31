@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hybrid Learned ISP: White-Box Computational Priors with Ultra-Lightweight Mobile &amp; Latent Refiners</title>
+
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('sb-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../en/js/common.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+  <!-- KaTeX for Math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* Map Samsung One Research Design System tokens cleanly into unified paper pages */
+    body.paper-page {
+      overflow-x: clip;
+      --bg-soft: var(--surface);
+      --surface-alt: var(--surface);
+      --surface-border: var(--border);
+      --text-bright: var(--text);
+      --text-muted: var(--text-dim);
+      --accent-glow: var(--accent-soft);
+      --green: var(--ok);
+      --green-bg: color-mix(in srgb, var(--ok) 12%, transparent);
+      --orange: var(--warn);
+      --purple: var(--accent-2);
+      --font-display: var(--font-display, var(--font));
+      --font-ui: var(--font);
+      --font-mono: var(--mono);
+      --font-body: var(--font);
+    }
+
+    /* Unified Paper Sub-bar (non-sticky in-flow One UI control pill bar) */
+    .paper-subbar {
+      max-width: 1320px;
+      margin: 18px auto 0;
+      background: var(--bg-elev, var(--surface));
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius, 18px);
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow, none);
+    }
+
+    @media (max-width: 1352px) {
+      .paper-subbar {
+        margin: 14px 12px 0;
+      }
+    }
+
+    body.paper-page .paper-container {
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--font);
+      border-color: var(--border);
+      border-radius: 20px;
+      box-shadow: none;
+      margin: 16px auto 32px;
+    }
+    body.paper-page #paper-body {
+      font-family: var(--font-body);
+    }
+
+    .paper-bottom-pager {
+      max-width: 1320px;
+      margin: 0 auto 32px;
+      padding: 0 0 8px;
+    }
+    .paper-bottom-pager .sb-pager {
+      max-width: 1320px;
+      padding: 0;
+    }
+    @media (max-width: 980px) {
+      .paper-bottom-pager {
+        margin: 0 12px 28px;
+      }
+    }
+    @media (max-width: 780px) {
+      html, body.paper-page { overflow-x: clip; }
+      .paper-container { overflow-x: clip; max-width: 100%; }
+      .paper-body { max-width: 100%; overflow-wrap: anywhere; }
+      .paper-subbar { padding: 10px 12px; gap: 8px; }
+      .paper-title { font-size: clamp(20px, 5.8vw, 30px) !important; }
+      .table-container, .table-card, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .paper-container table, .paper-container table.academic-table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .paper-container .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding-bottom: 4px; }
+      .paper-container pre { overflow-x: auto; max-width: 100%; }
+    }
+
+    .top-bar-left,
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-bright);
+    }
+
+    .nav-pill.active,
+    .nav-pill[aria-current="page"] {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--surface-border);
+      margin: 0 2px;
+    }
+
+    .btn {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Unified Paper Container */
+    .paper-container {
+      max-width: 1320px;
+      margin: 24px auto 72px;
+      padding: 44px 52px;
+      background: var(--bg-elev, var(--surface));
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.72;
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      box-shadow: 0 12px 36px color-mix(in srgb, var(--text-bright) 10%, transparent);
+    }
+
+    /* Unified Paper Header */
+    .paper-header {
+      text-align: center;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 26px;
+      margin-bottom: 28px;
+    }
+
+    .header-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-family: var(--font-ui);
+    }
+
+    .badge,
+    .badge-venue {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      letter-spacing: 0.3px;
+    }
+
+    .badge-green,
+    .badge-done {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+    }
+
+    .paper-title {
+      font-family: var(--font-display, var(--font-ui));
+      font-size: 27px;
+      line-height: 1.3;
+      color: var(--text-bright);
+      font-weight: 800;
+      max-width: 1080px;
+      margin: 0 auto 14px;
+      letter-spacing: -0.025em;
+    }
+
+    .paper-authors,
+    .author-name {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .paper-affil,
+    .author-affil {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Unified 4-Card KPI Strip */
+    .kpi-strip,
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+      font-family: var(--font-ui);
+    }
+
+    .kpi-card {
+      background: var(--surface, var(--bg));
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 15px 17px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 3px;
+    }
+
+    /* Unified Abstract Box */
+    .abstract-box {
+      background: var(--surface, var(--bg));
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.68;
+    }
+
+    .abstract-box p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .abstract-title,
+    .abstract-box > strong:first-child {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .keywords {
+      margin-top: 10px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .keywords strong {
+      display: inline;
+      text-transform: none;
+      color: var(--text);
+    }
+
+    /* Unified 2-Column Academic Body */
+    .paper-body.two-col,
+    .two-col,
+    .two-column-layout {
+      column-count: 2;
+      column-gap: 32px;
+      column-rule: 1px solid var(--surface-border);
+      column-fill: balance;
+      text-align: justify;
+    }
+
+    .paper-body.one-col,
+    .one-col {
+      column-count: 1;
+      text-align: justify;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .paper-container {
+        padding: 28px 22px;
+        margin: 16px 12px 60px;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-gap: 20px;
+        font-size: 14.5px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: auto;
+        columns: auto;
+      }
+      .span-all,
+      .full-width {
+        column-span: none;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-container {
+        padding: 20px 16px 48px;
+      }
+    }
+
+    .span-all,
+    .full-width {
+      column-span: all;
+      margin: 22px 0;
+    }
+
+    .paper-container h2,
+    .paper-container h2.sec-title {
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 26px 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--surface-border);
+      break-after: avoid;
+    }
+
+    .paper-container h2:first-child,
+    .paper-container h2.sec-title:first-child {
+      margin-top: 0;
+    }
+
+    .paper-container h3,
+    .paper-container h3.subsec-title {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 18px 0 8px 0;
+      break-after: avoid;
+    }
+
+    .paper-container p {
+      margin-bottom: 13px;
+    }
+
+    .paper-container .no-indent {
+      text-indent: 0;
+    }
+
+    .paper-container ul,
+    .paper-container ol {
+      margin: 0 0 15px 22px;
+    }
+
+    .paper-container li {
+      margin-bottom: 6px;
+    }
+
+    .equation {
+      margin: 10px 0;
+      padding: 6px 0;
+      text-align: center;
+      overflow-x: auto;
+      max-width: 100%;
+      break-inside: avoid;
+    }
+
+    .paper-body.two-col .katex-display {
+      font-size: 0.90em;
+      margin: 0.45em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }
+
+    .paper-container .katex {
+      position: relative;
+    }
+
+    /* Figures & Tables */
+    .paper-container figure,
+    .paper-container .fig-card,
+    .paper-container .figure-card,
+    .paper-container .table-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .paper-container figure img,
+    .paper-container .fig-card img,
+    .paper-container .figure-card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--surface-border);
+      background: #ffffff;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .paper-container figcaption,
+    .paper-container .caption,
+    .paper-container .figure-caption {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: justify;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .table-container,
+    .table-card,
+    .table-scroll {
+      margin: 18px 0;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .table-caption {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .table-footnote {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .paper-container table,
+    .paper-container table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin: 10px 0;
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+    }
+
+    .paper-container th,
+    .paper-container td,
+    .paper-container table.academic-table th,
+    .paper-container table.academic-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--surface-border);
+      text-align: left;
+    }
+
+    .paper-container th,
+    .paper-container table.academic-table th {
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    tr.baseline-row td,
+    table.academic-table tr.baseline-row td {
+      color: var(--text-muted);
+      background: var(--bg-soft);
+    }
+
+    tr.highlight-row td,
+    table.academic-table tr.highlight-row td {
+      background: var(--green-bg);
+      font-weight: 600;
+    }
+
+    tr.section-row td {
+      background: color-mix(in srgb, var(--purple) 11%, var(--surface));
+      color: var(--purple);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    tr.summary-row td,
+    table.academic-table tr.summary-row td {
+      border-top: 2px solid var(--accent);
+      font-weight: 700;
+    }
+
+    tr.subtotal-row td,
+    table.academic-table tr.subtotal-row td {
+      border-top: 1.5px solid var(--surface-border);
+      font-weight: 700;
+    }
+
+    .highlight-val {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .dim-note {
+      font-size: 11px;
+      opacity: 0.82;
+    }
+
+    .metric-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .pill-green {
+      background: color-mix(in srgb, var(--green) 16%, transparent);
+      color: var(--green);
+    }
+
+    .pill-orange {
+      background: color-mix(in srgb, var(--orange) 16%, transparent);
+      color: var(--orange);
+    }
+
+    .pill-purple {
+      background: color-mix(in srgb, var(--purple) 16%, transparent);
+      color: var(--purple);
+    }
+
+    .paper-container code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--surface-border);
+    }
+
+    /* Reusable Academic Algorithm Box */
+    .algo-box {
+      background: var(--bg);
+      border-top: 2.5px solid var(--text-bright);
+      border-bottom: 2.5px solid var(--text-bright);
+      padding: 14px 18px;
+      margin: 20px 0;
+      font-family: var(--font-body);
+      text-align: left;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .algo-head {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .algo-sub {
+      font-size: 13.2px;
+      line-height: 1.68;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .algo-body {
+      border-top: 1px solid var(--surface-border);
+      padding-top: 8px;
+      font-size: 13.2px;
+      line-height: 1.78;
+      color: var(--text);
+    }
+
+    .algo-line {
+      white-space: normal;
+    }
+
+    .algo-line.algo-phase {
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .algo-line.algo-phase:first-child {
+      margin-top: 0;
+    }
+
+    .algo-ln {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-block;
+      width: 28px;
+      font-weight: 400;
+    }
+
+    .algo-indent {
+      padding-left: 24px;
+    }
+
+    .algo-phase-bright { color: var(--text-bright); }
+    .algo-phase-accent { color: var(--accent); }
+    .algo-phase-green { color: var(--green); }
+    .algo-phase-purple { color: var(--purple); }
+    .algo-phase-orange { color: var(--orange); }
+    .algo-comment { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+
+    .appendix-section {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 2.5px solid var(--surface-border);
+    }
+
+    .reference-list {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.55;
+      padding-left: 20px;
+    }
+
+    .reference-list li {
+      margin-bottom: 6px;
+    }
+
+    @media print {
+      html,
+      html[data-theme="dark"] {
+        --bg: #ffffff;
+        --bg-soft: #f8fafc;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --surface-border: #cbd5e1;
+        --text: #111827;
+        --text-bright: #000000;
+        --text-muted: #4b5563;
+        --accent: #1d4ed8;
+        --accent-glow: rgba(29, 78, 216, 0.08);
+        --green: #15803d;
+        --green-bg: rgba(21, 128, 61, 0.08);
+        --orange: #c2410c;
+        --purple: #6d28d9;
+      }
+      body.paper-page {
+        background: #ffffff;
+        color: #111827;
+        font-size: 10pt;
+      }
+      .top-bar,
+      .sb-topbar,
+      .paper-subbar,
+      .paper-bottom-pager,
+      .sb-foot,
+      .sb-drawer,
+      .sb-drawer-backdrop {
+        display: none !important;
+      }
+      .paper-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: 1 !important;
+      }
+    }
+
+  </style>
+</head>
+
+<body class="paper-page" data-root="../" data-paper="learned_hybrid_isp">
+  <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
+  <div class="paper-subbar" role="navigation" aria-label="Technical report reader controls">
+    <div class="top-bar-left">
+      <a class="nav-pill paper-chapter-link" data-ch-slug="learned_hybrid_isp" href="../chapters/learned_hybrid_isp.html">← Ch.06 Concise Summary</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill" href="index.html">📑 Hub</a>
+      <a class="nav-pill" href="lsp.html">R1 · Split-LSP</a>
+      <a class="nav-pill" href="universal_cfa.html">R2 · UCFA</a>
+      <a class="nav-pill" href="comp_lsp.html">R3 · Comp-LSP</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill" href="halide_sw_isp.html">R4 · SW ISP</a>
+      <a class="nav-pill active" aria-current="page" href="learned_hybrid_isp.html">R5 · Hybrid</a>
+      <a class="nav-pill" href="burst_mobile_isp.html">R6 · Burst ISP</a>
+    </div>
+    <div class="top-bar-right">
+      <span class="nav-pill">Full Working Draft</span>
+      <span class="nav-sep"></span>
+      <button class="btn active" id="btn-2col" type="button" onclick="setPaperCols(2)">2-Col</button>
+      <button class="btn" id="btn-1col" type="button" onclick="setPaperCols(1)">1-Col</button>
+      <button class="btn" type="button" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+
+  <div class="paper-container">
+<div class="paper-header">
+      <div class="header-badges">
+        <span class="badge">Stream II · E2E ISP</span>
+        <span class="badge">Technical Report V · Hybrid Learned ISP</span>
+        <span class="badge-green">Cross-Camera Zero-Shot Verified</span>
+      </div>
+      <h1 class="paper-title">Hybrid Learned ISP: Coupling White-Box Computational Priors with Ultra-Lightweight Residual Networks and Sub-2&nbsp;ms Latent Refiners</h1>
+      <div class="paper-authors">AICAMERA Research · E2E ISP Stream</div>
+      <div class="paper-affil">Reproducing arXiv:2611.05008 (LKSNet / MobileIE-slim), DualPath LKS-HDRNet, and 16-Channel Comp-LSP Stage-6 Refinement</div>
+    </div>
+
+    <div class="abstract-box">
+      <div class="abstract-label">Abstract</div>
+      <p>
+        Ultra-lightweight black-box learned ISPs (~16&ndash;18&nbsp;KB, e.g., <code>LKSNet</code> and <code>MobileIE-slim</code> from arXiv:2611.05008) offer attractive mobile GPU latency yet degrade sharply under zero-shot cross-camera shifts (<strong>26.71&nbsp;dB / 0.2713 LPIPS</strong> for pure <code>LKSNet</code>, dropping to 22.38&nbsp;dB on unseen Pixel DNGs). We investigate a principled hybrid thesis: anchoring imaging pipelines on deterministic white-box physics (<code>Comp-ISP-Fast</code> in pixel space; <code>Comp-LSP 0-Net</code> in 16-channel latent space) and delegating only residual tone/detail errors to compact neural blocks. In pixel space across 8 strictly disjoint DSLR + Pixel DNGs, <strong>DualPath LKS-HDRNet</strong> (38,989 params, 152.3&nbsp;KB) reaches <strong>41.67&nbsp;dB PSNR / 0.9716 SSIM / 0.0409 LPIPS</strong> (<strong>8/8 unanimous wins</strong>, &minus;37.4% LPIPS vs. <code>Comp-ISP + HDRNet</code>), while <strong>Comp-ISP-Fast + Residual LKSNet</strong> (7,756 params, 30.3&nbsp;KB) reaches <strong>39.83&nbsp;dB</strong> in <strong>16.10&nbsp;ms at 5&nbsp;MP</strong> (3.47&times; faster than HDRNet). In 16-channel latent space across 10 unseen cameras, <strong>0-Net + Latent-LKSNet</strong> replaces 884.74&nbsp;ms FP8 diffusion refinement with a <strong>1.72&nbsp;ms</strong> module achieving <strong>28.50&nbsp;dB</strong> on <code>FLUX.1</code> (<strong>28.28&nbsp;dB</strong> vs. Full Camera GT, 10/10 wins in 1.08&nbsp;ms) and rescues edge <code>TAEF1</code> from 13.30&nbsp;dB to <strong>27.68&nbsp;dB</strong> in <strong>1.04&nbsp;ms</strong>.
+      </p>
+    </div>
+
+    <div class="paper-body" id="paper-body">
+      <h2>1. Why Pure Black-Box Micro-ISPs Fail Cross-Camera Generalization</h2>
+      <p>
+        End-to-end neural ISPs with fewer than 5,000 parameters must simultaneously memorize demosaicing, sensor-specific white balance, spectral color matrices, and nonlinear tone mapping. When trained on a disjoint pool of 800 native 256&times;256 crops from 200 Bayer DNGs (MIT-Adobe FiveK DSLR + Google Pixel mobile; <code>zero_test_overlap_verified = true</code>) and evaluated zero-shot on 8 unseen multi-camera DNGs at 512&times;512 against LibRaw AHD camera-WB sRGB GT, pure black-box models suffer severe chromatic cast and perceptual blur (Table 1).
+      </p>
+
+      <h2>2. Track 1: Pixel-Domain Hybrid Computational + Learned ISP</h2>
+      <p>
+        By inserting a zero-parameter deterministic white-box baseline (<code>Comp-ISP-Fast</code>: BLC, camera WB, bilinear demosaic, CCM, gamma) ahead of lightweight residual learners, the neural branch focuses strictly on high-frequency demosaic residuals and local tone adaptation. Table 1 reproduces exact metrics from <code>results/pixel_benchmark.json</code> measured on RTX 5060 Ti.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="t1-hybrid-caption" class="table-wrapper">
+        <table class="academic-table">
+          <caption id="t1-hybrid-caption">Table 1. Zero-Shot Cross-Camera Pixel-Domain ISP Benchmark (512&times;512, 6 DSLR + 2 Pixel DNGs)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Params (KB)</th>
+              <th scope="col">PSNR (dB) &uarr;</th>
+              <th scope="col">SSIM &uarr;</th>
+              <th scope="col">LPIPS &darr;</th>
+              <th scope="col">DSLR / Pixel</th>
+              <th scope="col">Wins vs B0 / B1</th>
+              <th scope="col">5&nbsp;MP GPU (ms)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">B0 · Comp-ISP-Fast (White-Box)</th>
+              <td>0 (0.0)</td>
+              <td>25.33</td>
+              <td>0.9195</td>
+              <td>0.1013</td>
+              <td>25.18 / 25.80</td>
+              <td>0/8 &middot; 1/8</td>
+              <td>&mdash;</td>
+            </tr>
+            <tr>
+              <th scope="row">B1 · Pure LKSNet (2611.05008 1st)</th>
+              <td>4,732 (18.5)</td>
+              <td>26.71</td>
+              <td>0.9176</td>
+              <td>0.2713</td>
+              <td>28.15 / 22.38</td>
+              <td>7/8 &middot; 0/8</td>
+              <td>13.11</td>
+            </tr>
+            <tr>
+              <th scope="row">B2 · Pure MobileIE-slim (2nd)</th>
+              <td>4,132 (16.1)</td>
+              <td>25.37</td>
+              <td>0.8881</td>
+              <td>0.3612</td>
+              <td>24.59 / 27.69</td>
+              <td>4/8 &middot; 3/8</td>
+              <td>13.29</td>
+            </tr>
+            <tr>
+              <th scope="row">B3 · Comp-ISP + HDRNet</th>
+              <td>31,233 (122.0)</td>
+              <td>40.87</td>
+              <td>0.9622</td>
+              <td>0.0653</td>
+              <td>39.92 / 43.70</td>
+              <td>8/8 &middot; 8/8</td>
+              <td>55.84</td>
+            </tr>
+            <tr>
+              <th scope="row">H1 · Comp-ISP + Res-LKSNet</th>
+              <td>7,756 (30.3)</td>
+              <td>39.83</td>
+              <td>0.9537</td>
+              <td>0.0806</td>
+              <td>39.10 / 42.01</td>
+              <td>8/8 &middot; 8/8</td>
+              <td>16.10</td>
+            </tr>
+            <tr>
+              <th scope="row">H2 · Comp-ISP + Res-MobileIE-slim</th>
+              <td>7,732 (30.2)</td>
+              <td>39.00</td>
+              <td>0.9413</td>
+              <td>0.0893</td>
+              <td>37.95 / 42.17</td>
+              <td>8/8 &middot; 8/8</td>
+              <td>15.65</td>
+            </tr>
+            <tr>
+              <th scope="row"><strong>H3 · DualPath LKS-HDRNet</strong></th>
+              <td><strong>38,989 (152.3)</strong></td>
+              <td><strong>41.67</strong></td>
+              <td><strong>0.9716</strong></td>
+              <td><strong>0.0409</strong></td>
+              <td><strong>40.92 / 43.91</strong></td>
+              <td><strong>8/8 &middot; 8/8</strong></td>
+              <td>74.16</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        ONNX opset-14 export and <code>onnx.checker</code> validation pass for B1, B2, H1, and H2. Reparameterizing <code>MobileIE</code> via <code>.slim()</code> achieves strict-FP32 max parity error below $10^{-6}$ (<code>9.54e-7</code> for B2; <code>1.19e-7</code> for H2). Compared with pure <code>LKSNet</code>, <strong>H3 DualPath LKS-HDRNet</strong> yields a <strong>+14.96&nbsp;dB</strong> PSNR leap and reduces LPIPS by <strong>6.6&times;</strong> (0.2713&nbsp;&rarr;&nbsp;0.0409) across unseen DSLR and smartphone sensors.
+      </p>
+
+      <h2>3. Track 2: Sub-2&nbsp;ms 16-Channel Latent Refiners &amp; Linear Front-End</h2>
+      <p>
+        Evaluating the same hybrid hypothesis directly on the $H/8 \times W/8 \times 16$ latent grid of <code>FLUX.1</code> and edge <code>TAEF1</code> across 10 unseen multi-camera benchmark scenes (<code>results/complsp_compat_benchmark.json</code>) confirms that physics-anchored latent refinement dramatically outperforms pure black-box latent regression while running <strong>&gt;500&times; faster</strong> than FP8 diffusion refinement (884.74&nbsp;ms, 11.38&nbsp;GB VRAM).
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="t2-latent-caption" class="table-wrapper">
+        <table class="academic-table">
+          <caption id="t2-latent-caption">Table 2. Comp-LSP 16-Ch Latent Stage-6 Refiners (512&times;512, 10 Unseen Scenes)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Backbone &amp; Method</th>
+              <th scope="col">Params (KB)</th>
+              <th scope="col">S4 PSNR &uarr;</th>
+              <th scope="col">S4 SSIM &uarr;</th>
+              <th scope="col">S4 LPIPS &darr;</th>
+              <th scope="col">Cam PSNR &uarr;</th>
+              <th scope="col">512&sup2; / 5&nbsp;MP (ms)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">FLUX.1 · 0-Net Baseline</th>
+              <td>0 (0.0)</td>
+              <td>27.37</td>
+              <td>0.8604</td>
+              <td>0.1106</td>
+              <td>26.14</td>
+              <td>&mdash;</td>
+            </tr>
+            <tr>
+              <th scope="row">FLUX.1 · Pure Latent-LKS (no 0-Net)</th>
+              <td>53.7K (209.9)</td>
+              <td>21.79</td>
+              <td>0.7890</td>
+              <td>0.2518</td>
+              <td>21.85</td>
+              <td>0.88 / 3.05</td>
+            </tr>
+            <tr>
+              <th scope="row"><strong>FLUX.1 · 0-Net + Latent-LKS (z4&rarr;s4)</strong></th>
+              <td>53.7K (209.9)</td>
+              <td><strong>28.50</strong></td>
+              <td>0.8597</td>
+              <td>0.1054</td>
+              <td>26.69</td>
+              <td>1.72 / 2.37</td>
+            </tr>
+            <tr>
+              <th scope="row"><strong>FLUX.1 · 0-Net + Latent-LKS (z4&rarr;Cam)</strong></th>
+              <td>53.7K (209.9)</td>
+              <td>25.69</td>
+              <td>0.8548</td>
+              <td>0.1159</td>
+              <td><strong>28.28</strong></td>
+              <td>1.08 / 2.96</td>
+            </tr>
+            <tr>
+              <th scope="row">FLUX.1 · 0-Net + Latent-MobileIE-slim</th>
+              <td>18.1K (70.7)</td>
+              <td>27.59</td>
+              <td>0.8574</td>
+              <td>0.1063</td>
+              <td>25.94</td>
+              <td><strong>0.63 / 1.07</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">FLUX.1 · 0-Net + Latent-HDRNet-LKS</th>
+              <td>65.2K (254.8)</td>
+              <td><strong>28.51</strong></td>
+              <td>0.8584</td>
+              <td>0.1054</td>
+              <td>26.66</td>
+              <td>2.63 / 2.70</td>
+            </tr>
+            <tr>
+              <th scope="row">TAEF1 · 0-Net Baseline</th>
+              <td>0 (0.0)</td>
+              <td>13.30</td>
+              <td>0.7213</td>
+              <td>0.3636</td>
+              <td>13.73</td>
+              <td>&mdash;</td>
+            </tr>
+            <tr>
+              <th scope="row">TAEF1 · Pure Latent-LKS (no 0-Net)</th>
+              <td>53.7K (209.9)</td>
+              <td>22.18</td>
+              <td>0.8123</td>
+              <td>0.2187</td>
+              <td>21.81</td>
+              <td>0.83 / 2.44</td>
+            </tr>
+            <tr>
+              <th scope="row"><strong>TAEF1 · 0-Net + Latent-LKS ([z4,z0,dz]+FiLM)</strong></th>
+              <td>65.6K (256.3)</td>
+              <td><strong>27.68</strong></td>
+              <td><strong>0.8608</strong></td>
+              <td><strong>0.1181</strong></td>
+              <td><strong>25.74</strong></td>
+              <td>1.04 / 3.01</td>
+            </tr>
+            <tr>
+              <th scope="row">TAEF1 · 0-Net + Latent-MobileIE-slim</th>
+              <td>18.1K (70.7)</td>
+              <td>25.14</td>
+              <td>0.8381</td>
+              <td>0.1586</td>
+              <td>24.55</td>
+              <td><strong>0.62 / 1.64</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Linear-Domain Stage-0 Front-End</h3>
+      <p>
+        Training <code>LKSNet</code> strictly in linear radiance space (4-ch Bayer &rarr; 3-ch Linear RGB, 4,732 params) boosts linear demosaic/denoise quality by <strong>+15.77&nbsp;dB</strong> clean (22.94&nbsp;&rarr;&nbsp;38.71&nbsp;dB, SSIM 0.9635) and <strong>+15.10&nbsp;dB</strong> noisy (22.91&nbsp;&rarr;&nbsp;38.01&nbsp;dB) over bilinear demosaicing, propagating a <strong>+3.46&nbsp;dB</strong> downstream gain into <code>TAEF1 + 0-Net</code> (11.88&nbsp;&rarr;&nbsp;15.34&nbsp;dB; <code>Linear-MobileIE-slim</code>: 29.83&nbsp;dB clean, <code>.slim()</code> parity <code>1.19e-6</code>).
+      </p>
+
+      <h2>4. Conclusion</h2>
+      <p>
+        Replacing brittle end-to-end black-box CNNs with compact residual modules anchored on white-box physics simultaneously unlocks generalization across DSLR and smartphone sensors (+14.96&nbsp;dB in pixel space; +5.50&nbsp;dB over black-box latent regression on <code>TAEF1</code>) and sub-2&nbsp;ms edge feasibility for 16-channel latent pipelines. This establishes the algorithmic bridge between Compiled SW ISP (Report IV) and Mobile E2E Burst ISP (Report VI).
+      </p>
+    </div>
+  </div>
+
+  <nav class="paper-bottom-pager" aria-label="Chapter and paper navigation">
+    <div class="sb-pager">
+      <a class="prev paper-chapter-link" data-ch-slug="learned_hybrid_isp" href="../chapters/learned_hybrid_isp.html"><small>← Back to Concise Summary</small>Ch.06 · Hybrid Learned ISP (Stream II)</a>
+      <a class="next paper-chapter-link" data-ch-slug="burst_mobile_isp" href="../chapters/burst_mobile_isp.html"><small>Continue Research Roadmap →</small>Ch.07 · Mobile E2E Burst ISP</a>
+    </div>
+  </nav>
+  <script>
+    function syncThemeButton() {
+      var root = document.documentElement;
+      var btn = document.getElementById('btn-theme');
+      if (!btn) return;
+      var isDark = root.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? '🌙 Theme: Dark' : '☀️ Theme: Light';
+      btn.setAttribute('title', 'Toggle Light / Dark theme');
+    }
+
+    function setPaperCols(n, persist) {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      var b1 = document.getElementById('btn-1col');
+      var b2 = document.getElementById('btn-2col');
+      var cols = (Number(n) === 1) ? 1 : 2;
+      if (body) {
+        if (cols === 2) {
+          body.classList.add('two-col');
+          body.classList.remove('one-col');
+        } else {
+          body.classList.remove('two-col');
+          body.classList.remove('two-column-layout');
+          body.classList.add('one-col');
+        }
+      }
+      if (b2) b2.classList.toggle('active', cols === 2);
+      if (b1) b1.classList.toggle('active', cols === 1);
+      if (persist !== false) {
+        try {
+          localStorage.setItem('sb-paper-cols', String(cols));
+        } catch (e) {}
+      }
+    }
+
+    function togglePaperTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('sb-theme', next);
+      } catch (e) {}
+      syncThemeButton();
+    }
+
+    var _paperMathRendered = false;
+    function renderPaperMath() {
+      if (_paperMathRendered || typeof window.renderMathInElement !== 'function') return;
+      _paperMathRendered = true;
+      var root = document.querySelector('.paper-container') || document.body;
+      window.renderMathInElement(root, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg'],
+        strict: false,
+        throwOnError: false
+      });
+    }
+
+    function syncPaperLangLinks() {
+      var lang = 'ko';
+      try {
+        if (localStorage.getItem('sb-lang') === 'en') lang = 'en';
+      } catch (e) {}
+      if (lang === 'en') {
+        document.querySelectorAll('.paper-chapter-link[data-ch-slug]').forEach(function(a) {
+          a.setAttribute('href', '../en/chapters/' + a.getAttribute('data-ch-slug') + '.html');
+        });
+        document.querySelectorAll('.paper-home-link').forEach(function(a) {
+          a.setAttribute('href', '../en/index.html');
+        });
+      }
+    }
+
+    function initPaperPortal() {
+      syncThemeButton();
+      syncPaperLangLinks();
+      var savedCols = '2';
+      try {
+        var c = localStorage.getItem('sb-paper-cols');
+        if (c === '1' || c === '2') savedCols = c;
+      } catch (e) {}
+      setPaperCols(Number(savedCols), false);
+      renderPaperMath();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPaperPortal);
+    } else {
+      initPaperPortal();
+    }
+    window.addEventListener('load', renderPaperMath);
+
+    // Legacy aliases for backward compatibility
+    window.setCols = setPaperCols;
+    window.toggleCols = function() {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      setPaperCols(body && body.classList.contains('one-col') ? 2 : 1);
+    };
+    window.toggleLayout = window.toggleCols;
+    window.toggleTheme = togglePaperTheme;
+  </script>
+</body>
+
+</html>

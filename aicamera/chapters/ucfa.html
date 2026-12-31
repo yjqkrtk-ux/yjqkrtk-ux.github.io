@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.04 Universal CFA — 16채널 단일 스트림 위상 인식 인센서 압축 · AICAMERA Guidebook</title>
+<title>Ch.03 Universal CFA — 16채널 단일 스트림 위상 인식 인센서 압축 · AICAMERA Guidebook</title>
 <meta name="description" content="Bayer(1×1), Tetracell(2×2), Hexadecacell(4×4) 이종 모바일 센서 CFA를 위상 보존 PixelUnshuffle(p)와 SELayer로 64.0 KB INT8 단일 스트림에 통합해 No-Raw-Retention 조건에서 100% z-단독 복원하는 핵심 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -18,7 +18,7 @@
 
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 04 · REPORT II BRIEF &amp; PRINCIPLES (universal_cfa/)</div>
+    <div class="eyebrow">STREAM I · LSP · CHAPTER 03 · REPORT II BRIEF &amp; PRINCIPLES (lsp/universal_cfa/)</div>
     <h1>Universal CFA — 이종 센서 CFA 통합을 위한 16채널 잠재 스트림</h1>
     <p class="lead">
       고화소 모바일 센서는 <code>2×2 Tetracell</code>과 <code>4×4 Hexadecacell</code> 같은 군집형 CFA를 사용하지만,
@@ -57,7 +57,7 @@
   </div>
 
   <section id="ucfa-intro">
-    <h2>4.1 핵심 구조 및 위상 보존 원리 (Problem · Method · Key Results)</h2>
+    <h2>3.1 핵심 구조 및 위상 보존 원리 (Problem · Method · Key Results)</h2>
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
@@ -90,7 +90,7 @@
   </section>
 
   <section id="ucfa-arch">
-    <h2>4.2 대표 도해 요약 (Key Figures Visual Spotlight)</h2>
+    <h2>3.2 대표 도해 요약 (Key Figures Visual Spotlight)</h2>
     <div class="digest-fig-grid">
       <div class="digest-fig">
         <img src="../assets/img/universal_cfa_architecture.webp" alt="Universal 16-Ch In-Sensor CFA Architecture" loading="lazy">
@@ -111,7 +111,7 @@
   </section>
 
   <section id="ucfa-bench">
-    <h2>4.3 다중 CFA INT8 통합 벤치마크 (Verified Benchmarks)</h2>
+    <h2>3.3 다중 CFA INT8 통합 벤치마크 (Verified Benchmarks)</h2>
     <div class="table-wrap">
       <table class="tbl">
         <thead>
@@ -134,7 +134,7 @@
     </div>
     <div class="digest-cta-actions">
       <a class="brief-primary" href="../papers/universal_cfa.html">📄 Full Working Draft 읽기 →</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" title="universal_cfa/experiments/results/se_universal_cfa_benchmark.json" target="_blank" rel="noopener">se_universal_cfa_benchmark.json</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/src/in_sensor_models.py" title="lsp/universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/src/phase_aware_compressor.py" title="lsp/universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/src/high_fidelity_decoder.py" title="lsp/universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" title="lsp/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" target="_blank" rel="noopener">se_universal_cfa_benchmark.json</a>
     </div>
   </section>
 </main>

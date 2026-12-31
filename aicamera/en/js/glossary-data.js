@@ -68,7 +68,7 @@ window.BOOK_GLOSSARY = {
       "chapters": [
         "overview",
         "lsp",
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -79,7 +79,7 @@ window.BOOK_GLOSSARY = {
       "chapters": [
         "overview",
         "lsp",
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -115,7 +115,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "DPC",
       "def": "OpenISP Stage 1. Replaces hot or dead pixels that deviate beyond threshold T from the min/max range of their 8 same-color 3×3 neighbors (±2 px stride) with the average of the two median values.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -124,7 +124,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "BLC",
       "def": "OpenISP Stage 2 and Comp-LSP Class I operator. Subtracts the sensor ADC pedestal (default 64 DN in 10-bit) added to prevent dark-current negative noise clipping and normalizes pixel values to the linear [0, 1] floating-point range.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -134,7 +134,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "LSC",
       "def": "OpenISP Stage 3. Compensates for natural cos⁴θ optical vignetting and microlens CRA falloff as a function of squared radius (r²) from the optical center using the radial polynomial gain 1 + a₁r² + a₂r⁴.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -143,7 +143,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "ANF",
       "def": "OpenISP Stage 4. An edge-preserving bilateral filter in the Bayer domain that weights 3×3 same-color neighbors (±2 px) by both spatial distance (σ_s) and intensity difference (σ_r).",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -152,7 +152,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "AWB",
       "def": "OpenISP Stage 5, 3A loop, and Comp-LSP Class I operator. Multiplies R, G, and B channels by diagonal gains (g_R, g_G, g_B) to remove illuminant color casts so neutral achromatic surfaces satisfy R = G = B.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -162,7 +162,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Demosaic",
       "def": "OpenISP Stage 6. Reconstructs full 3-channel (R, G, B) values at every pixel by interpolating neighboring samples from a single-channel Bayer mosaic (RGGB).",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "ucfa",
         "comp_lsp"
       ]
@@ -173,7 +173,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "CCM",
       "def": "OpenISP Stage 7 and Comp-LSP Class I operator. A 3×3 linear transformation matrix multiplied with white-balanced RGB vectors to compensate for sensor spectral sensitivity differences and crosstalk relative to standard sRGB.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -183,7 +183,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Gamma",
       "def": "OpenISP Stage 8 and Comp-LSP Class II nonlinear operator. Applies a power-law tone curve (x^(1/γ), default γ=2.2) to linear RGB signals to allocate perceptual quantization levels for dark tones.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -193,7 +193,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "CSC",
       "def": "OpenISP Stage 9. Separates gamma-encoded RGB into luma (Y) and chroma (Cb, Cr) planes with 2×2 average chroma subsampling to produce BT.601 studio-range planar YUV420 uint8 output.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -202,7 +202,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "EEH",
       "def": "OpenISP Stage 10 and Comp-LSP Class III spatial kernel. Extracts high-frequency edge detail, applies coring/clipping, and adds it back scaled by sharpening gain k.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -212,7 +212,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "3A",
       "def": "Closed-loop feedback controller that updates exposure (AE), white balance (AWB), and CCT-interpolated CCM every frame using exponential moving averages (EMA) over subsampled pixel statistics.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -222,7 +222,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "EMA",
       "def": "A first-order temporal filter (x_t = α·x̂ + (1-α)·x_{t-1}) that blends current measurements with previous state to suppress frame-to-frame gain hunting or viewport jitter.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -232,7 +232,7 @@ window.BOOK_GLOSSARY = {
       "def": "A domain-specific language and compiler for image processing that separates 'what to compute' (Algorithm) from 'how to execute it' (Schedule: tiling, SIMD vectorization, parallelism, and kernel fusion).",
       "chapters": [
         "overview",
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -243,7 +243,7 @@ window.BOOK_GLOSSARY = {
       "def": "A compilation workflow that parses legacy C99 image processing loops into stencil/pointwise intermediate representations (IR), emits optimized Halide code and schedules, and verifies numerical parity (149.80 dB PSNR / 0.000000 MAE across JIT tier0..tier2, >44.1 dB on AOT Stage 4 ANF, and 43.53 dB on 12MP full-chain captures).",
       "chapters": [
         "overview",
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -252,7 +252,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Fusion",
       "def": "Instead of reading and writing full frames to DRAM between every ISP stage, connects producer and consumer stages at the tile level inside L2 cache/registers, cutting 12MP DRAM traffic by 13.8× (Tier 3).",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -261,7 +261,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "DMA-BUF",
       "def": "Eliminates host-to-device staging copy overhead (60.16 ms) by mapping the exact same physical memory pages between the CPU and VideoCore VII GPU (Vulkan) via Linux kernel DMA-BUF handles (Tier 4).",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -271,7 +271,7 @@ window.BOOK_GLOSSARY = {
       "def": "Infers 3D affine color transformation coefficients over a coarse (x, y) × luma grid from a low-resolution input and applies trilinear slicing with a full-resolution guide map for real-time edge-preserving local tone mapping.",
       "chapters": [
         "overview",
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -281,7 +281,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "ZAP",
       "def": "Touch-to-track auto-framing engine that combines IMX500 in-sensor face detection (SSD/BlazeFace) with CPU fallback and EMA smoothing (α=0.08) to smoothly pan and crop a 4:3 viewport.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -290,7 +290,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "CFA",
       "def": "A mosaic grid of wavelength-selective R, G, and B optical filters placed above silicon photodiodes so monochrome sensors can capture color information.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "ucfa"
       ]
     },
@@ -300,7 +300,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Bayer",
       "def": "The standard 2×2 periodic color filter array consisting of 1 Red, 2 Green (Gr, Gb), and 1 Blue pixel per unit cell.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "ucfa"
       ]
     },
@@ -356,7 +356,7 @@ window.BOOK_GLOSSARY = {
       "def": "An image fidelity metric expressing the mean squared error (MSE) between reference and reconstructed images on a logarithmic decibel (dB) scale. Higher values indicate lower pixel-wise numerical error.",
       "chapters": [
         "lsp",
-        "isp",
+        "halide_sw_isp",
         "ucfa",
         "comp_lsp"
       ]
@@ -514,12 +514,12 @@ window.BOOK_GLOSSARY = {
       ]
     },
     {
-      "ko": "Project Mirror-ISP",
-      "en": "On-Device E2E Gen-4 Smartphone Mirror",
-      "abbr": "Mirror-ISP",
-      "def": "A standalone smartphone E2E Gen-4 mirror research platform targeting unrooted SM8750 devices (official APIs), combining multi-frame 4×4 remosaicing (QNN HTP FP16), Halide 21.0 raw2yuv SW ISP, arbitrary bicubic YUV zoom (1×–5×), and VOSR 2.0 wavelet-locked refinement across AGain 1×–16×.",
+      "ko": "Mobile E2E Burst ISP",
+      "en": "On-Device Multi-Frame Burst & SW ISP",
+      "abbr": "Burst-ISP",
+      "def": "A standalone unrooted SM8750 Android research pipeline combining 2-input FiLM-free No-s2d BurstSR-Unified (1×/4×, QNN HTP FP16), Halide 21.0 raw2yuv SW ISP, and offline VOSR 2.0 refinement.",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
@@ -528,16 +528,16 @@ window.BOOK_GLOSSARY = {
       "abbr": "SPA",
       "def": "Physics-inspired annular Butterworth kernel augmentation with CRA tilt mimicking 2×2 Q-cell shared-microlens PDAF defocus without optical calibration, slashing Hexadeca 4×4 LPIPS under severe defocus by up to −65%.",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
       "ko": "VOSR 2.0",
       "en": "Vision-Only 1-Step DiT Refinement",
       "abbr": "VOSR 2.0",
-      "def": "A 1.4B 1-step vision-only generative refinement DiT (Qwen-Image-vae-2d + DINOv2-L + LightningDiT) paired with YUV wavelet colorimetry/tone locking after Halide raw2yuv and bicubic scaling (1×–5×). Serves as the Gen-4 reference teacher targeting a future compact on-device FP16 student.",
+      "def": "A 1.4B 1-step vision-only generative refinement DiT (Qwen-Image-vae-2d + DINOv2-L + LightningDiT) paired with YUV wavelet colorimetry/tone locking after Halide raw2yuv and bicubic scaling (1×–5×). Serves as the offline reference teacher targeting a future compact on-device FP16 student.",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
@@ -546,7 +546,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "ISZ",
       "def": "Smartphone zoom pipeline cropping the center of a high-megapixel clustered sensor (e.g., 200MP Hexadeca 4×4) without binning and combining multi-frame remosaicing with arbitrary-scale refinement.",
       "chapters": [
-        "mirror_isp",
+        "burst_mobile_isp",
         "ucfa"
       ]
     },
@@ -556,7 +556,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "SLI / NER",
       "def": "Reference-free SPA evaluation metrics quantifying grid/straight-line distortion (SLI) and residual normalized edge/aliasing energy (NER) on clustered CFA reconstructions.",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
@@ -565,8 +565,8 @@ window.BOOK_GLOSSARY = {
       "abbr": "raw2yuv ISP",
       "def": "Verified Halide 21.0 SW ISP block upgrading OpenISP Stages 7–10 to full-range BT.709 YUV444 float32 (3×3 CCM, gamma 2.2, CSC, 3×3 luma EEH, and bilateral chroma NR) with >= 60 dB parity against the NumPy golden reference.",
       "chapters": [
-        "mirror_isp",
-        "isp"
+        "burst_mobile_isp",
+        "halide_sw_isp"
       ]
     }
   ]

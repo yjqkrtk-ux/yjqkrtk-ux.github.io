@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.03 Software ISP &amp; Halide/NPU 최적화 · AICAMERA Guidebook</title>
-<meta name="description" content="10단계 C99 레퍼런스 OpenISP, 3A 자동제어, Verified Lifting, 4-Tier Halide/Vulkan 최적화(128.78 ms · 13.8× DRAM↓) 및 Dual-NPU 엣지 AI 통합 요약.">
+<title>Ch.05 Compiled SW ISP — 4-Tier Halide/Vulkan 리프팅 &amp; Dual-NPU · AICAMERA Guidebook</title>
+<meta name="description" content="10단계 C99 OpenISP, Verified Lifting(149.80 dB), 4-Tier Halide/Vulkan 최적화(128.78 ms · 13.8× DRAM↓) 및 Dual-NPU 엣지 AI 통합 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -14,18 +14,18 @@
 <script src="../js/common.js"></script>
 <script defer src="../js/glossary-tooltips.js"></script>
 </head>
-<body data-chapter="isp" data-root="../">
+<body data-chapter="halide_sw_isp" data-root="../">
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 03 · SOFTWARE ISP &amp; HALIDE/NPU BRIEF (hdrnet/)</div>
-    <h1>Software ISP &amp; Halide/NPU 최적화</h1>
+    <div class="eyebrow">STREAM II · E2E ISP · CHAPTER 05 · REPORT IV BRIEF (e2e_isp/halide_sw_isp/)</div>
+    <h1>Compiled SW ISP — 4-Tier Halide/Vulkan 리프팅 &amp; Dual-NPU</h1>
     <p class="lead">
       12.3MP(<code>4056×3040</code>) 풀해상도 영상을 10단계 C99 OpenISP로 순차 실행하면 단계 간 중간 버퍼 왕복으로 프레임당 <strong>811.4 MB</strong>의 DRAM 트래픽이 발생해 <strong>474.04 ms</strong>에 묶입니다.
-      <strong>4-Tier Halide 커널 융합</strong>과 <strong>Verified Lifting</strong>으로 중간 버퍼를 레지스터에 묶고, <code>IMX500 + Hailo-8</code> Dual-NPU 시맨틱 AI 및 <code>ZAP</code> 자동 프레이밍까지 통합한 실시간 소프트웨어 ISP 파이프라인을 요약합니다.
+      <strong>4-Tier Halide 커널 융합</strong>과 <strong>Verified Lifting</strong>으로 중간 버퍼를 레지스터에 묶고, <code>IMX500 + Hailo-8</code> Dual-NPU 바이래터럴 그리드와 시맨틱 AI까지 통합했습니다.
     </p>
     <div class="hero-actions">
-      <a class="brief-primary" href="ucfa.html">Ch.04 · Universal CFA 보기 →</a>
-      <a href="../papers/index.html">📑 Technical Reports Hub</a>
+      <a class="brief-primary" href="../papers/halide_sw_isp.html">📄 Report IV 전문 보기 →</a>
+      <a href="learned_hybrid_isp.html">Ch.06 · Hybrid Learned ISP →</a>
     </div>
   </header>
 
@@ -53,7 +53,7 @@
   </div>
 
   <section id="isp-pipe">
-    <h2>3.1 핵심 구조 및 최적화 원리 (Problem · Method · Key Results)</h2>
+    <h2>5.1 핵심 구조 및 최적화 원리 (Problem · Method · Key Results)</h2>
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
@@ -68,7 +68,7 @@
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
         <h3>3.68× 가속 &amp; 13.8× DRAM 절감</h3>
-        <p>Tier 3 융합 CPU는 12.3MP를 128.78 ms에 처리해 DRAM 트래픽을 58.8 MB로 줄이며, IMX500 얼굴 검출 + Hailo-8 시맨틱 + ZAP을 동시 구동합니다.</p>
+        <p>Tier 3 융합 CPU는 12.3MP를 128.78 ms(3MP 32.76 ms / 30.5 FPS)에 처리해 DRAM 트래픽을 58.8 MB로 줄이며 Dual-NPU AI를 동시 구동합니다.</p>
       </div>
     </div>
 
@@ -76,7 +76,7 @@
       <h3>10단계 신호 체인 · 3A 루프 · Verified Lifting · 엣지 AI 요약</h3>
       <ul>
         <li><strong>선형 RAW → 비선형 RGB → YUV420 &amp; 3A 루프</strong>: RAW 1–5단계에서 흑레벨·렌즈쉐이딩·AWB를 선형 처리한 뒤 Demosaic·CCM·Gamma(<code>x^(1/γ)</code>)·YUV 변환을 수행하며, AE 디지털 게인 EMA와 색온도(CCT) 보간 3A가 실시간 노출·화이트밸런스를 제어합니다.</li>
-        <li><strong>Verified Lifting 자동 검증</strong>: C99 함수(<code>openisp_procedural.c</code>)를 Halide 스케줄로 자동 리프팅해 JIT tier0–2(<code>149.80 dB / MAE 0.000000</code>)와 12MP 전체 체인(<code>43.53 dB</code>) 동치성을 보장합니다.</li>
+        <li><strong>Verified Lifting 자동 검증</strong>: C99 함수(<code>openisp_procedural.c</code>)를 Halide 스케줄로 자동 리프팅해 JIT tier0–2(<code>149.80 dB / MAE 0.000000</code>), AOT Stage 4 ANF(<code>&gt;44.1 dB</code>)와 12MP 전체 체인(<code>43.53 dB</code>) 동치성을 보장합니다.</li>
         <li><strong>Dual-NPU 엣지 AI &amp; ZAP 자동 프레이밍</strong>: IMX500 얼굴 SSD(<code>.rpk</code>), Hailo-8 HDRNet 양방향 그리드(<code>.hef</code>)·MediaPipe ONNX(<code>~3.4 ms</code>) 및 <code>ZAP</code> 크롭(<code>viewport_smoothing=0.08</code>)이 프리뷰와 연동됩니다.</li>
       </ul>
       <div class="formula">
@@ -86,33 +86,34 @@
   </section>
 
   <section id="isp-diagram">
-    <h2>3.2 OpenISP 10단계 도메인 파이프라인</h2>
+    <h2>5.2 OpenISP 10단계 도메인 파이프라인</h2>
     <figure class="diagram">
       <svg class="diagram studio-svg" id="isp-svg" viewBox="0 0 1300 236" role="img" aria-label="Software ISP 10단계 파이프라인"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="0" width="1300" height="236" rx="20" fill="#000000" stroke="#222226"/><g class="lane lane-sensor"><line x1="14" y1="30" x2="614" y2="30" stroke="#2189ff" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="14" y="48" style="fill:#2189ff">Bayer RAW 도메인 · float32 [0,1]</text></g><g class="lane lane-host"><line x1="644" y1="30" x2="1000" y2="30" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="644" y="48" style="fill:#60a5fa">RGB 도메인 · float32</text></g><g class="lane lane-ws"><line x1="1030" y1="30" x2="1264" y2="30" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="1030" y="48" style="fill:#34d399">YUV420 · uint8</text></g><line x1="629.0" y1="30" x2="629.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="1015.0" y1="30" x2="1015.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="16" y1="168" x2="1284" y2="168" stroke="#242428" stroke-width="1"/><g class="node n-isp n-off" data-stage="1" tabindex="0" role="button" aria-label="Stage 1 DPC"><rect x="14" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="70.0" y="90">1</text><text class="n-title" x="70.0" y="110">DPC</text><text class="n-sub" x="70.0" y="126">4 B/px · 기본 off</text></g><path class="edge" d="M127,103.0 L134,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="2" tabindex="0" role="button" aria-label="Stage 2 BLC"><rect x="136" y="70" width="112" height="66" rx="10"/><text class="n-num" x="192.0" y="90">2</text><text class="n-title" x="192.0" y="110">BLC</text><text class="n-sub" x="192.0" y="126">6 B/px</text></g><path class="edge" d="M249,103.0 L256,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="3" tabindex="0" role="button" aria-label="Stage 3 LSC"><rect x="258" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="314.0" y="90">3</text><text class="n-title" x="314.0" y="110">LSC</text><text class="n-sub" x="314.0" y="126">8 B/px · 기본 off</text></g><path class="edge" d="M371,103.0 L378,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="4" tabindex="0" role="button" aria-label="Stage 4 ANF"><rect x="380" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="436.0" y="90">4</text><text class="n-title" x="436.0" y="110">ANF</text><text class="n-sub" x="436.0" y="126">8 B/px · 기본 off</text></g><path class="edge" d="M493,103.0 L500,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="5" tabindex="0" role="button" aria-label="Stage 5 AWB · Gain"><rect x="502" y="70" width="112" height="66" rx="10"/><text class="n-num" x="558.0" y="90">5</text><text class="n-title" x="558.0" y="110">AWB · Gain</text><text class="n-sub" x="558.0" y="126">8 B/px</text></g><path class="edge" d="M615,103.0 L642,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="6" tabindex="0" role="button" aria-label="Stage 6 Demosaic"><rect x="644" y="70" width="112" height="66" rx="10"/><text class="n-num" x="700.0" y="90">6</text><text class="n-title" x="700.0" y="110">Demosaic</text><text class="n-sub" x="700.0" y="126">16 B/px</text></g><path class="edge" d="M757,103.0 L764,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="7" tabindex="0" role="button" aria-label="Stage 7 CCM"><rect x="766" y="70" width="112" height="66" rx="10"/><text class="n-num" x="822.0" y="90">7</text><text class="n-title" x="822.0" y="110">CCM</text><text class="n-sub" x="822.0" y="126">24 B/px</text></g><path class="edge" d="M879,103.0 L886,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="8" tabindex="0" role="button" aria-label="Stage 8 Gamma"><rect x="888" y="70" width="112" height="66" rx="10"/><text class="n-num" x="944.0" y="90">8</text><text class="n-title" x="944.0" y="110">Gamma</text><text class="n-sub" x="944.0" y="126">24 B/px</text></g><path class="edge" d="M1001,103.0 L1028,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="9" tabindex="0" role="button" aria-label="Stage 9 CSC (YUV)"><rect x="1030" y="70" width="112" height="66" rx="10"/><text class="n-num" x="1086.0" y="90">9</text><text class="n-title" x="1086.0" y="110">CSC (YUV)</text><text class="n-sub" x="1086.0" y="126">13.5 B/px</text></g><path class="edge" d="M1143,103.0 L1150,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="10" tabindex="0" role="button" aria-label="Stage 10 EEH (Y)"><rect x="1152" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="1208.0" y="90">10</text><text class="n-title" x="1208.0" y="110">EEH (Y)</text><text class="n-sub" x="1208.0" y="126">2 B/px · 기본 off</text></g><text class="svg-foot" x="14" y="196">입력: uint16 Bayer RGGB → 출력: planar YUV420 uint8 · 단계별 DRAM read+write 합계 102 B/px (Halide 융합 시 58.8 MB/frame)</text><text class="svg-foot" x="14" y="216">점선 = openisp_default_params() 기본 비활성(DPC·LSC·ANF·EEH). Verified Lifting으로 C99→Halide 수치 동치성 자동 검증.</text></svg>
-      <figcaption><b>그림 3-1.</b> Bayer RAW 선형 영역(1–5) → RGB(6–8) → YUV420(9–10)으로 이어지는 OpenISP 10단계 구조와 단계별 DRAM 대역폭 비용.</figcaption>
+      <figcaption><b>그림 5-1.</b> Bayer RAW 선형 영역(1–5) → RGB(6–8) → YUV420(9–10)으로 이어지는 OpenISP 10단계 구조와 단계별 DRAM 대역폭 비용.</figcaption>
     </figure>
   </section>
 
   <section id="isp-tiers">
-    <h2>3.3 12.3MP 4-Tier 실행 엔진 벤치마크 (Verified)</h2>
-    <div class="table-wrap">
+    <h2>5.3 12.3MP 4-Tier 실행 엔진 벤치마크 (Verified)</h2>
+    <div tabindex="0" role="region" aria-labelledby="t5-isp-cap" class="table-wrapper table-wrap">
       <table class="tbl">
+        <caption id="t5-isp-cap">표 5-1. Raspberry Pi 5 12.33 MP (4056×3040) 4-Tier OpenISP 물리 실측 결과</caption>
         <thead>
-          <tr><th>실행 엔진 Tier</th><th>평균 지연</th><th>처리량</th><th>가속 배율</th><th>DRAM 트래픽</th><th>아키텍처 비고</th></tr>
+          <tr><th scope="col">실행 엔진 Tier</th><th scope="col">평균 지연</th><th scope="col">처리량</th><th scope="col">가속 배율</th><th scope="col">DRAM 트래픽</th><th scope="col">아키텍처 비고</th></tr>
         </thead>
-        <tbody><tr><td><strong>Tier 1 · C99 (1-Thread)</strong></td><td class='mono'>474.04 ms</td><td class='mono'>2.11 FPS</td><td class='mono'>1.00×</td><td class='mono'>811.4 MB</td><td>811.4 MB DRAM · 순차 기준선 (PSNR 43.09 dB)</td></tr><tr><td><strong>Tier 2 · Halide Block-Wise</strong></td><td class='mono'>298.28 ms</td><td class='mono'>3.35 FPS</td><td class='mono'>1.59×</td><td class='mono'>811.4 MB</td><td>벡터화 타일 (중간 버퍼 유지) (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 3 · Halide Fused CPU</strong></td><td class='mono'>128.78 ms</td><td class='mono'>7.77 FPS</td><td class='mono'>3.68×</td><td class='mono'>58.8 MB</td><td>단일 융합 커널 · 13.8× DRAM 절감 (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · Vulkan GPU Staged</strong></td><td class='mono'>289.56 ms</td><td class='mono'>3.45 FPS</td><td class='mono'>1.64×</td><td class='mono'>58.8 MB</td><td>Staging copy 60.16 ms 포함 (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · GPU DMA-BUF Zero-Copy</strong></td><td class='mono'>229.40 ms</td><td class='mono'>4.36 FPS</td><td class='mono'>2.07×</td><td class='mono'>58.8 MB</td><td>Staging 복사 제거 직접 연산 (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · Vulkan GPU FP16</strong></td><td class='mono'>327.81 ms</td><td class='mono'>3.05 FPS</td><td class='mono'>1.45×</td><td class='mono'>58.8 MB</td><td>반정밀도 Vulkan 셰이더 (PSNR 43.53 dB)</td></tr></tbody>
+        <tbody><tr><th scope='row'>Tier 1 · C99 (1-Thread)</th><td class='mono'>474.04 ms</td><td class='mono'>2.11 FPS</td><td class='mono'>1.00×</td><td class='mono'>811.4 MB</td><td>811.4 MB DRAM · 순차 기준선 (PSNR 43.09 dB)</td></tr><tr><th scope='row'>Tier 2 · Halide Block-Wise</th><td class='mono'>298.28 ms</td><td class='mono'>3.35 FPS</td><td class='mono'>1.59×</td><td class='mono'>811.4 MB</td><td>벡터화 타일 (중간 버퍼 유지) (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 3 · Halide Fused CPU</th><td class='mono'>128.78 ms</td><td class='mono'>7.77 FPS</td><td class='mono'>3.68×</td><td class='mono'>58.8 MB</td><td>단일 융합 커널 · 13.8× DRAM 절감 (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 4 · Vulkan GPU Staged</th><td class='mono'>289.56 ms</td><td class='mono'>3.45 FPS</td><td class='mono'>1.64×</td><td class='mono'>58.8 MB</td><td>Staging copy 60.16 ms 포함 (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 4 · GPU DMA-BUF Zero-Copy</th><td class='mono'>229.40 ms</td><td class='mono'>4.36 FPS</td><td class='mono'>2.07×</td><td class='mono'>58.8 MB</td><td>Staging 복사 제거 직접 연산 (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 4 · Vulkan GPU FP16</th><td class='mono'>327.81 ms</td><td class='mono'>3.05 FPS</td><td class='mono'>1.45×</td><td class='mono'>58.8 MB</td><td>반정밀도 Vulkan 셰이더 (PSNR 43.53 dB)</td></tr></tbody>
       </table>
     </div>
   </section>
 
   <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
     <div class="cta-copy">
-      <strong>다음 장에서는 군집형 CFA를 64 KB INT8 단일 스트림으로 통합하는 Universal CFA를 확인하세요.</strong>
-      <small>OpenISP C99 커널·3A 제어기·Halide 빌더·3-way 벤치마크 JSON 및 라이브 데모 소스 링크입니다.</small>
+      <strong>다음 장에서는 화이트박스 물리 ISP와 초경량 학습 CNN/잠재 정제기를 결합한 Hybrid Learned ISP를 확인하세요.</strong>
+      <small>OpenISP C99 커널·3A 제어기·Halide 빌더·3-way 벤치마크 JSON 및 Report IV 전문 링크입니다.</small>
     </div>
     <div class="digest-cta-actions">
-      <a class="brief-primary" href="ucfa.html">Ch.04 · Universal CFA →</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c" title="hdrnet/c_src/openisp_procedural.c" target="_blank" rel="noopener">openisp_procedural.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_3a.c" title="hdrnet/c_src/openisp_3a.c" target="_blank" rel="noopener">openisp_3a.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/build_openisp_halide.py" title="hdrnet/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/3way_isp_results.json" title="hdrnet/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py" title="hdrnet/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>
+      <a class="brief-primary" href="learned_hybrid_isp.html">Ch.06 · Hybrid Learned ISP →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/c_src/openisp_procedural.c" title="e2e_isp/halide_sw_isp/c_src/openisp_procedural.c" target="_blank" rel="noopener">openisp_procedural.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/c_src/openisp_3a.c" title="e2e_isp/halide_sw_isp/c_src/openisp_3a.c" target="_blank" rel="noopener">openisp_3a.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/c_src/build_openisp_halide.py" title="e2e_isp/halide_sw_isp/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" title="e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/scripts/sw_isp_demo.py" title="e2e_isp/halide_sw_isp/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>
     </div>
   </section>
 </main>

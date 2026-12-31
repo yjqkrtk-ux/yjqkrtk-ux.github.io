@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch.06 Hybrid Learned ISP — White-Box Priors + Micro-CNN &amp; Latent Refiners · AICAMERA Guidebook</title>
+<meta name="description" content="Reproducing arXiv:2611.05008 with white-box priors: DualPath LKS-HDRNet (41.67 dB, 8/8 wins) and sub-2 ms FLUX.1/TAEF1 latent refiners (28.50 / 27.68 dB).">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/glossary-tooltips.css">
+<script src="../js/glossary-data.js"></script>
+<script src="../js/common.js"></script>
+<script defer src="../js/glossary-tooltips.js"></script>
+</head>
+<body data-chapter="learned_hybrid_isp" data-root="../">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">STREAM II · E2E ISP · CHAPTER 06 · REPORT V BRIEF (e2e_isp/learned_hybrid_isp/)</div>
+    <h1>Hybrid Learned ISP — White-Box Priors + Micro-CNN &amp; Latent Refiners</h1>
+    <p class="lead">
+      Ultra-lightweight black-box learned ISPs (<code>16–18 KB</code> <code>LKSNet</code>/<code>MobileIE-slim</code>) degrade sharply on unseen cameras (<code>26.71 dB / 0.2713 LPIPS</code>).
+      Anchoring on deterministic white-box physics (<code>Comp-ISP-Fast</code> and <code>Comp-LSP 0-Net</code>) yields <strong>41.67 dB (8/8 wins)</strong> in pixel space and
+      <strong>sub-2 ms refinement</strong> in 16-channel latent space (<code>FLUX.1 28.50 dB</code> · <code>TAEF1 27.68 dB</code>).
+    </p>
+    <div class="hero-actions">
+      <a class="brief-primary" href="../../papers/learned_hybrid_isp.html">📄 Report V Full Draft →</a>
+      <a href="burst_mobile_isp.html">Ch.07 · Mobile E2E Burst ISP →</a>
+    </div>
+  </header>
+
+  <div class="digest-kpis">
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">DualPath LKS-HDRNet</span>
+      <span class="digest-kpi-val">41.67 dB · 0.0409</span>
+      <span class="digest-kpi-sub">38.9K params · 8/8 unanimous unseen DNG wins</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Res-LKSNet @ 5MP</span>
+      <span class="digest-kpi-val">39.83 dB · 16.10 ms</span>
+      <span class="digest-kpi-sub">7.76K (30.3 KB) · 3.47× faster than HDRNet</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">FLUX.1 Latent-LKS</span>
+      <span class="digest-kpi-val">28.50 dB · 1.72 ms</span>
+      <span class="digest-kpi-sub">~515× faster than FP8 FluxSR (Cam GT 28.28 dB)</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">TAEF1 Edge Recovery</span>
+      <span class="digest-kpi-val">13.30 → 27.68 dB</span>
+      <span class="digest-kpi-sub">65.6K · 1.04 ms · 10/10 unanimous camera wins</span>
+    </div>
+  </div>
+
+  <section id="hyb-overview">
+    <h2>6.1 Core Thesis &amp; Hybrid Principles (Problem · Method · Key Results)</h2>
+    <div class="digest-story">
+      <div class="digest-card">
+        <div class="digest-card-kicker">01 · Problem</div>
+        <h3>Cross-Camera Black-Box Collapse</h3>
+        <p>Forcing a &lt;5K-param CNN to memorize demosaicing, WB, CCM, and tone mapping drops unseen Pixel DNG quality to 22.38 dB.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">02 · Method</div>
+        <h3>White-Box Anchor + Residual Split</h3>
+        <p>Physics handles WB, CCM, and gamma, leaving <code>LKSNet</code>/<code>MobileIE-slim</code> and HDRNet bilateral grids focused strictly on residuals and local tone.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">03 · Key Results</div>
+        <h3>+14.96 dB Pixel · 515× Faster Latent</h3>
+        <p>Improves over pure LKSNet by +14.96 dB (6.6× lower LPIPS) and brings 16-ch latent refinement down to 0.62–1.72 ms.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="hyb-pixel">
+    <h2>6.2 Track 1: Zero-Shot Cross-Camera Pixel Benchmark (512²)</h2>
+    <div tabindex="0" role="region" aria-labelledby="t6-pix-cap" class="table-wrapper table-wrap">
+      <table class="tbl">
+        <caption id="t6-pix-cap">Table 6-1. Disjoint FiveK DSLR (6) + Google Pixel (2) DNG Evaluation (<code>pixel_benchmark.json</code>)</caption>
+        <thead>
+          <tr><th scope="col">Model</th><th scope="col">Params (KB)</th><th scope="col">PSNR (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">5MP GPU</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">B0 · Comp-ISP-Fast (White-Box)</th><td class="mono">0 (0.0)</td><td class="mono">25.33</td><td class="mono">0.9195</td><td class="mono">0.1013</td><td class="mono">—</td></tr>
+          <tr><th scope="row">B1 · Pure LKSNet (2611.05008 1st)</th><td class="mono">4,732 (18.5)</td><td class="mono">26.71</td><td class="mono">0.9176</td><td class="mono">0.2713</td><td class="mono">13.11 ms</td></tr>
+          <tr><th scope="row">B2 · Pure MobileIE-slim (2nd)</th><td class="mono">4,132 (16.1)</td><td class="mono">25.37</td><td class="mono">0.8881</td><td class="mono">0.3612</td><td class="mono">13.29 ms</td></tr>
+          <tr><th scope="row">B3 · Comp-ISP + HDRNet</th><td class="mono">31,233 (122.0)</td><td class="mono">40.87</td><td class="mono">0.9622</td><td class="mono">0.0653</td><td class="mono">55.84 ms</td></tr>
+          <tr><th scope="row">H1 · Comp-ISP + Res-LKSNet</th><td class="mono">7,756 (30.3)</td><td class="mono">39.83</td><td class="mono">0.9537</td><td class="mono">0.0806</td><td class="mono">16.10 ms</td></tr>
+          <tr><th scope="row">H2 · Comp-ISP + Res-MobileIE-slim</th><td class="mono">7,732 (30.2)</td><td class="mono">39.00</td><td class="mono">0.9413</td><td class="mono">0.0893</td><td class="mono">15.65 ms</td></tr>
+          <tr><th scope="row"><strong>H3 · DualPath LKS-HDRNet</strong></th><td class="mono"><strong>38,989 (152.3)</strong></td><td class="mono"><strong>41.67</strong></td><td class="mono"><strong>0.9716</strong></td><td class="mono"><strong>0.0409</strong></td><td class="mono">74.16 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="hyb-latent">
+    <h2>6.3 Track 2: 16-Channel Comp-LSP Latent Refiners (10 Unseen Cameras)</h2>
+    <div tabindex="0" role="region" aria-labelledby="t6-lat-cap" class="table-wrapper table-wrap">
+      <table class="tbl">
+        <caption id="t6-lat-cap">Table 6-2. FLUX.1 &amp; TAEF1 Stage-6 Latent Refiners (<code>complsp_compat_benchmark.json</code>)</caption>
+        <thead>
+          <tr><th scope="col">Backbone &amp; Method</th><th scope="col">Params</th><th scope="col">S4 PSNR</th><th scope="col">S4 LPIPS ↓</th><th scope="col">Cam PSNR</th><th scope="col">512² Time</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">FLUX.1 · 0-Net Baseline</th><td class="mono">0</td><td class="mono">27.37</td><td class="mono">0.1106</td><td class="mono">26.14</td><td class="mono">—</td></tr>
+          <tr><th scope="row">FLUX.1 · Pure Latent-LKS</th><td class="mono">53.7K</td><td class="mono">21.79</td><td class="mono">0.2518</td><td class="mono">21.85</td><td class="mono">0.88 ms</td></tr>
+          <tr><th scope="row"><strong>FLUX.1 · 0-Net + Latent-LKS (z4→s4)</strong></th><td class="mono">53.7K</td><td class="mono"><strong>28.50</strong></td><td class="mono">0.1054</td><td class="mono">26.69</td><td class="mono">1.72 ms</td></tr>
+          <tr><th scope="row"><strong>FLUX.1 · 0-Net + Latent-LKS (z4→Cam)</strong></th><td class="mono">53.7K</td><td class="mono">25.69</td><td class="mono">0.1159</td><td class="mono"><strong>28.28</strong></td><td class="mono">1.08 ms</td></tr>
+          <tr><th scope="row">FLUX.1 · 0-Net + MobileIE-slim</th><td class="mono">18.1K</td><td class="mono">27.59</td><td class="mono">0.1063</td><td class="mono">25.94</td><td class="mono"><strong>0.63 ms</strong></td></tr>
+          <tr><th scope="row">TAEF1 · 0-Net Baseline</th><td class="mono">0</td><td class="mono">13.30</td><td class="mono">0.3636</td><td class="mono">13.73</td><td class="mono">—</td></tr>
+          <tr><th scope="row"><strong>TAEF1 · 0-Net + Latent-LKS (FiLM)</strong></th><td class="mono">65.6K</td><td class="mono"><strong>27.68</strong></td><td class="mono"><strong>0.1181</strong></td><td class="mono"><strong>25.74</strong></td><td class="mono">1.04 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>At linear Stage 0, <code>Linear-LKSNet</code> (<code>4,732p</code>) lifts linear demosaic/denoise PSNR by <strong>+15.77 dB</strong> (<code>22.94 → 38.71 dB</code>) over bilinear demosaicing and improves downstream <code>TAEF1 + 0-Net</code> sRGB by <code>+3.46 dB</code>.</p>
+  </section>
+
+  <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
+    <div class="cta-copy">
+      <strong>Continue to Chapter 07 for Mobile E2E Burst ISP uniting multi-frame 4×4 remosaic, Halide SW ISP, and VOSR 2.0.</strong>
+      <small>Verified links point to benchmark JSONs and the Report V full draft.</small>
+    </div>
+    <div class="digest-cta-actions">
+      <a class="brief-primary" href="burst_mobile_isp.html">Ch.07 · Mobile E2E Burst ISP →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/learned_hybrid_isp/results/pixel_benchmark.json" title="e2e_isp/learned_hybrid_isp/results/pixel_benchmark.json" target="_blank" rel="noopener">pixel_benchmark.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/learned_hybrid_isp/results/complsp_compat_benchmark.json" title="e2e_isp/learned_hybrid_isp/results/complsp_compat_benchmark.json" target="_blank" rel="noopener">complsp_compat_benchmark.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/learned_hybrid_isp/README.md" title="e2e_isp/learned_hybrid_isp/README.md" target="_blank" rel="noopener">README.md</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

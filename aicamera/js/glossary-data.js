@@ -68,7 +68,7 @@ window.BOOK_GLOSSARY = {
       "chapters": [
         "overview",
         "lsp",
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -79,7 +79,7 @@ window.BOOK_GLOSSARY = {
       "chapters": [
         "overview",
         "lsp",
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -115,7 +115,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "DPC",
       "def": "OpenISP 1단계. 같은 색 채널의 3×3 격자(거리 ±2 px) 8-이웃 중 최솟값·최댓값 범위를 임계값 T 이상 벗어나는 핫/데드 픽셀을 중앙 두 값의 평균으로 치환한다.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -124,7 +124,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "BLC",
       "def": "OpenISP 2단계 및 Comp-LSP Class I 연산자. 암전류와 음수 노이즈 클리핑 방지를 위해 ADC에 더해진 페디스털(기본 64 DN)을 빼고 [0, 1] 선형 부동소수점 범위로 정규화하는 단계.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -134,7 +134,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "LSC",
       "def": "OpenISP 3단계. 광축 중심으로부터의 반경 제곱(r²)에 따른 자연 비네팅(cos⁴θ) 및 마이크로렌즈 CRA 감쇠를 방사형 다항식 1 + a₁r² + a₂r⁴ 게인으로 보상한다.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -143,7 +143,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "ANF",
       "def": "OpenISP 4단계. 베이어 도메인에서 같은 색 3×3 이웃(±2 px)에 공간 거리(σ_s)와 밝기 차이(σ_r) 가중치를 동시에 적용해 에지를 보존하며 노이즈를 줄이는 바이래터럴 필터.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -152,7 +152,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "AWB",
       "def": "OpenISP 5단계, 3A 루프 및 Comp-LSP Class I 연산자. 광원의 색온도에 따른 색 편향을 제거하기 위해 R, G, B 채널에 대각 게인(g_R, g_G, g_B)을 곱해 무채색이 R=G=B가 되도록 맞춘다.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -162,7 +162,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Demosaic",
       "def": "OpenISP 6단계. 픽셀당 한 가지 색만 기록된 베이어 모자이크(RGGB)에서 이웃 픽셀을 보간해 픽셀마다 완전한 3채널(R, G, B) 값을 복원하는 과정.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "ucfa",
         "comp_lsp"
       ]
@@ -173,7 +173,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "CCM",
       "def": "OpenISP 7단계 및 Comp-LSP Class I 연산자. 센서의 분광 감도와 표준 색공간(sRGB) 간의 차이 및 크로스토크를 보정하기 위해 화이트 밸런스된 RGB 벡터에 곱하는 3×3 선형 변환 행렬.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -183,7 +183,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Gamma",
       "def": "OpenISP 8단계 및 Comp-LSP Class II 비선형 연산자. 인간의 비선형 밝기 지각에 맞춰 암부 계조를 확보하기 위해 선형 RGB 신호에 거듭제곱(x^(1/γ), 기본 γ=2.2) 곡선을 적용하는 비선형 변환.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -193,7 +193,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "CSC",
       "def": "OpenISP 9단계. 감마가 적용된 RGB를 휘도(Y)와 색차(Cb, Cr)로 분리하고 색차를 2×2 평균 서브샘플링해 BT.601 studio range planar YUV420 uint8 포맷으로 변환한다.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -202,7 +202,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "EEH",
       "def": "OpenISP 10단계 및 Comp-LSP Class III 공간 커널. 고주파 경계 성분을 추출·코어링(coring)한 뒤 게인(k)을 곱해 더해주는 샤프닝 단계.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -212,7 +212,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "3A",
       "def": "매 프레임 서브샘플링된 픽셀 통계(Rec.709 휘도 및 채널 평균)로부터 노출(AE), 화이트 밸런스(AWB), 색온도별 CCM을 지수 이동 평균(EMA)으로 피드백 제어하는 루프.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -222,7 +222,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "EMA",
       "def": "현재 측정값과 이전 상태를 가중 평균(x_t = α·x̂ + (1-α)·x_{t-1})해 프레임 간 게인이나 추적 박스의 급격한 깜빡임(hunting/jitter)을 억제하는 시간축 필터.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -232,7 +232,7 @@ window.BOOK_GLOSSARY = {
       "def": "영상 처리의 '무엇을 계산할지(Algorithm)'와 '어떻게 실행할지(Schedule: 타일링, 벡터화, 병렬화, 커널 융합)'를 분리하는 도메인 특화 컴파일러 언어.",
       "chapters": [
         "overview",
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -243,7 +243,7 @@ window.BOOK_GLOSSARY = {
       "def": "레거시 C99 영상 처리 루프를 파싱해 스텐실/포인트와이즈 중간 표현(IR)으로 분류하고, 최적화된 Halide 함수 및 스케줄 코드로 자동 변환한 뒤 수치 동치성(tier0..tier2 JIT 149.80 dB PSNR / MAE 0.000000, AOT Stage 4 ANF >44.1 dB, 12MP 전체 체인 43.53 dB)을 검증하는 컴파일 파이프라인.",
       "chapters": [
         "overview",
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -252,7 +252,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Fusion",
       "def": "다단계 ISP 파이프라인에서 단계마다 전체 프레임을 DRAM에 읽고 쓰는 대신, 타일 단위로 L2 캐시/레지스터 안에서 생산자-소비자 단계를 바로 연결해 DRAM 트래픽을 13.8× 줄이는 기법(Tier 3).",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -261,7 +261,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "DMA-BUF",
       "def": "Linux 커널의 공유 물리 메모리 버퍼 핸들을 통해 CPU와 VideoCore VII GPU(Vulkan)가 동일한 메모리 페이지를 직접 매핑함으로써 호스트-디바이스 복사 지연(staging copy)을 제거하는 기법(Tier 4).",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -271,7 +271,7 @@ window.BOOK_GLOSSARY = {
       "def": "저해상도 입력에서 공간(x, y)×휘도(luma) 3차원 격자의 아핀 색 변환 계수를 추론한 뒤, 고해상도 가이드 맵으로 삼선형 보간(slicing)해 에지를 보존하며 실시간 국소 톤 매핑을 수행하는 구조.",
       "chapters": [
         "overview",
-        "isp",
+        "halide_sw_isp",
         "comp_lsp"
       ]
     },
@@ -281,7 +281,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "ZAP",
       "def": "IMX500 센서 내 얼굴 검출(BlazeFace/SSD)과 CPU 보조 검출을 결합하고 EMA 스무딩(α=0.08)으로 4:3 뷰포트를 부드럽게 추적·크롭하는 터치-투-트랙 자동 프레이밍 엔진.",
       "chapters": [
-        "isp"
+        "halide_sw_isp"
       ]
     },
     {
@@ -290,7 +290,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "CFA",
       "def": "단일 광전 다이오드가 파장을 구분하지 못하는 한계를 극복하기 위해 각 픽셀 위에 배치하는 R, G, B 파장 선택성 광학 필터 격자.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "ucfa"
       ]
     },
@@ -300,7 +300,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "Bayer",
       "def": "2×2 기본 단위 격자에 R 1개, G 2개(Gr, Gb), B 1개를 배치하는 표준 컬러 필터 어레이.",
       "chapters": [
-        "isp",
+        "halide_sw_isp",
         "ucfa"
       ]
     },
@@ -356,7 +356,7 @@ window.BOOK_GLOSSARY = {
       "def": "원본 영상과 복원 영상 간의 평균 제곱 오차(MSE)를 로그 스케일(dB)로 나타낸 화질 지표. 값이 클수록 픽셀 단위 수치 오차가 적다.",
       "chapters": [
         "lsp",
-        "isp",
+        "halide_sw_isp",
         "ucfa",
         "comp_lsp"
       ]
@@ -514,12 +514,12 @@ window.BOOK_GLOSSARY = {
       ]
     },
     {
-      "ko": "프로젝트 미러-ISP",
-      "en": "Project Mirror-ISP",
-      "abbr": "Mirror-ISP",
-      "def": "Galaxy S25 Edge(SM8750, 비루팅 공식 API) 등 스마트폰 기반 E2E Gen-4 미러 연구 플랫폼. 멀티프레임 4×4 리모자이크(QNN HTP FP16) + Halide 21.0 raw2yuv SW ISP + 임의 배율 YUV Bicubic(1×–5×) + VOSR 2.0 정제 체인으로 AGain 1×–16× 및 Zoom 1×–5× 구간을 커버한다.",
+      "ko": "모바일 E2E 버스트 ISP",
+      "en": "Mobile E2E Burst ISP",
+      "abbr": "Burst-ISP",
+      "def": "비루팅 SM8750 Android 공식 API 기반 독립형 모바일 파이프라인. 2입력 FiLM-free No-s2d BurstSR-Unified(1×/4×, QNN HTP FP16), Halide 21.0 raw2yuv SW ISP 및 오프라인 VOSR 2.0 정제를 통합한다.",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
@@ -528,7 +528,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "SPA",
       "def": "2×2 Q-cell 공유 마이크로렌즈 PDAF의 비점수차/디포커스 및 CRA 틸트를 캘리브레이션 없이 환형 버터워스 커널로 물리 모사해 멀티프레임 리모자이크 모델의 4×4 에일리어싱과 디포커스 내성을 크게 높이는 기법.",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
@@ -537,7 +537,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "VOSR 2.0",
       "def": "Qwen-Image-vae-2d, DINOv2-L 및 1.4B 1-Step LightningDiT로 구성된 비전 전용 생성형 초해상도·정제 모델. Halide raw2yuv 이후 YUV 웨이블릿 색도·톤 잠금과 결합해 임의 배율(1×–5×) 줌의 미세 질감을 복원하는 Gen-4 기준 교사(Teacher) 단계로 활용한다.",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
@@ -546,7 +546,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "ISZ",
       "def": "고화소 센서(예: 200MP Hexadeca 4×4) 중앙 영역을 비닝 없이 크롭하고 리모자이크·초해상도를 결합해 광학 줌에 근접한 화질을 얻는 스마트폰 줌 방식.",
       "chapters": [
-        "mirror_isp",
+        "burst_mobile_isp",
         "ucfa"
       ]
     },
@@ -556,7 +556,7 @@ window.BOOK_GLOSSARY = {
       "abbr": "SLI / NER",
       "def": "격자 왜곡·디모자이크 아티팩트와 잔여 에일리어싱 에너지를 GT 없이 측정하는 SPA 평가 지표(SLI: 직선성/격자 왜곡 지수, NER: 정규화 에지/에일리어싱 비율).",
       "chapters": [
-        "mirror_isp"
+        "burst_mobile_isp"
       ]
     },
     {
@@ -565,8 +565,8 @@ window.BOOK_GLOSSARY = {
       "abbr": "raw2yuv ISP",
       "def": "OpenISP Stage 7–10을 계승해 3×3 CCM, 감마(2.2), Full-Range BT.709 YUV444 CSC, 3×3 Luma EEH 및 바이래터럴 Chroma NR을 단일 Halide 21.0 그래프로 실행하는 검증된 SW ISP 단계(NumPy 정본 대비 PSNR ≥ 60 dB).",
       "chapters": [
-        "mirror_isp",
-        "isp"
+        "burst_mobile_isp",
+        "halide_sw_isp"
       ]
     }
   ]

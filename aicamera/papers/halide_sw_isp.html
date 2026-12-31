@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compiled SW ISP: 4-Tier Halide/Vulkan Verified Lifting &amp; Dual-NPU Bilateral Grid</title>
+
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('sb-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../en/js/common.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+  <!-- KaTeX for Math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* Map Samsung One Research Design System tokens cleanly into unified paper pages */
+    body.paper-page {
+      overflow-x: clip;
+      --bg-soft: var(--surface);
+      --surface-alt: var(--surface);
+      --surface-border: var(--border);
+      --text-bright: var(--text);
+      --text-muted: var(--text-dim);
+      --accent-glow: var(--accent-soft);
+      --green: var(--ok);
+      --green-bg: color-mix(in srgb, var(--ok) 12%, transparent);
+      --orange: var(--warn);
+      --purple: var(--accent-2);
+      --font-display: var(--font-display, var(--font));
+      --font-ui: var(--font);
+      --font-mono: var(--mono);
+      --font-body: var(--font);
+    }
+
+    /* Unified Paper Sub-bar (non-sticky in-flow One UI control pill bar) */
+    .paper-subbar {
+      max-width: 1320px;
+      margin: 18px auto 0;
+      background: var(--bg-elev, var(--surface));
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius, 18px);
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow, none);
+    }
+
+    @media (max-width: 1352px) {
+      .paper-subbar {
+        margin: 14px 12px 0;
+      }
+    }
+
+    body.paper-page .paper-container {
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--font);
+      border-color: var(--border);
+      border-radius: 20px;
+      box-shadow: none;
+      margin: 16px auto 32px;
+    }
+    body.paper-page #paper-body {
+      font-family: var(--font-body);
+    }
+
+    .paper-bottom-pager {
+      max-width: 1320px;
+      margin: 0 auto 32px;
+      padding: 0 0 8px;
+    }
+    .paper-bottom-pager .sb-pager {
+      max-width: 1320px;
+      padding: 0;
+    }
+    @media (max-width: 980px) {
+      .paper-bottom-pager {
+        margin: 0 12px 28px;
+      }
+    }
+    @media (max-width: 780px) {
+      html, body.paper-page { overflow-x: clip; }
+      .paper-container { overflow-x: clip; max-width: 100%; }
+      .paper-body { max-width: 100%; overflow-wrap: anywhere; }
+      .paper-subbar { padding: 10px 12px; gap: 8px; }
+      .paper-title { font-size: clamp(20px, 5.8vw, 30px) !important; }
+      .table-container, .table-card, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .paper-container table, .paper-container table.academic-table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .paper-container .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding-bottom: 4px; }
+      .paper-container pre { overflow-x: auto; max-width: 100%; }
+    }
+
+    .top-bar-left,
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-bright);
+    }
+
+    .nav-pill.active,
+    .nav-pill[aria-current="page"] {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--surface-border);
+      margin: 0 2px;
+    }
+
+    .btn {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Unified Paper Container */
+    .paper-container {
+      max-width: 1320px;
+      margin: 24px auto 72px;
+      padding: 44px 52px;
+      background: var(--bg-elev, var(--surface));
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.72;
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      box-shadow: 0 12px 36px color-mix(in srgb, var(--text-bright) 10%, transparent);
+    }
+
+    /* Unified Paper Header */
+    .paper-header {
+      text-align: center;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 26px;
+      margin-bottom: 28px;
+    }
+
+    .header-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-family: var(--font-ui);
+    }
+
+    .badge,
+    .badge-venue {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      letter-spacing: 0.3px;
+    }
+
+    .badge-green,
+    .badge-done {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+    }
+
+    .paper-title {
+      font-family: var(--font-display, var(--font-ui));
+      font-size: 27px;
+      line-height: 1.3;
+      color: var(--text-bright);
+      font-weight: 800;
+      max-width: 1080px;
+      margin: 0 auto 14px;
+      letter-spacing: -0.025em;
+    }
+
+    .paper-authors,
+    .author-name {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .paper-affil,
+    .author-affil {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Unified 4-Card KPI Strip */
+    .kpi-strip,
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+      font-family: var(--font-ui);
+    }
+
+    .kpi-card {
+      background: var(--surface, var(--bg));
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 15px 17px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 3px;
+    }
+
+    /* Unified Abstract Box */
+    .abstract-box {
+      background: var(--surface, var(--bg));
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.68;
+    }
+
+    .abstract-box p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .abstract-title,
+    .abstract-box > strong:first-child {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .keywords {
+      margin-top: 10px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .keywords strong {
+      display: inline;
+      text-transform: none;
+      color: var(--text);
+    }
+
+    /* Unified 2-Column Academic Body */
+    .paper-body.two-col,
+    .two-col,
+    .two-column-layout {
+      column-count: 2;
+      column-gap: 32px;
+      column-rule: 1px solid var(--surface-border);
+      column-fill: balance;
+      text-align: justify;
+    }
+
+    .paper-body.one-col,
+    .one-col {
+      column-count: 1;
+      text-align: justify;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .paper-container {
+        padding: 28px 22px;
+        margin: 16px 12px 60px;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-gap: 20px;
+        font-size: 14.5px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: auto;
+        columns: auto;
+      }
+      .span-all,
+      .full-width {
+        column-span: none;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-container {
+        padding: 20px 16px 48px;
+      }
+    }
+
+    .span-all,
+    .full-width {
+      column-span: all;
+      margin: 22px 0;
+    }
+
+    .paper-container h2,
+    .paper-container h2.sec-title {
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 26px 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--surface-border);
+      break-after: avoid;
+    }
+
+    .paper-container h2:first-child,
+    .paper-container h2.sec-title:first-child {
+      margin-top: 0;
+    }
+
+    .paper-container h3,
+    .paper-container h3.subsec-title {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 18px 0 8px 0;
+      break-after: avoid;
+    }
+
+    .paper-container p {
+      margin-bottom: 13px;
+    }
+
+    .paper-container .no-indent {
+      text-indent: 0;
+    }
+
+    .paper-container ul,
+    .paper-container ol {
+      margin: 0 0 15px 22px;
+    }
+
+    .paper-container li {
+      margin-bottom: 6px;
+    }
+
+    .equation {
+      margin: 10px 0;
+      padding: 6px 0;
+      text-align: center;
+      overflow-x: auto;
+      max-width: 100%;
+      break-inside: avoid;
+    }
+
+    .paper-body.two-col .katex-display {
+      font-size: 0.90em;
+      margin: 0.45em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }
+
+    .paper-container .katex {
+      position: relative;
+    }
+
+    /* Figures & Tables */
+    .paper-container figure,
+    .paper-container .fig-card,
+    .paper-container .figure-card,
+    .paper-container .table-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .paper-container figure img,
+    .paper-container .fig-card img,
+    .paper-container .figure-card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--surface-border);
+      background: #ffffff;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .paper-container figcaption,
+    .paper-container .caption,
+    .paper-container .figure-caption {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: justify;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .table-container,
+    .table-card,
+    .table-scroll {
+      margin: 18px 0;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .table-caption {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .table-footnote {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .paper-container table,
+    .paper-container table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin: 10px 0;
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+    }
+
+    .paper-container th,
+    .paper-container td,
+    .paper-container table.academic-table th,
+    .paper-container table.academic-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--surface-border);
+      text-align: left;
+    }
+
+    .paper-container th,
+    .paper-container table.academic-table th {
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    tr.baseline-row td,
+    table.academic-table tr.baseline-row td {
+      color: var(--text-muted);
+      background: var(--bg-soft);
+    }
+
+    tr.highlight-row td,
+    table.academic-table tr.highlight-row td {
+      background: var(--green-bg);
+      font-weight: 600;
+    }
+
+    tr.section-row td {
+      background: color-mix(in srgb, var(--purple) 11%, var(--surface));
+      color: var(--purple);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    tr.summary-row td,
+    table.academic-table tr.summary-row td {
+      border-top: 2px solid var(--accent);
+      font-weight: 700;
+    }
+
+    tr.subtotal-row td,
+    table.academic-table tr.subtotal-row td {
+      border-top: 1.5px solid var(--surface-border);
+      font-weight: 700;
+    }
+
+    .highlight-val {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .dim-note {
+      font-size: 11px;
+      opacity: 0.82;
+    }
+
+    .metric-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .pill-green {
+      background: color-mix(in srgb, var(--green) 16%, transparent);
+      color: var(--green);
+    }
+
+    .pill-orange {
+      background: color-mix(in srgb, var(--orange) 16%, transparent);
+      color: var(--orange);
+    }
+
+    .pill-purple {
+      background: color-mix(in srgb, var(--purple) 16%, transparent);
+      color: var(--purple);
+    }
+
+    .paper-container code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--surface-border);
+    }
+
+    /* Reusable Academic Algorithm Box */
+    .algo-box {
+      background: var(--bg);
+      border-top: 2.5px solid var(--text-bright);
+      border-bottom: 2.5px solid var(--text-bright);
+      padding: 14px 18px;
+      margin: 20px 0;
+      font-family: var(--font-body);
+      text-align: left;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .algo-head {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .algo-sub {
+      font-size: 13.2px;
+      line-height: 1.68;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .algo-body {
+      border-top: 1px solid var(--surface-border);
+      padding-top: 8px;
+      font-size: 13.2px;
+      line-height: 1.78;
+      color: var(--text);
+    }
+
+    .algo-line {
+      white-space: normal;
+    }
+
+    .algo-line.algo-phase {
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .algo-line.algo-phase:first-child {
+      margin-top: 0;
+    }
+
+    .algo-ln {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-block;
+      width: 28px;
+      font-weight: 400;
+    }
+
+    .algo-indent {
+      padding-left: 24px;
+    }
+
+    .algo-phase-bright { color: var(--text-bright); }
+    .algo-phase-accent { color: var(--accent); }
+    .algo-phase-green { color: var(--green); }
+    .algo-phase-purple { color: var(--purple); }
+    .algo-phase-orange { color: var(--orange); }
+    .algo-comment { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+
+    .appendix-section {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 2.5px solid var(--surface-border);
+    }
+
+    .reference-list {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.55;
+      padding-left: 20px;
+    }
+
+    .reference-list li {
+      margin-bottom: 6px;
+    }
+
+    @media print {
+      html,
+      html[data-theme="dark"] {
+        --bg: #ffffff;
+        --bg-soft: #f8fafc;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --surface-border: #cbd5e1;
+        --text: #111827;
+        --text-bright: #000000;
+        --text-muted: #4b5563;
+        --accent: #1d4ed8;
+        --accent-glow: rgba(29, 78, 216, 0.08);
+        --green: #15803d;
+        --green-bg: rgba(21, 128, 61, 0.08);
+        --orange: #c2410c;
+        --purple: #6d28d9;
+      }
+      body.paper-page {
+        background: #ffffff;
+        color: #111827;
+        font-size: 10pt;
+      }
+      .top-bar,
+      .sb-topbar,
+      .paper-subbar,
+      .paper-bottom-pager,
+      .sb-foot,
+      .sb-drawer,
+      .sb-drawer-backdrop {
+        display: none !important;
+      }
+      .paper-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: 1 !important;
+      }
+    }
+
+  </style>
+</head>
+
+<body class="paper-page" data-root="../" data-paper="halide_sw_isp">
+  <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
+  <div class="paper-subbar" role="navigation" aria-label="Technical report reader controls">
+    <div class="top-bar-left">
+      <a class="nav-pill paper-chapter-link" data-ch-slug="halide_sw_isp" href="../chapters/halide_sw_isp.html">← Ch.05 Concise Summary</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill" href="index.html">📑 Hub</a>
+      <a class="nav-pill" href="lsp.html">R1 · Split-LSP</a>
+      <a class="nav-pill" href="universal_cfa.html">R2 · UCFA</a>
+      <a class="nav-pill" href="comp_lsp.html">R3 · Comp-LSP</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill active" aria-current="page" href="halide_sw_isp.html">R4 · SW ISP</a>
+      <a class="nav-pill" href="learned_hybrid_isp.html">R5 · Hybrid</a>
+      <a class="nav-pill" href="burst_mobile_isp.html">R6 · Burst ISP</a>
+    </div>
+    <div class="top-bar-right">
+      <span class="nav-pill">Full Working Draft</span>
+      <span class="nav-sep"></span>
+      <button class="btn active" id="btn-2col" type="button" onclick="setPaperCols(2)">2-Col</button>
+      <button class="btn" id="btn-1col" type="button" onclick="setPaperCols(1)">1-Col</button>
+      <button class="btn" type="button" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+
+  <div class="paper-container">
+<div class="paper-header">
+      <div class="header-badges">
+        <span class="badge">Stream II · E2E ISP</span>
+        <span class="badge">Technical Report IV · Compiled SW ISP</span>
+        <span class="badge-green">Raspberry Pi 5 Hardware Verified</span>
+      </div>
+      <h1 class="paper-title">Compiled Software ISP: 4-Tier Halide/Vulkan Verified Lifting and Dual-NPU Bilateral Tone Processing</h1>
+      <div class="paper-authors">AICAMERA Research · E2E ISP Stream</div>
+      <div class="paper-affil">10-Stage OpenISP C99 Reference, Pattern-Guided Halide Lifting, Linux DMA-BUF Zero-Copy, and Heterogeneous Dual-NPU Edge AI</div>
+    </div>
+
+    <div class="abstract-box">
+      <div class="abstract-label">Abstract</div>
+      <p>
+        Imperative software Image Signal Processors (SW ISPs) serialize full-frame intermediate buffers across system DRAM between every stage, starving compute units at multi-megapixel resolutions. On a 12.33&nbsp;MP Bayer stream (4056&times;3040), a sequential single-threaded C99 10-stage OpenISP pipeline transfers <strong>811.4&nbsp;MB</strong> of DRAM traffic per frame and stalls at <strong>474.04&nbsp;ms</strong> (2.11&nbsp;FPS). We present <strong>Compiled SW ISP</strong>, a 4-tier heterogeneous execution stack combining (i) pattern-guided C99-to-Halide lifting with an empirical numerical parity gate (<strong>149.80&nbsp;dB PSNR / 0.000000 MAE</strong> across lifted <code>tier0..tier2</code>; <strong>43.53&nbsp;dB PSNR</strong> across physical 12.33&nbsp;MP captures), (ii) monolithic producer-consumer CPU NEON fusion that slashes DRAM traffic by <strong>13.8&times;</strong> (811.4&nbsp;&rarr;&nbsp;58.8&nbsp;MB) and runs in <strong>128.78&nbsp;ms</strong> (3.68&times; speedup, 32.76&nbsp;ms / 30.5&nbsp;FPS at 3&nbsp;MP viewfinder), (iii) pattern-aware Vulkan GPU execution with Linux DMA-BUF zero-copy removing 60.16&nbsp;ms of staging overhead, and (iv) a sub-millisecond closed-loop C99 3A controller paired with Dual-NPU bilateral-grid slicing and semantic co-processing.
+      </p>
+    </div>
+
+    <div class="paper-body" id="paper-body">
+      <h2>1. Introduction &amp; DRAM Bottleneck</h2>
+      <p>
+        Conventional embedded camera pipelines rely on fixed-function silicon ISPs for throughput, limiting algorithm flexibility and neural integration. Pure software pipelines unlock rapid prototyping across arbitrary sensor formats, yet straightforward C/C++ implementations materialize every stage output to main memory:
+        <code>RAW &rarr; [DPC] &rarr; DRAM &rarr; [BLC] &rarr; DRAM &rarr; [LSC] &rarr; ... &rarr; [EEH] &rarr; YUV420</code>.
+        Across the 10-stage canonical OpenISP chain, cumulative DRAM reads and writes reach <strong>102&nbsp;B/px</strong> (811.4&nbsp;MB per 12.33&nbsp;MP frame), turning compute-light pixel operators into bandwidth-bound stalls.
+      </p>
+      <p>
+        Our architecture decouples <em>mathematical specification</em> (pure-function C99 reference) from <em>hardware scheduling</em> (declarative Halide DSL) so the exact same 10-stage algorithm compiles progressively into block-wise NEON SIMD, monolithic fused line-buffered CPU kernels, and VideoCore VII Vulkan GPU compute shaders.
+      </p>
+
+      <h2>2. 10-Stage OpenISP Backbone &amp; Verified Lifting</h2>
+      <p>
+        To eliminate redundant color conversions and conditional modulo branching inside inner loops, the pipeline partitions stages into three sequential color domains operating on branchless 2&times;2 Bayer macro-pixel quads:
+      </p>
+      <ul>
+        <li><strong>Domain 1 — Linear Bayer RAW:</strong> Defective Pixel Correction (DPC), Black Level Compensation (BLC), radial polynomial Lens Shading Correction (LSC, $1 + a_1 r^2 + a_2 r^4$), edge-preserving Anti-Noise Filter (ANF), and Auto White Balance (AWB) gains.</li>
+        <li><strong>Domain 2 — Linear / Gamma RGB:</strong> Bilinear 2&times;2 Demosaicing, 3&times;3 Color Correction Matrix (CCM), and power-law Gamma tone curve ($x^{1/\gamma}$, default $\gamma = 2.2$).</li>
+        <li><strong>Domain 3 — Planar YUV420:</strong> BT.601 studio-range Color Space Conversion (CSC) with 2&times;2 chroma averaging and luma Edge Enhancement (EEH) with coring.</li>
+      </ul>
+      <p>
+        Drawing inspiration from Verified Lifting (Dexter, ACM TOG 2019), our zero-dependency <code>verified_lifting</code> engine parses pure-stage C99 loops into <code>POINTWISE</code>, <code>STENCIL_2D</code>, and <code>MATRIX_TRANSFORM</code> IR nodes, emits declarative Halide generators, and validates outputs against a strict empirical parity contract ($\text{PSNR} \ge 40.0\text{ dB}$, normalized $\text{MAE} \le 10^{-3}$). Lifted JIT stages achieve <strong>149.80&nbsp;dB PSNR / 0.000000 MAE</strong> against <code>libopenisp_c.so</code>, AOT Halide with real Stage 4 ANF sustains <strong>&gt;44.1&nbsp;dB PSNR</strong> across both 10-bit and 16-bit RAW, and all 12.33&nbsp;MP Halide execution tiers match at <strong>43.53&nbsp;dB PSNR</strong> (8-bit MAE 1.29 / 255).
+      </p>
+
+      <figure class="paper-fig">
+        <img src="figures/halide_sw_isp_architecture.webp" alt="4-Tier Neural SW ISP and Dual-NPU Architecture" loading="lazy">
+        <figcaption><strong>Figure 1.</strong> End-to-end 4-tier heterogeneous SW ISP architecture combining C99 reference, Halide/Vulkan lifting, closed-loop 3A control, and Dual-NPU bilateral slicing.</figcaption>
+      </figure>
+
+      <h2>3. 12.33 MP Physical Hardware Benchmark (Raspberry Pi 5)</h2>
+      <p>
+        Table 1 reports physical 5-iteration mean measurements on unbinned 12.33&nbsp;MP (4056&times;3040) Sony IMX500 RAW frames on Raspberry Pi 5 (BCM2712 Cortex-A76 + VideoCore VII Vulkan), sourced verbatim from <code>benchmarks/3way_isp_results.json</code>.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="t1-caption" class="table-wrapper">
+        <table class="academic-table">
+          <caption id="t1-caption">Table 1. 4-Tier 10-Stage OpenISP 12.33&nbsp;MP (4056&times;3040) Physical Benchmark</caption>
+          <thead>
+            <tr>
+              <th scope="col">Execution Tier</th>
+              <th scope="col">Mean (ms) &darr;</th>
+              <th scope="col">FPS &uarr;</th>
+              <th scope="col">Speedup &uarr;</th>
+              <th scope="col">DRAM (MB) &darr;</th>
+              <th scope="col">PSNR (dB)</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Tier 1 · C99 Sequential</th>
+              <td>474.04</td>
+              <td>2.11</td>
+              <td>1.00&times;</td>
+              <td>811.4</td>
+              <td>43.09</td>
+              <td>Single-thread baseline (MAE 1.16)</td>
+            </tr>
+            <tr>
+              <th scope="row">Tier 2 · Halide Block-Wise</th>
+              <td>298.28</td>
+              <td>3.35</td>
+              <td>1.59&times;</td>
+              <td>811.4</td>
+              <td>43.53</td>
+              <td>NEON SIMD, intermediate buffers retained</td>
+            </tr>
+            <tr>
+              <th scope="row"><strong>Tier 3 · Halide Fused CPU</strong></th>
+              <td><strong>128.78</strong></td>
+              <td><strong>7.77</strong></td>
+              <td><strong>3.68&times;</strong></td>
+              <td><strong>58.8</strong></td>
+              <td><strong>43.53</strong></td>
+              <td><strong>13.8&times; DRAM cut (0.45 GB/s); 2.32&times; vs Tier 2</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">Tier 4 · Vulkan GPU Staged</th>
+              <td>289.56</td>
+              <td>3.45</td>
+              <td>1.64&times;</td>
+              <td>58.8</td>
+              <td>43.53</td>
+              <td>229.40 ms compute + 60.16 ms staging</td>
+            </tr>
+            <tr>
+              <th scope="row">Tier 4 · GPU DMA-BUF Zero-Copy</th>
+              <td>229.40</td>
+              <td>4.36</td>
+              <td>2.07&times;</td>
+              <td>58.8</td>
+              <td>43.53</td>
+              <td>Zero staging copy (3.64&times; vs naive GPU)</td>
+            </tr>
+            <tr>
+              <th scope="row">Tier 4 · Vulkan GPU FP16</th>
+              <td>327.81</td>
+              <td>3.05</td>
+              <td>1.45&times;</td>
+              <td>58.8</td>
+              <td>43.53</td>
+              <td>268.18 ms compute + 59.63 ms staging</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        At native 3&nbsp;MP 4:3 viewfinder resolution (2028&times;1520), Tier 3 monolithic fusion executes in <strong>32.76&nbsp;ms (30.5&nbsp;FPS)</strong>, saturating the physical 30.0&nbsp;FPS sensor ceiling. Removing Vulkan staging copies via Linux DMA-BUF zero-copy saves <strong>60.16&nbsp;ms</strong> per 12.33&nbsp;MP frame (289.56&nbsp;&rarr;&nbsp;229.40&nbsp;ms), demonstrating that memory-copy elimination dominates GPU scheduling on unified-memory edge SoCs.
+      </p>
+
+      <h2>4. Reference Stage Breakdown &amp; LUT Acceleration</h2>
+      <p>
+        Profiling the unoptimized Python/NumPy 12.33&nbsp;MP baseline (<code>benchmarks/rpi_12mp_bench_results.json</code>; DMA ingestion 97.04&nbsp;ms) isolates why pure-procedural transcendental math and demosaicing motivate Halide fusion: procedural gamma takes <strong>898.52&nbsp;ms</strong> (vs. 348.17&nbsp;ms with LUT, dropping total runtime from 1,828.48&nbsp;ms to 1,278.13&nbsp;ms) and demosaicing consumes <strong>540.83&nbsp;ms</strong>, followed by CCM (253.86&nbsp;ms), AWB (72.15&nbsp;ms), and BLC (63.12&nbsp;ms).
+      </p>
+
+      <h2>5. Closed-Loop 3A &amp; Dual-NPU Bilateral Tone Processing</h2>
+      <p>
+        Strided 2&times;2 macro-pixel statistics run in <code>openisp_3a.c</code> (&lt;0.3&nbsp;ms at 3&nbsp;MP) to drive dual-rate exponential moving average (EMA) Gray-World AWB ($\alpha = 0.15$ steady-state / $0.40$ transient), continuous CCT-interpolated 3&times;3 CCM (3000&ndash;7500&nbsp;K), and AE gain EMA ($\alpha_{\text{AE}} = 0.20 / 0.45$).
+      </p>
+      <p>
+        Following HDRNet bilateral learning (Gharbi et al., ACM TOG 2017), a host NPU model predicts a compact $16 \times 16 \times 8 \times 12$ local affine color grid sliced at full sensor resolution in a single C99/OpenMP pass (<code>openisp_bilateral_slice.c</code>), running concurrently with in-sensor BlazeFace detection for zero-jitter Center Stage framing and asynchronous portrait segmentation (MediaPipe ONNX CPU ~3.4&nbsp;ms or Hailo-8 YOLOv5n-seg ~28.5&nbsp;ms) with luma-guided boundary snapping.
+      </p>
+
+      <h2>6. Conclusion</h2>
+      <p>
+        <strong>Compiled SW ISP</strong> establishes the deterministic, compiler-verified heterogeneous execution foundation for Stream II (<code>e2e_isp/</code>). Decoupling pure-function C99 semantics from Halide CPU/GPU schedules reduces 12.33&nbsp;MP DRAM traffic by <strong>13.8&times;</strong>, achieves <strong>3.68&times;</strong> CPU speedup over sequential C99 at full numerical parity, and seamlessly links classical 3A imaging with bilateral neural tone enhancement—forming the direct runtime bridge to Hybrid Learned ISP (Report V) and Mobile E2E Burst ISP (Report VI).
+      </p>
+    </div>
+  </div>
+
+  <nav class="paper-bottom-pager" aria-label="Chapter and paper navigation">
+    <div class="sb-pager">
+      <a class="prev paper-chapter-link" data-ch-slug="halide_sw_isp" href="../chapters/halide_sw_isp.html"><small>← Back to Concise Summary</small>Ch.05 · Compiled SW ISP (Stream II)</a>
+      <a class="next paper-chapter-link" data-ch-slug="learned_hybrid_isp" href="../chapters/learned_hybrid_isp.html"><small>Continue Research Roadmap →</small>Ch.06 · Hybrid Learned ISP</a>
+    </div>
+  </nav>
+  <script>
+    function syncThemeButton() {
+      var root = document.documentElement;
+      var btn = document.getElementById('btn-theme');
+      if (!btn) return;
+      var isDark = root.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? '🌙 Theme: Dark' : '☀️ Theme: Light';
+      btn.setAttribute('title', 'Toggle Light / Dark theme');
+    }
+
+    function setPaperCols(n, persist) {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      var b1 = document.getElementById('btn-1col');
+      var b2 = document.getElementById('btn-2col');
+      var cols = (Number(n) === 1) ? 1 : 2;
+      if (body) {
+        if (cols === 2) {
+          body.classList.add('two-col');
+          body.classList.remove('one-col');
+        } else {
+          body.classList.remove('two-col');
+          body.classList.remove('two-column-layout');
+          body.classList.add('one-col');
+        }
+      }
+      if (b2) b2.classList.toggle('active', cols === 2);
+      if (b1) b1.classList.toggle('active', cols === 1);
+      if (persist !== false) {
+        try {
+          localStorage.setItem('sb-paper-cols', String(cols));
+        } catch (e) {}
+      }
+    }
+
+    function togglePaperTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('sb-theme', next);
+      } catch (e) {}
+      syncThemeButton();
+    }
+
+    var _paperMathRendered = false;
+    function renderPaperMath() {
+      if (_paperMathRendered || typeof window.renderMathInElement !== 'function') return;
+      _paperMathRendered = true;
+      var root = document.querySelector('.paper-container') || document.body;
+      window.renderMathInElement(root, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg'],
+        strict: false,
+        throwOnError: false
+      });
+    }
+
+    function syncPaperLangLinks() {
+      var lang = 'ko';
+      try {
+        if (localStorage.getItem('sb-lang') === 'en') lang = 'en';
+      } catch (e) {}
+      if (lang === 'en') {
+        document.querySelectorAll('.paper-chapter-link[data-ch-slug]').forEach(function(a) {
+          a.setAttribute('href', '../en/chapters/' + a.getAttribute('data-ch-slug') + '.html');
+        });
+        document.querySelectorAll('.paper-home-link').forEach(function(a) {
+          a.setAttribute('href', '../en/index.html');
+        });
+      }
+    }
+
+    function initPaperPortal() {
+      syncThemeButton();
+      syncPaperLangLinks();
+      var savedCols = '2';
+      try {
+        var c = localStorage.getItem('sb-paper-cols');
+        if (c === '1' || c === '2') savedCols = c;
+      } catch (e) {}
+      setPaperCols(Number(savedCols), false);
+      renderPaperMath();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPaperPortal);
+    } else {
+      initPaperPortal();
+    }
+    window.addEventListener('load', renderPaperMath);
+
+    // Legacy aliases for backward compatibility
+    window.setCols = setPaperCols;
+    window.toggleCols = function() {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      setPaperCols(body && body.classList.contains('one-col') ? 2 : 1);
+    };
+    window.toggleLayout = window.toggleCols;
+    window.toggleTheme = togglePaperTheme;
+  </script>
+</body>
+
+</html>

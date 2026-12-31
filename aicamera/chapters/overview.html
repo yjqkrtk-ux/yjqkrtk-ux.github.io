@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.01 — 이종 엣지 카메라와 시스템 병목 · AICAMERA Guidebook</title>
-<meta name="description" content="MIPI CSI-2 직렬화 병목(52.91 ms → 2.90 ms), IMX500·Hailo-8·RPi 5 이종 토폴로지, .rpk/.hef 크로스 컴파일 및 4대 연구 트랙 핵심 요약.">
+<meta name="description" content="MIPI CSI-2 직렬화 병목(52.91 ms → 2.90 ms), IMX500·Hailo-8·RPi 5 이종 토폴로지, .rpk/.hef 크로스 컴파일 및 2대 스트림 · 6편 연구 핵심 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -67,7 +67,7 @@
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
-        <h3>4대 트랙 단일 테스트베드 실증</h3>
+        <h3>2대 스트림(6편) 단일 테스트베드 실증</h3>
         <p>LSP(30.0 FPS), SW ISP(128.78 ms @ 12MP), Universal CFA(64 KB INT8 통합), White-Box Comp-LSP(27.79 dB, 10/10 승리)를 실측으로 검증했습니다.</p>
       </div>
     </div>
@@ -124,22 +124,24 @@
         <text x="754" y="217" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="12.5" font-weight="700">30.0 FPS (상한)</text>
         <text x="754" y="238" text-anchor="middle" fill="#a7f3d0" font-family="var(--mono)" font-size="10.5">serial 22.90 ms</text>
       </svg>
-      <figcaption><b>그림 1-1.</b> 비압축 픽셀 스트리밍(상단)과 인센서 분할 압축(하단)의 지연 구조 비교. 수치 출처: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a>.</figcaption>
+      <figcaption><b>그림 1-1.</b> 비압축 픽셀 스트리밍(상단)과 인센서 분할 압축(하단)의 지연 구조 비교. 수치 출처: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a>.</figcaption>
     </figure>
   </section>
 
   <section id="s-projects">
-    <h2>1.3 AICAMERA 4대 연구 트랙 비교 (Research Pillars)</h2>
+    <h2>1.3 AICAMERA 2대 스트림 · 6편 연구 비교 (Research Pillars)</h2>
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr><th>트랙 · 챕터</th><th>핵심 문제</th><th>제안 아키텍처</th><th>실측 핵심 성과</th></tr>
         </thead>
         <tbody>
-          <tr><td><a href="lsp.html"><strong>Ch.02 · LSP</strong></a></td><td>MIPI 버스 정체 (52.91 ms)</td><td>IMX500 Stage A(5.92K) + Hailo-8 Stage B</td><td>64 KB(48×↓) · 30.0 FPS · 15.9× 오프로드</td></tr>
-          <tr><td><a href="isp.html"><strong>Ch.03 · SW ISP</strong></a></td><td>12MP 10단계 DRAM 왕복</td><td>C99 → Verified Lifting → Halide 타일 융합</td><td>128.78 ms(3.68×↑) · 13.8× DRAM↓</td></tr>
-          <tr><td><a href="ucfa.html"><strong>Ch.04 · UCFA</strong></a></td><td>이종 CFA · 원시 RAW 노출</td><td>PixelUnshuffle(p) + SE-ResNet 16-Ch</td><td>64 KB INT8 · 100% z 복원(29.03 dB)</td></tr>
-          <tr><td><a href="comp_lsp.html"><strong>Ch.05 · Comp-LSP</strong></a></td><td>잠재 편집 VAE 왕복 (318.1 ms)</td><td>1:4:1 Jet 0-Net + Pure 1-Step FluxSR</td><td>27.79 dB(10/10승) · 16.7× Halide · 290.8× 3A</td></tr>
+          <tr><th scope="row"><a href="lsp.html">Stream I · Ch.02 Split-LSP</a></th><td>MIPI 버스 정체 (52.91 ms)</td><td>IMX500 Stage A + Hailo-8 Stage B</td><td>64 KB(48×↓) · 30.0 FPS · 15.9× 오프로드</td></tr>
+          <tr><th scope="row"><a href="ucfa.html">Stream I · Ch.03 Universal-CFA</a></th><td>이종 CFA · 원시 RAW 노출</td><td>PixelUnshuffle(p) + SE-ResNet 16-Ch</td><td>64 KB INT8 · 100% z 복원(29.03 dB)</td></tr>
+          <tr><th scope="row"><a href="comp_lsp.html">Stream I · Ch.04 Comp-LSP</a></th><td>잠재 편집 VAE 왕복 (318.1 ms)</td><td>1:4:1 Jet 0-Net + Pure 1-Step FluxSR</td><td>27.79 dB(10/10승) · 16.7× Halide · 290.8× 3A</td></tr>
+          <tr><th scope="row"><a href="halide_sw_isp.html">Stream II · Ch.05 Compiled SW ISP</a></th><td>12MP 10단계 DRAM 왕복</td><td>C99 → Verified Lifting → Halide 융합</td><td>128.78 ms(3.68×↑) · 13.8× DRAM↓</td></tr>
+          <tr><th scope="row"><a href="learned_hybrid_isp.html">Stream II · Ch.06 Hybrid Learned ISP</a></th><td>경량 블랙박스 일반화 붕괴</td><td>화이트박스 + LKS/HDRNet &amp; Latent 정제</td><td>41.67 dB(8/8승) · 1.72 ms FLUX.1</td></tr>
+          <tr><th scope="row"><a href="burst_mobile_isp.html">Stream II · Ch.07 Burst Mobile ISP</a></th><td>4×4 리모자이크 · 8× 줌</td><td>2입력 No-s2d BurstSR + Halide + VOSR2</td><td>Canon+S24 39.33/38.04 dB · LPIPS 0.590</td></tr>
         </tbody>
       </table>
     </div>
@@ -152,7 +154,7 @@
     </div>
     <div class="digest-cta-actions">
       <a class="brief-primary" href="lsp.html">Ch.02 · LSP 요약 →</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/README.md" title="README.md" target="_blank" rel="noopener">README.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/3way_isp_results.json" title="hdrnet/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/README.md" title="README.md" target="_blank" rel="noopener">README.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" title="e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a>
     </div>
   </section>
 </main>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.04 Universal CFA — 16-Ch Single-Stream In-Sensor Compression · AICAMERA Guidebook</title>
+<title>Ch.03 Universal CFA — 16-Ch Single-Stream In-Sensor Compression · AICAMERA Guidebook</title>
 <meta name="description" content="Concise visual digest and phase-preserving PixelUnshuffle(p) principles unifying Bayer (1x1), Tetracell (2x2), and Hexadecacell (4x4) sensors into one 64.0 KB INT8 16-Ch stream under strict No-Raw-Retention.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -18,7 +18,7 @@
 
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 04 · REPORT II BRIEF &amp; PRINCIPLES (universal_cfa/)</div>
+    <div class="eyebrow">STREAM I · LSP · CHAPTER 03 · REPORT II BRIEF &amp; PRINCIPLES (lsp/universal_cfa/)</div>
     <h1>Universal CFA — 16-Channel Single-Stream In-Sensor Compression</h1>
     <p class="lead">
       High-resolution mobile sensors adopt clustered <code>2×2 Tetracell</code> and <code>4×4 Hexadecacell</code> mosaics,
@@ -56,7 +56,7 @@
   </div>
 
   <section id="ucfa-intro">
-    <h2>4.1 Core Architecture &amp; Phase-Preserving Principles</h2>
+    <h2>3.1 Core Architecture &amp; Phase-Preserving Principles</h2>
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
@@ -89,7 +89,7 @@
   </section>
 
   <section id="ucfa-arch">
-    <h2>4.2 Key Figures Visual Spotlight</h2>
+    <h2>3.2 Key Figures Visual Spotlight</h2>
     <div class="digest-fig-grid">
       <div class="digest-fig">
         <img src="../../assets/img/universal_cfa_architecture.webp" alt="Universal 16-Ch In-Sensor CFA Architecture" loading="lazy">
@@ -110,7 +110,7 @@
   </section>
 
   <section id="ucfa-bench">
-    <h2>4.3 Multi-CFA INT8 Headline Benchmarks</h2>
+    <h2>3.3 Multi-CFA INT8 Headline Benchmarks</h2>
     <div class="table-wrap">
       <table class="tbl">
         <thead>
@@ -133,7 +133,7 @@
     </div>
     <div class="digest-cta-actions">
       <a class="brief-primary" href="../../papers/universal_cfa.html">📄 Read Full Working Draft →</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/in_sensor_models.py" title="universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/phase_aware_compressor.py" title="universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/src/high_fidelity_decoder.py" title="universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" title="universal_cfa/experiments/results/se_universal_cfa_benchmark.json" target="_blank" rel="noopener">se_universal_cfa_benchmark.json</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/src/in_sensor_models.py" title="lsp/universal_cfa/src/in_sensor_models.py" target="_blank" rel="noopener">in_sensor_models.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/src/phase_aware_compressor.py" title="lsp/universal_cfa/src/phase_aware_compressor.py" target="_blank" rel="noopener">phase_aware_compressor.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/src/high_fidelity_decoder.py" title="lsp/universal_cfa/src/high_fidelity_decoder.py" target="_blank" rel="noopener">high_fidelity_decoder.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" title="lsp/universal_cfa/experiments/results/se_universal_cfa_benchmark.json" target="_blank" rel="noopener">se_universal_cfa_benchmark.json</a>
     </div>
   </section>
 </main>

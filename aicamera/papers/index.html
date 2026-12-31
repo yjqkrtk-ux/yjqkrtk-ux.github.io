@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AICAMERA Research Papers — Latent Signal Processing Series</title>
+  <title>AICAMERA Research Reports — 2 Streams × 3 Papers Hub</title>
 
   <script>
     (function() {
@@ -793,135 +793,29 @@
       text-align: left;
       margin-bottom: 24px;
     }
-    .paper-hub-hero .header-badges {
-      justify-content: flex-start;
-      margin-bottom: 14px;
-    }
-    .paper-hub-hero .badge {
-      background: rgba(33, 137, 255, 0.14);
-      color: #60a5fa;
-      border-color: rgba(33, 137, 255, 0.4);
-    }
-    .paper-hub-hero .badge-green {
-      background: rgba(52, 211, 153, 0.14);
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.35);
-    }
-    .paper-hub-hero .paper-title {
-      color: #ffffff;
-      margin: 0 0 12px 0;
-      font-size: clamp(24px, 3vw, 32px);
-      max-width: none;
-    }
-    .paper-hub-hero .paper-authors {
-      color: #d4d4d8;
-    }
-    .paper-hub-hero .paper-affil {
-      color: #a1a1a6;
-    }
-    .hub-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      margin-top: 20px;
-    }
-    .hub-card {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 20px;
-      padding: 26px 28px;
-      transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .hub-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: var(--shadow, 0 8px 24px rgba(0, 0, 0, 0.06));
-    }
-    .hub-card .header-badges {
-      justify-content: flex-start;
-      margin-bottom: 0;
-    }
-    .hub-card-title {
-      font-family: var(--font-display, var(--font-ui));
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-bright);
-      text-decoration: none;
-      line-height: 1.35;
-    }
-    .hub-card-title:hover {
-      color: var(--accent);
-    }
-    .hub-card-authors {
-      font-family: var(--font-ui);
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: -4px;
-    }
-    .hub-card-desc {
-      font-size: 14.8px;
-      color: var(--text-muted);
-      line-height: 1.65;
-      margin: 0;
-    }
-    .hub-kpis {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-    }
-    .hub-kpi {
-      background: var(--bg-elev, var(--bg));
-      border: 1px solid var(--surface-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      color: var(--text-bright);
-    }
-    .hub-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .hub-actions .btn.active {
-      background: var(--text-bright);
-      border-color: var(--text-bright);
-      color: var(--bg-elev, var(--bg));
-      font-weight: 700;
-    }
-    .hub-actions .btn.active:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-    .hub-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
-      gap: 20px;
-      align-items: center;
-    }
-    .hub-fig {
-      border: 1px solid var(--surface-border);
-      border-radius: 14px;
-      background: #ffffff;
-      padding: 8px;
-      display: block;
-    }
-    .hub-fig img {
-      width: 100%;
-      height: 175px;
-      object-fit: contain;
-      display: block;
-    }
-    @media (max-width: 860px) {
-      .hub-row { grid-template-columns: 1fr; }
-      .paper-hub-hero { padding: 26px 20px; }
-    }
+    .paper-hub-hero .header-badges { justify-content: flex-start; margin-bottom: 14px; }
+    .paper-hub-hero .badge { background: rgba(33, 137, 255, 0.14); color: #60a5fa; border-color: rgba(33, 137, 255, 0.4); }
+    .paper-hub-hero .badge-green { background: rgba(52, 211, 153, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.35); }
+    .paper-hub-hero .paper-title { color: #ffffff; margin: 0 0 12px 0; font-size: clamp(24px, 3vw, 32px); max-width: none; }
+    .paper-hub-hero .paper-authors { color: #d4d4d8; }
+    .paper-hub-hero .paper-affil { color: #a1a1a6; }
+    .stream-heading { font-family: var(--font-ui); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 28px 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--surface-border); }
+    .hub-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 12px; }
+    .hub-card { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 20px; padding: 24px 26px; transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease; display: flex; flex-direction: column; gap: 12px; }
+    .hub-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow, 0 8px 24px rgba(0, 0, 0, 0.06)); }
+    .hub-card .header-badges { justify-content: flex-start; margin-bottom: 0; }
+    .hub-card-title { font-family: var(--font-display, var(--font-ui)); font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-bright); text-decoration: none; line-height: 1.35; }
+    .hub-card-title:hover { color: var(--accent); }
+    .hub-card-desc { font-size: 14.5px; color: var(--text-muted); line-height: 1.62; margin: 0; }
+    .hub-kpis { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; }
+    .hub-kpi { background: var(--bg-elev, var(--bg)); border: 1px solid var(--surface-border); padding: 4px 10px; border-radius: 999px; color: var(--text-bright); }
+    .hub-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hub-actions .btn.active { background: var(--text-bright); border-color: var(--text-bright); color: var(--bg-elev, var(--bg)); font-weight: 700; }
+    .hub-actions .btn.active:hover { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .hub-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr); gap: 20px; align-items: center; }
+    .hub-fig { border: 1px solid var(--surface-border); border-radius: 14px; background: #ffffff; padding: 8px; display: block; }
+    .hub-fig img { width: 100%; height: 165px; object-fit: contain; display: block; }
+    @media (max-width: 860px) { .hub-row { grid-template-columns: 1fr; } .paper-hub-hero { padding: 26px 20px; } }
   </style>
 </head>
 
@@ -931,141 +825,118 @@
     <div class="top-bar-left">
       <a class="nav-pill paper-home-link" href="../index.html">← Portal Home</a>
       <a class="nav-pill active" aria-current="page" href="index.html">📑 Hub</a>
-      <a class="nav-pill" href="lsp.html">Report I · LSP</a>
-      <a class="nav-pill" href="universal_cfa.html">Report II · Universal CFA</a>
-      <a class="nav-pill" href="comp_lsp.html">Report III · Comp-LSP</a>
-      <a class="nav-pill" href="mirror_isp.html">Report IV · Mirror-ISP</a>
+      <a class="nav-pill" href="lsp.html">R1 · Split-LSP</a>
+      <a class="nav-pill" href="universal_cfa.html">R2 · UCFA</a>
+      <a class="nav-pill" href="comp_lsp.html">R3 · Comp-LSP</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill" href="halide_sw_isp.html">R4 · SW ISP</a>
+      <a class="nav-pill" href="learned_hybrid_isp.html">R5 · Hybrid</a>
+      <a class="nav-pill" href="burst_mobile_isp.html">R6 · Burst ISP</a>
     </div>
     <div class="top-bar-right">
-      <span class="nav-pill">Working Technical Reports (In Prep)</span>
+      <span class="nav-pill">2 Streams &middot; 6 Technical Reports</span>
     </div>
   </div>
 
   <div class="paper-container">
 <header class="paper-hub-hero">
       <div class="header-badges">
-        <span class="badge">AICAMERA Research Series · Working Drafts</span>
-        <span class="badge-green">In Preparation &middot; Not Yet Submitted</span>
+        <span class="badge">AICAMERA Research Series &middot; 2 Streams &times; 3 Reports</span>
+        <span class="badge-green">Working Drafts &middot; Verified Benchmarks</span>
       </div>
-      <h1 class="paper-title">From Image Signal Processing to Latent Signal Processing: Technical Reports (In Preparation)</h1>
-      <div class="paper-authors">Yongjoon Song &amp; Research Collaborators</div>
-      <div class="paper-affil">Full working technical drafts documenting ongoing edge neural imaging research (not yet submitted or peer-reviewed). Concise visual summaries live in each Guidebook chapter.</div>
+      <h1 class="paper-title">Latent Signal Processing &amp; End-to-End Neural ISP Technical Reports</h1>
+      <div class="paper-authors">AICAMERA Research Portfolio</div>
+      <div class="paper-affil">Organized into Stream I (Latent Signal Processing: <code>lsp/</code>) and Stream II (End-to-End Neural &amp; Heterogeneous ISP: <code>e2e_isp/</code>).</div>
     </header>
 
+    <div class="stream-heading">Stream I &middot; Latent Signal Processing (lsp/) &mdash; Reports I&ndash;III</div>
     <div class="hub-grid">
-      <!-- Report I -->
       <article class="hub-card">
         <div class="hub-row">
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="header-badges">
-              <span class="badge">Technical Report I · Ch.02 Companion</span>
-              <span class="badge">Working Draft · In Prep</span>
-              <span class="badge-green">Physical Dual-NPU Verified</span>
-            </div>
-            <a class="hub-card-title" href="lsp.html">
-              1. From Image Signal Processing to Latent Signal Processing: Sensor-AP Collaborative Inference for Real-Time Generative Imaging
-            </a>
-            <p class="hub-card-desc">
-              Breaks the 52.91 ms MIPI CSI-2 stall by splitting the encoder across the Sony IMX500 in-sensor NPU (Stage A, 5.92K conv params, 64 KB FP32) and Hailo-8 host NPU (Stage B, 1.00 ms), reaching 30.0 FPS live preview and zero-reexposure ControlNet capture.
-            </p>
-            <div class="hub-kpis">
-              <span class="hub-kpi">48× FP32 / 16 KB INT8 (12× vs. 8b RGB)</span>
-              <span class="hub-kpi">30.0 FPS Sync (43.7 compute)</span>
-              <span class="hub-kpi">15.9× AP Offload</span>
-            </div>
-            <div class="hub-actions">
-              <a class="btn active" href="lsp.html">📄 Full Working Draft →</a>
-              <a class="btn paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">📘 Ch.02 Summary</a>
-            </div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="header-badges"><span class="badge">Report I &middot; Ch.02</span><span class="badge-green">Physical Dual-NPU Verified</span></div>
+            <a class="hub-card-title" href="lsp.html">1. Split-LSP: Sensor&ndash;AP Collaborative Inference for Real-Time Generative Imaging</a>
+            <p class="hub-card-desc">Breaks the 52.91 ms MIPI CSI-2 stall by splitting the encoder across Sony IMX500 (Stage A, 64 KB FP32) and Hailo-8 (Stage B, 1.00 ms), reaching 30.0 FPS live preview and ZSL ControlNet capture.</p>
+            <div class="hub-kpis"><span class="hub-kpi">48&times; Payload Cut</span><span class="hub-kpi">30.0 FPS Sync</span><span class="hub-kpi">15.9&times; AP Offload</span></div>
+            <div class="hub-actions"><a class="btn active" href="lsp.html">📄 Read Report I →</a><a class="btn paper-chapter-link" data-ch-slug="lsp" href="../chapters/lsp.html">📘 Ch.02 Brief</a></div>
           </div>
           <a class="hub-fig" href="lsp.html"><img src="../assets/img/fig1_network_topology.webp" alt="Report I Sensor-AP Split Topology" loading="lazy"></a>
         </div>
       </article>
 
-      <!-- Report II -->
       <article class="hub-card">
         <div class="hub-row">
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="header-badges">
-              <span class="badge">Technical Report II · Ch.04 Companion</span>
-              <span class="badge">Working Draft · In Prep</span>
-              <span class="badge-green">16-Ch FLUX.1 / TAEF1 Unified</span>
-            </div>
-            <a class="hub-card-title" href="universal_cfa.html">
-              2. Universal In-Sensor Latent Signal Processing for Heterogeneous CFAs: Phase-Aware Implicit Remosaicing and 16-Channel Single-Stream Latent Unification
-            </a>
-            <p class="hub-card-desc">
-              Unifies Bayer (1×1), Tetracell (2×2), and Hexadecacell (4×4) sensors onto one shared 16-Ch FLUX.1/TAEF1 host pipeline (64.0 KB INT8 bus, 5–8× below packed RAW) under strict No-Raw-Retention, achieving 29.03 / 28.57 / 27.29 dB INT8 on BJDD_CVPR21.
-            </p>
-            <div class="hub-kpis">
-              <span class="hub-kpi">BJDD: 29.03 / 28.57 / 27.29 dB</span>
-              <span class="hub-kpi">Kodak24: 29.36 / 29.13 / 28.30 dB</span>
-              <span class="hub-kpi">0.84–4.65 MB SRAM · 100% z-Only</span>
-            </div>
-            <div class="hub-actions">
-              <a class="btn active" href="universal_cfa.html">📄 Full Working Draft →</a>
-              <a class="btn paper-chapter-link" data-ch-slug="ucfa" href="../chapters/ucfa.html">📘 Ch.04 Summary</a>
-            </div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="header-badges"><span class="badge">Report II &middot; Ch.03</span><span class="badge-green">16-Ch FLUX.1 / TAEF1 Unified</span></div>
+            <a class="hub-card-title" href="universal_cfa.html">2. Universal-CFA LSP: Phase-Aware Implicit Remosaicing &amp; 16-Ch Single-Stream Unification</a>
+            <p class="hub-card-desc">Unifies Bayer (1&times;1), Tetracell (2&times;2), and Hexadecacell (4&times;4) onto one shared 16-Ch FLUX.1/TAEF1 host (64.0 KB INT8 bus, 5&ndash;8&times; below packed RAW) under strict No-Raw-Retention.</p>
+            <div class="hub-kpis"><span class="hub-kpi">BJDD: 29.03 / 28.57 / 27.29 dB</span><span class="hub-kpi">Kodak24: 29.36 / 29.13 / 28.30 dB</span></div>
+            <div class="hub-actions"><a class="btn active" href="universal_cfa.html">📄 Read Report II →</a><a class="btn paper-chapter-link" data-ch-slug="ucfa" href="../chapters/ucfa.html">📘 Ch.03 Brief</a></div>
           </div>
           <a class="hub-fig" href="universal_cfa.html"><img src="../assets/img/universal_cfa_architecture.webp" alt="Report II Universal 16-Ch CFA Architecture" loading="lazy"></a>
         </div>
       </article>
 
-      <!-- Report III -->
       <article class="hub-card">
         <div class="hub-row">
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="header-badges">
-              <span class="badge">Technical Report III · Ch.05 Companion</span>
-              <span class="badge">Working Draft · In Prep</span>
-              <span class="badge-green">Pure 1-Step OpenDB FluxSR on 0-Net (10/10 Wins)</span>
-            </div>
-            <a class="hub-card-title" href="comp_lsp.html">
-              3. White-Box Computational Latent Signal Processing: Step-by-Step Radiometric &amp; Colorimetric Operators and Zero-Encode Flow Priors in 16-Channel VAEs
-            </a>
-            <p class="hub-card-desc">
-              Executes BLC, Gain, WB, CCM, 1:4:1 Simpson Gamma, and Spatial Kernels analytically inside 16-Ch FLUX.1 latents (0-Net, 16.7× 12MP Halide, R²=0.9936), paired with Pure 1-Step Zero-Encode FluxSR (27.79 dB, 0.8745 SSIM, 0.0987 LPIPS, 10/10 wins) and 290.8× inverse 3A speedup.
-            </p>
-            <div class="hub-kpis">
-              <span class="hub-kpi">512²: 27.37 → 27.79 dB (0.0987 LPIPS)</span>
-              <span class="hub-kpi">6.24 ms @ 1MP · 50.78 ms @ 12MP (16.7×)</span>
-              <span class="hub-kpi">290.8× Inverse 3A Speedup</span>
-            </div>
-            <div class="hub-actions">
-              <a class="btn active" href="comp_lsp.html">📄 Full Working Draft →</a>
-              <a class="btn paper-chapter-link" data-ch-slug="comp_lsp" href="../chapters/comp_lsp.html">📘 Ch.05 Summary</a>
-            </div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="header-badges"><span class="badge">Report III &middot; Ch.04</span><span class="badge-green">10/10 Camera Wins (FluxSR)</span></div>
+            <a class="hub-card-title" href="comp_lsp.html">3. White-Box Comp-LSP: Radiometric &amp; Colorimetric Operators and Zero-Encode Flow Priors</a>
+            <p class="hub-card-desc">Executes BLC, Gain, WB, CCM, 1:4:1 Simpson Gamma, and Spatial Kernels analytically inside 16-Ch FLUX.1 latents, paired with Pure 1-Step Zero-Encode FluxSR and 290.8&times; inverse 3A speedup.</p>
+            <div class="hub-kpis"><span class="hub-kpi">27.37 → 27.79 dB (0.0987 LPIPS)</span><span class="hub-kpi">12MP 50.78 ms (16.7&times;)</span><span class="hub-kpi">290.8&times; Inv-3A</span></div>
+            <div class="hub-actions"><a class="btn active" href="comp_lsp.html">📄 Read Report III →</a><a class="btn paper-chapter-link" data-ch-slug="comp_lsp" href="../chapters/comp_lsp.html">📘 Ch.04 Brief</a></div>
           </div>
           <a class="hub-fig" href="comp_lsp.html"><img src="../assets/img/fig8_pipeline_block_by_block_flow.webp" alt="Report III 7-Stage White-Box Latent ISP Flow" loading="lazy"></a>
         </div>
       </article>
+    </div>
 
-      <!-- Report IV -->
+    <div class="stream-heading">Stream II &middot; End-to-End Neural &amp; Heterogeneous ISP (e2e_isp/) &mdash; Reports IV&ndash;VI</div>
+    <div class="hub-grid">
       <article class="hub-card">
         <div class="hub-row">
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <div class="header-badges">
-              <span class="badge">Technical Report IV · Ch.06 Companion</span>
-              <span class="badge">Working Draft · In Prep</span>
-              <span class="badge-green">E2E Gen-4 Mirror · Halide raw2yuv + VOSR 2.0</span>
-            </div>
-            <a class="hub-card-title" href="mirror_isp.html">
-              4. Project Mirror-ISP: An On-Device E2E Gen-4 Mirror Pipeline Unifying Multi-Frame 4×4 Remosaic, Halide SW ISP, and VOSR 2.0 Arbitrary-Zoom YUV Refinement
-            </a>
-            <p class="hub-card-desc">
-              Couples a 3-scale pyramid MirrorLatentBurstNet+SPA (QNN HTP FP16, 40.49 dB on real BurstSR, 5/5 metrics won) with a verified Halide 21.0 raw2yuv SW ISP, arbitrary YUV444 bicubic scaling (1×–5×), and VOSR 2.0 1-step wavelet-locked refinement across AGain 1×–16× on 100 held-out Hexadeca 4×4 scenes.
-            </p>
-            <div class="hub-kpis">
-              <span class="hub-kpi">Real BurstSR: 40.49 dB · 0.0745 LPIPS</span>
-              <span class="hub-kpi">AGain 1×–16× · Zoom 1×–5× (100 DB)</span>
-              <span class="hub-kpi">6.43 MB FP16 · 0 HTP Lint Err</span>
-            </div>
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="header-badges"><span class="badge">Report IV &middot; Ch.05</span><span class="badge-green">RPi 5 Hardware Verified</span></div>
+            <a class="hub-card-title" href="halide_sw_isp.html">4. Compiled SW ISP: 4-Tier Halide/Vulkan Verified Lifting &amp; Dual-NPU Bilateral Grids</a>
+            <p class="hub-card-desc">Lifts 10-stage C99 OpenISP into fused NEON/Vulkan kernels (149.80 dB JIT parity, 13.8&times; DRAM reduction, 128.78 ms at 12.33 MP, 30.5 FPS at 3 MP) with DMA-BUF zero-copy and closed-loop 3A.</p>
+            <div class="hub-kpis"><span class="hub-kpi">128.78 ms @ 12MP (3.68&times;)</span><span class="hub-kpi">13.8&times; DRAM Cut</span><span class="hub-kpi">149.80 dB JIT Parity</span></div>
+            <div class="hub-actions"><a class="btn active" href="halide_sw_isp.html">📄 Read Report IV →</a><a class="btn paper-chapter-link" data-ch-slug="halide_sw_isp" href="../chapters/halide_sw_isp.html">📘 Ch.05 Brief</a></div>
+          </div>
+          <a class="hub-fig" href="halide_sw_isp.html"><img src="../assets/img/hdrnet_sw_isp_architecture.webp" alt="Report IV 4-Tier Halide SW ISP Architecture" loading="lazy"></a>
+        </div>
+      </article>
+
+      <article class="hub-card">
+        <div class="hub-row">
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="header-badges"><span class="badge">Report V &middot; Ch.06</span><span class="badge-green">Cross-Camera Zero-Shot</span></div>
+            <a class="hub-card-title" href="learned_hybrid_isp.html">5. Hybrid Learned ISP: White-Box Priors with Ultra-Lightweight Mobile &amp; Sub-2 ms Latent Refiners</a>
+            <p class="hub-card-desc">Reproduces arXiv:2611.05008 (LKSNet / MobileIE-slim) and pairs them with white-box physics: DualPath LKS-HDRNet (41.67 dB, 8/8 wins) and 1&ndash;2 ms FLUX.1/TAEF1 latent refiners (28.50 / 27.68 dB).</p>
+            <div class="hub-kpis"><span class="hub-kpi">DualPath: 41.67 dB (8/8)</span><span class="hub-kpi">FLUX.1: 28.50 dB @ 1.72 ms</span><span class="hub-kpi">TAEF1: 27.68 dB @ 1.04 ms</span></div>
+            <div class="hub-actions"><a class="btn active" href="learned_hybrid_isp.html">📄 Read Report V →</a><a class="btn paper-chapter-link" data-ch-slug="learned_hybrid_isp" href="../chapters/learned_hybrid_isp.html">📘 Ch.06 Brief</a></div>
+          </div>
+          <div class="hub-fig" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:var(--surface-2,#f1f5f9);padding:18px;text-align:center;">
+            <strong style="font-family:var(--mono);font-size:20px;color:#0f766e;">+14.96 dB</strong>
+            <span style="font-family:var(--font-ui);font-size:12px;color:#475569;">DualPath Hybrid vs. Pure LKSNet<br>(LPIPS 0.2713 &rarr; 0.0409, 6.6&times; cut)</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="hub-card">
+        <div class="hub-row">
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div class="header-badges"><span class="badge">Report VI &middot; Ch.07</span><span class="badge-green">Canon + S24 HP2 + S23U RAW-56</span></div>
+            <a class="hub-card-title" href="burst_mobile_isp.html">6. Mobile E2E Burst ISP: Multi-Frame 4&times;4 Remosaic, Halide SW ISP &amp; Arbitrary-Scale SR</a>
+            <p class="hub-card-desc">2-input FiLM-free No-s2d BurstSR-Unified (1&times;/4&times;) targeting SM8750 QNN HTP FP16, validated on Canon 14-bit, unseen S24 Ultra HP2 (n=100), and real handheld S23 Ultra RAW-56 8&times; bursts with VOSR 2.0.</p>
+            <div class="hub-kpis"><span class="hub-kpi">1&times; C+S24: 39.33 / 38.04 dB</span><span class="hub-kpi">4&times; Halide: 32.90 dB</span><span class="hub-kpi">RAW-56 LPIPS: 0.590</span></div>
             <div class="hub-actions">
-              <a class="btn active" href="mirror_isp.html">📄 Full Working Draft →</a>
-              <a class="btn paper-chapter-link" data-ch-slug="mirror_isp" href="../chapters/mirror_isp.html">📘 Ch.06 Summary</a>
+              <a class="btn active" href="burst_mobile_isp.html">📄 Read Report VI →</a>
+              <a class="btn paper-chapter-link" data-ch-slug="burst_mobile_isp" href="../chapters/burst_mobile_isp.html">📘 Ch.07 Brief</a>
+              <a class="btn" href="graphs/burstsr_hexadeca_1x_graph.html">🔎 1&times; Graph</a>
+              <a class="btn" href="graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4&times; Graph</a>
             </div>
           </div>
-          <a class="hub-fig" href="mirror_isp.html"><img src="../assets/img/fig1_e2e_gen4_algorithm_block.webp" alt="Report IV E2E Gen-4 Mirror-ISP Pipeline" loading="lazy"></a>
+          <a class="hub-fig" href="burst_mobile_isp.html"><img src="../assets/img/fig1_e2e_isp_algorithm_block.webp" alt="Report VI Mobile E2E Burst ISP Pipeline" loading="lazy"></a>
         </div>
       </article>
     </div>

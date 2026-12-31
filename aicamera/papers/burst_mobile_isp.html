@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile E2E Burst ISP: Multi-Frame Clustered-CFA Remosaic, Compiled Halide SW ISP, and Arbitrary-Scale Generative Refinement</title>
+
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('sb-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../en/js/common.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+  <!-- KaTeX for Math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* Map Samsung One Research Design System tokens cleanly into unified paper pages */
+    body.paper-page {
+      overflow-x: clip;
+      --bg-soft: var(--surface);
+      --surface-alt: var(--surface);
+      --surface-border: var(--border);
+      --text-bright: var(--text);
+      --text-muted: var(--text-dim);
+      --accent-glow: var(--accent-soft);
+      --green: var(--ok);
+      --green-bg: color-mix(in srgb, var(--ok) 12%, transparent);
+      --orange: var(--warn);
+      --purple: var(--accent-2);
+      --font-display: var(--font-display, var(--font));
+      --font-ui: var(--font);
+      --font-mono: var(--mono);
+      --font-body: var(--font);
+    }
+
+    /* Unified Paper Sub-bar (non-sticky in-flow One UI control pill bar) */
+    .paper-subbar {
+      max-width: 1320px;
+      margin: 18px auto 0;
+      background: var(--bg-elev, var(--surface));
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius, 18px);
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow, none);
+    }
+
+    @media (max-width: 1352px) {
+      .paper-subbar {
+        margin: 14px 12px 0;
+      }
+    }
+
+    body.paper-page .paper-container {
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--font);
+      border-color: var(--border);
+      border-radius: 20px;
+      box-shadow: none;
+      margin: 16px auto 32px;
+    }
+    body.paper-page #paper-body {
+      font-family: var(--font-body);
+    }
+
+    .paper-bottom-pager {
+      max-width: 1320px;
+      margin: 0 auto 32px;
+      padding: 0 0 8px;
+    }
+    .paper-bottom-pager .sb-pager {
+      max-width: 1320px;
+      padding: 0;
+    }
+    @media (max-width: 980px) {
+      .paper-bottom-pager {
+        margin: 0 12px 28px;
+      }
+    }
+    @media (max-width: 780px) {
+      html, body.paper-page { overflow-x: clip; }
+      .paper-container { overflow-x: clip; max-width: 100%; }
+      .paper-body { max-width: 100%; overflow-wrap: anywhere; }
+      .paper-subbar { padding: 10px 12px; gap: 8px; }
+      .paper-title { font-size: clamp(20px, 5.8vw, 30px) !important; }
+      .table-container, .table-card, .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+      .paper-container table, .paper-container table.academic-table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+      .paper-container .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding-bottom: 4px; }
+      .paper-container pre { overflow-x: auto; max-width: 100%; }
+    }
+
+    .top-bar-left,
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-bright);
+    }
+
+    .nav-pill.active,
+    .nav-pill[aria-current="page"] {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--surface-border);
+      margin: 0 2px;
+    }
+
+    .btn {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Unified Paper Container */
+    .paper-container {
+      max-width: 1320px;
+      margin: 24px auto 72px;
+      padding: 44px 52px;
+      background: var(--bg-elev, var(--surface));
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.72;
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      box-shadow: 0 12px 36px color-mix(in srgb, var(--text-bright) 10%, transparent);
+    }
+
+    /* Unified Paper Header */
+    .paper-header {
+      text-align: center;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 26px;
+      margin-bottom: 28px;
+    }
+
+    .header-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-family: var(--font-ui);
+    }
+
+    .badge,
+    .badge-venue {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      letter-spacing: 0.3px;
+    }
+
+    .badge-green,
+    .badge-done {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid var(--green);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+    }
+
+    .paper-title {
+      font-family: var(--font-display, var(--font-ui));
+      font-size: 27px;
+      line-height: 1.3;
+      color: var(--text-bright);
+      font-weight: 800;
+      max-width: 1080px;
+      margin: 0 auto 14px;
+      letter-spacing: -0.025em;
+    }
+
+    .paper-authors,
+    .author-name {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .paper-affil,
+    .author-affil {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Unified 4-Card KPI Strip */
+    .kpi-strip,
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+      font-family: var(--font-ui);
+    }
+
+    .kpi-card {
+      background: var(--surface, var(--bg));
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 15px 17px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 3px;
+    }
+
+    /* Unified Abstract Box */
+    .abstract-box {
+      background: var(--surface, var(--bg));
+      border: 1px solid var(--surface-border);
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 14px;
+      margin-bottom: 30px;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.68;
+    }
+
+    .abstract-box p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .abstract-title,
+    .abstract-box > strong:first-child {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .keywords {
+      margin-top: 10px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .keywords strong {
+      display: inline;
+      text-transform: none;
+      color: var(--text);
+    }
+
+    /* Unified 2-Column Academic Body */
+    .paper-body.two-col,
+    .two-col,
+    .two-column-layout {
+      column-count: 2;
+      column-gap: 32px;
+      column-rule: 1px solid var(--surface-border);
+      column-fill: balance;
+      text-align: justify;
+    }
+
+    .paper-body.one-col,
+    .one-col {
+      column-count: 1;
+      text-align: justify;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .paper-container {
+        padding: 28px 22px;
+        margin: 16px 12px 60px;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-gap: 20px;
+        font-size: 14.5px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: auto;
+        columns: auto;
+      }
+      .span-all,
+      .full-width {
+        column-span: none;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-strip,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-container {
+        padding: 20px 16px 48px;
+      }
+    }
+
+    .span-all,
+    .full-width {
+      column-span: all;
+      margin: 22px 0;
+    }
+
+    .paper-container h2,
+    .paper-container h2.sec-title {
+      font-family: var(--font-ui);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin: 26px 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--surface-border);
+      break-after: avoid;
+    }
+
+    .paper-container h2:first-child,
+    .paper-container h2.sec-title:first-child {
+      margin-top: 0;
+    }
+
+    .paper-container h3,
+    .paper-container h3.subsec-title {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 18px 0 8px 0;
+      break-after: avoid;
+    }
+
+    .paper-container p {
+      margin-bottom: 13px;
+    }
+
+    .paper-container .no-indent {
+      text-indent: 0;
+    }
+
+    .paper-container ul,
+    .paper-container ol {
+      margin: 0 0 15px 22px;
+    }
+
+    .paper-container li {
+      margin-bottom: 6px;
+    }
+
+    .equation {
+      margin: 10px 0;
+      padding: 6px 0;
+      text-align: center;
+      overflow-x: auto;
+      max-width: 100%;
+      break-inside: avoid;
+    }
+
+    .paper-body.two-col .katex-display {
+      font-size: 0.90em;
+      margin: 0.45em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }
+
+    .paper-container .katex {
+      position: relative;
+    }
+
+    /* Figures & Tables */
+    .paper-container figure,
+    .paper-container .fig-card,
+    .paper-container .figure-card,
+    .paper-container .table-card {
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 20px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .paper-container figure img,
+    .paper-container .fig-card img,
+    .paper-container .figure-card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--surface-border);
+      background: #ffffff;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .paper-container figcaption,
+    .paper-container .caption,
+    .paper-container .figure-caption {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: justify;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .table-container,
+    .table-card,
+    .table-scroll {
+      margin: 18px 0;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .table-caption {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .table-footnote {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .paper-container table,
+    .paper-container table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin: 10px 0;
+      background: var(--bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+    }
+
+    .paper-container th,
+    .paper-container td,
+    .paper-container table.academic-table th,
+    .paper-container table.academic-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--surface-border);
+      text-align: left;
+    }
+
+    .paper-container th,
+    .paper-container table.academic-table th {
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    tr.baseline-row td,
+    table.academic-table tr.baseline-row td {
+      color: var(--text-muted);
+      background: var(--bg-soft);
+    }
+
+    tr.highlight-row td,
+    table.academic-table tr.highlight-row td {
+      background: var(--green-bg);
+      font-weight: 600;
+    }
+
+    tr.section-row td {
+      background: color-mix(in srgb, var(--purple) 11%, var(--surface));
+      color: var(--purple);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    tr.summary-row td,
+    table.academic-table tr.summary-row td {
+      border-top: 2px solid var(--accent);
+      font-weight: 700;
+    }
+
+    tr.subtotal-row td,
+    table.academic-table tr.subtotal-row td {
+      border-top: 1.5px solid var(--surface-border);
+      font-weight: 700;
+    }
+
+    .highlight-val {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .dim-note {
+      font-size: 11px;
+      opacity: 0.82;
+    }
+
+    .metric-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .pill-green {
+      background: color-mix(in srgb, var(--green) 16%, transparent);
+      color: var(--green);
+    }
+
+    .pill-orange {
+      background: color-mix(in srgb, var(--orange) 16%, transparent);
+      color: var(--orange);
+    }
+
+    .pill-purple {
+      background: color-mix(in srgb, var(--purple) 16%, transparent);
+      color: var(--purple);
+    }
+
+    .paper-container code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--surface-border);
+    }
+
+    /* Reusable Academic Algorithm Box */
+    .algo-box {
+      background: var(--bg);
+      border-top: 2.5px solid var(--text-bright);
+      border-bottom: 2.5px solid var(--text-bright);
+      padding: 14px 18px;
+      margin: 20px 0;
+      font-family: var(--font-body);
+      text-align: left;
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      break-inside: avoid;
+    }
+
+    .algo-head {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .algo-sub {
+      font-size: 13.2px;
+      line-height: 1.68;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .algo-body {
+      border-top: 1px solid var(--surface-border);
+      padding-top: 8px;
+      font-size: 13.2px;
+      line-height: 1.78;
+      color: var(--text);
+    }
+
+    .algo-line {
+      white-space: normal;
+    }
+
+    .algo-line.algo-phase {
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .algo-line.algo-phase:first-child {
+      margin-top: 0;
+    }
+
+    .algo-ln {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-block;
+      width: 28px;
+      font-weight: 400;
+    }
+
+    .algo-indent {
+      padding-left: 24px;
+    }
+
+    .algo-phase-bright { color: var(--text-bright); }
+    .algo-phase-accent { color: var(--accent); }
+    .algo-phase-green { color: var(--green); }
+    .algo-phase-purple { color: var(--purple); }
+    .algo-phase-orange { color: var(--orange); }
+    .algo-comment { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+
+    .appendix-section {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 2.5px solid var(--surface-border);
+    }
+
+    .reference-list {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      line-height: 1.55;
+      padding-left: 20px;
+    }
+
+    .reference-list li {
+      margin-bottom: 6px;
+    }
+
+    @media print {
+      html,
+      html[data-theme="dark"] {
+        --bg: #ffffff;
+        --bg-soft: #f8fafc;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --surface-border: #cbd5e1;
+        --text: #111827;
+        --text-bright: #000000;
+        --text-muted: #4b5563;
+        --accent: #1d4ed8;
+        --accent-glow: rgba(29, 78, 216, 0.08);
+        --green: #15803d;
+        --green-bg: rgba(21, 128, 61, 0.08);
+        --orange: #c2410c;
+        --purple: #6d28d9;
+      }
+      body.paper-page {
+        background: #ffffff;
+        color: #111827;
+        font-size: 10pt;
+      }
+      .top-bar,
+      .sb-topbar,
+      .paper-subbar,
+      .paper-bottom-pager,
+      .sb-foot,
+      .sb-drawer,
+      .sb-drawer-backdrop {
+        display: none !important;
+      }
+      .paper-container {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      .paper-body.two-col,
+      .two-col,
+      .two-column-layout {
+        column-count: 1 !important;
+      }
+    }
+
+  </style>
+</head>
+
+<body class="paper-page" data-root="../" data-paper="burst_mobile_isp">
+  <!-- Unified Paper Sub-bar (in-flow control strip beneath SensorBook Topbar) -->
+  <div class="paper-subbar" role="navigation" aria-label="Technical report reader controls">
+    <div class="top-bar-left">
+      <a class="nav-pill paper-chapter-link" data-ch-slug="burst_mobile_isp" href="../chapters/burst_mobile_isp.html">← Ch.07 Concise Summary</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill" href="index.html">📑 Hub</a>
+      <a class="nav-pill" href="lsp.html">R1 · Split-LSP</a>
+      <a class="nav-pill" href="universal_cfa.html">R2 · UCFA</a>
+      <a class="nav-pill" href="comp_lsp.html">R3 · Comp-LSP</a>
+      <span class="nav-sep"></span>
+      <a class="nav-pill" href="halide_sw_isp.html">R4 · SW ISP</a>
+      <a class="nav-pill" href="learned_hybrid_isp.html">R5 · Hybrid</a>
+      <a class="nav-pill active" aria-current="page" href="burst_mobile_isp.html">R6 · Burst ISP</a>
+    </div>
+    <div class="top-bar-right">
+      <span class="nav-pill">Full Working Draft</span>
+      <span class="nav-sep"></span>
+      <button class="btn active" id="btn-2col" type="button" onclick="setPaperCols(2)">2-Col</button>
+      <button class="btn" id="btn-1col" type="button" onclick="setPaperCols(1)">1-Col</button>
+      <button class="btn" type="button" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </div>
+
+  <div class="paper-container">
+<div class="paper-header">
+      <div class="header-badges">
+        <span class="badge">Stream II · E2E ISP</span>
+        <span class="badge">Technical Report VI · Mobile E2E Burst ISP</span>
+        <span class="badge-green">SM8750 FP16 ONNX &middot; Canon + S24 HP2 + S23U RAW-56</span>
+      </div>
+      <h1 class="paper-title">Mobile E2E Burst ISP: Multi-Frame Clustered-CFA Remosaic, Compiled Halide SW ISP, and Arbitrary-Scale Generative Refinement</h1>
+      <div class="paper-authors">AICAMERA Research &middot; E2E ISP Stream</div>
+      <div class="paper-affil">Unrooted On-Device Android Architecture (C11 + Halide 21.0 + QNN HTP FP16) &middot; Offline VOSR 2.0 Teacher &middot; 16-Experiment YAML Registry</div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">1&times; Hexadeca Remosaic</div>
+        <div class="kpi-value">39.33 dB</div>
+        <div class="kpi-sub">exp13 Canon Val (+0.27 vs exp08) &middot; 78.33 dB FP16 parity</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">4&times; Burst MFSR</div>
+        <div class="kpi-value">32.90 dB</div>
+        <div class="kpi-sub">exp09 Halide raw2yuv &middot; 0.3070 LPIPS (+4.06 dB vs legacy)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">S24 Ultra HP2 (Test n=100)</div>
+        <div class="kpi-value">33.69 / 27.69 dB</div>
+        <div class="kpi-sub">1&times; / 4&times; Canon+S24 vs 32.87 / 27.10 Canon-only</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">RAW-56 S23U 8&times; Zoom</div>
+        <div class="kpi-value">0.651 / 0.590</div>
+        <div class="kpi-sub">LPIPS (R1 exp14+VOSR2 / R2 real 0.5&times; UW&rarr;10&times; Tele)</div>
+      </div>
+    </div>
+
+    <div class="abstract-box">
+      <span class="abstract-title">Abstract</span>
+      <p>
+        High-megapixel mobile image sensors employ clustered 4&times;4 color filter arrays (Hexadecacell) to balance low-light binning against bright-light resolution, yet reconstructing clean full-resolution linear radiance across wide analog gain (AGain 1&times;&ndash;16&times;), optical defocus, and arbitrary zoom factors remains bottlenecked by cross-domain noise calibration and inter-chip deployment constraints. We present <strong>Mobile E2E Burst ISP</strong>, a standalone unrooted Android research pipeline (pure C11 tile-streaming core, Halide 21.0 AOT NEON/Vulkan kernels, and QNN HTP FP16 neural execution) organized around a 2-input FiLM-free, No-<code>s2d</code> <code>BurstSR-Unified</code> burst network covering both <strong>1&times; Hexadeca remosaic</strong> (1.94M params, 15.20 GMACs) and <strong>4&times; Full-Res-Enc burst MFSR</strong> (2.02M params, 48.34 GMACs). Conditioned strictly on per-frame H/4&times;W/4 Poisson&ndash;Gaussian spatial noise maps (<code>raw_tiles</code>, <code>noise_sigma_map</code>), both models compile cleanly to static FP16 ONNX with <code>1</code> Rank-4 <code>GridSample</code>, <code>0</code> <code>Resize</code> ops, and <strong>73.82&ndash;78.33 dB</strong> FP16 parity. Across True 14-bit linear Canon bursts, unseen Galaxy S24 Ultra ISOCELL HP2 16-bit captures (<code>n=100</code>), and real handheld Galaxy S23 Ultra <code>RAW-56</code> bursts (200-scene EXIF <code>0xC761</code> noise calibration, <code>8&times;</code> zoom validation with offline <code>VOSR 2.0</code> YUV wavelet-locked refinement), multi-sensor training consistently outperforms both single-frame literature baselines (<code>PyNET-Q&times;Q</code>, <code>KLAP</code>) and single-sensor models on PSNR, SSIM, and LPIPS.
+      </p>
+      <div class="keywords"><strong>Keywords:</strong> Clustered CFA, Hexadecacell Remosaic, Multi-Frame Super Resolution, Poisson&ndash;Gaussian Noise Conditioning, Halide AOT, FP16 NPU Deployment, Arbitrary-Scale YUV Refinement.</div>
+    </div>
+
+    <div class="paper-body two-col" id="paper-body">
+      <div class="span-all">
+        <figure class="figure-card">
+          <img src="figures/burst_fig1_e2e_isp_algorithm_block.webp" alt="Mobile E2E Burst ISP end-to-end heterogeneous pipeline" loading="lazy">
+          <figcaption><strong>Figure 1.</strong> End-to-end Mobile E2E Burst ISP architecture spanning burst RAW capture and ring buffering, Hexagon v79 HTP FP16 neural remosaic/MFSR (<code>BurstSR-Unified</code>), compiled Halide 21.0 <code>raw2yuv</code> SW ISP (Vulkan/NEON), arbitrary YUV444 bicubic scaling, and offline wavelet-locked <code>VOSR 2.0</code> teacher refinement.</figcaption>
+        </figure>
+      </div>
+
+      <h2>1. First-Principles Design &amp; Architecture</h2>
+      <p>
+        Rather than conditioning on arbitrary auxiliary metadata embeddings (zoom ratios or CFA ID vectors), our production-aligned research architecture enforces strict <strong>2-input modularity</strong>: <code>(raw_tiles, noise_sigma_map)</code>. Each CFA period and zoom specialization is instantiated as a clean standalone model so neural weights never waste capacity disentangling mismatched mosaic strides.
+      </p>
+      <ul>
+        <li><strong>No-<code>s2d</code> Full-Phase Ingestion (<code>N=8, C=1</code>):</strong> Space-to-depth (<code>s2d</code>) packing creates non-uniform effective strides over 4&times;4 Hexadecacell clusters and obscures <code>GRBG</code> phase symmetry. Feeding raw single-channel mosaic frames directly preserves uniform convolutional receptive fields across every 16-pixel block.</li>
+        <li><strong>H/4&times;W/4 Per-Frame Spatial NR Conditioning at L3:</strong> Using sensor-calibrated Poisson&ndash;Gaussian parameters <code>(a(g), &sigma;_r(g))</code> anchored to TIFF Tag <code>0xC761</code> <code>NoiseProfile</code> measurements (1,258 Samsung <code>SM-G950F</code> BurstSR scenes, 33 Pixel 3a DNGs, and 200 Galaxy S23 Ultra <code>SM-S918B</code> scenes), per-frame 4&times;4-block mean code levels form a 2-channel <code>H/4&times;W/4</code> noise map concatenated at Encoder Level 3.</li>
+        <li><strong>Unified Optical Flow, Softmax Burst Merge &amp; FiLM-Free Decoder:</strong> A shared encoder extracts per-frame features; a train-only simple flow decoder guides optical alignment via a single static Rank-4 <code>GridSample(bilinear, zeros)</code> op; a weight predictor computes normalized multi-frame <code>Softmax</code> fusion weights; and a single reference-frame <code>BaseSkip</code> enters Decoder L1 of a FiLM-free <code>ResSEBlock</code> decoder.</li>
+        <li><strong>Full-Resolution Encoder for 4&times; MFSR:</strong> For <code>4&times;</code> super-resolution, eliminating encoder spatial downsampling keeps L1&ndash;L3 at native LR resolution, aligning effective latent scale with the <code>1&times;</code> model and enabling high-capacity sub-pixel reconstruction (<code>48.34 GMACs/tile</code>).</li>
+      </ul>
+
+      <p class="no-indent">
+        <strong>Interactive Model Graph Inspectors (MACs, Params &amp; Hotspot Heatmaps):</strong>
+        <a href="graphs/burstsr_hexadeca_1x_graph.html">1&times; Remosaic Graph (1.94M, 15.20G)</a> &middot;
+        <a href="graphs/burstsr_hexadeca_4x_mfsr_graph.html">4&times; Full-Res-Enc MFSR Graph (2.02M, 48.34G)</a> &middot;
+        <a href="graphs/vosr2_teacher_graph.html">VOSR 2.0 Teacher Graph (1.79B, 2.80T)</a>.
+      </p>
+
+      <div class="span-all">
+        <figure class="figure-card">
+          <img src="figures/burst_fig2_training_inference_strategy.webp" alt="Training-loop and inference graph architecture" loading="lazy">
+          <figcaption><strong>Figure 2.</strong> Detailed module-level training vs. inference topology for <code>BurstSR-Unified</code> (left: multi-frame shared encoder, train-only flow auxiliary head, single L3 <code>GridSample</code> warp, <code>Softmax</code> merge, single L1 <code>BaseSkip</code>, FiLM-free ResSE decoder) and offline <code>VOSR 2.0</code> 1-step teacher refiner (right).</figcaption>
+        </figure>
+      </div>
+
+      <h2>2. On-Device C11 + Halide 21.0 + QNN HTP FP16 Stack</h2>
+      <p>
+        The Android implementation targets unrooted Snapdragon 8 Elite (<code>SM8750</code>, Android 17 / One UI 9.0) using standard Camera2 APIs with a bounded 16-slot C11 ring buffer (<code>libe2e_isp_core.so</code>, <code>326,688 bytes</code> verified inside <code>app-debug.apk</code>), exact <code>SENSOR_TIMESTAMP</code> pairing, and exposure-window IMU integration. Stage 2 executes a verified Halide <code>21.0.0</code> AOT <code>rgb_to_yuv_isp</code> kernel (3&times;3 CCM, gamma 2.2, full-range BT.709 YUV444 CSC, 3&times;3 luma EEH, and bilateral chroma NR; <code>PSNR &ge; 60 dB</code> vs. NumPy reference).
+      </p>
+
+      <h2>3. Experiment Registry &amp; True 14-Bit Linear Canon Results (exp08&ndash;exp14)</h2>
+      <p>
+        All 16 experiments are tracked reproducibly via Git-versioned YAML configs under <code>configs/exp*.yaml</code> and aggregated in <code>configs/experiments.yaml</code>. Table 1 summarizes the completed 2-input <code>BurstSR-Unified</code> models alongside canonical single-frame literature baselines (<code>PyNET-Q&times;Q</code>, Cho et al. 2023; <code>KLAP</code>, Lee et al. ICCV 2023) trained on the exact same True 14-bit Linear Canon Hexadeca 4&times;4 split with 70% Sub-Aperture Phase Augmentation (SPA) and AGain 1&times;&ndash;16&times;.
+      </p>
+
+      <div class="span-all">
+        <div tabindex="0" role="region" aria-labelledby="t1-registry-caption" class="table-wrapper">
+          <table class="academic-table">
+            <caption id="t1-registry-caption">Table 1. Completed Neural Models &amp; Multi-Sensor Adaptation Summary (<code>configs/experiments.yaml</code>)</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Model (Scale &middot; Frames)</th>
+                <th scope="col">Training Data</th>
+                <th scope="col">Params</th>
+                <th scope="col">MACs / tile</th>
+                <th scope="col">Canon Val (dB)</th>
+                <th scope="col">S24 Val (dB)</th>
+                <th scope="col">Halide Bench (dB)</th>
+                <th scope="col">FP16 Parity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">exp08</th>
+                <td>BurstSR-Unified 1&times; (N=8)</td>
+                <td>Canon 14-bit (5,405)</td>
+                <td>1,940,368</td>
+                <td>15.20G</td>
+                <td>39.05</td>
+                <td>&mdash;</td>
+                <td><strong>39.63</strong> (SSIM 0.9594)</td>
+                <td>77.66 dB</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">exp13</th>
+                <td>BurstSR-Unified 1&times; (N=8)</td>
+                <td>Canon + S24 HP2 (8,024)</td>
+                <td>1,940,368</td>
+                <td>15.20G</td>
+                <td><strong>39.33</strong> (+0.27)</td>
+                <td><strong>38.04</strong></td>
+                <td>(see Table 3)</td>
+                <td><strong>78.33 dB</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">exp10</th>
+                <td>PyNET-Q&times;Q 1&times; (N=1 blind)</td>
+                <td>Canon 14-bit (5,405)</td>
+                <td>1,034,531</td>
+                <td>4.28G</td>
+                <td>37.20</td>
+                <td>&mdash;</td>
+                <td>37.63 (SSIM 0.9458)</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">exp11</th>
+                <td>KLAP 1&times; (N=1 blind)</td>
+                <td>Canon 14-bit (5,405)</td>
+                <td>1,526,127</td>
+                <td>0.314G</td>
+                <td>37.00</td>
+                <td>&mdash;</td>
+                <td>37.41 (SSIM 0.9387)</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row">exp09</th>
+                <td>BurstSR-Unified 4&times; Full-Res Enc (N=8)</td>
+                <td>Canon 14-bit (5,405)</td>
+                <td>2,018,848</td>
+                <td>48.34G</td>
+                <td>32.49</td>
+                <td>&mdash;</td>
+                <td><strong>32.90</strong> (SSIM 0.8878)</td>
+                <td>74.68 dB</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">exp14</th>
+                <td>BurstSR-Unified 4&times; Full-Res Enc (N=8)</td>
+                <td>Canon + S24 HP2 (8,024)</td>
+                <td>2,018,848</td>
+                <td>48.34G</td>
+                <td><strong>32.65</strong> (+0.16)</td>
+                <td><strong>31.51</strong></td>
+                <td>(see Table 3)</td>
+                <td><strong>73.82 dB</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">exp12</th>
+                <td>PyNET-Q&times;Q + PS 4&times; (N=1 blind)</td>
+                <td>Canon 14-bit (5,405)</td>
+                <td>1,053,091</td>
+                <td>1.29G</td>
+                <td>31.88</td>
+                <td>&mdash;</td>
+                <td>32.05 (SSIM 0.8692)</td>
+                <td>&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">All <code>BurstSR-Unified</code> FP16 ONNX exports pass QNN HTP lint with <code>0</code> violations, <code>1</code> Rank-4 <code>GridSample</code>, and <code>0</code> <code>Resize</code> ops (<code>4.07 MB</code> for 1&times;; <code>4.24 MB</code> for 4&times;). <code>exp09</code> improves by <code>+8.72 dB</code> over the archived 25-epoch legacy 4&times; concat model (<code>exp07</code>: 23.77 dB). Canon+S24 HP2 adaptation (<code>exp13</code>, <code>exp14</code>) lifts Canon validation accuracy rather than regressing it.</p>
+      </div>
+
+      <h2>4. AGain Spatial NR &amp; 4&times; MFSR Verification</h2>
+      <p>
+        Across 50 held-out Hexadeca 4&times;4 scenes spanning AGain 1&times;&ndash;16&times; through Halide <code>raw2yuv</code> (Figure 8), spatial NR conditioning proves strictly causal: feeding a mismatched 1&times; noise map into a 16&times; noisy burst drops PSNR by <code>&minus;2.30 dB</code> on legacy concat (<code>30.88 &rarr; 28.58 dB</code>) and <code>&minus;0.94 dB</code> on 1&times; <code>BurstSR-Unified</code> (<code>29.91 &rarr; 28.97 dB</code>, LPIPS <code>0.2822 &rarr; 0.3976</code>). On the True 14-bit Canon 1&times; validation set (<code>n=100</code>), <code>exp08</code> achieves <strong>39.63 dB / 0.9594 SSIM / +4.57 dB NR</strong>, surpassing <code>PyNET-Q&times;Q</code> (37.63 dB), <code>KLAP</code> (37.41 dB), and classical <code>M0b MHC</code> (34.26 dB).
+      </p>
+      <p>
+        On the dedicated 4&times; Hexadeca MFSR benchmark (<code>n=100</code>, 64&times;64 LR &rarr; 256&times;256 HR, Figure 9), <code>exp09</code> achieves <strong>32.90 dB / 0.8878 SSIM / 0.3070 LPIPS</strong> versus <code>PyNET-Q&times;Q+PS4&times;</code> (32.05 dB / 0.3824 LPIPS), legacy <code>M6 concat</code> (28.84 dB / 0.5496 LPIPS), and <code>M0b+Bic4&times;</code> (26.92 dB / 0.5519 LPIPS), with strong causal NR sensitivity on 16&times; inputs (<code>31.48 &rarr; 29.61 dB</code> when mismatched).
+      </p>
+
+      <div class="span-all">
+        <figure class="figure-card">
+          <img src="figures/burst_fig8_again_nr_module_verification.webp" alt="AGain 1x-16x spatial NR verification" loading="lazy">
+          <figcaption><strong>Figure 8.</strong> Sensor-calibrated AGain 1&times;&ndash;16&times; spatial NR verification anchored on 1,258 <code>SM-G950F</code> and 33 Pixel 3a TIFF <code>0xC761</code> noise profiles, including causal NR-map swap ablations and qualitative AGain 16&times; inspection alongside <code>PyNET-Q&times;Q</code> and <code>KLAP</code>.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="figures/burst_fig9_burstsr_4x_mfsr_comparison.webp" alt="4x Hexadeca Burst MFSR benchmark comparison" loading="lazy">
+          <figcaption><strong>Figure 9.</strong> Dedicated 4&times; Hexadeca Burst MFSR comparison on 100 True 14-bit Linear Canon validation scenes (64&times;64 &rarr; 256&times;256 via Halide <code>raw2yuv</code>), showing AGain 1&times;&ndash;16&times; ladder, SPA optical defocus breakdown, causal NR sensitivity, and AGain 16&times; crops.</figcaption>
+        </figure>
+      </div>
+
+      <h2>5. Cross-Domain Galaxy S24 Ultra HP2 &amp; S23 Ultra RAW-56 Validation</h2>
+      <p>
+        To validate smartphone sensor transfer beyond Canon DSLRs, we evaluated both <strong><code>S24-Raw-sRGB-2k</code></strong> (Galaxy S24 Ultra ISOCELL HP2, 16-bit lossless denoised linear RGB with per-scene <code>cam_illum</code> WB + CCM; <code>test n=100</code>, <code>exp15</code>) and <strong><code>RAW-56 Burst</code></strong> (Galaxy S23 Ultra <code>SM-S918B</code>, 200-scene official test split with EXIF <code>0xC761</code> noise extraction, <code>exp16</code>). Note that 16-bit S24 PNGs decoded by OpenCV require a mandatory <code>BGR &rarr; RGB</code> channel flip (verified at <code>22.99 dB</code> vs. <code>18.91 dB</code> against camera sRGB).
+      </p>
+
+      <div class="span-all">
+        <div tabindex="0" role="region" aria-labelledby="t2-s24-caption" class="table-wrapper">
+          <table class="academic-table">
+            <caption id="t2-s24-caption">Table 2. Unseen Galaxy S24 Ultra HP2 Cross-Domain Test (<code>exp15</code>, <code>n=100</code>, Halide <code>raw2yuv</code> + Per-Scene CCM)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Track</th>
+                <th scope="col">Method</th>
+                <th scope="col">PSNR (dB) &uarr;</th>
+                <th scope="col">SSIM &uarr;</th>
+                <th scope="col">LPIPS &darr;</th>
+                <th scope="col">SLI</th>
+                <th scope="col">NER</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1&times;</th><td>M0b MHC (Classical)</td><td>28.41</td><td>0.7669</td><td>0.4282</td><td>0.0005</td><td>0.0016</td></tr>
+              <tr><th scope="row">1&times;</th><td>PyNET-Q&times;Q (N=1 blind)</td><td>28.88</td><td>0.8439</td><td>0.3185</td><td>0.0007</td><td>0.0061</td></tr>
+              <tr><th scope="row">1&times;</th><td>KLAP (N=1 blind)</td><td>30.73</td><td>0.8361</td><td>0.2912</td><td>0.0008</td><td>0.0128</td></tr>
+              <tr><th scope="row">1&times;</th><td>BurstSR-Unified 1&times; (exp08 Canon-only)</td><td>32.87</td><td>0.8910</td><td>0.2060</td><td>0.0006</td><td>0.0045</td></tr>
+              <tr class="highlight-row"><th scope="row">1&times;</th><td><strong>BurstSR-Unified 1&times; (exp13 Canon+S24)</strong></td><td><strong>33.69</strong></td><td><strong>0.9073</strong></td><td><strong>0.1759</strong></td><td>0.0006</td><td>0.0036</td></tr>
+              <tr><th scope="row">4&times;</th><td>M0b + Bicubic 4&times;</td><td>23.29</td><td>0.6693</td><td>0.6447</td><td>0.0003</td><td>0.0086</td></tr>
+              <tr><th scope="row">4&times;</th><td>PyNET-Q&times;Q + PS 4&times; (N=1 blind)</td><td>25.86</td><td>0.7321</td><td>0.5615</td><td>0.0006</td><td>0.1362</td></tr>
+              <tr><th scope="row">4&times;</th><td>BurstSR-Unified 4&times; (exp09 Canon-only)</td><td>27.10</td><td>0.7611</td><td>0.4698</td><td>0.0004</td><td>0.0441</td></tr>
+              <tr class="highlight-row"><th scope="row">4&times;</th><td><strong>BurstSR-Unified 4&times; (exp14 Canon+S24)</strong></td><td><strong>27.69</strong></td><td><strong>0.7715</strong></td><td><strong>0.4492</strong></td><td>0.0003</td><td>0.0471</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">Stage-2 Color/Tone Fidelity (25 full 512&times;512 center crops vs. proprietary S24 In-Camera ISP sRGB): Halide <code>raw2yuv</code> from linear GT reaches <code>26.10 dB / 0.8605 SSIM / 0.1201 LPIPS</code>; <code>exp13</code> through Halide reaches <code>25.19 dB / 0.7585 SSIM</code> (difference attributable to proprietary local tone mapping and minor spatial offset).</p>
+      </div>
+
+      <div class="span-all">
+        <div tabindex="0" role="region" aria-labelledby="t3-raw56-caption" class="table-wrapper">
+          <table class="academic-table">
+            <caption id="t3-raw56-caption">Table 3. RAW-56 Galaxy S23 Ultra Real Handheld Burst &amp; 8&times; Zoom Validation (<code>exp16</code>, 200 EXIF Scenes)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Protocol</th>
+                <th scope="col">Pipeline</th>
+                <th scope="col">Scenes</th>
+                <th scope="col">PSNR (dB) &uarr;</th>
+                <th scope="col">SSIM &uarr;</th>
+                <th scope="col">LPIPS &darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">R1 (Real HR + h_norm &rarr; 8&times;)</th><td>M0b + Bicubic 8&times;</td><td>50</td><td>20.20</td><td>0.5764</td><td>0.8859</td></tr>
+              <tr><th scope="row">R1 (Real HR + h_norm &rarr; 8&times;)</th><td>PyNET-Q&times;Q+PS4&times; + Bicubic 2&times;</td><td>50</td><td><strong>24.61</strong></td><td>0.6278</td><td>0.8140</td></tr>
+              <tr><th scope="row">R1 (Real HR + h_norm &rarr; 8&times;)</th><td>BurstSR 4&times; (exp09 Canon) + Bicubic 2&times;</td><td>50</td><td>24.51</td><td>0.6421</td><td>0.7711</td></tr>
+              <tr><th scope="row">R1 (Real HR + h_norm &rarr; 8&times;)</th><td>BurstSR 4&times; (exp14 C+S24) + Bicubic 2&times;</td><td>50</td><td>24.54</td><td>0.6446</td><td>0.7690</td></tr>
+              <tr class="highlight-row"><th scope="row">R1 (Real HR + h_norm &rarr; 8&times;)</th><td><strong>BurstSR 4&times; (exp14) + VOSR 2.0 (8&times;)</strong></td><td>50</td><td>24.54</td><td><strong>0.6510</strong></td><td><strong>0.6511</strong></td></tr>
+              <tr><th scope="row">R2 (Real 0.5&times; UW Bayer &rarr; 10&times; Tele)</th><td>UW Bayer M0b + Bicubic 8&times; (affine)</td><td>25</td><td><strong>24.27</strong></td><td><strong>0.6158</strong></td><td>0.8704</td></tr>
+              <tr class="highlight-row"><th scope="row">R2 (Real 0.5&times; UW Bayer &rarr; 10&times; Tele)</th><td><strong>UW Bayer M0b + VOSR 2.0 (8&times;, affine)</strong></td><td>25</td><td>23.62</td><td>0.5929</td><td><strong>0.5902</strong> (&minus;32.2%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">Physical domain note: RAW-56 <code>lr.npy</code> contains unmodified 0.5&times; ultrawide 1&times;1 Bayer RGGB with ultrawide-to-tele parallax. Protocol R1 validates our 4&times;4 Hexadeca specialist models on real S23U linear radiance, handheld homography motion (<code>h_norm[:8]</code>), and EXIF <code>0xC761</code> noise; Protocol R2 evaluates unmodified real 0.5&times; UW Bayer &rarr; 8&times; zoom against 10&times; Tele HR with BurstSR per-channel affine alignment.</p>
+      </div>
+
+      <div class="span-all">
+        <figure class="figure-card">
+          <img src="figures/burst_fig10_s24_hp2_cross_domain.webp" alt="S24 Ultra HP2 cross-domain validation" loading="lazy">
+          <figcaption><strong>Figure 10.</strong> Galaxy S24 Ultra ISOCELL HP2 unseen test validation (<code>n=100</code>, Halide 21.0 <code>raw2yuv</code> + per-scene CCM) comparing 1&times; and 4&times; Canon-only vs. Canon+S24 HP2 adaptation alongside single-frame baselines and proprietary camera sRGB.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="figures/burst_fig11_raw56_s23u_8x_burst_validation.webp" alt="RAW-56 Galaxy S23 Ultra EXIF calibration and 8x zoom validation" loading="lazy">
+          <figcaption><strong>Figure 11.</strong> RAW-56 Galaxy S23 Ultra (<code>SM-S918B</code>) real EXIF <code>0xC761</code> noise profile calibration across 200 test scenes and 8&times; burst zoom validation under Protocols R1 (real HR + handheld <code>h_norm</code> motion) and R2 (real 0.5&times; UW Bayer &rarr; 10&times; Tele).</figcaption>
+        </figure>
+      </div>
+
+      <h2>6. Prior Ablations, Arbitrary-Scale Refinement &amp; Tele-less 100&times; Analysis</h2>
+      <p>
+        For historical traceability across our architecture progression (archived <code>exp01</code>&ndash;<code>exp07</code>) and high-magnification optical-vs-generative limit analysis, Figures 3&ndash;7 retain the original remosaic methodology gallery, real BurstSR qualitative crops, controlled ablation curves, arbitrary-zoom 1&times;&ndash;5&times; YUV wavelet-locked <code>VOSR 2.0</code> integration, and the 16&times;&ndash;100&times; tele-less zoom study separating optical sub-pixel recovery from Nyquist-limited generative texture synthesis.
+      </p>
+
+      <div class="span-all">
+        <figure class="figure-card">
+          <img src="figures/burst_fig3_remosaic_qualitative_comparison.webp" alt="Remosaic methodology qualitative comparison" loading="lazy">
+          <figcaption><strong>Figure 3.</strong> Qualitative comparison across classical and neural clustered-CFA remosaicing methods under optical phase defocus (SPA).</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="figures/burst_fig4_real_burstsr_qualitative.webp" alt="Real BurstSR qualitative inspection" loading="lazy">
+          <figcaption><strong>Figure 4.</strong> Real handheld BurstSR qualitative evaluation demonstrating suppression of chromatic moir&eacute; and burst alignment fidelity.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="figures/burst_fig5_ablation_quantitative.webp" alt="Controlled ablation quantitative curves" loading="lazy">
+          <figcaption><strong>Figure 5.</strong> Controlled ablation progression across single-frame, flat burst, pyramid burst without/with SPA, and real BurstSR mixing.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="figures/burst_fig6_e2e_isp_again_zoom_vosr2.webp" alt="Arbitrary zoom 1x-5x with Halide ISP and VOSR 2.0" loading="lazy">
+          <figcaption><strong>Figure 6.</strong> End-to-end AGain 1&times;&ndash;16&times; and arbitrary YUV bicubic zoom (1&times;&ndash;5&times;) paired with wavelet-locked <code>VOSR 2.0</code> refinement.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="figures/burst_fig7_teleless_100x_zoom.webp" alt="Tele-less 100x zoom feasibility study" loading="lazy">
+          <figcaption><strong>Figure 7.</strong> Tele-less 100&times; zoom feasibility study (4&times; sensor crop &times; 4&times; burst MFSR &times; 6.25&times; generative YUV refinement) separating physical optical recovery from synthesized detail beyond the Nyquist limit.</figcaption>
+        </figure>
+      </div>
+
+      <h2>7. Conclusion &amp; Next Hardware Milestones</h2>
+      <p>
+        <strong>Mobile E2E Burst ISP</strong> establishes a reproducible, strictly 2-input, QNN HTP FP16-ready burst neural imaging stack integrated with compiled Halide 21.0 SW ISP kernels. Multi-sensor training on 14-bit Canon plus 16-bit Galaxy S24 Ultra HP2 captures simultaneously boosts both DSLR and smartphone accuracy (<code>39.33 / 38.04 dB</code> at 1&times;; <code>32.65 / 31.51 dB</code> at 4&times;), while <code>RAW-56</code> S23 Ultra validation anchors real handheld noise modeling and confirms significant perceptual gains from wavelet-locked <code>VOSR 2.0</code> refinement at 8&times; zoom (<code>LPIPS 0.870 &rarr; 0.590</code>). Future work will collect true full-resolution 200MP Hexadecacell DNG bursts on target hardware and distill a compact on-device FP16 student for the arbitrary-scale YUV refinement stage.
+      </p>
+    </div>
+  </div>
+
+  <nav class="paper-bottom-pager" aria-label="Chapter and paper navigation">
+    <div class="sb-pager">
+      <a class="prev paper-chapter-link" data-ch-slug="burst_mobile_isp" href="../chapters/burst_mobile_isp.html"><small>← Back to Concise Summary</small>Ch.07 · Mobile E2E Burst ISP (Stream II)</a>
+      <a class="next paper-chapter-link" data-ch-slug="notes" href="../chapters/notes.html"><small>Continue Research Roadmap →</small>Ch.08 · Audit Notes & Glossary</a>
+    </div>
+  </nav>
+  <script>
+    function syncThemeButton() {
+      var root = document.documentElement;
+      var btn = document.getElementById('btn-theme');
+      if (!btn) return;
+      var isDark = root.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? '🌙 Theme: Dark' : '☀️ Theme: Light';
+      btn.setAttribute('title', 'Toggle Light / Dark theme');
+    }
+
+    function setPaperCols(n, persist) {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      var b1 = document.getElementById('btn-1col');
+      var b2 = document.getElementById('btn-2col');
+      var cols = (Number(n) === 1) ? 1 : 2;
+      if (body) {
+        if (cols === 2) {
+          body.classList.add('two-col');
+          body.classList.remove('one-col');
+        } else {
+          body.classList.remove('two-col');
+          body.classList.remove('two-column-layout');
+          body.classList.add('one-col');
+        }
+      }
+      if (b2) b2.classList.toggle('active', cols === 2);
+      if (b1) b1.classList.toggle('active', cols === 1);
+      if (persist !== false) {
+        try {
+          localStorage.setItem('sb-paper-cols', String(cols));
+        } catch (e) {}
+      }
+    }
+
+    function togglePaperTheme() {
+      var root = document.documentElement;
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('sb-theme', next);
+      } catch (e) {}
+      syncThemeButton();
+    }
+
+    var _paperMathRendered = false;
+    function renderPaperMath() {
+      if (_paperMathRendered || typeof window.renderMathInElement !== 'function') return;
+      _paperMathRendered = true;
+      var root = document.querySelector('.paper-container') || document.body;
+      window.renderMathInElement(root, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg'],
+        strict: false,
+        throwOnError: false
+      });
+    }
+
+    function syncPaperLangLinks() {
+      var lang = 'ko';
+      try {
+        if (localStorage.getItem('sb-lang') === 'en') lang = 'en';
+      } catch (e) {}
+      if (lang === 'en') {
+        document.querySelectorAll('.paper-chapter-link[data-ch-slug]').forEach(function(a) {
+          a.setAttribute('href', '../en/chapters/' + a.getAttribute('data-ch-slug') + '.html');
+        });
+        document.querySelectorAll('.paper-home-link').forEach(function(a) {
+          a.setAttribute('href', '../en/index.html');
+        });
+      }
+    }
+
+    function initPaperPortal() {
+      syncThemeButton();
+      syncPaperLangLinks();
+      var savedCols = '2';
+      try {
+        var c = localStorage.getItem('sb-paper-cols');
+        if (c === '1' || c === '2') savedCols = c;
+      } catch (e) {}
+      setPaperCols(Number(savedCols), false);
+      renderPaperMath();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPaperPortal);
+    } else {
+      initPaperPortal();
+    }
+    window.addEventListener('load', renderPaperMath);
+
+    // Legacy aliases for backward compatibility
+    window.setCols = setPaperCols;
+    window.toggleCols = function() {
+      var body = document.getElementById('paper-body') || document.getElementById('main-paper-body');
+      setPaperCols(body && body.classList.contains('one-col') ? 2 : 1);
+    };
+    window.toggleLayout = window.toggleCols;
+    window.toggleTheme = togglePaperTheme;
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch.06 Hybrid Learned ISP — 화이트박스 + 경량 CNN &amp; 잠재 정제기 · AICAMERA Guidebook</title>
+<meta name="description" content="arXiv:2611.05008(LKSNet/MobileIE-slim) 재현 및 화이트박스 결합: DualPath LKS-HDRNet(41.67 dB, 8/8승)과 1–2 ms 잠재 정제기(FLUX.1 28.50 dB / TAEF1 27.68 dB).">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/glossary-tooltips.css">
+<script src="../js/glossary-data.js"></script>
+<script src="../js/common.js"></script>
+<script defer src="../js/glossary-tooltips.js"></script>
+</head>
+<body data-chapter="learned_hybrid_isp" data-root="../">
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">STREAM II · E2E ISP · CHAPTER 06 · REPORT V BRIEF (e2e_isp/learned_hybrid_isp/)</div>
+    <h1>Hybrid Learned ISP — 화이트박스 물리 사전 + 초경량 정제기</h1>
+    <p class="lead">
+      초경량 블랙박스 학습 ISP(<code>16–18 KB</code> <code>LKSNet</code>/<code>MobileIE-slim</code>)는 미학습 카메라(DSLR·Pixel)에서 색 왜곡과 블러가 급증합니다(<code>26.71 dB / 0.2713 LPIPS</code>).
+      결정론적 화이트박스(<code>Comp-ISP-Fast</code> · <code>Comp-LSP 0-Net</code>) 위에 초경량 잔차 모듈을 얹으면 픽셀 도메인 <strong>41.67 dB (8/8승)</strong>와
+      16채널 잠재 도메인 <strong>sub-2 ms 정제(FLUX.1 28.50 dB · TAEF1 27.68 dB)</strong>를 동시에 달성합니다.
+    </p>
+    <div class="hero-actions">
+      <a class="brief-primary" href="../papers/learned_hybrid_isp.html">📄 Report V 전문 보기 →</a>
+      <a href="burst_mobile_isp.html">Ch.07 · Mobile E2E Burst ISP →</a>
+    </div>
+  </header>
+
+  <div class="digest-kpis">
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">DualPath LKS-HDRNet</span>
+      <span class="digest-kpi-val">41.67 dB · 0.0409</span>
+      <span class="digest-kpi-sub">38.9K params · 8/8 미학습 DNG 만장일치 승리</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Res-LKSNet @ 5MP</span>
+      <span class="digest-kpi-val">39.83 dB · 16.10 ms</span>
+      <span class="digest-kpi-sub">7.76K (30.3 KB) · HDRNet 대비 3.47× 고속</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">FLUX.1 Latent-LKS</span>
+      <span class="digest-kpi-val">28.50 dB · 1.72 ms</span>
+      <span class="digest-kpi-sub">FP8 FluxSR 대비 ~515× 빠름 (Cam GT 28.28 dB)</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">TAEF1 Edge Recovery</span>
+      <span class="digest-kpi-val">13.30 → 27.68 dB</span>
+      <span class="digest-kpi-sub">65.6K · 1.04 ms · 10/10 카메라 만장일치 복원</span>
+    </div>
+  </div>
+
+  <section id="hyb-overview">
+    <h2>6.1 핵심 가설 및 하이브리드 원리 (Problem · Method · Key Results)</h2>
+    <div class="digest-story">
+      <div class="digest-card">
+        <div class="digest-card-kicker">01 · Problem</div>
+        <h3>순수 블랙박스 경량 ISP의 일반화 붕괴</h3>
+        <p>5K 미만 파라미터 CNN 혼자 디모자이킹·WB·CCM·톤매핑을 동시에 외우면 미학습 Pixel 센서에서 22.38 dB까지 급락합니다.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">02 · Method</div>
+        <h3>화이트박스 앵커 + 잔차/그리드 분업</h3>
+        <p>물리 WB·CCM·감마는 무파라미터 화이트박스에 맡기고, <code>LKSNet</code>/<code>MobileIE-slim</code>과 HDRNet 바이래터럴 그리드는 고주파 잔차와 국소 톤만 학습합니다.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">03 · Key Results</div>
+        <h3>픽셀 +14.96 dB · 잠재 515× 고속 정제</h3>
+        <p>순수 LKSNet 대비 PSNR +14.96 dB·LPIPS 6.6× 단축, 16채널 FLUX.1/TAEF1에서 1–2 ms 실시간 잠재 정제를 실증했습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="hyb-pixel">
+    <h2>6.2 Track 1: 픽셀 도메인 미학습 교차 카메라 벤치마크 (512²)</h2>
+    <div tabindex="0" role="region" aria-labelledby="t6-pix-cap" class="table-wrapper table-wrap">
+      <table class="tbl">
+        <caption id="t6-pix-cap">표 6-1. Disjoint FiveK DSLR(6장) + Google Pixel(2장) DNG Zero-Shot 평가 (<code>pixel_benchmark.json</code>)</caption>
+        <thead>
+          <tr><th scope="col">모델</th><th scope="col">Params (KB)</th><th scope="col">PSNR (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">5MP GPU</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">B0 · Comp-ISP-Fast (White-Box)</th><td class="mono">0 (0.0)</td><td class="mono">25.33</td><td class="mono">0.9195</td><td class="mono">0.1013</td><td class="mono">—</td></tr>
+          <tr><th scope="row">B1 · Pure LKSNet (2611.05008 1위)</th><td class="mono">4,732 (18.5)</td><td class="mono">26.71</td><td class="mono">0.9176</td><td class="mono">0.2713</td><td class="mono">13.11 ms</td></tr>
+          <tr><th scope="row">B2 · Pure MobileIE-slim (2위)</th><td class="mono">4,132 (16.1)</td><td class="mono">25.37</td><td class="mono">0.8881</td><td class="mono">0.3612</td><td class="mono">13.29 ms</td></tr>
+          <tr><th scope="row">B3 · Comp-ISP + HDRNet</th><td class="mono">31,233 (122.0)</td><td class="mono">40.87</td><td class="mono">0.9622</td><td class="mono">0.0653</td><td class="mono">55.84 ms</td></tr>
+          <tr><th scope="row">H1 · Comp-ISP + Res-LKSNet</th><td class="mono">7,756 (30.3)</td><td class="mono">39.83</td><td class="mono">0.9537</td><td class="mono">0.0806</td><td class="mono">16.10 ms</td></tr>
+          <tr><th scope="row">H2 · Comp-ISP + Res-MobileIE-slim</th><td class="mono">7,732 (30.2)</td><td class="mono">39.00</td><td class="mono">0.9413</td><td class="mono">0.0893</td><td class="mono">15.65 ms</td></tr>
+          <tr><th scope="row"><strong>H3 · DualPath LKS-HDRNet</strong></th><td class="mono"><strong>38,989 (152.3)</strong></td><td class="mono"><strong>41.67</strong></td><td class="mono"><strong>0.9716</strong></td><td class="mono"><strong>0.0409</strong></td><td class="mono">74.16 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="hyb-latent">
+    <h2>6.3 Track 2: 16채널 Comp-LSP 잠재 정제기 (10대 미학습 카메라)</h2>
+    <div tabindex="0" role="region" aria-labelledby="t6-lat-cap" class="table-wrapper table-wrap">
+      <table class="tbl">
+        <caption id="t6-lat-cap">표 6-2. FLUX.1 &amp; TAEF1 Stage-6 잠재 정제기 비교 (<code>complsp_compat_benchmark.json</code>)</caption>
+        <thead>
+          <tr><th scope="col">백본 · 방식</th><th scope="col">Params</th><th scope="col">S4 PSNR</th><th scope="col">S4 LPIPS ↓</th><th scope="col">Cam PSNR</th><th scope="col">512² 지연</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">FLUX.1 · 0-Net (무파라미터)</th><td class="mono">0</td><td class="mono">27.37</td><td class="mono">0.1106</td><td class="mono">26.14</td><td class="mono">—</td></tr>
+          <tr><th scope="row">FLUX.1 · Pure Latent-LKS</th><td class="mono">53.7K</td><td class="mono">21.79</td><td class="mono">0.2518</td><td class="mono">21.85</td><td class="mono">0.88 ms</td></tr>
+          <tr><th scope="row"><strong>FLUX.1 · 0-Net + Latent-LKS (z4→s4)</strong></th><td class="mono">53.7K</td><td class="mono"><strong>28.50</strong></td><td class="mono">0.1054</td><td class="mono">26.69</td><td class="mono">1.72 ms</td></tr>
+          <tr><th scope="row"><strong>FLUX.1 · 0-Net + Latent-LKS (z4→Cam)</strong></th><td class="mono">53.7K</td><td class="mono">25.69</td><td class="mono">0.1159</td><td class="mono"><strong>28.28</strong></td><td class="mono">1.08 ms</td></tr>
+          <tr><th scope="row">FLUX.1 · 0-Net + MobileIE-slim</th><td class="mono">18.1K</td><td class="mono">27.59</td><td class="mono">0.1063</td><td class="mono">25.94</td><td class="mono"><strong>0.63 ms</strong></td></tr>
+          <tr><th scope="row">TAEF1 · 0-Net Baseline</th><td class="mono">0</td><td class="mono">13.30</td><td class="mono">0.3636</td><td class="mono">13.73</td><td class="mono">—</td></tr>
+          <tr><th scope="row"><strong>TAEF1 · 0-Net + Latent-LKS (FiLM)</strong></th><td class="mono">65.6K</td><td class="mono"><strong>27.68</strong></td><td class="mono"><strong>0.1181</strong></td><td class="mono"><strong>25.74</strong></td><td class="mono">1.04 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Stage 0 선형 전단에서는 <code>Linear-LKSNet</code>(<code>4,732p</code>)이 <code>BilinearDemosaic</code> 대비 <strong>+15.77 dB</strong>(<code>22.94 → 38.71 dB</code>)를 달성하며 <code>TAEF1 + 0-Net</code> 후단 sRGB를 <code>+3.46 dB</code> 개선합니다.</p>
+  </section>
+
+  <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
+    <div class="cta-copy">
+      <strong>다음 장에서는 멀티프레임 4×4 리모자이크·Halide SW ISP·VOSR 2.0을 결합한 Mobile E2E Burst ISP를 확인하세요.</strong>
+      <small>벤치마크 JSON 정본과 Report V 전문 및 모델 코드 링크입니다.</small>
+    </div>
+    <div class="digest-cta-actions">
+      <a class="brief-primary" href="burst_mobile_isp.html">Ch.07 · Mobile E2E Burst ISP →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/learned_hybrid_isp/results/pixel_benchmark.json" title="e2e_isp/learned_hybrid_isp/results/pixel_benchmark.json" target="_blank" rel="noopener">pixel_benchmark.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/learned_hybrid_isp/results/complsp_compat_benchmark.json" title="e2e_isp/learned_hybrid_isp/results/complsp_compat_benchmark.json" target="_blank" rel="noopener">complsp_compat_benchmark.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/learned_hybrid_isp/README.md" title="e2e_isp/learned_hybrid_isp/README.md" target="_blank" rel="noopener">README.md</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

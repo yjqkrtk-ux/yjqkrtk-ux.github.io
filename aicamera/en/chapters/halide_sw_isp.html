@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.03 Software ISP &amp; Halide/NPU Optimization · AICAMERA Guidebook</title>
-<meta name="description" content="Concise brief on the 10-stage C99 OpenISP reference, 3A loop, Verified Lifting, 4-Tier Halide/Vulkan optimization (128.78 ms · 13.8× DRAM reduction), and Dual-NPU edge AI.">
+<title>Ch.05 Compiled SW ISP — 4-Tier Halide/Vulkan Lifting &amp; Dual-NPU · AICAMERA Guidebook</title>
+<meta name="description" content="10-stage C99 OpenISP, Verified Lifting (149.80 dB), 4-Tier Halide/Vulkan fusion (128.78 ms · 13.8× DRAM cut), and Dual-NPU bilateral tone processing.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -14,18 +14,18 @@
 <script src="../js/common.js"></script>
 <script defer src="../js/glossary-tooltips.js"></script>
 </head>
-<body data-chapter="isp" data-root="../">
+<body data-chapter="halide_sw_isp" data-root="../">
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 03 · SOFTWARE ISP &amp; HALIDE/NPU BRIEF (hdrnet/)</div>
-    <h1>Software ISP &amp; Halide/NPU Optimization</h1>
+    <div class="eyebrow">STREAM II · E2E ISP · CHAPTER 05 · REPORT IV BRIEF (e2e_isp/halide_sw_isp/)</div>
+    <h1>Compiled SW ISP — 4-Tier Halide/Vulkan Lifting &amp; Dual-NPU</h1>
     <p class="lead">
       Executing a 12.3MP (<code>4056×3040</code>) 10-stage C99 OpenISP pipeline stage-by-stage incurs <strong>811.4 MB</strong> of DRAM round-trips per frame, stalling latency at <strong>474.04 ms</strong>.
-      Using <strong>4-Tier Halide kernel fusion</strong> and <strong>Verified Lifting</strong>, AICAMERA locks intermediate buffers in registers and pairs them with <code>IMX500 + Hailo-8</code> semantic AI and <code>ZAP</code> auto-framing.
+      Using <strong>4-Tier Halide kernel fusion</strong> and <strong>Verified Lifting</strong>, intermediate buffers stay in registers alongside <code>IMX500 + Hailo-8</code> bilateral tone and semantic AI.
     </p>
     <div class="hero-actions">
-      <a class="brief-primary" href="ucfa.html">Ch.04 · Universal CFA Brief →</a>
-      <a href="../../papers/index.html">📑 Technical Reports Hub</a>
+      <a class="brief-primary" href="../../papers/halide_sw_isp.html">📄 Report IV Full Draft →</a>
+      <a href="learned_hybrid_isp.html">Ch.06 · Hybrid Learned ISP →</a>
     </div>
   </header>
 
@@ -53,7 +53,7 @@
   </div>
 
   <section id="isp-pipe">
-    <h2>3.1 Architecture &amp; Optimization Principles (Problem · Method · Key Results)</h2>
+    <h2>5.1 Architecture &amp; Optimization Principles (Problem · Method · Key Results)</h2>
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
@@ -68,7 +68,7 @@
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
         <h3>3.68× Speedup &amp; 13.8× DRAM Saved</h3>
-        <p>Tier 3 fused CPU processes 12.3MP in 128.78 ms while shrinking DRAM traffic to 58.8 MB, running alongside IMX500 face SSD, Hailo-8 semantics, and ZAP framing.</p>
+        <p>Tier 3 fused CPU processes 12.3MP in 128.78 ms (3MP 32.76 ms / 30.5 FPS) while shrinking DRAM traffic to 58.8 MB alongside Dual-NPU edge AI.</p>
       </div>
     </div>
 
@@ -76,7 +76,7 @@
       <h3>10-Stage Signal Chain · 3A Loop · Verified Lifting · Edge AI</h3>
       <ul>
         <li><strong>Linear RAW → Nonlinear RGB → YUV420 &amp; 3A</strong>: Stages 1–5 operate in linear sensor space before Demosaic, CCM, power-law Gamma (<code>x^(1/γ)</code>), and YUV420 conversion, guided by digital-gain AE EMA and CCT-interpolated CCM/AWB 3A.</li>
-        <li><strong>Automated Verified Lifting</strong>: Lifts <code>openisp_procedural.c</code> kernels directly to Halide schedules, verified at <code>149.80 dB / MAE 0.000000</code> (JIT tier0–2) and <code>43.53 dB</code> across the 12MP full chain.</li>
+        <li><strong>Automated Verified Lifting</strong>: Lifts <code>openisp_procedural.c</code> kernels directly to Halide schedules, verified at <code>149.80 dB / MAE 0.000000</code> (JIT tier0–2), <code>&gt;44.1 dB</code> (AOT Stage 4 ANF), and <code>43.53 dB</code> across the 12MP full chain.</li>
         <li><strong>Dual-NPU Edge AI &amp; ZAP Auto-Framing</strong>: Combines IMX500 face SSD (<code>.rpk</code>), Hailo-8 HDRNet bilateral grid (<code>.hef</code>), MediaPipe CPU ONNX (<code>~3.4 ms</code>), and smooth <code>ZAP</code> ROI framing (<code>viewport_smoothing=0.08</code>).</li>
       </ul>
       <div class="formula">
@@ -86,33 +86,34 @@
   </section>
 
   <section id="isp-diagram">
-    <h2>3.2 OpenISP 10-Stage Domain Pipeline</h2>
+    <h2>5.2 OpenISP 10-Stage Domain Pipeline</h2>
     <figure class="diagram">
       <svg class="diagram studio-svg" id="isp-svg" viewBox="0 0 1300 236" role="img" aria-label="Software ISP 10-stage pipeline"><defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="0" y="0" width="1300" height="236" rx="20" fill="#000000" stroke="#222226"/><g class="lane lane-sensor"><line x1="14" y1="30" x2="614" y2="30" stroke="#2189ff" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="14" y="48" style="fill:#2189ff">Bayer RAW Domain · float32 [0,1]</text></g><g class="lane lane-host"><line x1="644" y1="30" x2="1000" y2="30" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="644" y="48" style="fill:#60a5fa">RGB Domain · float32</text></g><g class="lane lane-ws"><line x1="1030" y1="30" x2="1264" y2="30" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><text class="lane-label" x="1030" y="48" style="fill:#34d399">YUV420 · uint8</text></g><line x1="629.0" y1="30" x2="629.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="1015.0" y1="30" x2="1015.0" y2="158" stroke="#242428" stroke-width="1"/><line x1="16" y1="168" x2="1284" y2="168" stroke="#242428" stroke-width="1"/><g class="node n-isp n-off" data-stage="1" tabindex="0" role="button" aria-label="Stage 1 DPC"><rect x="14" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="70.0" y="90">1</text><text class="n-title" x="70.0" y="110">DPC</text><text class="n-sub" x="70.0" y="126">4 B/px · off</text></g><path class="edge" d="M127,103.0 L134,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="2" tabindex="0" role="button" aria-label="Stage 2 BLC"><rect x="136" y="70" width="112" height="66" rx="10"/><text class="n-num" x="192.0" y="90">2</text><text class="n-title" x="192.0" y="110">BLC</text><text class="n-sub" x="192.0" y="126">6 B/px</text></g><path class="edge" d="M249,103.0 L256,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="3" tabindex="0" role="button" aria-label="Stage 3 LSC"><rect x="258" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="314.0" y="90">3</text><text class="n-title" x="314.0" y="110">LSC</text><text class="n-sub" x="314.0" y="126">8 B/px · off</text></g><path class="edge" d="M371,103.0 L378,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="4" tabindex="0" role="button" aria-label="Stage 4 ANF"><rect x="380" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="436.0" y="90">4</text><text class="n-title" x="436.0" y="110">ANF</text><text class="n-sub" x="436.0" y="126">8 B/px · off</text></g><path class="edge" d="M493,103.0 L500,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="5" tabindex="0" role="button" aria-label="Stage 5 AWB · Gain"><rect x="502" y="70" width="112" height="66" rx="10"/><text class="n-num" x="558.0" y="90">5</text><text class="n-title" x="558.0" y="110">AWB · Gain</text><text class="n-sub" x="558.0" y="126">8 B/px</text></g><path class="edge" d="M615,103.0 L642,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="6" tabindex="0" role="button" aria-label="Stage 6 Demosaic"><rect x="644" y="70" width="112" height="66" rx="10"/><text class="n-num" x="700.0" y="90">6</text><text class="n-title" x="700.0" y="110">Demosaic</text><text class="n-sub" x="700.0" y="126">16 B/px</text></g><path class="edge" d="M757,103.0 L764,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="7" tabindex="0" role="button" aria-label="Stage 7 CCM"><rect x="766" y="70" width="112" height="66" rx="10"/><text class="n-num" x="822.0" y="90">7</text><text class="n-title" x="822.0" y="110">CCM</text><text class="n-sub" x="822.0" y="126">24 B/px</text></g><path class="edge" d="M879,103.0 L886,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="8" tabindex="0" role="button" aria-label="Stage 8 Gamma"><rect x="888" y="70" width="112" height="66" rx="10"/><text class="n-num" x="944.0" y="90">8</text><text class="n-title" x="944.0" y="110">Gamma</text><text class="n-sub" x="944.0" y="126">24 B/px</text></g><path class="edge" d="M1001,103.0 L1028,103.0" marker-end="url(#arrow2)"/><g class="node n-isp" data-stage="9" tabindex="0" role="button" aria-label="Stage 9 CSC (YUV)"><rect x="1030" y="70" width="112" height="66" rx="10"/><text class="n-num" x="1086.0" y="90">9</text><text class="n-title" x="1086.0" y="110">CSC (YUV)</text><text class="n-sub" x="1086.0" y="126">13.5 B/px</text></g><path class="edge" d="M1143,103.0 L1150,103.0" marker-end="url(#arrow2)"/><g class="node n-isp n-off" data-stage="10" tabindex="0" role="button" aria-label="Stage 10 EEH (Y)"><rect x="1152" y="70" width="112" height="66" rx="10" stroke-dasharray="5 4"/><text class="n-num" x="1208.0" y="90">10</text><text class="n-title" x="1208.0" y="110">EEH (Y)</text><text class="n-sub" x="1208.0" y="126">2 B/px · off</text></g><text class="svg-foot" x="14" y="196">Input: uint16 Bayer RGGB → Output: planar YUV420 uint8 · Total per-stage DRAM R+W: 102 B/px (58.8 MB/frame when fused in Halide)</text><text class="svg-foot" x="14" y="216">Dashed = disabled by default in openisp_default_params() (DPC·LSC·ANF·EEH). Verified Lifting guarantees C99-to-Halide numerical parity.</text></svg>
-      <figcaption><b>Figure 3-1.</b> 10-stage OpenISP signal chain spanning linear Bayer RAW (1–5), RGB (6–8), and YUV420 (9–10) with per-stage DRAM R+W bandwidth cost.</figcaption>
+      <figcaption><b>Figure 5-1.</b> 10-stage OpenISP signal chain spanning linear Bayer RAW (1–5), RGB (6–8), and YUV420 (9–10) with per-stage DRAM R+W bandwidth cost.</figcaption>
     </figure>
   </section>
 
   <section id="isp-tiers">
-    <h2>3.3 12.3MP 4-Tier Execution Benchmarks (Verified)</h2>
-    <div class="table-wrap">
+    <h2>5.3 12.3MP 4-Tier Execution Benchmarks (Verified)</h2>
+    <div tabindex="0" role="region" aria-labelledby="t5-isp-cap" class="table-wrapper table-wrap">
       <table class="tbl">
+        <caption id="t5-isp-cap">Table 5-1. Raspberry Pi 5 12.33 MP (4056×3040) 4-Tier OpenISP Physical Benchmarks</caption>
         <thead>
-          <tr><th>Execution Engine Tier</th><th>Mean Latency</th><th>Throughput</th><th>Speedup</th><th>DRAM Traffic</th><th>Architecture Note</th></tr>
+          <tr><th scope="col">Execution Engine Tier</th><th scope="col">Mean Latency</th><th scope="col">Throughput</th><th scope="col">Speedup</th><th scope="col">DRAM Traffic</th><th scope="col">Architecture Note</th></tr>
         </thead>
-        <tbody><tr><td><strong>Tier 1 · C99 (1-Thread)</strong></td><td class='mono'>474.04 ms</td><td class='mono'>2.11 FPS</td><td class='mono'>1.00×</td><td class='mono'>811.4 MB</td><td>811.4 MB DRAM · Sequential baseline (PSNR 43.09 dB)</td></tr><tr><td><strong>Tier 2 · Halide Block-Wise</strong></td><td class='mono'>298.28 ms</td><td class='mono'>3.35 FPS</td><td class='mono'>1.59×</td><td class='mono'>811.4 MB</td><td>Vectorized tiles (intermediate buffers kept) (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 3 · Halide Fused CPU</strong></td><td class='mono'>128.78 ms</td><td class='mono'>7.77 FPS</td><td class='mono'>3.68×</td><td class='mono'>58.8 MB</td><td>Monolithic fused kernel · 13.8× DRAM cut (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · Vulkan GPU Staged</strong></td><td class='mono'>289.56 ms</td><td class='mono'>3.45 FPS</td><td class='mono'>1.64×</td><td class='mono'>58.8 MB</td><td>Includes 60.16 ms staging copy (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · GPU DMA-BUF Zero-Copy</strong></td><td class='mono'>229.40 ms</td><td class='mono'>4.36 FPS</td><td class='mono'>2.07×</td><td class='mono'>58.8 MB</td><td>Direct compute bypassing staging copies (PSNR 43.53 dB)</td></tr><tr><td><strong>Tier 4 · Vulkan GPU FP16</strong></td><td class='mono'>327.81 ms</td><td class='mono'>3.05 FPS</td><td class='mono'>1.45×</td><td class='mono'>58.8 MB</td><td>Half-precision Vulkan shader (PSNR 43.53 dB)</td></tr></tbody>
+        <tbody><tr><th scope='row'>Tier 1 · C99 (1-Thread)</th><td class='mono'>474.04 ms</td><td class='mono'>2.11 FPS</td><td class='mono'>1.00×</td><td class='mono'>811.4 MB</td><td>811.4 MB DRAM · Sequential baseline (PSNR 43.09 dB)</td></tr><tr><th scope='row'>Tier 2 · Halide Block-Wise</th><td class='mono'>298.28 ms</td><td class='mono'>3.35 FPS</td><td class='mono'>1.59×</td><td class='mono'>811.4 MB</td><td>Vectorized tiles (intermediate buffers kept) (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 3 · Halide Fused CPU</th><td class='mono'>128.78 ms</td><td class='mono'>7.77 FPS</td><td class='mono'>3.68×</td><td class='mono'>58.8 MB</td><td>Monolithic fused kernel · 13.8× DRAM cut (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 4 · Vulkan GPU Staged</th><td class='mono'>289.56 ms</td><td class='mono'>3.45 FPS</td><td class='mono'>1.64×</td><td class='mono'>58.8 MB</td><td>Includes 60.16 ms staging copy (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 4 · GPU DMA-BUF Zero-Copy</th><td class='mono'>229.40 ms</td><td class='mono'>4.36 FPS</td><td class='mono'>2.07×</td><td class='mono'>58.8 MB</td><td>Direct compute bypassing staging copies (PSNR 43.53 dB)</td></tr><tr><th scope='row'>Tier 4 · Vulkan GPU FP16</th><td class='mono'>327.81 ms</td><td class='mono'>3.05 FPS</td><td class='mono'>1.45×</td><td class='mono'>58.8 MB</td><td>Half-precision Vulkan shader (PSNR 43.53 dB)</td></tr></tbody>
       </table>
     </div>
   </section>
 
   <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
     <div class="cta-copy">
-      <strong>Continue to Chapter 04 to see how clustered CFAs unify into one 64 KB INT8 stream.</strong>
-      <small>Verified links below point to C99 OpenISP kernels, 3A controller, Halide builder, and 3-way benchmark JSONs.</small>
+      <strong>Continue to Chapter 06 for Hybrid Learned ISP combining white-box physics with micro-CNNs and sub-2 ms latent refiners.</strong>
+      <small>Verified links point to C99 OpenISP kernels, 3A controller, Halide builder, and 3-way benchmark JSONs.</small>
     </div>
     <div class="digest-cta-actions">
-      <a class="brief-primary" href="ucfa.html">Ch.04 · Universal CFA →</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_procedural.c" title="hdrnet/c_src/openisp_procedural.c" target="_blank" rel="noopener">openisp_procedural.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/openisp_3a.c" title="hdrnet/c_src/openisp_3a.c" target="_blank" rel="noopener">openisp_3a.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/c_src/build_openisp_halide.py" title="hdrnet/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/3way_isp_results.json" title="hdrnet/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/scripts/sw_isp_demo.py" title="hdrnet/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>
+      <a class="brief-primary" href="learned_hybrid_isp.html">Ch.06 · Hybrid Learned ISP →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/c_src/openisp_procedural.c" title="e2e_isp/halide_sw_isp/c_src/openisp_procedural.c" target="_blank" rel="noopener">openisp_procedural.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/c_src/openisp_3a.c" title="e2e_isp/halide_sw_isp/c_src/openisp_3a.c" target="_blank" rel="noopener">openisp_3a.c</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/c_src/build_openisp_halide.py" title="e2e_isp/halide_sw_isp/c_src/build_openisp_halide.py" target="_blank" rel="noopener">build_openisp_halide.py</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" title="e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/scripts/sw_isp_demo.py" title="e2e_isp/halide_sw_isp/scripts/sw_isp_demo.py" target="_blank" rel="noopener">sw_isp_demo.py</a>
     </div>
   </section>
 </main>

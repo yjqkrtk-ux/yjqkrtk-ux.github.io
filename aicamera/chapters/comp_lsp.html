@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch.05 White-Box Computational LSP — 16채널 잠재 공간 해석적 ISP · AICAMERA Guidebook</title>
+<title>Ch.04 White-Box Computational LSP — 16채널 잠재 공간 해석적 ISP · AICAMERA Guidebook</title>
 <meta name="description" content="16채널 FLUX.1/TAEF1 잠재 텐서를 1차 제트 번들(3D DC + 13D AC)로 분해해 픽셀 복원 왕복 없이 7단계 물리 ISP(0-Net)와 Pure 1-Step Zero-Encode FluxSR을 직접 실행하는 핵심 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -18,7 +18,7 @@
 
 <main class="chapter">
   <header class="chapter-hero">
-    <div class="eyebrow">CHAPTER 05 · REPORT III BRIEF &amp; PRINCIPLES (comp_lsp/)</div>
+    <div class="eyebrow">STREAM I · LSP · CHAPTER 04 · REPORT III BRIEF &amp; PRINCIPLES (lsp/comp_lsp/)</div>
     <h1>White-Box Computational LSP — 16채널 VAE 잠재 공간 해석적 ISP</h1>
     <p class="lead">
       16채널 잠재 텐서에서 화이트밸런스, CCM, 감마를 바꾸려 할 때마다 VAE로 픽셀을 풀었다 다시 인코딩(<code>512²</code> 기준 <strong>318.1 ms IO</strong>)하거나 카메라마다 블랙박스 망을 재학습하는 것은 비효율적입니다.
@@ -55,7 +55,7 @@
   </div>
 
   <section id="clsp-intuition">
-    <h2>5.1 핵심 구조 및 1차 제트 연산 원리 (Problem · Method · Key Results)</h2>
+    <h2>4.1 핵심 구조 및 1차 제트 연산 원리 (Problem · Method · Key Results)</h2>
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
@@ -88,7 +88,7 @@
   </section>
 
   <section id="clsp-math">
-    <h2>5.2 대표 도해 요약 (Key Figures Visual Spotlight)</h2>
+    <h2>4.2 대표 도해 요약 (Key Figures Visual Spotlight)</h2>
     <div class="digest-fig-grid">
       <div class="digest-fig">
         <img src="../assets/img/fig6_latent_geometry_linear_vs_srgb.webp" alt="Figure 1: 16-Ch Curved Latent Color Manifold" loading="lazy">
@@ -109,7 +109,7 @@
   </section>
 
   <section id="clsp-bench">
-    <h2>5.3 정량 검증 및 가속 벤치마크 (Verified Benchmarks)</h2>
+    <h2>4.3 정량 검증 및 가속 벤치마크 (Verified Benchmarks)</h2>
     <div class="table-wrap">
       <table class="tbl">
         <thead>
@@ -132,7 +132,7 @@
     </div>
     <div class="digest-cta-actions">
       <a class="brief-primary" href="../papers/comp_lsp.html">📄 Full Working Draft 읽기 →</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/jet_basis.py#L150" title="comp_lsp/src/jet_basis.py (line 150)" target="_blank" rel="noopener">jet_basis.py:150</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/latent_isp_ops.py#L217" title="comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/src/one_step_refiner.py#L546" title="comp_lsp/src/one_step_refiner.py (line 546)" target="_blank" rel="noopener">one_step_refiner.py:546</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/comp_lsp/results/step_by_step_math_example.json" title="comp_lsp/results/step_by_step_math_example.json" target="_blank" rel="noopener">step_by_step_math_example.json</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/comp_lsp/src/jet_basis.py#L150" title="lsp/comp_lsp/src/jet_basis.py (line 150)" target="_blank" rel="noopener">jet_basis.py:150</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/comp_lsp/src/latent_isp_ops.py#L217" title="lsp/comp_lsp/src/latent_isp_ops.py (line 217)" target="_blank" rel="noopener">latent_isp_ops.py:217</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/comp_lsp/src/one_step_refiner.py#L546" title="lsp/comp_lsp/src/one_step_refiner.py (line 546)" target="_blank" rel="noopener">one_step_refiner.py:546</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/comp_lsp/results/step_by_step_math_example.json" title="lsp/comp_lsp/results/step_by_step_math_example.json" target="_blank" rel="noopener">step_by_step_math_example.json</a>
     </div>
   </section>
 </main>

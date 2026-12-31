@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.01 — Heterogeneous Edge Camera &amp; System Bottlenecks · AICAMERA Guidebook</title>
-<meta name="description" content="Concise brief on MIPI CSI-2 serialization bottleneck (52.91 -&gt; 2.90 ms), IMX500/Hailo-8/RPi 5 hardware topology, .rpk/.hef compilation, and the 4 research pillars.">
+<meta name="description" content="Concise brief on MIPI CSI-2 serialization bottleneck (52.91 -&gt; 2.90 ms), IMX500/Hailo-8/RPi 5 hardware topology, .rpk/.hef compilation, and the 2-stream × 3-paper portfolio.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -67,7 +67,7 @@
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
-        <h3>Four Pillars Verified on Physical HW</h3>
+        <h3>Two Streams · Six Reports on Physical HW</h3>
         <p>Delivers 30.0 FPS LSP preview, 128.78 ms 12MP Halide ISP, 64 KB INT8 Universal CFA unification, and 27.79 dB (10/10 wins) White-Box Comp-LSP 2.0 on shared edge hardware.</p>
       </div>
     </div>
@@ -124,22 +124,24 @@
         <text x="754" y="217" text-anchor="middle" fill="#34d399" font-family="var(--font)" font-size="12.5" font-weight="700">30.0 FPS (Cap)</text>
         <text x="754" y="238" text-anchor="middle" fill="#a7f3d0" font-family="var(--mono)" font-size="10.5">serial 22.90 ms</text>
       </svg>
-      <figcaption><b>Figure 1-1.</b> Latency breakdown comparison between uncompressed pixel streaming (top) and in-sensor split compression (bottom). Source: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a>.</figcaption>
+      <figcaption><b>Figure 1-1.</b> Latency breakdown comparison between uncompressed pixel streaming (top) and in-sensor split compression (bottom). Source: <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a>.</figcaption>
     </figure>
   </section>
 
   <section id="s-projects">
-    <h2>1.3 AICAMERA Four Research Pillars Comparison</h2>
+    <h2>1.3 AICAMERA Two-Stream × Three-Paper Research Portfolio</h2>
     <div class="table-wrap">
       <table class="tbl">
         <thead>
           <tr><th>Pillar · Chapter</th><th>Bottleneck Addressed</th><th>Proposed Architecture</th><th>Verified Highlight</th></tr>
         </thead>
         <tbody>
-          <tr><td><a href="lsp.html"><strong>Ch.02 · LSP</strong></a></td><td>MIPI bus stall (52.91 ms)</td><td>IMX500 Stage A (5.92K) + Hailo-8 Stage B</td><td>64 KB (48×↓) · 30.0 FPS · 15.9× offload</td></tr>
-          <tr><td><a href="isp.html"><strong>Ch.03 · SW ISP</strong></a></td><td>12MP 10-stage DRAM traffic</td><td>C99 → Verified Lifting → Fused Halide</td><td>128.78 ms (3.68×↑) · 13.8× DRAM↓</td></tr>
-          <tr><td><a href="ucfa.html"><strong>Ch.04 · UCFA</strong></a></td><td>Clustered CFAs &amp; raw leak</td><td>PixelUnshuffle(p) + SE-ResNet 16-Ch</td><td>64 KB INT8 · 100% z-only (29.03 dB)</td></tr>
-          <tr><td><a href="comp_lsp.html"><strong>Ch.05 · Comp-LSP</strong></a></td><td>VAE latent edit overhead</td><td>1:4:1 Jet 0-Net + Pure 1-Step FluxSR</td><td>27.79 dB (10/10 wins) · 16.7× Halide · 290.8× 3A</td></tr>
+          <tr><th scope="row"><a href="lsp.html">Stream I · Ch.02 Split-LSP</a></th><td>MIPI bus stall (52.91 ms)</td><td>IMX500 Stage A + Hailo-8 Stage B</td><td>64 KB (48×↓) · 30.0 FPS · 15.9× offload</td></tr>
+          <tr><th scope="row"><a href="ucfa.html">Stream I · Ch.03 Universal-CFA</a></th><td>Clustered CFAs &amp; raw leak</td><td>PixelUnshuffle(p) + SE-ResNet 16-Ch</td><td>64 KB INT8 · 100% z-only (29.03 dB)</td></tr>
+          <tr><th scope="row"><a href="comp_lsp.html">Stream I · Ch.04 Comp-LSP</a></th><td>VAE latent edit overhead</td><td>1:4:1 Jet 0-Net + Pure 1-Step FluxSR</td><td>27.79 dB (10/10 wins) · 16.7× Halide · 290.8× 3A</td></tr>
+          <tr><th scope="row"><a href="halide_sw_isp.html">Stream II · Ch.05 Compiled SW ISP</a></th><td>12MP 10-stage DRAM traffic</td><td>C99 → Verified Lifting → Fused Halide</td><td>128.78 ms (3.68×↑) · 13.8× DRAM↓</td></tr>
+          <tr><th scope="row"><a href="learned_hybrid_isp.html">Stream II · Ch.06 Hybrid Learned ISP</a></th><td>Black-box cross-cam drop</td><td>White-Box + LKS/HDRNet &amp; Latent Refiners</td><td>41.67 dB (8/8 wins) · 1.72 ms FLUX.1</td></tr>
+          <tr><th scope="row"><a href="burst_mobile_isp.html">Stream II · Ch.07 Burst Mobile ISP</a></th><td>4×4 remosaic &amp; 8× zoom</td><td>2-in No-s2d BurstSR + Halide + VOSR2</td><td>Canon+S24 39.33/38.04 dB · LPIPS 0.590</td></tr>
         </tbody>
       </table>
     </div>
@@ -152,7 +154,7 @@
     </div>
     <div class="digest-cta-actions">
       <a class="brief-primary" href="lsp.html">Ch.02 · LSP Brief →</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/README.md" title="README.md" target="_blank" rel="noopener">README.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/hdrnet/benchmarks/3way_isp_results.json" title="hdrnet/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/README.md" title="README.md" target="_blank" rel="noopener">README.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/GEMINI.md" title="GEMINI.md" target="_blank" rel="noopener">GEMINI.md</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" title="lsp/split_lsp/benchmarks/rpi_table1_bench_results.json" target="_blank" rel="noopener">rpi_table1_bench_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" title="e2e_isp/halide_sw_isp/benchmarks/3way_isp_results.json" target="_blank" rel="noopener">3way_isp_results.json</a>
     </div>
   </section>
 </main>

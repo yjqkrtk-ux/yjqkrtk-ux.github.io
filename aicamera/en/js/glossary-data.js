@@ -512,6 +512,62 @@ window.BOOK_GLOSSARY = {
       "chapters": [
         "comp_lsp"
       ]
+    },
+    {
+      "ko": "Project Mirror-ISP",
+      "en": "On-Device E2E Gen-4 Smartphone Mirror",
+      "abbr": "Mirror-ISP",
+      "def": "A standalone smartphone E2E Gen-4 mirror research platform targeting unrooted SM8750 devices (official APIs), combining multi-frame 4×4 remosaicing (QNN HTP FP16), Halide 21.0 raw2yuv SW ISP, arbitrary bicubic YUV zoom (1×–5×), and VOSR 2.0 wavelet-locked refinement across AGain 1×–16×.",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "Sub-Aperture Phase Augmentation",
+      "en": "Calibration-Free Q-Cell PDAF Defocus Model",
+      "abbr": "SPA",
+      "def": "Physics-inspired annular Butterworth kernel augmentation with CRA tilt mimicking 2×2 Q-cell shared-microlens PDAF defocus without optical calibration, slashing Hexadeca 4×4 LPIPS under severe defocus by up to −65%.",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "VOSR 2.0",
+      "en": "Vision-Only 1-Step DiT Refinement",
+      "abbr": "VOSR 2.0",
+      "def": "A 1.4B 1-step vision-only generative refinement DiT (Qwen-Image-vae-2d + DINOv2-L + LightningDiT) paired with YUV wavelet colorimetry/tone locking after Halide raw2yuv and bicubic scaling (1×–5×). Serves as the Gen-4 reference teacher targeting a future compact on-device FP16 student.",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "In-Sensor Zoom",
+      "en": "High-Megapixel Crop + Remosaic Zoom",
+      "abbr": "ISZ",
+      "def": "Smartphone zoom pipeline cropping the center of a high-megapixel clustered sensor (e.g., 200MP Hexadeca 4×4) without binning and combining multi-frame remosaicing with arbitrary-scale refinement.",
+      "chapters": [
+        "mirror_isp",
+        "ucfa"
+      ]
+    },
+    {
+      "ko": "SLI and NER Metrics",
+      "en": "No-Reference Grid & Aliasing Metrics",
+      "abbr": "SLI / NER",
+      "def": "Reference-free SPA evaluation metrics quantifying grid/straight-line distortion (SLI) and residual normalized edge/aliasing energy (NER) on clustered CFA reconstructions.",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "Halide raw2yuv ISP",
+      "en": "Full-Range BT.709 YUV444 Halide ISP",
+      "abbr": "raw2yuv ISP",
+      "def": "Verified Halide 21.0 SW ISP block upgrading OpenISP Stages 7–10 to full-range BT.709 YUV444 float32 (3×3 CCM, gamma 2.2, CSC, 3×3 luma EEH, and bilateral chroma NR) with >= 60 dB parity against the NumPy golden reference.",
+      "chapters": [
+        "mirror_isp",
+        "isp"
+      ]
     }
   ]
 };

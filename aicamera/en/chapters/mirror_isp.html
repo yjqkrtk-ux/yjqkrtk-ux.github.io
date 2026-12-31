@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch.06 Project Mirror-ISP — On-Device E2E Gen-4 / Gen-6 Mirror · AICAMERA Guidebook</title>
+<meta name="description" content="Concise brief unifying multi-frame 4×4 remosaicing (AGain 1×–16× spatial NR), verified Halide 21.0 raw2yuv SW ISP (Adreno 830 GPU Vulkan), arbitrary YUV bicubic zoom (1×–6.25×), VOSR 2.0, and Gen-6 tele-less 100× feasibility.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/glossary-tooltips.css">
+<script src="../js/glossary-data.js"></script>
+<script src="../js/common.js"></script>
+<script defer src="../js/glossary-tooltips.js"></script>
+</head>
+<body data-chapter="mirror_isp" data-root="../">
+
+<main class="chapter">
+  <header class="chapter-hero">
+    <div class="eyebrow">CHAPTER 06 · REPORT IV BRIEF &amp; E2E GEN-4/GEN-6 MIRROR (mirror_isp/)</div>
+    <h1>Project Mirror-ISP — On-Device E2E Gen-4 / Gen-6 Mirror</h1>
+    <p class="lead">
+      Targeting unrooted SM8750 heterogeneous SoCs (official APIs), <strong>Mirror-ISP</strong> partitions
+      <strong>Stage 0 ARM64 CPU (Halide NEON)</strong> →
+      <strong>Stage 1 Hexagon v79 NPU (QNN HTP FP16 8-frame remosaic / 4× MFSR + AGain 1×–16× spatial NR)</strong> →
+      <strong>Stage 2 Adreno 830 GPU (Halide Vulkan <code>raw2yuv</code>)</strong> →
+      <strong>Stage 3 VOSR 2.0 (→ future compact CPU/NPU/GPU student KD)</strong> with module-by-module verification.
+    </p>
+    <div class="hero-actions">
+      <a class="brief-primary" href="../../papers/mirror_isp.html">📄 Read Report IV Full Working Draft →</a>
+      <a href="../../papers/index.html">📑 Technical Reports Hub</a>
+    </div>
+  </header>
+
+  <div class="digest-kpis">
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Real BurstSR (M5, n=200)</span>
+      <span class="digest-kpi-val">40.49 dB</span>
+      <span class="digest-kpi-sub">LPIPS 0.0745 · 73.17 dB FP16 · 5/5 won</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">AGain 1×–16× Spatial NR</span>
+      <span class="digest-kpi-val">31.38 dB (+2.41)</span>
+      <span class="digest-kpi-sub">NR +3.70 dB · Causal 16×→1× −2.30 dB · 75.31 dB</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Halide raw2yuv (GPU Vulkan)</span>
+      <span class="digest-kpi-val">≥ 60 dB Parity</span>
+      <span class="digest-kpi-sub">4.83 ms CPU · BT.709 YUV444 · VOSR2 941 ms</span>
+    </div>
+    <div class="digest-kpi">
+      <span class="digest-kpi-lbl">Gen-6 Tele-less 16×→100×</span>
+      <span class="digest-kpi-val">23.28 dB @16×</span>
+      <span class="digest-kpi-sub">100× Full 17.15 dB / LPIPS 0.7242 · M6 75.31 dB</span>
+    </div>
+  </div>
+
+  <section id="mirror-arch">
+    <h2>6.1 Heterogeneous SoC Pipeline &amp; Refactored MFSR Topology</h2>
+    <div class="digest-story">
+      <div class="digest-card">
+        <div class="digest-card-kicker">01 · Heterogeneous SoC</div>
+        <h3>CPU · NPU · Adreno 830 GPU Roles</h3>
+        <p>Stage 0 runs on ARM64 CPU (Halide NEON), Stage 1 on Hexagon v79 NPU (QNN HTP FP16), Stage 2 <code>raw2yuv</code> ISP on <strong>Adreno 830 GPU (Halide Vulkan)</strong>, and Stage 3 VOSR 2.0 targets distillation into a <strong>compact CPU/NPU/GPU student</strong>.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">02 · Refactored MFSR</div>
+        <h3>Simple Dec → F-Net → Weight Pred → Merge</h3>
+        <p>Empirical runs (<code>M3–M6</code>) used legacy <code>concat_1x1</code>; the refactored <code>weighted_sum</code> graph (inference-active <code>Simple Dec</code> → <code>F-Net</code> → <code>Warp</code> → <code>Weight Pred</code> → <code>Σ Merge</code> → <code>Decoder</code> interior <code>BaseSkip</code>) passes QNN HTP lint with <code>0</code> violations and <code>56</code> Rank-4 <code>GridSample</code> ops.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-card-kicker">03 · Module-First Plan</div>
+        <h3>Verified Prior to Real 200MP Burst DB</h3>
+        <p>Final full-system E2E ISP validation awaits real 200MP burst DBs (OmniVision / Sony / ISOCELL); remosaic, AGain NR, Halide ISP, and Gen-6 100× are verified independently now.</p>
+      </div>
+    </div>
+
+    <div class="digest-principles">
+      <h3>Key Principles &amp; Wavelet Colorimetry Lock</h3>
+      <ul>
+        <li><strong>Real-Sensor Spatial NR Map</strong>: Calibrated from TIFF Tag <code>0xC761</code> across 1,258 Samsung <code>SM-G950F</code> BurstSR scenes and 33 Pixel 3a DNGs, scaled to 200MP <code>0.6 µm</code> as \(\mathbf{M}_{\mathrm{NR}} = [\sigma(I,g), \log_2 g / 4]\) feeding FiLM/SFT gates.</li>
+        <li><strong>YUV Wavelet Colorimetry Lock</strong>: Retains VOSR 2.0 (1.4B 1-step DiT) texture while locking low-frequency luma (\(\sigma_Y = 9\)) and chroma (\(\sigma_{UV} = 5\)) to the Halide ISP bicubic input.</li>
+      </ul>
+      <div class="formula">
+        $$\mathbf{Y}_{\mathrm{out}} = G_{\sigma_Y} * \mathbf{Y}_{\mathrm{bic}} + \bigl(\mathbf{Y}_{\mathrm{VOSR2}} - G_{\sigma_Y} * \mathbf{Y}_{\mathrm{VOSR2}}\bigr), \qquad \mathbf{C}_{\mathrm{out}} = G_{\sigma_{UV}} * \mathbf{C}_{\mathrm{bic}} + \bigl(\mathbf{C}_{\mathrm{VOSR2}} - G_{\sigma_{UV}} * \mathbf{C}_{\mathrm{VOSR2}}\bigr)$$
+      </div>
+    </div>
+  </section>
+
+  <section id="mirror-figs">
+    <h2>6.2 Key Figures (FigGenie Fig.1–2 · Gen-6 Fig.7 · AGain NR Fig.8)</h2>
+    <div class="digest-fig-grid">
+      <div class="digest-fig">
+        <img src="../../assets/img/fig1_e2e_gen4_algorithm_block.webp" alt="Figure 1: Minimalist E2E Gen-4/Gen-6 Mirror-ISP Pipeline" loading="lazy">
+        <strong>Fig. 1 · E2E Gen-4 / Gen-6 Heterogeneous Pipeline</strong>
+        <span>Stacked multi-frame <code>Enc (×8)</code> on Hexagon v79 NPU, Adreno 830 GPU Vulkan <code>raw2yuv</code> ISP, and VOSR 2.0 → compact CPU/NPU/GPU KD.</span>
+      </div>
+      <div class="digest-fig">
+        <img src="../../assets/img/fig2_training_inference_strategy.webp" alt="Figure 2: Per-module training vs. inference model diagrams" loading="lazy">
+        <strong>Fig. 2 · Per-Module Training vs. Inference (MFSR &amp; VOSR 2.0)</strong>
+        <span>Stacked multi-frame blocks (<code>Encoder→Simple Dec→F-Net→Warp→Weight Pred</code>) collapse at <code>Σ Merge</code> into <code>FiLM Decoder</code> with interior <code>BaseSkip</code>.</span>
+      </div>
+      <div class="digest-fig">
+        <img src="../../assets/img/fig8_again_nr_module_verification.webp" alt="Figure 8: Module 1 AGain 1x-16x Spatial NR Verification" loading="lazy">
+        <strong>Fig. 8 · AGain 1×–16× Spatial NR &amp; Causal Proof</strong>
+        <span>Swapping the 16× NR map to 1× immediately restores high-ISO grain and drops PSNR by −2.30 dB (30.88→28.58 dB).</span>
+      </div>
+      <div class="digest-fig">
+        <img src="../../assets/img/fig7_gen6_teleless_100x_zoom.webp" alt="Figure 7: Gen-6 Tele-less 100x Zoom Study" loading="lazy">
+        <strong>Fig. 7 · Gen-6 Tele-less 100× (Optical vs. Nyquist Limit)</strong>
+        <span>At 16×, <code>M6 4× MFSR</code> adds +2.49 dB optical detail; at 100× (48² = 6×6 macro-tiles), fine text drops below Nyquist with corner tiling speckle.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="mirror-bench">
+    <h2>6.3 Quantitative Verification (AGain NR &amp; Gen-6 100×)</h2>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>AGain Slice (n=10/slice, Halide raw2yuv)</th><th>M0b MHC (dB / LPIPS)</th><th>M5 Uncond. (dB / LPIPS / NR)</th><th>M5_again_nr (dB / LPIPS / NR)</th></tr>
+        </thead>
+        <tbody><tr><td>AGain 1x</td><td>27.90 / 0.3742</td><td>29.86 / 0.1372 (NR 1.05)</td><td><strong>32.40 / 0.1172 (NR +4.51)</strong></td></tr><tr><td>AGain 2x</td><td>28.16 / 0.4782</td><td>29.88 / 0.1891 (NR 0.68)</td><td><strong>32.31 / 0.1644 (NR +3.77)</strong></td></tr><tr><td>AGain 4x</td><td>26.20 / 0.3984</td><td>28.71 / 0.1877 (NR -0.54)</td><td><strong>31.51 / 0.1467 (NR +4.04)</strong></td></tr><tr><td>AGain 8x</td><td>24.95 / 0.4388</td><td>28.55 / 0.2134 (NR 1.96)</td><td><strong>29.82 / 0.1933 (NR +4.00)</strong></td></tr><tr><td>AGain 16x</td><td>27.91 / 0.4534</td><td>27.89 / 0.3594 (NR -1.49)</td><td><strong>30.88 / 0.2438 (NR +2.19)</strong></td></tr></tbody>
+      </table>
+    </div>
+    <div class="table-wrap" style="margin-top:14px;">
+      <table class="tbl">
+        <thead>
+          <tr><th>Gen-6 Zoom Tier (n=20/tier)</th><th>Conv Digital (dB / LPIPS)</th><th>Gen-4 + VOSR 2.0</th><th>Gen-6 MFSR Only (M6 4×)</th><th>E2E Gen-6 Full (M6+V2)</th></tr>
+        </thead>
+        <tbody><tr><td>16x (128²→512²→512²)</td><td>20.78 / 0.6796</td><td>20.95 / 0.4616</td><td><strong>23.28</strong> / 0.5656</td><td>22.95 / <strong>0.4645</strong></td></tr><tr><td>50x (64²→256²→800²)</td><td>17.52 / 0.7841</td><td>17.69 / 0.6512</td><td><strong>19.26</strong> / 0.6780</td><td>18.56 / <strong>0.6759</strong></td></tr><tr><td>100x (48²→192²→1200²)</td><td>16.31 / 0.8050</td><td>16.72 / 0.7655</td><td><strong>17.64</strong> / 0.7568</td><td>17.15 / <strong>0.7242</strong></td></tr></tbody>
+      </table>
+    </div>
+    <p class="dim-note" style="margin-top:8px;">
+      100-scene held-out E2E Gen-4 DB (n=100): <code>M0b+Bic</code> 19.03 dB / 0.8266 LPIPS → <code>M5+Bic</code> 20.05 dB / 0.7063 → <code>M5+VOSR2</code> 19.70 dB / 0.5432 (<code>SPA=off</code>: 0.3850).
+    </p>
+  </section>
+
+  <section id="summary" class="digest-cta-strip" aria-label="Full Working Draft Link">
+    <div class="cta-copy">
+      <strong>Need the full ablation table, 100× Nyquist analysis, and Phase II 200MP roadmap?</strong>
+      <small>Open Report IV or inspect the Halide raw2yuv ISP, sensor noise model, and weighted_sum MFSR sources.</small>
+    </div>
+    <div class="digest-cta-actions">
+      <a class="brief-primary" href="../../papers/mirror_isp.html">📄 Read Full Working Draft →</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/mirror_isp/training/models/mirror_latent_burst_net.py#L69" title="mirror_isp/training/models/mirror_latent_burst_net.py (line 69)" target="_blank" rel="noopener">mirror_latent_burst_net.py:69</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/mirror_isp/training/datasets/sensor_noise_model.py#L126" title="mirror_isp/training/datasets/sensor_noise_model.py (line 126)" target="_blank" rel="noopener">sensor_noise_model.py:126</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/mirror_isp/halide_kernels/blocks/rgb_to_yuv_isp.py#L25" title="mirror_isp/halide_kernels/blocks/rgb_to_yuv_isp.py (line 25)" target="_blank" rel="noopener">rgb_to_yuv_isp.py:25</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/mirror_isp/reports/again_nr_module_verification.json" title="mirror_isp/reports/again_nr_module_verification.json" target="_blank" rel="noopener">again_nr_module_verification.json</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

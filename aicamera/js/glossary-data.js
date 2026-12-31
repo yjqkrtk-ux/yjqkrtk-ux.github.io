@@ -512,6 +512,62 @@ window.BOOK_GLOSSARY = {
       "chapters": [
         "comp_lsp"
       ]
+    },
+    {
+      "ko": "프로젝트 미러-ISP",
+      "en": "Project Mirror-ISP",
+      "abbr": "Mirror-ISP",
+      "def": "Galaxy S25 Edge(SM8750, 비루팅 공식 API) 등 스마트폰 기반 E2E Gen-4 미러 연구 플랫폼. 멀티프레임 4×4 리모자이크(QNN HTP FP16) + Halide 21.0 raw2yuv SW ISP + 임의 배율 YUV Bicubic(1×–5×) + VOSR 2.0 정제 체인으로 AGain 1×–16× 및 Zoom 1×–5× 구간을 커버한다.",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "서브 어퍼처 위상 증강",
+      "en": "Sub-Aperture Phase Augmentation",
+      "abbr": "SPA",
+      "def": "2×2 Q-cell 공유 마이크로렌즈 PDAF의 비점수차/디포커스 및 CRA 틸트를 캘리브레이션 없이 환형 버터워스 커널로 물리 모사해 멀티프레임 리모자이크 모델의 4×4 에일리어싱과 디포커스 내성을 크게 높이는 기법.",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "VOSR 2.0",
+      "en": "Vision-Only 1-Step DiT Refinement",
+      "abbr": "VOSR 2.0",
+      "def": "Qwen-Image-vae-2d, DINOv2-L 및 1.4B 1-Step LightningDiT로 구성된 비전 전용 생성형 초해상도·정제 모델. Halide raw2yuv 이후 YUV 웨이블릿 색도·톤 잠금과 결합해 임의 배율(1×–5×) 줌의 미세 질감을 복원하는 Gen-4 기준 교사(Teacher) 단계로 활용한다.",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "인센서 줌",
+      "en": "In-Sensor Zoom",
+      "abbr": "ISZ",
+      "def": "고화소 센서(예: 200MP Hexadeca 4×4) 중앙 영역을 비닝 없이 크롭하고 리모자이크·초해상도를 결합해 광학 줌에 근접한 화질을 얻는 스마트폰 줌 방식.",
+      "chapters": [
+        "mirror_isp",
+        "ucfa"
+      ]
+    },
+    {
+      "ko": "무참조 격자·에지 지표",
+      "en": "SLI and NER Artifact Metrics",
+      "abbr": "SLI / NER",
+      "def": "격자 왜곡·디모자이크 아티팩트와 잔여 에일리어싱 에너지를 GT 없이 측정하는 SPA 평가 지표(SLI: 직선성/격자 왜곡 지수, NER: 정규화 에지/에일리어싱 비율).",
+      "chapters": [
+        "mirror_isp"
+      ]
+    },
+    {
+      "ko": "할라이드 raw2yuv ISP",
+      "en": "Halide BT.709 YUV444 SW ISP",
+      "abbr": "raw2yuv ISP",
+      "def": "OpenISP Stage 7–10을 계승해 3×3 CCM, 감마(2.2), Full-Range BT.709 YUV444 CSC, 3×3 Luma EEH 및 바이래터럴 Chroma NR을 단일 Halide 21.0 그래프로 실행하는 검증된 SW ISP 단계(NumPy 정본 대비 PSNR ≥ 60 dB).",
+      "chapters": [
+        "mirror_isp",
+        "isp"
+      ]
     }
   ]
 };

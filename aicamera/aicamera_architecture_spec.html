@@ -20,7 +20,7 @@
     var h = location.hash.slice(1);
     if (!h) return;
     var parts = h.split("/");
-    var valid = { overview: 1, lsp: 1, isp: 1, ucfa: 1, comp_lsp: 1, notes: 1 };
+    var valid = { overview: 1, lsp: 1, isp: 1, ucfa: 1, comp_lsp: 1, mirror_isp: 1, notes: 1 };
     if (valid[parts[0]]) {
       location.replace("chapters/" + parts[0] + ".html" + (parts[1] ? "#" + parts[1] : ""));
     }
@@ -51,7 +51,7 @@
       <h1>센서 픽셀에서<br><span>잠재 공간과 실시간 ISP까지</span></h1>
       <p class="ss-lead">
         센서 내장 NPU(<code>Sony IMX500</code>)와 호스트 NPU(<code>Hailo-8</code> + <code>RPi 5</code>) 사이에서 MIPI 병목을 48× 줄이는 잠재 신호 처리(LSP)와 Halide 융합 SW ISP를 통합한 이종 엣지 카메라 아키텍처 가이드북입니다.
-        6개 핵심 요약 챕터와 작성 중인 3편의 기술 리포트 전문을 한곳에 담았습니다.
+        7개 핵심 요약 챕터와 작성 중인 4편의 기술 리포트 전문을 한곳에 담았습니다.
       </p>
       <div class="ss-cta">
         <a class="ss-btn-primary" href="chapters/overview.html">Ch.01 · 아키텍처 총괄 →</a>
@@ -150,7 +150,7 @@
   </div>
 
   <h2>가이드북 챕터 구성</h2>
-  <p class="sub">핵심 요약 6개 챕터와 Ch.02·04·05의 작성 중 기술 리포트 전문(Full Working Draft)으로 바로 이동할 수 있습니다.</p>
+  <p class="sub">핵심 요약 7개 챕터와 Ch.02·04·05·06의 작성 중 기술 리포트 전문(Full Working Draft)으로 바로 이동할 수 있습니다.</p>
   <div class="ch-grid" id="chgrid"></div>
 
   <div class="home-links-bar" role="region" aria-label="AICAMERA 리포트 및 포트폴리오 바로가기">
@@ -159,6 +159,7 @@
     <a href="papers/lsp.html">Report I · LSP</a> ·
     <a href="papers/universal_cfa.html">Report II · Universal CFA</a> ·
     <a href="papers/comp_lsp.html">Report III · Comp-LSP</a> ·
+    <a href="papers/mirror_isp.html">Report IV · Mirror-ISP</a> ·
     <a href="https://yjqkrtk-ux.github.io/isocell/" target="_blank" rel="noopener">ISOCELL Guidebook ↗</a> ·
     <a href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener">Web Portfolio ↗</a>
   </div>
@@ -171,7 +172,8 @@
   const paperMap = {
     lsp: { label: "REPORT I (DRAFT)", href: "papers/lsp.html" },
     ucfa: { label: "REPORT II (DRAFT)", href: "papers/universal_cfa.html" },
-    comp_lsp: { label: "REPORT III (DRAFT)", href: "papers/comp_lsp.html" }
+    comp_lsp: { label: "REPORT III (DRAFT)", href: "papers/comp_lsp.html" },
+    mirror_isp: { label: "REPORT IV (DRAFT)", href: "papers/mirror_isp.html" }
   };
   grid.innerHTML = SB.CHAPTERS.map((c) => {
     const pm = paperMap[c.slug];

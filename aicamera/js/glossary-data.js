@@ -535,7 +535,7 @@ window.BOOK_GLOSSARY = {
       "ko": "VOSR 2.0",
       "en": "Vision-Only 1-Step DiT Refinement",
       "abbr": "VOSR 2.0",
-      "def": "Qwen-Image-vae-2d, DINOv2-L 및 1.4B 1-Step LightningDiT로 구성된 비전 전용 생성형 초해상도·정제 모델. Halide raw2yuv 이후 YUV 웨이블릿 색도·톤 잠금과 결합해 임의 배율(1×–5×) 줌의 미세 질감을 복원하는 Gen-4 기준 교사(Teacher) 단계로 활용한다.",
+      "def": "Qwen-Image-vae-2d, DINOv2-L 및 1.4B 1-Step LightningDiT로 구성된 비전 전용 생성형 초해상도·정제 모델. Halide raw2yuv 이후 YUV 웨이블릿 색도·톤 잠금과 결합해 임의 배율(1×–6.25×) 줌의 미세 질감을 복원하는 오프라인 기준 교사(Teacher) 단계로 활용한다.",
       "chapters": [
         "burst_mobile_isp"
       ]

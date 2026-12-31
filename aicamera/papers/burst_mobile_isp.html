@@ -883,7 +883,7 @@
       <div class="span-all">
         <figure class="figure-card">
           <img src="figures/burst_fig2_training_inference_strategy.webp" alt="Training-loop and inference graph architecture" loading="lazy">
-          <figcaption><strong>Figure 2.</strong> Detailed module-level training vs. inference topology for <code>BurstSR-Unified</code> (left: multi-frame shared encoder, train-only flow auxiliary head, single L3 <code>GridSample</code> warp, <code>Softmax</code> merge, single L1 <code>BaseSkip</code>, FiLM-free ResSE decoder) and offline <code>VOSR 2.0</code> 1-step teacher refiner (right).</figcaption>
+          <figcaption><strong>Figure 2.</strong> Detailed module-level training vs. inference topology for (a, top) <code>BurstSR-Unified</code> (multi-frame shared encoder, train-only flow auxiliary head, single L3 <code>GridSample</code> warp, <code>Softmax</code> merge, single L1 <code>BaseSkip</code>, FiLM-free ResSE decoder) and (b, bottom) offline <code>VOSR 2.0</code> 1-step vision-only refiner (frozen <code>Qwen-Image</code> VAE &amp; <code>DINOv2-L</code> encoders feeding trainable Patchify, 1.4B LightningDiT, and Unpatchify).</figcaption>
         </figure>
       </div>
 

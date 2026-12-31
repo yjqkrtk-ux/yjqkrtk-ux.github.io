@@ -119,13 +119,13 @@
         <rect width="218" height="80" rx="14" fill="url(#h0-blue)" stroke="#2189ff" stroke-width="1.4"/>
         <text x="109" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">Hailo-8 Stage B + TAESD</text>
         <text x="109" y="48" text-anchor="middle" fill="#60a5fa" font-family="var(--mono)" font-size="10.5">0.97 ms + 16.44 ms → ẑ</text>
-        <text x="109" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="10">Ch.02 · Ch.04 · Ch.05 Latent</text>
+        <text x="109" y="66" text-anchor="middle" fill="#a1a1a6" font-family="var(--mono)" font-size="9.5">Stream I · Ch.02–04 (LSP)</text>
       </g>
       <g transform="translate(662,116)">
         <rect width="218" height="80" rx="14" fill="url(#h0-tile)" stroke="#27272a" stroke-width="1.2"/>
         <text x="109" y="28" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">10단계 OpenISP · Halide</text>
         <text x="109" y="48" text-anchor="middle" fill="#d4d4d8" font-family="var(--mono)" font-size="10.5">12MP 128.78 ms (×3.68)</text>
-        <text x="109" y="66" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.05 Fused CPU / DMA-BUF</text>
+        <text x="109" y="66" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="9.5">Stream II · Ch.05–07 (E2E)</text>
       </g>
       <path d="M886 64 H920" fill="none" stroke="#2189ff" stroke-width="2" marker-end="url(#arr)"/>
       <path d="M886 156 H920" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr2)"/>
@@ -136,7 +136,7 @@
         <line x1="20" y1="78" x2="184" y2="78" stroke="#1d3563" stroke-width="1"/>
         <text x="102" y="106" text-anchor="middle" fill="#ffffff" font-family="var(--font)" font-size="12.5" font-weight="700">ZSL 생성형 캡처 &amp; 3A</text>
         <text x="102" y="126" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11">ControlNet · FluxSR · 3A</text>
-        <text x="102" y="150" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="10">Ch.02 · Ch.04 · Ch.05</text>
+        <text x="102" y="150" text-anchor="middle" fill="#71717a" font-family="var(--mono)" font-size="9.5">Stream I &amp; II · Ch.02–07</text>
       </g>
       <line x1="24" y1="228" x2="1126" y2="228" stroke="#242428" stroke-width="1"/>
       <text x="575" y="250" text-anchor="middle" fill="#a1a1a6" font-family="var(--font)" font-size="11.5">인센서 분할 압축(LSP · SE-Universal-CFA)과 잠재·픽셀 ISP(Comp-LSP · OpenISP Halide)의 통합 이종 카메라 플랫폼</text>
@@ -151,19 +151,27 @@
     <div><b>128.78 ms (3.68×)</b><span>12.3MP 10단계 Halide 융합 ISP · 13.8× DRAM↓</span></div>
   </div>
 
-  <h2>가이드북 챕터 구성</h2>
-  <p class="sub">Stream I (LSP: Ch.02–04)와 Stream II (E2E ISP: Ch.05–07) 총 8개 챕터 및 6편 기술 리포트 전문(Full Working Draft)으로 바로 이동할 수 있습니다.</p>
-  <div class="ch-grid" id="chgrid"></div>
+  <h2>가이드북 챕터 구성 — 2대 주제 × 3편</h2>
+  <p class="sub">공통 기반(Ch.01)을 출발점으로 <strong>Stream I (LSP: I-1~I-3)</strong>과 <strong>Stream II (E2E ISP: II-1~II-3)</strong> 두 큰 주제 아래 각 3편의 세부 챕터와 기술 리포트 전문을 배치했습니다.</p>
+  <div class="curriculum-tree" id="chgrid">
+  <article class="ch-card ch-card-wide ch-card-foundation"><div class="ch-wide-body"><div class="ch-card-top"><span class="num">기반 아키텍처 · CHAPTER 01</span><span class="tags"><span>시스템</span><span>이중스트림</span></span></div><h3><a href="chapters/overview.html">이종 엣지 카메라와 이중 스트림 아키텍처</a></h3><p>MIPI CSI-2 직렬화 병목(52.91→2.90 ms), IMX500·Hailo-8·RPi 5 토폴로지, Stream I(LSP) 및 Stream II(E2E ISP) 6편 연구 총괄.</p></div><div class="ch-wide-actions"><div class="stream-jump-pills"><a class="stream-jump stream-s1" href="#stream-lsp">Stream I · LSP (3) ↓</a><a class="stream-jump stream-s2" href="#stream-e2e">Stream II · E2E ISP (3) ↓</a></div><a class="ch-act-primary" href="chapters/overview.html">챕터 열기 →</a></div></article>
+  <section class="stream-panel stream-s1" id="stream-lsp" aria-labelledby="stream-lsp-title"><div class="stream-panel-head"><div class="stream-panel-title"><div class="stream-meta-line"><span class="stream-badge">STREAM I · 1 / 2</span><code class="stream-repo">lsp/</code></div><h3 id="stream-lsp-title">Latent Signal Processing (LSP)</h3><p class="stream-sub">센서–AP 분할 압축 · 16채널 CFA 통합 · 잠재 공간 화이트박스 ISP</p></div><span class="stream-count-pill">세부 주제 3편 · Reports I–III</span></div><div class="stream-subgrid"><article class="ch-card"><div class="ch-card-top"><span class="ch-id-group"><span class="sub-code">I-1</span><span class="num">Ch.02</span></span><span class="ch-paper-badge">Report I</span></div><h3><a href="chapters/lsp.html">Split-LSP — 센서–AP 비대칭 분할 추론</a></h3><p>IMX500 Stage A(64 KB FP32)와 Hailo-8 Stage B(1.00 ms) 비대칭 분할 인코더, 30.0 FPS 프리뷰 및 비재노출 ZSL 캡처 요약.</p><span class="tags"><span>분할추론</span><span>HW 실측</span></span><div class="ch-card-actions"><a class="ch-act-primary" href="chapters/lsp.html">핵심 요약 →</a><a class="ch-act-paper" href="papers/lsp.html">📄 Full Working Draft</a></div></article><article class="ch-card"><div class="ch-card-top"><span class="ch-id-group"><span class="sub-code">I-2</span><span class="num">Ch.03</span></span><span class="ch-paper-badge">Report II</span></div><h3><a href="chapters/ucfa.html">Universal-CFA LSP — 16채널 위상 인식 인센서 압축</a></h3><p>Bayer(1×1)·Tetracell(2×2)·Hexadecacell(4×4)을 64.0 KB INT8 단일 스트림으로 통합해 100% z-단독 복원(BJDD 29.03/28.57/27.29 dB) 달성.</p><span class="tags"><span>센서CFA</span><span>16Ch-INT8</span></span><div class="ch-card-actions"><a class="ch-act-primary" href="chapters/ucfa.html">핵심 요약 →</a><a class="ch-act-paper" href="papers/universal_cfa.html">📄 Full Working Draft</a></div></article><article class="ch-card"><div class="ch-card-top"><span class="ch-id-group"><span class="sub-code">I-3</span><span class="num">Ch.04</span></span><span class="ch-paper-badge">Report III</span></div><h3><a href="chapters/comp_lsp.html">White-Box Comp-LSP — 16채널 잠재 공간 해석적 ISP</a></h3><p>16채널 VAE 1차 제트 분해(1:4:1 구적법·3×3 할선 야코비안)와 0-Net(z₄) 직결 Pure 1-Step Zero-Encode FluxSR(27.79 dB, 10/10 승리).</p><span class="tags"><span>해석적ISP</span><span>16Ch-Jet</span></span><div class="ch-card-actions"><a class="ch-act-primary" href="chapters/comp_lsp.html">핵심 요약 →</a><a class="ch-act-paper" href="papers/comp_lsp.html">📄 Full Working Draft</a></div></article></div></section>
+  <section class="stream-panel stream-s2" id="stream-e2e" aria-labelledby="stream-e2e-title"><div class="stream-panel-head"><div class="stream-panel-title"><div class="stream-meta-line"><span class="stream-badge">STREAM II · 2 / 2</span><code class="stream-repo">e2e_isp/</code></div><h3 id="stream-e2e-title">End-to-End Neural &amp; Heterogeneous ISP</h3><p class="stream-sub">4-Tier Halide/Vulkan SW ISP · 화이트박스+경량 CNN 하이브리드 · 모바일 버스트 E2E ISP</p></div><span class="stream-count-pill">세부 주제 3편 · Reports IV–VI</span></div><div class="stream-subgrid"><article class="ch-card"><div class="ch-card-top"><span class="ch-id-group"><span class="sub-code">II-1</span><span class="num">Ch.05</span></span><span class="ch-paper-badge">Report IV</span></div><h3><a href="chapters/halide_sw_isp.html">Compiled SW ISP — 4-Tier Halide/Vulkan 리프팅 &amp; Dual-NPU</a></h3><p>10단계 C99 OpenISP, Verified Lifting(149.80 dB), 4-Tier Halide/Vulkan 융합(128.78 ms · 13.8× DRAM↓) 및 Dual-NPU 바이래터럴 그리드.</p><span class="tags"><span>컴파일러</span><span>Halide</span></span><div class="ch-card-actions"><a class="ch-act-primary" href="chapters/halide_sw_isp.html">핵심 요약 →</a><a class="ch-act-paper" href="papers/halide_sw_isp.html">📄 Full Working Draft</a></div></article><article class="ch-card"><div class="ch-card-top"><span class="ch-id-group"><span class="sub-code">II-2</span><span class="num">Ch.06</span></span><span class="ch-paper-badge">Report V</span></div><h3><a href="chapters/learned_hybrid_isp.html">Hybrid Learned ISP — 화이트박스 + 경량 CNN &amp; 잠재 정제기</a></h3><p>arXiv:2611.05008 재현 및 화이트박스 결합: DualPath LKS-HDRNet(41.67 dB, 8/8승), FLUX.1/TAEF1 1–2 ms 잠재 정제기(28.50 / 27.68 dB).</p><span class="tags"><span>하이브리드</span><span>경량ISP</span></span><div class="ch-card-actions"><a class="ch-act-primary" href="chapters/learned_hybrid_isp.html">핵심 요약 →</a><a class="ch-act-paper" href="papers/learned_hybrid_isp.html">📄 Full Working Draft</a></div></article><article class="ch-card"><div class="ch-card-top"><span class="ch-id-group"><span class="sub-code">II-3</span><span class="num">Ch.07</span></span><span class="ch-paper-badge">Report VI</span></div><h3><a href="chapters/burst_mobile_isp.html">Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 &amp; 임의 배율 SR</a></h3><p>2입력 FiLM-free No-s2d BurstSR-Unified(1×/4×), Canon+S24 HP2 다중 센서 학습(39.33 / 38.04 dB), S23U RAW-56 8× 검증 및 VOSR 2.0.</p><span class="tags"><span>온디바이스</span><span>BurstSR</span></span><div class="ch-card-actions"><a class="ch-act-primary" href="chapters/burst_mobile_isp.html">핵심 요약 →</a><a class="ch-act-paper" href="papers/burst_mobile_isp.html">📄 Full Working Draft</a></div></article></div></section>
+  <article class="ch-card ch-card-wide ch-card-appendix"><div class="ch-wide-body"><div class="ch-card-top"><span class="num">부록 · CHAPTER 08</span><span class="tags"><span>정합성</span><span>용어집</span></span></div><h3><a href="chapters/notes.html">용어집 &amp; 코드·문서 정합성 검증 노트</a></h3><p>코드와 측정 JSON을 문서 서술과 대조한 정합성 감사 노트, Single-Source-of-Truth 빌드 정책 및 인터랙티브 용어 사전.</p></div><div class="ch-wide-actions"><a class="ch-act-primary" href="chapters/notes.html">챕터 열기 →</a></div></article>
+  </div>
 
   <div class="home-links-bar" role="region" aria-label="AICAMERA 리포트 및 포트폴리오 바로가기">
-    <span style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);">QUICK LINKS</span>
-    <a href="papers/index.html">Technical Reports Hub →</a> ·
+    <span style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);">STREAM I</span>
     <a href="papers/lsp.html">R1 · Split-LSP</a> ·
     <a href="papers/universal_cfa.html">R2 · Universal-CFA</a> ·
-    <a href="papers/comp_lsp.html">R3 · Comp-LSP</a> ·
+    <a href="papers/comp_lsp.html">R3 · Comp-LSP</a>
+    <span style="color:var(--border-strong);">|</span>
+    <span style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--stream-2);">STREAM II</span>
     <a href="papers/halide_sw_isp.html">R4 · Compiled SW ISP</a> ·
     <a href="papers/learned_hybrid_isp.html">R5 · Hybrid Learned ISP</a> ·
-    <a href="papers/burst_mobile_isp.html">R6 · Burst Mobile ISP</a> ·
+    <a href="papers/burst_mobile_isp.html">R6 · Burst Mobile ISP</a>
+    <span style="color:var(--border-strong);">|</span>
+    <a href="papers/index.html">Reports Hub →</a> ·
     <a href="https://yjqkrtk-ux.github.io/isocell/" target="_blank" rel="noopener">ISOCELL Guidebook ↗</a> ·
     <a href="https://yjqkrtk-ux.github.io/" target="_blank" rel="noopener">Web Portfolio ↗</a>
   </div>
@@ -171,34 +179,6 @@
 
 <script>
 (function () {
-  const grid = document.getElementById("chgrid");
-  const tagName = { sim: "시뮬레이터", "3d": "3D", "HW실측": "HW 실측" };
-  const paperMap = {
-    lsp: { label: "STREAM I · REPORT I", href: "papers/lsp.html" },
-    ucfa: { label: "STREAM I · REPORT II", href: "papers/universal_cfa.html" },
-    comp_lsp: { label: "STREAM I · REPORT III", href: "papers/comp_lsp.html" },
-    halide_sw_isp: { label: "STREAM II · REPORT IV", href: "papers/halide_sw_isp.html" },
-    learned_hybrid_isp: { label: "STREAM II · REPORT V", href: "papers/learned_hybrid_isp.html" },
-    burst_mobile_isp: { label: "STREAM II · REPORT VI", href: "papers/burst_mobile_isp.html" }
-  };
-  grid.innerHTML = SB.CHAPTERS.map((c) => {
-    const pm = paperMap[c.slug];
-    return `
-    <article class="ch-card">
-      <div class="ch-card-top">
-        <span class="num">CHAPTER ${c.num}</span>
-        ${pm ? `<span class="ch-paper-badge">${pm.label}</span>` : ""}
-      </div>
-      <h3><a href="chapters/${c.slug}.html">${c.title}</a></h3>
-      <p>${c.desc}</p>
-      <span class="tags">${c.tags.map((t) => `<span class="${t === "sim" ? "tag-sim" : t === "3d" ? "d3" : ""}">${tagName[t] || t}</span>`).join("")}</span>
-      <div class="ch-card-actions">
-        <a class="ch-act-primary" href="chapters/${c.slug}.html">${pm ? "핵심 요약 →" : "챕터 열기 →"}</a>
-        ${pm ? `<a class="ch-act-paper" href="${pm.href}">📄 Full Working Draft</a>` : ""}
-      </div>
-    </article>`;
-  }).join("");
-
   // Hero 3D: Sony IMX500 Stacked Sensor + MIPI CSI-2 Packet Stream + RPi 5 & Hailo-8 NPU
   const el = document.getElementById("hero3d");
   const T = SB.three(el, { camera: [0, 6.2, 13.5], target: [0, -0.2, 0], fov: 36, autoRotate: true, autoRotateSpeed: 0.45, pan: false, minDistance: 8, maxDistance: 22 });

@@ -49,6 +49,8 @@
   {
     "slug": "overview",
     "num": "01",
+    "sub": "Intro",
+    "short": "Overview",
     "stream": "intro",
     "title": "Heterogeneous Edge Camera & Dual-Stream Architecture",
     "desc": "MIPI CSI-2 serialization bottleneck (52.91→2.90 ms), IMX500/Hailo-8/RPi 5 topology, and 2-stream × 3-paper portfolio overview.",
@@ -60,7 +62,11 @@
   {
     "slug": "lsp",
     "num": "02",
+    "sub": "I-1",
+    "short": "Split-LSP",
     "stream": "lsp",
+    "report": "Report I",
+    "paper_file": "lsp.html",
     "title": "Split-LSP — Asymmetric Sensor–AP Split Inference",
     "desc": "IMX500 Stage A (64 KB FP32) and Hailo-8 Stage B (1.00 ms) split encoder, 30.0 FPS live preview, and ZSL generative capture.",
     "tags": [
@@ -71,7 +77,11 @@
   {
     "slug": "ucfa",
     "num": "03",
+    "sub": "I-2",
+    "short": "Universal-CFA",
     "stream": "lsp",
+    "report": "Report II",
+    "paper_file": "universal_cfa.html",
     "title": "Universal-CFA LSP — 16-Ch Phase-Aware In-Sensor Compression",
     "desc": "Unifies Bayer (1×1), Tetracell (2×2), and Hexadecacell (4×4) into one 64.0 KB INT8 stream with 100% z-only decoding (BJDD 29.03/28.57/27.29 dB).",
     "tags": [
@@ -82,7 +92,11 @@
   {
     "slug": "comp_lsp",
     "num": "04",
+    "sub": "I-3",
+    "short": "Comp-LSP",
     "stream": "lsp",
+    "report": "Report III",
+    "paper_file": "comp_lsp.html",
     "title": "White-Box Comp-LSP — Analytical 16-Ch Latent ISP",
     "desc": "1st-order Jet decomposition (1:4:1 quadrature & 3×3 secant Jacobians) plus Pure 1-Step Zero-Encode FluxSR on 0-Net z₄ (27.79 dB, 10/10 wins).",
     "tags": [
@@ -93,7 +107,11 @@
   {
     "slug": "halide_sw_isp",
     "num": "05",
+    "sub": "II-1",
+    "short": "Compiled SW ISP",
     "stream": "e2e_isp",
+    "report": "Report IV",
+    "paper_file": "halide_sw_isp.html",
     "title": "Compiled SW ISP — 4-Tier Halide/Vulkan Lifting & Dual-NPU",
     "desc": "10-stage C99 OpenISP, Verified Lifting (149.80 dB), 4-Tier Halide/Vulkan fusion (128.78 ms · 13.8× DRAM↓), and Dual-NPU bilateral grids.",
     "tags": [
@@ -104,7 +122,11 @@
   {
     "slug": "learned_hybrid_isp",
     "num": "06",
+    "sub": "II-2",
+    "short": "Hybrid Learned ISP",
     "stream": "e2e_isp",
+    "report": "Report V",
+    "paper_file": "learned_hybrid_isp.html",
     "title": "Hybrid Learned ISP — White-Box Priors + Micro-CNN & Latent Refiners",
     "desc": "Reproducing arXiv:2611.05008 with white-box priors: DualPath LKS-HDRNet (41.67 dB, 8/8 wins) and sub-2 ms FLUX.1/TAEF1 latent refiners (28.50 / 27.68 dB).",
     "tags": [
@@ -115,7 +137,11 @@
   {
     "slug": "burst_mobile_isp",
     "num": "07",
+    "sub": "II-3",
+    "short": "Mobile E2E Burst ISP",
     "stream": "e2e_isp",
+    "report": "Report VI",
+    "paper_file": "burst_mobile_isp.html",
     "title": "Mobile E2E Burst ISP — Multi-Frame 4×4 Remosaic & Arbitrary-Scale SR",
     "desc": "2-input FiLM-free No-s2d BurstSR-Unified (1×/4×), Canon+S24 HP2 multi-sensor adaptation (39.33 / 38.04 dB), S23U RAW-56 8× validation, and VOSR 2.0.",
     "tags": [
@@ -126,6 +152,8 @@
   {
     "slug": "notes",
     "num": "08",
+    "sub": "App",
+    "short": "Glossary & Audit",
     "stream": "appendix",
     "title": "Glossary & Code-to-Docs Audit Notes",
     "desc": "Code-to-documentation consistency audit notes cross-checked against C/Python sources and JSON benchmarks, plus interactive glossary.",
@@ -135,10 +163,37 @@
     ]
   }
 ];
+  const STREAMS = [
+  {
+    "key": "lsp",
+    "id": "stream-lsp",
+    "code": "STREAM I",
+    "index": "1 / 2",
+    "accent": "s1",
+    "repo": "lsp/",
+    "title": "Latent Signal Processing (LSP)",
+    "subtitle": "Sensor–AP Split Compression · 16-Ch CFA Unification · White-Box Latent ISP",
+    "count_label": "3 Sub-Chapters · Reports I–III",
+    "short_title": "Stream I · LSP"
+  },
+  {
+    "key": "e2e_isp",
+    "id": "stream-e2e",
+    "code": "STREAM II",
+    "index": "2 / 2",
+    "accent": "s2",
+    "repo": "e2e_isp/",
+    "title": "End-to-End Neural & Heterogeneous ISP",
+    "subtitle": "4-Tier Halide/Vulkan SW ISP · White-Box+Micro-CNN Hybrid · Mobile Burst E2E ISP",
+    "count_label": "3 Sub-Chapters · Reports IV–VI",
+    "short_title": "Stream II · E2E ISP"
+  }
+];
   const PAPERS = [
   {
     "key": "hub",
     "num": "P0",
+    "stream": "hub",
     "title": "Technical Reports Hub (6 Reports)",
     "file": "index.html",
     "keywords": "reports drafts portal hub two stream"
@@ -146,42 +201,48 @@
   {
     "key": "lsp",
     "num": "R1",
-    "title": "Report I · Split-LSP (Stream I)",
+    "stream": "lsp",
+    "title": "Report I · Split-LSP",
     "file": "lsp.html",
     "keywords": "lsp split encoder stage a b controlnet taesd mipi"
   },
   {
     "key": "ucfa",
     "num": "R2",
-    "title": "Report II · Universal-CFA LSP (Stream I)",
+    "stream": "lsp",
+    "title": "Report II · Universal-CFA LSP",
     "file": "universal_cfa.html",
     "keywords": "universal cfa bayer tetracell hexadecacell remosaic flux taef1"
   },
   {
     "key": "comp_lsp",
     "num": "R3",
-    "title": "Report III · White-Box Comp-LSP (Stream I)",
+    "stream": "lsp",
+    "title": "Report III · White-Box Comp-LSP",
     "file": "comp_lsp.html",
     "keywords": "comp lsp white box fluxsr halide quadrature jacobian jet 3a"
   },
   {
     "key": "halide_sw_isp",
     "num": "R4",
-    "title": "Report IV · Compiled SW ISP (Stream II)",
+    "stream": "e2e_isp",
+    "title": "Report IV · Compiled SW ISP",
     "file": "halide_sw_isp.html",
     "keywords": "halide vulkan openisp verified lifting dmabuf bilateral"
   },
   {
     "key": "learned_hybrid_isp",
     "num": "R5",
-    "title": "Report V · Hybrid Learned ISP (Stream II)",
+    "stream": "e2e_isp",
+    "title": "Report V · Hybrid Learned ISP",
     "file": "learned_hybrid_isp.html",
     "keywords": "lksnet mobileie hdrnet hybrid learned isp latent refiner"
   },
   {
     "key": "burst_mobile_isp",
     "num": "R6",
-    "title": "Report VI · Mobile E2E Burst ISP (Stream II)",
+    "stream": "e2e_isp",
+    "title": "Report VI · Mobile E2E Burst ISP",
     "file": "burst_mobile_isp.html",
     "keywords": "burstsr hexadeca remosaic mfsr s24 hp2 raw56 s23u vosr2"
   }
@@ -190,6 +251,7 @@
 
   const SB = (window.SB = {});
   SB.CHAPTERS = CHAPTERS;
+  SB.STREAMS = STREAMS;
 
   /* ------------------------------------------------------------ math utils */
   SB.clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -714,25 +776,35 @@
     drawer.id = "sb-drawer";
     drawer.className = "sb-drawer";
     drawer.setAttribute("aria-label", "Navigation drawer");
-    drawer.innerHTML = `<h4>AICAMERA · Dual-Stream Guidebook (8 Ch)</h4><ul class="sb-chlist">
+    const introCh = CHAPTERS.find((c) => c.slug === "overview");
+    const appCh = CHAPTERS.find((c) => c.slug === "notes");
+    const renderStreamDrawer = (s) => {
+      const subs = CHAPTERS.filter((c) => c.stream === s.key);
+      return `<details class="sb-drawer-stream stream-${s.accent}" open>
+        <summary><span class="sb-stream-dot" aria-hidden="true"></span><span>${s.short_title}</span><span class="sb-stream-cnt">${subs.length}</span></summary>
+        <ul class="sb-chlist sb-sublist">
+          ${subs.map((c) => `<li><a href="${href(c.slug)}" class="${c.slug === curSlug ? "active" : ""}"${c.slug === curSlug ? ' aria-current="page"' : ""}><span class="sb-sub-num">${c.sub}</span><span>${c.short}</span>${PAPER_BADGE[c.slug] ? `<span class="sb-drawer-pill">${PAPER_BADGE[c.slug]}</span>` : ""}</a></li>`).join("")}
+        </ul>
+      </details>`;
+    };
+    const hubPaper = PAPERS.find((p) => p.key === "hub");
+    const renderPaperDrawer = (s) => {
+      const ps = PAPERS.filter((p) => p.stream === s.key);
+      return `<div class="sb-drawer-subsep stream-${s.accent}">${s.short_title} (${ps.length})</div>
+      <ul class="sb-chlist sb-sublist stream-${s.accent}">
+        ${ps.map((p) => `<li><a href="${paperHref(p.file)}" class="${curPaper === p.key ? "active" : ""}"${curPaper === p.key ? ' aria-current="page"' : ""}><span class="num">${p.num}</span><span>${p.title}</span></a></li>`).join("")}
+      </ul>`;
+    };
+    drawer.innerHTML = `<h4>AICAMERA · 2 Streams × 3 Sub-Chapters</h4>
+    <ul class="sb-chlist">
       <li><a href="${href("")}" class="${(!curSlug && !isPaperPage) ? "active" : ""}"${(!curSlug && !isPaperPage) ? ' aria-current="page"' : ""}><span class="num">00</span><span>Home · Full Architecture Roadmap</span></a></li>
-      ${(() => {
-        const sLabel = { lsp: "Stream I · Latent Signal Processing", e2e_isp: "Stream II · End-to-End Neural ISP", appendix: "Appendix" };
-        let last = "intro";
-        return CHAPTERS.map((c) => {
-          let hdr = "";
-          if (c.stream && c.stream !== last && sLabel[c.stream]) {
-            hdr = `</ul><h4 class="sb-drawer-sep">${sLabel[c.stream]}</h4><ul class="sb-chlist">`;
-          }
-          last = c.stream || last;
-          const pb = PAPER_BADGE[c.slug] ? `<span class="sb-drawer-pill">${PAPER_BADGE[c.slug]}</span>` : "";
-          return `${hdr}<li><a href="${href(c.slug)}" class="${c.slug === curSlug ? "active" : ""}"${c.slug === curSlug ? ' aria-current="page"' : ""}><span class="num">${c.num}</span><span>${c.title}</span>${pb}</a></li>`;
-        }).join("");
-      })()}
+      ${introCh ? `<li><a href="${href(introCh.slug)}" class="${introCh.slug === curSlug ? "active" : ""}"${introCh.slug === curSlug ? ' aria-current="page"' : ""}><span class="num">${introCh.num}</span><span>${introCh.title}</span></a></li>` : ""}
     </ul>
-    <h4 class="sb-drawer-sep">Technical Reports (6 Drafts)</h4><ul class="sb-chlist">
-      ${PAPERS.map((p) => `<li><a href="${paperHref(p.file)}" class="${curPaper === p.key ? "active" : ""}"${curPaper === p.key ? ' aria-current="page"' : ""}><span class="num">${p.num}</span><span>${p.title}</span></a></li>`).join("")}
-    </ul>`;
+    ${STREAMS.map(renderStreamDrawer).join("")}
+    ${appCh ? `<ul class="sb-chlist"><li><a href="${href(appCh.slug)}" class="${appCh.slug === curSlug ? "active" : ""}"${appCh.slug === curSlug ? ' aria-current="page"' : ""}><span class="num">${appCh.num}</span><span>${appCh.title}</span></a></li></ul>` : ""}
+    <h4 class="sb-drawer-sep">Technical Reports (2 × 3)</h4>
+    ${hubPaper ? `<ul class="sb-chlist"><li><a href="${paperHref(hubPaper.file)}" class="${curPaper === hubPaper.key ? "active" : ""}"${curPaper === hubPaper.key ? ' aria-current="page"' : ""}><span class="num">${hubPaper.num}</span><span>${hubPaper.title}</span></a></li></ul>` : ""}
+    ${STREAMS.map(renderPaperDrawer).join("")}`;
     const backdrop = document.createElement("div");
     backdrop.className = "sb-drawer-backdrop";
     body.append(backdrop, drawer);
@@ -776,6 +848,44 @@
         }
       });
 
+      const curMeta = CHAPTERS.find((c) => c.slug === curSlug);
+      const curStream = curMeta ? STREAMS.find((s) => s.key === curMeta.stream) : null;
+      const otherStream = curStream ? STREAMS.find((s) => s.key !== curStream.key) : null;
+
+      // Accessible Breadcrumb + Stream Sibling Switcher Bar
+      if (curMeta) {
+        const bc = document.createElement("nav");
+        bc.className = "sb-breadcrumb";
+        bc.setAttribute("aria-label", "Breadcrumbs");
+        if (curStream) {
+          bc.innerHTML = `<ol>
+            <li><a href="${href("")}">Home</a></li>
+            <li><a href="${href("")}#${curStream.id}">${curStream.short_title} (3)</a></li>
+            <li><a href="${href(curMeta.slug)}" aria-current="page">${curMeta.sub} · Ch.${curMeta.num} ${curMeta.short}</a></li>
+          </ol>`;
+        } else {
+          bc.innerHTML = `<ol>
+            <li><a href="${href("")}">Home</a></li>
+            <li><a href="${href(curMeta.slug)}" aria-current="page">Ch.${curMeta.num} ${curMeta.short}</a></li>
+          </ol>`;
+        }
+        main.prepend(bc);
+
+        if (curStream) {
+          const siblings = CHAPTERS.filter((c) => c.stream === curStream.key);
+          const otherFirst = otherStream ? CHAPTERS.find((c) => c.stream === otherStream.key) : null;
+          const strip = document.createElement("nav");
+          strip.className = `sb-stream-strip stream-${curStream.accent}`;
+          strip.setAttribute("aria-label", "Chapters in this research stream");
+          strip.innerHTML = `<span class="sb-strip-label">${curStream.code} · ${siblings.length}</span>
+            <div class="sb-strip-tabs">
+              ${siblings.map((c) => `<a href="${href(c.slug)}"${c.slug === curSlug ? ' aria-current="page"' : ""}>${c.sub} · ${c.short}</a>`).join("")}
+            </div>
+            ${otherFirst ? `<a class="sb-strip-switch" href="${href(otherFirst.slug)}">${otherStream.short_title} (3) →</a>` : ""}`;
+          bc.after(strip);
+        }
+      }
+
       const layout = document.createElement("div");
       layout.className = "sb-layout";
       main.parentNode.insertBefore(layout, main);
@@ -784,7 +894,10 @@
       toc.className = "sb-toc";
       const h2s = [...main.querySelectorAll("section > h2")];
       let n = 0;
-      toc.innerHTML = "<h4>ON THIS PAGE</h4>" + h2s.map((h, i) => {
+      const tocStreamHtml = curStream
+        ? `<div class="sb-toc-stream stream-${curStream.accent}"><h5>${curStream.short_title} (3)</h5>${CHAPTERS.filter((c) => c.stream === curStream.key).map((c) => `<a href="${href(c.slug)}" class="${c.slug === curSlug ? "cur" : ""}"><span class="sub-tag">${c.sub}</span><span>${c.short}</span></a>`).join("")}</div>`
+        : "";
+      toc.innerHTML = tocStreamHtml + "<h4>ON THIS PAGE</h4>" + h2s.map((h, i) => {
         const sec = h.parentElement;
         if (!sec.id) sec.id = "s" + (i + 1);
         const numbered = !sec.classList.contains("keypoints") && !sec.hasAttribute("data-nonum");
@@ -819,11 +932,15 @@
       const idx = CHAPTERS.findIndex((c) => c.slug === curSlug);
       const prev = idx > 0 ? CHAPTERS[idx - 1] : null;
       const next = idx >= 0 && idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
+      const pagerMeta = (ch) => {
+        const s = STREAMS.find((st) => st.key === ch.stream);
+        return s ? `${s.short_title} (${ch.sub}) · Ch.${ch.num}` : `Chapter ${ch.num}`;
+      };
       const pager = document.createElement("nav");
       pager.className = "sb-pager";
       pager.innerHTML =
-        (prev ? `<a class="prev" href="${href(prev.slug)}"><small>← Previous · Chapter ${prev.num}</small>${prev.title}</a>` : `<a class="prev" href="${href("")}"><small>← Back to Home</small>Home · Full Architecture Roadmap</a>`) +
-        (next ? `<a class="next" href="${href(next.slug)}"><small>Next · Chapter ${next.num} →</small>${next.title}</a>` : "");
+        (prev ? `<a class="prev" href="${href(prev.slug)}"><small>← Previous · ${pagerMeta(prev)}</small>${prev.title}</a>` : `<a class="prev" href="${href("")}"><small>← Back to Home</small>Home · Full Architecture Roadmap</a>`) +
+        (next ? `<a class="next" href="${href(next.slug)}"><small>Next · ${pagerMeta(next)} →</small>${next.title}</a>` : "");
       layout.after(pager);
     }
 
@@ -842,7 +959,7 @@
 
     const foot = document.createElement("footer");
     foot.className = "sb-foot";
-    foot.innerHTML = `AICAMERA Interactive Architecture Guidebook · Generated by <code>docs/build_spec_portal.py</code> · build 2027-01-01 02:38 · commit <code>be9d2f8</code><br>All benchmark metrics are extracted from canonical repository JSONs and ISP/3A defaults are parsed from C99 headers at build time.`;
+    foot.innerHTML = `AICAMERA Interactive Architecture Guidebook · Generated by <code>docs/build_spec_portal.py</code> · build 2027-01-01 08:07 · commit <code>389e1f9</code><br>All benchmark metrics are extracted from canonical repository JSONs and ISP/3A defaults are parsed from C99 headers at build time.`;
     body.appendChild(foot);
 
     try {

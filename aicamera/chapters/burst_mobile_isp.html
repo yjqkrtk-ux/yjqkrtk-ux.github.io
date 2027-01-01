@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.07 Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 &amp; 임의 배율 SR · AICAMERA Guidebook</title>
-<meta name="description" content="2입력 No-s2d Zero-BaseSkip, NN 2×+Conv3×3 단일화(exp18: 4× NER −98.4%), Chroma +5.65 dB 및 VOSR 2.0 글리터 제거 요약.">
+<meta name="description" content="스케일별 단일 정본 200-ep(8,024장) BurstSR-Unified(1× 39.31 / 4× 32.59 dB), SPA-ON 검증 및 직접 1/8 Y-Guided UV NR(cMax −30.8%).">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -21,31 +21,31 @@
     <h1>Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 &amp; 임의 배율 SR</h1>
     <p class="lead">
       SM8750 비루팅 Android 공식 API 위에서 순수 C11 링버퍼·Halide 21.0 AOT <code>raw2yuv</code> SW ISP·QNN HTP FP16 신경망을 통합한 독립형 모바일 카메라 파이프라인입니다.
-      모든 디코더를 <strong><code>NN 2× upscale + Conv3×3</code></strong>와 평이한 풀해상도 <code>Conv3×3</code>로 단일화하고 <strong><code>BaseSkip</code>을 전면 제거</strong>(<code>exp17/18</code>, <code>0</code> <code>ConvT</code> / <code>0</code> <code>PixelShuffle</code> / <code>0</code> <code>Cast</code>)했으며,
-      다중 스케일 크로마 손실 및 <code>VOSR 2.0</code> raised-cosine 타일링으로 격자·위색·글리터를 동시에 억제했습니다.
+      <strong>스케일별 단일 정본 모델</strong>(<code>BurstSR-Unified 1×/4×</code>, <code>NN 2×+Conv3×3</code>, Zero-<code>BaseSkip</code>)을 <strong>200 epoch · 8,024장(Canon+S24)</strong>으로 학습하고,
+      3단계 피라미드·bilinear 업샘플링이 없는 <strong>직접 <code>1→1/8</code> Cauchy 자기유도 → <code>5×5</code> 박스 → 직접 <code>1/8</code>-그리드 <code>Y</code>-Guided UV NR</strong> Halide 블록(<code>0.890 ms</code>, <code>120.00 dB</code>, Vulkan AOT OK)을 결합했습니다.
     </p>
     <div class="hero-actions">
       <a class="brief-primary" href="../papers/burst_mobile_isp.html">📄 Report VI 전문 보기 →</a>
-      <a href="../papers/graphs/burstsr_hexadeca_1x_graph.html">🔎 1× NN 2×+Conv 그래프</a>
-      <a href="../papers/graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4× NN 2×+Conv 그래프</a>
+      <a href="../papers/graphs/burstsr_hexadeca_1x_graph.html">🔎 1× Final 그래프</a>
+      <a href="../papers/graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4× Final 그래프</a>
     </div>
   </header>
 
   <div class="digest-kpis">
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">4× NN 2×+Conv (exp18)</span>
-      <span class="digest-kpi-val">NER −98.4%</span>
-      <span class="digest-kpi-sub">0.0701 → 0.0011 · Val 32.67/31.61 dB · 2.10M</span>
+      <span class="digest-kpi-lbl">BurstSR 1× (N=8 · 200 ep)</span>
+      <span class="digest-kpi-val">39.31 dB</span>
+      <span class="digest-kpi-sub">Canon 39.98 / S24 38.65 · +1.08 vs PyNET (N=1)</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">위색 억제 (No BaseSkip)</span>
-      <span class="digest-kpi-val">+5.65 dB</span>
-      <span class="digest-kpi-sub">Chroma PSNR (25.15→30.80) · cMAE −47.2%</span>
+      <span class="digest-kpi-lbl">BurstSR 4× (N=8 · 200 ep)</span>
+      <span class="digest-kpi-val">32.59 dB</span>
+      <span class="digest-kpi-sub">NER 0.0018 (132×↓ vs PyNET) · SC 38.65 dB</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">S24 HP2 Native 4× (n=40)</span>
-      <span class="digest-kpi-val">NER 0.0013</span>
-      <span class="digest-kpi-sub">−96.8% vs exp14 · SC 30.32 dB (+0.57 dB)</span>
+      <span class="digest-kpi-lbl">직접 1/8 Y-Guided UV NR</span>
+      <span class="digest-kpi-val">cMax −30.8%</span>
+      <span class="digest-kpi-sub">22.69→15.70 · 0.890 ms · S24 4× SC +0.47 dB</span>
     </div>
     <div class="digest-kpi">
       <span class="digest-kpi-lbl">RAW-56 8× &amp; VOSR 2.0</span>
@@ -55,82 +55,83 @@
   </div>
 
   <section id="bm-arch">
-    <h2>7.1 핵심 아키텍처 &amp; 품질 개선 (Problem · Method · Key Results)</h2>
+    <h2>7.1 핵심 설계 &amp; 단일 정본 전략 (Problem · Method · Key Results)</h2>
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
         <h3>격자 · 위색(False Color) · 글리터</h3>
-        <p><code>ConvT</code>/<code>PixelShuffle</code>은 격자를 만들고, <code>enc_1</code>(7×7&lt;8×8)의 <code>BaseSkip</code>은 CFA 리플을 디코더 L1에 유입시켜 고주파 위색을 증폭시켰습니다.</p>
+        <p><code>ConvT</code>/<code>PixelShuffle</code>은 격자를 만들고, <code>BaseSkip</code>은 CFA 리플을 L1에 유입시켜 고주파 위색을 증폭시켰습니다. 복잡한 3단계 피라미드 UV NR도 불필요한 지연과 언더플로우를 유발했습니다.</p>
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">02 · Method</div>
-        <h3>NN 2× + Conv3×3 · Zero BaseSkip</h3>
-        <p>전 모델 디코더를 <code>NearestUpConv2x + Conv3×3</code>로 통일하고 <code>BaseSkip</code>을 제거했으며, <code>d=1,2,4</code> 크로마 손실 및 <code>w_acc=1.000</code> 타일링을 적용했습니다.</p>
+        <h3>단일 정본 200-ep · 직접 1/8 UV NR</h3>
+        <p><code>NN 2×+Conv3×3</code> Zero-<code>BaseSkip</code> 모델을 <code>8,024</code>장으로 200 epoch 학습하고, <code>1→1/8</code> Cauchy 자기유도 → <code>5×5</code> 박스 → 직접 <code>1/8</code>-그리드 <code>Y</code>-Guided UV NR(<code>Y</code> 원본 유지)을 결합했습니다.</p>
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
-        <h3>4× 완승 (NER 63.7×↓) · 1× 트레이드오프</h3>
-        <p><code>exp18</code>은 2×2 NER −98.4%·Canon/S24 Val 상승을 달성했고, <code>exp17</code>은 최악 무채색 막대 크로마를 +5.65 dB 개선(4× 축소 보틀넥상 Y PSNR 트레이드오프 동반)했습니다.</p>
+        <h3>4× 완승 · 1× UV NR 투명 고지</h3>
+        <p><code>4×</code>는 <code>cMax −30.8%</code>와 함께 Fig. 5(<code>38.65 dB</code>)·Fig. 6(<code>35.67 dB, +0.47</code>) SC PSNR이 동시 상승했습니다. <code>1×</code>에서는 미세 색 경계 완화로 <code>UV NR</code>을 선택 토글로 운용합니다.</p>
       </div>
     </div>
   </section>
 
   <section id="bm-figs">
-    <h2>7.2 정본 도표 7종 (Fig. 1–7 · Zero Pre-Resize)</h2>
+    <h2>7.2 정본 도표 7종 (Fig. 1–7 · SPA Phase ON · 정확한 N 표기)</h2>
     <div class="digest-fig-grid">
       <div class="digest-fig">
         <img src="../assets/img/fig1_e2e_isp_algorithm_block.webp" alt="Figure 1: Mobile E2E Burst ISP Algorithm Block" loading="lazy">
         <strong>Fig. 1 · 이종 온디바이스 파이프라인</strong>
-        <span>NPU FP16 버스트 복원 + Vulkan Halide <code>raw2yuv</code> + 임의 배율 YUV <code>VOSR 2.0</code> 정제 체인.</span>
+        <span><code>Hexadeca 4×4 · N=8</code> + Vulkan Halide <code>EEH &amp; UV NR (1/8 Y-Guided)</code> + <code>VOSR 2.0</code> 체인.</span>
       </div>
       <div class="digest-fig">
         <img src="../assets/img/fig2_training_inference_strategy.webp" alt="Figure 2: Training and Inference Strategy" loading="lazy">
         <strong>Fig. 2 · 학습/추론 모듈 구조</strong>
-        <span><code>BaseSkip</code> 제거 및 <code>NN 2× Up + Conv3×3</code> 디코더가 반영된 구조(KD 미포함).</span>
+        <span>Zero-<code>BaseSkip</code> · <code>NN 2× Up + Conv3×3</code> 단일 디코더 및 <code>VOSR 2.0</code> 구조(KD 미포함).</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig3_pure_cfa_native_remosaic.webp" alt="Figure 3: Pure 4x4 CFA-Only Native Remosaic" loading="lazy">
-        <strong>Fig. 3 · Pure 4×4 CFA-Only (n=100)</strong>
-        <span>순수 CFA 네이티브 비교: 1× No-<code>BaseSkip</code>의 위색 억제 vs Y 디테일 트레이드오프 확인.</span>
+        <img src="../assets/img/fig3_pure_cfa_native_remosaic.webp" alt="Figure 3: 4x4 Remosaic with SPA Phase ON" loading="lazy">
+        <strong>Fig. 3 · 4×4 Remosaic (SPA ON, n=100)</strong>
+        <span>Canon <code>42.79 dB / 0.0393 LPIPS</code>, S24 <code>36.80 dB / 0.0895 LPIPS</code> (<code>+UV NR</code> 선택 토글).</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig4_again_nr_native_verification.webp" alt="Figure 4: Native AGain 1x-16x Spatial NR Verification" loading="lazy">
-        <strong>Fig. 4 · 네이티브 AGain 1×–16× NR 검증</strong>
-        <span>3종 EXIF <code>0xC761</code> 앵커, <code>exp17 34.70 dB / NER 0.0000</code> 및 인과 스왑 검증.</span>
+        <img src="../assets/img/fig4_again_nr_native_verification.webp" alt="Figure 4: Native AGain 1x-16x Spatial NR Verification (SPA ON)" loading="lazy">
+        <strong>Fig. 4 · AGain 1×–16× NR (SPA ON)</strong>
+        <span><code>BurstSR 1× (N=8)</code> <strong><code>40.14 dB / +5.20 dB NR / NER 0.0001</code></strong>, 인과 스왑 <code>−4.25 dB @ 16×</code>.</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig5_antigrid_4x_mfsr_native.webp" alt="Figure 5: Uniform NN 2x + Conv3x3 4x Burst MFSR and 2D FFT" loading="lazy">
-        <strong>Fig. 5 · NN 2×+Conv 4× MFSR &amp; 2D FFT</strong>
-        <span><code>exp18</code>이 2×2 NER <code>−98.4%</code>(<code>0.0701→0.0011</code>), USAF 4×4 <code>−36.9%</code>, SC <code>32.68 dB</code> 달성.</span>
+        <img src="../assets/img/fig5_antigrid_4x_mfsr_native.webp" alt="Figure 5: Full 512x512 4x Burst MFSR (Clean SPA + CFA)" loading="lazy">
+        <strong>Fig. 5 · Full 512² 4× MFSR &amp; 2D FFT</strong>
+        <span>클린 SPA+CFA 입력: <code>NER 0.0018</code>, <code>SC 38.65 dB</code>, USAF <code>cMax 22.69→15.70 (−30.8%)</code>.</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig6_s24_hp2_native_cross_domain.webp" alt="Figure 6: S24 Ultra HP2 Native Cross-Domain Test" loading="lazy">
-        <strong>Fig. 6 · S24 Ultra HP2 네이티브 테스트</strong>
-        <span>4× <code>exp18</code> NER <code>0.0013</code>(<code>−96.8%</code>), SC <code>30.32 dB</code>; 1× <code>exp17</code> NER <code>0.0002</code>.</span>
+        <img src="../assets/img/fig6_s24_hp2_native_cross_domain.webp" alt="Figure 6: S24 Ultra HP2 Native Cross-Domain Test (SPA ON)" loading="lazy">
+        <strong>Fig. 6 · S24 Ultra HP2 테스트 (SPA ON)</strong>
+        <span><code>1× 34.44 dB / NER 0.0003</code>; <code>4×+UV NR</code> <code>NER 0.0018 / SC 35.67 dB (+0.47 dB)</code>.</span>
       </div>
       <div class="digest-fig">
         <img src="../assets/img/fig7_raw56_s23u_and_vosr2_native_zoom.webp" alt="Figure 7: RAW-56 8x Zoom and VOSR 2.0 Diamond-Glitter Fix" loading="lazy">
         <strong>Fig. 7 · RAW-56 8× &amp; VOSR 2.0 글리터 제거</strong>
-        <span>실기기 UW→Tele 8× LPIPS <code>0.590</code>(<code>−32.2%</code>) 및 <code>1200²</code> 타일 다이아몬드 글리터 완전 제거 증명.</span>
+        <span>실기기 UW→Tele 8×(<code>N=1/56</code>) LPIPS <code>0.590 (−32.2%)</code> 및 <code>1200²</code> 글리터 완전 제거 증명.</span>
       </div>
     </div>
   </section>
 
   <section id="bm-tables">
-    <h2>7.3 네이티브 핵심 정량 요약 (exp17/18 · Zero Pre-Resize)</h2>
+    <h2>7.3 단일 정본 200-ep 정량 요약 (SPA ON · Exact N)</h2>
     <div tabindex="0" role="region" aria-labelledby="t7-sum-cap" class="table-wrapper table-wrap">
       <table class="tbl">
-        <caption id="t7-sum-cap">표 7-1. NN 2×+Conv · Zero-BaseSkip(exp17/18), 위색 개선 및 RAW-56 8× 실측 요약</caption>
+        <caption id="t7-sum-cap">표 7-1. 200-ep All-DB 단일 정본 모델 및 직접 1/8 Y-Guided UV NR 핵심 결과</caption>
         <thead>
-          <tr><th scope="col">벤치마크</th><th scope="col">대표 모델</th><th scope="col">PSNR / SC (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">NER / 비고</th></tr>
+          <tr><th scope="col">벤치마크</th><th scope="col">대표 모델 (N)</th><th scope="col">PSNR / SC (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">NER / 핵심 비고</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Gray Bars 위색</th><td>exp17 (No Skip + d=1,2,4)</td><td class="mono"><strong>30.80</strong> (Chroma)</td><td class="mono">—</td><td class="mono">—</td><td><strong>+5.65 dB</strong> · cMAE −47.2%</td></tr>
-          <tr><th scope="row">Canon AGain 1×</th><td>exp17 (n=100)</td><td class="mono">34.70</td><td class="mono">0.9215</td><td class="mono">0.2021</td><td>NER <strong>0.0000</strong> · +4.62 dB NR</td></tr>
-          <tr><th scope="row">4× MFSR (n=100)</th><td>exp18 (128²→512²)</td><td class="mono"><strong>32.68</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0011 (−98.4%)</strong></td></tr>
-          <tr><th scope="row">S24 HP2 1× (n=100)</th><td>exp17 / exp13</td><td class="mono">28.37 / <strong>29.21</strong></td><td class="mono">0.8017</td><td class="mono">0.3896</td><td>exp17 NER <strong>0.0002</strong></td></tr>
-          <tr><th scope="row">S24 HP2 4× (n=40)</th><td>exp18 (128²→512²)</td><td class="mono"><strong>30.32</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0013 (−96.8%)</strong></td></tr>
-          <tr><th scope="row">RAW-56 R2 (8×)</th><td>UW Bayer + Fixed VOSR 2.0</td><td class="mono">23.62</td><td class="mono">0.5929</td><td class="mono"><strong>0.5902</strong></td><td>vs Bic8× 24.27 / 0.8704 (−32.2%)</td></tr>
+          <tr><th scope="row">Val 1× (8,024장)</th><td>BurstSR 1× (N=8)</td><td class="mono"><strong>39.31</strong> (39.98/38.65)</td><td class="mono"><strong>0.9514</strong></td><td class="mono">—</td><td>+1.08 dB vs PyNET 38.24 (N=1)</td></tr>
+          <tr><th scope="row">Val 4× (8,024장)</th><td>BurstSR 4× (N=8)</td><td class="mono"><strong>32.59</strong> (33.08/32.10)</td><td class="mono"><strong>0.8787</strong></td><td class="mono">—</td><td>+0.40 dB vs PyNET 32.19 (N=1)</td></tr>
+          <tr><th scope="row">Canon AGain (n=100)</th><td>BurstSR 1× (N=8)</td><td class="mono"><strong>40.14</strong></td><td class="mono"><strong>0.9786</strong></td><td class="mono"><strong>0.0666</strong></td><td>NER <strong>0.0001</strong> · swap −4.25 dB @ 16×</td></tr>
+          <tr><th scope="row">Full 512² 4× (n=100)</th><td>BurstSR 4× +UV NR (N=8)</td><td class="mono"><strong>38.65</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER 0.0019 · USAF cMax <strong>−30.8%</strong></td></tr>
+          <tr><th scope="row">S24 HP2 1× (n=100)</th><td>BurstSR 1× (N=8)</td><td class="mono"><strong>34.44</strong></td><td class="mono"><strong>0.9501</strong></td><td class="mono"><strong>0.1388</strong></td><td>NER <strong>0.0003</strong> · #1 vs KLAP 34.29</td></tr>
+          <tr><th scope="row">S24 HP2 4× (n=40)</th><td>BurstSR 4× +UV NR (N=8)</td><td class="mono"><strong>35.67</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0018</strong> · <strong>+0.47 dB</strong> vs no UV NR</td></tr>
+          <tr><th scope="row">RAW-56 R2 (n=25)</th><td>UW + VOSR 2.0 (N=1/56)</td><td class="mono">23.62</td><td class="mono">0.5929</td><td class="mono"><strong>0.5902</strong></td><td>vs Bic8× 24.27 / 0.8704 (−32.2%)</td></tr>
         </tbody>
       </table>
     </div>
@@ -139,7 +140,7 @@
   <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
     <div class="cta-copy">
       <strong>3종의 인터랙티브 모델 그래프(MACs/Params 히트맵)와 Report VI 전문에서 세부 구조를 확인하세요.</strong>
-      <small>YAML 실험 레지스트리(exp01–exp18) 및 5개 네이티브 벤치마크 JSON 정본 링크입니다.</small>
+      <small>정리된 최종 결과 갤러리(<code>outputs/final_results/gallery.html</code>) 및 5개 SPA-ON 벤치마크 JSON 링크입니다.</small>
     </div>
     <div class="digest-cta-actions">
       <a class="brief-primary" href="../papers/burst_mobile_isp.html">📄 Report VI 전문 →</a>

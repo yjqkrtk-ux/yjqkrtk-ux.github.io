@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.07 Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 &amp; 임의 배율 SR · AICAMERA Guidebook</title>
-<meta name="description" content="2입력 FiLM-free No-s2d Anti-Grid BurstSR-Unified(exp17/18: 4× NER −92.4%), S24 HP2 네이티브 검증(29.69 dB) 및 VOSR 2.0 글리터 제거 요약.">
+<meta name="description" content="2입력 No-s2d Zero-BaseSkip, NN 2×+Conv3×3 단일화(exp18: 4× NER −98.4%), Chroma +5.65 dB 및 VOSR 2.0 글리터 제거 요약.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -21,31 +21,31 @@
     <h1>Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 &amp; 임의 배율 SR</h1>
     <p class="lead">
       SM8750 비루팅 Android 공식 API 위에서 순수 C11 링버퍼·Halide 21.0 AOT <code>raw2yuv</code> SW ISP·QNN HTP FP16 신경망을 통합한 독립형 모바일 카메라 파이프라인입니다.
-      모든 디코더를 <code>SubPixelUp2x</code>(ICNR + 3×3 Conv) + <code>FullResConvRefine</code> <strong>Anti-Grid</strong> 구조로 교체(<code>exp17/18</code>)하고,
-      <code>VOSR 2.0</code> 타일링의 다이아몬드 글리터를 제거한 뒤 <strong>추론 시 리사이즈 0%</strong> 네이티브 벤치마크(<code>Fig. 1–7</code>)로 재검증했습니다.
+      모든 디코더를 <strong><code>NN 2× upscale + Conv3×3</code></strong>와 평이한 풀해상도 <code>Conv3×3</code>로 단일화하고 <strong><code>BaseSkip</code>을 전면 제거</strong>(<code>exp17/18</code>, <code>0</code> <code>ConvT</code> / <code>0</code> <code>PixelShuffle</code> / <code>0</code> <code>Cast</code>)했으며,
+      다중 스케일 크로마 손실 및 <code>VOSR 2.0</code> raised-cosine 타일링으로 격자·위색·글리터를 동시에 억제했습니다.
     </p>
     <div class="hero-actions">
       <a class="brief-primary" href="../papers/burst_mobile_isp.html">📄 Report VI 전문 보기 →</a>
-      <a href="../papers/graphs/burstsr_hexadeca_1x_graph.html">🔎 1× Anti-Grid 그래프</a>
-      <a href="../papers/graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4× Anti-Grid 그래프</a>
+      <a href="../papers/graphs/burstsr_hexadeca_1x_graph.html">🔎 1× NN 2×+Conv 그래프</a>
+      <a href="../papers/graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4× NN 2×+Conv 그래프</a>
     </div>
   </header>
 
   <div class="digest-kpis">
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">1× Anti-Grid (exp17)</span>
-      <span class="digest-kpi-val">39.24 / 38.08 dB</span>
-      <span class="digest-kpi-sub">Canon / S24 Val · 2.24M · 16.59G · 76.58 dB FP16</span>
+      <span class="digest-kpi-lbl">4× NN 2×+Conv (exp18)</span>
+      <span class="digest-kpi-val">NER −98.4%</span>
+      <span class="digest-kpi-sub">0.0701 → 0.0011 · Val 32.67/31.61 dB · 2.10M</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">4× Anti-Grid MFSR (exp18)</span>
-      <span class="digest-kpi-val">NER −92.4%</span>
-      <span class="digest-kpi-sub">0.0701 → 0.0053 · Val 32.75/31.67 dB · 74.15 dB FP16</span>
+      <span class="digest-kpi-lbl">위색 억제 (No BaseSkip)</span>
+      <span class="digest-kpi-val">+5.65 dB</span>
+      <span class="digest-kpi-sub">Chroma PSNR (25.15→30.80) · cMAE −47.2%</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">S24 HP2 Native Test (n=100)</span>
-      <span class="digest-kpi-val">29.69 dB</span>
-      <span class="digest-kpi-sub">exp17 (+0.48 vs exp13) · LPIPS 0.283 · 4× SC 30.44 dB</span>
+      <span class="digest-kpi-lbl">S24 HP2 Native 4× (n=40)</span>
+      <span class="digest-kpi-val">NER 0.0013</span>
+      <span class="digest-kpi-sub">−96.8% vs exp14 · SC 30.32 dB (+0.57 dB)</span>
     </div>
     <div class="digest-kpi">
       <span class="digest-kpi-lbl">RAW-56 8× &amp; VOSR 2.0</span>
@@ -59,18 +59,18 @@
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
-        <h3>격자 아티팩트 &amp; 타일 글리터</h3>
-        <p><code>ConvTranspose2d</code> 및 raw <code>PixelShuffle</code> 말단은 2×2/4×4 체커보드를 남기며, <code>VOSR 2.0</code>의 <code>var=0.01</code> 가우시안 타일 가중치는 코너·중앙에 다이아몬드 노이즈 포켓을 유발했습니다.</p>
+        <h3>격자 · 위색(False Color) · 글리터</h3>
+        <p><code>ConvT</code>/<code>PixelShuffle</code>은 격자를 만들고, <code>enc_1</code>(7×7&lt;8×8)의 <code>BaseSkip</code>은 CFA 리플을 디코더 L1에 유입시켜 고주파 위색을 증폭시켰습니다.</p>
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">02 · Method</div>
-        <h3>SubPixelUp2x + Raised-Cosine</h3>
-        <p>전 모델 디코더에 ICNR <code>SubPixelUp2x</code>와 풀해상도 <code>FullResConvRefine</code>을 도입하고, <code>VOSR 2.0</code> 타일 블렌딩을 경계 인식 <code>w_acc=1.000</code> raised-cosine으로 교체했습니다.</p>
+        <h3>NN 2× + Conv3×3 · Zero BaseSkip</h3>
+        <p>전 모델 디코더를 <code>NearestUpConv2x + Conv3×3</code>로 통일하고 <code>BaseSkip</code>을 제거했으며, <code>d=1,2,4</code> 크로마 손실 및 <code>w_acc=1.000</code> 타일링을 적용했습니다.</p>
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
-        <h3>NER −92.4% · S24 HP2 전 항목 1위</h3>
-        <p><code>exp18</code>은 2×2 NER을 13.1배 낮추고 Canon/S24 Val을 동시 상승시켰으며, <code>exp17</code>은 네이티브 S24 HP2 1× 테스트에서 +0.48 dB·LPIPS −9.4% 개선을 달성했습니다.</p>
+        <h3>4× 완승 (NER 63.7×↓) · 1× 트레이드오프</h3>
+        <p><code>exp18</code>은 2×2 NER −98.4%·Canon/S24 Val 상승을 달성했고, <code>exp17</code>은 최악 무채색 막대 크로마를 +5.65 dB 개선(4× 축소 보틀넥상 Y PSNR 트레이드오프 동반)했습니다.</p>
       </div>
     </div>
   </section>
@@ -86,27 +86,27 @@
       <div class="digest-fig">
         <img src="../assets/img/fig2_training_inference_strategy.webp" alt="Figure 2: Training and Inference Strategy" loading="lazy">
         <strong>Fig. 2 · 학습/추론 모듈 구조</strong>
-        <span><code>SubPixUp2× + FullResConv</code> 디코더가 반영된 <code>BurstSR-Unified</code> 및 <code>VOSR 2.0</code> 구조(KD 미포함).</span>
+        <span><code>BaseSkip</code> 제거 및 <code>NN 2× Up + Conv3×3</code> 디코더가 반영된 구조(KD 미포함).</span>
       </div>
       <div class="digest-fig">
         <img src="../assets/img/fig3_pure_cfa_native_remosaic.webp" alt="Figure 3: Pure 4x4 CFA-Only Native Remosaic" loading="lazy">
         <strong>Fig. 3 · Pure 4×4 CFA-Only (n=100)</strong>
-        <span>리사이즈/SPA/노이즈 없는 순수 CFA에서 <code>exp17</code>이 S24 HP2 전 지표 1위(<code>32.05 / 28.70 dB / 0.333</code>).</span>
+        <span>순수 CFA 네이티브 비교: 1× No-<code>BaseSkip</code>의 위색 억제 vs Y 디테일 트레이드오프 확인.</span>
       </div>
       <div class="digest-fig">
         <img src="../assets/img/fig4_again_nr_native_verification.webp" alt="Figure 4: Native AGain 1x-16x Spatial NR Verification" loading="lazy">
         <strong>Fig. 4 · 네이티브 AGain 1×–16× NR 검증</strong>
-        <span>3종 EXIF <code>0xC761</code> 앵커, 단조 감소 래더(<code>exp17 35.64 dB</code>) 및 인과 스왑(<code>−1.28 / −1.73 dB</code>).</span>
+        <span>3종 EXIF <code>0xC761</code> 앵커, <code>exp17 34.70 dB / NER 0.0000</code> 및 인과 스왑 검증.</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig5_antigrid_4x_mfsr_native.webp" alt="Figure 5: Anti-Grid 4x Burst MFSR and 2D FFT" loading="lazy">
-        <strong>Fig. 5 · Anti-Grid 4× MFSR &amp; 2D FFT</strong>
-        <span><code>exp18</code>이 2×2 NER <code>−92.4%</code>(<code>0.0701→0.0053</code>), USAF 4×4 하모닉 <code>−46.5%</code>, SC <code>32.76 dB</code> 달성.</span>
+        <img src="../assets/img/fig5_antigrid_4x_mfsr_native.webp" alt="Figure 5: Uniform NN 2x + Conv3x3 4x Burst MFSR and 2D FFT" loading="lazy">
+        <strong>Fig. 5 · NN 2×+Conv 4× MFSR &amp; 2D FFT</strong>
+        <span><code>exp18</code>이 2×2 NER <code>−98.4%</code>(<code>0.0701→0.0011</code>), USAF 4×4 <code>−36.9%</code>, SC <code>32.68 dB</code> 달성.</span>
       </div>
       <div class="digest-fig">
         <img src="../assets/img/fig6_s24_hp2_native_cross_domain.webp" alt="Figure 6: S24 Ultra HP2 Native Cross-Domain Test" loading="lazy">
         <strong>Fig. 6 · S24 Ultra HP2 네이티브 테스트</strong>
-        <span>1× <code>exp17</code> <code>29.69 dB / 0.283 LPIPS</code>, 4× <code>exp18</code> NER <code>0.0040</code>(<code>−90.2%</code>), SC <code>30.44 dB</code>.</span>
+        <span>4× <code>exp18</code> NER <code>0.0013</code>(<code>−96.8%</code>), SC <code>30.32 dB</code>; 1× <code>exp17</code> NER <code>0.0002</code>.</span>
       </div>
       <div class="digest-fig">
         <img src="../assets/img/fig7_raw56_s23u_and_vosr2_native_zoom.webp" alt="Figure 7: RAW-56 8x Zoom and VOSR 2.0 Diamond-Glitter Fix" loading="lazy">
@@ -120,16 +120,16 @@
     <h2>7.3 네이티브 핵심 정량 요약 (exp17/18 · Zero Pre-Resize)</h2>
     <div tabindex="0" role="region" aria-labelledby="t7-sum-cap" class="table-wrapper table-wrap">
       <table class="tbl">
-        <caption id="t7-sum-cap">표 7-1. Anti-Grid(exp17/18), Pure-CFA, S24 Ultra HP2 및 RAW-56 8× 실측 요약</caption>
+        <caption id="t7-sum-cap">표 7-1. NN 2×+Conv · Zero-BaseSkip(exp17/18), 위색 개선 및 RAW-56 8× 실측 요약</caption>
         <thead>
           <tr><th scope="col">벤치마크</th><th scope="col">대표 모델</th><th scope="col">PSNR / SC (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">NER / 비고</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Pure-CFA S24 1×</th><td>exp17 Anti-Grid (NR=0)</td><td class="mono"><strong>32.05 / 28.70</strong></td><td class="mono"><strong>0.8510</strong></td><td class="mono"><strong>0.3326</strong></td><td>Linear / Halide sRGB</td></tr>
-          <tr><th scope="row">Canon AGain 1×</th><td>exp17 Anti-Grid (n=100)</td><td class="mono"><strong>35.64</strong></td><td class="mono">0.9348</td><td class="mono">0.1656</td><td>NER <strong>0.0000</strong> · +4.95 dB NR</td></tr>
-          <tr><th scope="row">4× MFSR (n=100)</th><td>exp18 Anti-Grid (128²→512²)</td><td class="mono"><strong>32.76</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0053 (−92.4%)</strong></td></tr>
-          <tr><th scope="row">S24 HP2 1× (n=100)</th><td>exp17 Anti-Grid</td><td class="mono"><strong>29.69</strong></td><td class="mono"><strong>0.8639</strong></td><td class="mono"><strong>0.2833</strong></td><td>+0.48 dB vs exp13</td></tr>
-          <tr><th scope="row">S24 HP2 4× (n=40)</th><td>exp18 Anti-Grid (128²→512²)</td><td class="mono"><strong>30.44</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0040 (−90.2%)</strong></td></tr>
+          <tr><th scope="row">Gray Bars 위색</th><td>exp17 (No Skip + d=1,2,4)</td><td class="mono"><strong>30.80</strong> (Chroma)</td><td class="mono">—</td><td class="mono">—</td><td><strong>+5.65 dB</strong> · cMAE −47.2%</td></tr>
+          <tr><th scope="row">Canon AGain 1×</th><td>exp17 (n=100)</td><td class="mono">34.70</td><td class="mono">0.9215</td><td class="mono">0.2021</td><td>NER <strong>0.0000</strong> · +4.62 dB NR</td></tr>
+          <tr><th scope="row">4× MFSR (n=100)</th><td>exp18 (128²→512²)</td><td class="mono"><strong>32.68</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0011 (−98.4%)</strong></td></tr>
+          <tr><th scope="row">S24 HP2 1× (n=100)</th><td>exp17 / exp13</td><td class="mono">28.37 / <strong>29.21</strong></td><td class="mono">0.8017</td><td class="mono">0.3896</td><td>exp17 NER <strong>0.0002</strong></td></tr>
+          <tr><th scope="row">S24 HP2 4× (n=40)</th><td>exp18 (128²→512²)</td><td class="mono"><strong>30.32</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0013 (−96.8%)</strong></td></tr>
           <tr><th scope="row">RAW-56 R2 (8×)</th><td>UW Bayer + Fixed VOSR 2.0</td><td class="mono">23.62</td><td class="mono">0.5929</td><td class="mono"><strong>0.5902</strong></td><td>vs Bic8× 24.27 / 0.8704 (−32.2%)</td></tr>
         </tbody>
       </table>

@@ -825,19 +825,19 @@
 
     <div class="kpi-strip">
       <div class="kpi-card">
-        <div class="kpi-label">1&times; Anti-Grid (exp17)</div>
-        <div class="kpi-value">39.24 / 38.08 dB</div>
-        <div class="kpi-sub">Canon / S24 Val &middot; 2.24M &middot; 16.59G &middot; 76.58 dB FP16</div>
+        <div class="kpi-label">4&times; NN 2&times;+Conv (exp18)</div>
+        <div class="kpi-value">NER &minus;98.4%</div>
+        <div class="kpi-sub">0.0701 &rarr; 0.0011 &middot; Val 32.67/31.61 dB &middot; 2.10M</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">4&times; Anti-Grid MFSR (exp18)</div>
-        <div class="kpi-value">NER &minus;92.4%</div>
-        <div class="kpi-sub">0.0701 &rarr; 0.0053 &middot; Val 32.75/31.67 dB &middot; 74.15 dB FP16</div>
+        <div class="kpi-label">False-Color Fix (No BaseSkip)</div>
+        <div class="kpi-value">+5.65 dB</div>
+        <div class="kpi-sub">Chroma PSNR (25.15&rarr;30.80) &middot; cMAE &minus;47.2%</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">S24 HP2 Native Test (n=100)</div>
-        <div class="kpi-value">29.69 dB</div>
-        <div class="kpi-sub">exp17 (+0.48 vs exp13) &middot; LPIPS 0.283 &middot; 4&times; SC 30.44 dB</div>
+        <div class="kpi-label">S24 HP2 Native 4&times; (n=40)</div>
+        <div class="kpi-value">NER 0.0013</div>
+        <div class="kpi-sub">&minus;96.8% vs exp14 &middot; SC 30.32 dB (+0.57 dB)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">RAW-56 8&times; &amp; VOSR 2.0 Fix</div>
@@ -849,9 +849,9 @@
     <div class="abstract-box">
       <span class="abstract-title">Abstract</span>
       <p>
-        High-megapixel mobile image sensors employ clustered 4&times;4 color filter arrays (Hexadecacell) to balance low-light binning against bright-light resolution, yet reconstructing clean, artifact-free full-resolution radiance across wide analog gain (AGain 1&times;&ndash;16&times;), arbitrary zoom ratios, and cross-sensor domains remains bottlenecked by checkerboard decoder grids, tiled diffusion seam artifacts, and inter-chip deployment constraints. We present <strong>Mobile E2E Burst ISP</strong>, a standalone unrooted Android research pipeline (pure C11 tile-streaming core, Halide 21.0 AOT NEON/Vulkan kernels, and QNN HTP FP16 neural execution) organized around strictly <strong>2-input, FiLM-free, No-<code>s2d</code>, Anti-Grid Full-Resolution Conv-Ending <code>BurstSR-Unified</code></strong> models covering both <strong>1&times; Hexadeca remosaic</strong> (<code>exp17</code>: 2.24M params, 16.59 GMACs) and <strong>4&times; Full-Res-Enc burst MFSR</strong> (<code>exp18</code>: 2.31M params, 53.96 GMACs). Replacing legacy <code>ConvTranspose2d</code> and raw <code>PixelShuffle</code> tails with ICNR-initialized <code>SubPixelUp2x</code> (with post-shuffle 3&times;3 conv) and a full-resolution <code>FullResConvRefine</code> head eliminates <strong>92.4%</strong> of <code>2&times;2</code> checkerboard Nyquist energy (<code>0.0701 &rarr; 0.0053</code>) and halves <code>4&times;4</code> chart harmonics (<code>0.0344 &rarr; 0.0184</code>) while improving validation PSNR/SSIM across both Canon and Galaxy S24 Ultra HP2. In the offline <code>VOSR 2.0</code> arbitrary-zoom stage, replacing narrow <code>var=0.01</code> Gaussian tile weights with exact border-aware raised-cosine partition-of-unity blending (<code>w_acc = 1.000</code> everywhere) removes all corner, edge-midpoint, and center diamond-glitter pockets. All empirical evaluations (Figures 3&ndash;7) strictly enforce <strong>zero pre-resizing at inference</strong> across native Canon 14-bit, unseen Galaxy S24 Ultra HP2 16-bit (<code>n=100</code>), and real handheld Galaxy S23 Ultra <code>RAW-56</code> bursts.
+        High-megapixel mobile image sensors employ clustered 4&times;4 color filter arrays (Hexadecacell) to balance low-light binning against bright-light resolution, yet reconstructing clean, artifact-free full-resolution radiance across wide analog gain (AGain 1&times;&ndash;16&times;), arbitrary zoom ratios, and cross-sensor domains remains bottlenecked by checkerboard decoder grids, Hexadecacell false color / chroma mixing, tiled diffusion seam artifacts, and inter-chip deployment constraints. We present <strong>Mobile E2E Burst ISP</strong>, a standalone unrooted Android research pipeline (pure C11 tile-streaming core, Halide 21.0 AOT NEON/Vulkan kernels, and QNN HTP FP16 neural execution) organized around strictly <strong>2-input, FiLM-free, No-<code>s2d</code>, Zero-<code>BaseSkip</code> <code>BurstSR-Unified</code></strong> models whose decoders use solely uniform <strong><code>NN 2&times; upscale + Conv3&times;3</code></strong> (<code>NearestUpConv2x</code>) and plain full-resolution <strong><code>Conv3&times;3</code></strong> layers &mdash; completely removing <code>ConvTranspose2d</code>, <code>PixelShuffle</code>, and complex sub-pixel refinement heads. Both <strong>1&times; remosaic</strong> (<code>exp17</code>: 2.04M params, 16.15 GMACs, 4.30 MB FP16) and <strong>4&times; Full-Res-Enc MFSR</strong> (<code>exp18</code>: 2.10M params, 51.95 GMACs, 4.41 MB FP16) export with <strong>0 lint violations, 0 <code>Cast</code>, 0 <code>ConvTranspose</code>, 0 <code>PixelShuffle</code>, 1 <code>GridSample</code>, and pure-FP16 static-<code>sizes</code> <code>Resize(mode="nearest")</code></strong>. Eliminating <code>BaseSkip</code> (which leaked <code>7&times;7 &lt; 8&times;8</code> CFA ripples into Decoder L1) and adding multi-scale (<code>d=1,2,4</code>) opponent-chroma loss boosts worst-case achromatic bar <strong>Chroma PSNR by +5.65 dB</strong> (<code>25.15 &rarr; 30.80 dB</code>, cMAE <code>&minus;47.2%</code>), while <code>exp18</code> slashes <code>2&times;2</code> checkerboard Nyquist energy by <strong>&minus;98.4%</strong> (<code>0.0701 &rarr; 0.0011</code>, 63.7&times; lower) and beats <code>exp14</code> on BOTH Canon and S24 Val with 213K fewer params. We also transparently report the expected 1&times; luminance tradeoff when dropping <code>BaseSkip</code> behind a 4&times;-downsampling encoder, and demonstrate exact raised-cosine partition-of-unity tiling removing all <code>VOSR 2.0</code> <code>1200&sup2;</code> diamond-glitter pockets.
       </p>
-      <div class="keywords"><strong>Keywords:</strong> Clustered CFA, Hexadecacell Remosaic, Anti-Grid Full-Resolution Conv Decoder, Multi-Frame Super Resolution, Poisson&ndash;Gaussian Noise Conditioning, Partition-of-Unity Tiled DiT, FP16 NPU Deployment.</div>
+      <div class="keywords"><strong>Keywords:</strong> Clustered CFA, Hexadecacell Remosaic, NN 2&times; Upscale + Conv2d Decoder, False-Color Suppression, Multi-Frame Super Resolution, Partition-of-Unity Tiled DiT, FP16 NPU Deployment.</div>
     </div>
 
     <div class="paper-body two-col" id="paper-body">
@@ -862,29 +862,30 @@
         </figure>
       </div>
 
-      <h2>1. First-Principles Design &amp; Anti-Grid Architecture</h2>
+      <h2>1. First-Principles Design, Uniform Decoder &amp; False-Color Diagnosis</h2>
       <p>
-        Rather than conditioning on arbitrary auxiliary metadata embeddings (zoom ratios or CFA ID vectors), our production-aligned research architecture enforces strict <strong>2-input modularity</strong>: <code>(raw_tiles, noise_sigma_map)</code>. Each CFA period and zoom specialization is instantiated as a clean standalone model so neural weights never waste capacity disentangling mismatched mosaic strides.
+        Rather than conditioning on arbitrary auxiliary metadata embeddings (zoom ratios or CFA ID vectors), our production-aligned research architecture enforces strict <strong>2-input modularity</strong>: <code>(raw_tiles, noise_sigma_map)</code>. Every decoder across the repository (<code>MirrorLatentBurstNet</code>, <code>MirrorBurstSRNet</code>, <code>MirrorRemosaicNet</code>, and opt-in <code>PyNETQxQ</code>) is simplified to one consistent primitive pattern: <strong><code>NN 2&times; upscale + Conv3&times;3</code></strong> ending with plain full-resolution <strong><code>Conv3&times;3</code></strong> layers.
       </p>
       <ul>
-        <li><strong>No-<code>s2d</code> Full-Phase Ingestion (<code>N=8, C=1</code>):</strong> Space-to-depth (<code>s2d</code>) packing creates non-uniform effective strides over 4&times;4 Hexadecacell clusters and obscures <code>GRBG</code> phase symmetry. Feeding raw single-channel mosaic frames directly preserves uniform convolutional receptive fields across every 16-pixel block.</li>
-        <li><strong>H/4&times;W/4 Per-Frame Spatial NR Conditioning at L3:</strong> Using sensor-calibrated Poisson&ndash;Gaussian parameters <code>(a(g), &sigma;_r(g))</code> anchored to TIFF Tag <code>0xC761</code> <code>NoiseProfile</code> measurements (1,258 Samsung <code>SM-G950F</code> BurstSR scenes, 33 Pixel 3a DNGs, and 200 Galaxy S23 Ultra <code>SM-S918B</code> scenes), per-frame 4&times;4-block mean code levels form a 2-channel <code>H/4&times;W/4</code> noise map concatenated at Encoder Level 3.</li>
-        <li><strong>Anti-Grid Full-Resolution Conv-Ending Decoder (ALL Models):</strong> Legacy <code>ConvTranspose2d(k=2, s=2)</code> and raw <code>PixelShuffle</code> output tails stamp periodic <code>2&times;2</code> and <code>4&times;4</code> checkerboard grids onto reconstructed imagery. We upgrade every decoder (<code>MirrorLatentBurstNet</code>, <code>MirrorBurstSRNet</code>, <code>MirrorRemosaicNet</code>, plus opt-in <code>PyNETQxQ</code>) to ICNR-initialized <strong><code>SubPixelUp2x</code></strong> stages (<code>Conv3&times;3 &rarr; LeakyReLU &rarr; ICNR Conv1&times;1 &rarr; PixelShuffle(2) &rarr; Conv3&times;3 &rarr; LeakyReLU</code>) followed by a full-resolution <strong><code>FullResConvRefine</code></strong> ResSE refinement head at native <code>(H_out, W_out)</code> before the final 3&times;3 RGB conv. Zero decoder <code>ConvTranspose2d</code>, zero ONNX <code>Resize</code>, and strictly <code>1</code> static Rank-4 <code>GridSample(bilinear, zeros)</code> are retained.</li>
-        <li><strong>Exact Border-Aware Partition-of-Unity Tiled DiT (<code>VOSR 2.0</code>):</strong> Narrow <code>var=0.01</code> Gaussian tile weights drop to <code>exp(&minus;25)=1.39&times;10<sup>&minus;11</sup></code> at corners and tile junctions; clamping <code>w_acc</code> at <code>1e&minus;6</code> zeros out predicted velocity <code>u_pred</code> and leaves raw Gaussian noise decoded into diamond-shaped glitter pockets. Replacing them with exact border-aware raised-cosine ramps (<code>16</code>-latent / <code>128 px</code> overlap, outer borders held at <code>1.0</code>) guarantees <code>w_acc = 1.000</code> everywhere and eliminates all glitter pockets.</li>
-        <li><strong>Zero-Pre-Resize Native Inference Protocol:</strong> Spatial downsampling is restricted strictly to <strong>training</strong>. All empirical evaluations in Figures 3&ndash;7 operate directly on un-resized native sensor crops without pre-downsampling or artificial blur.</li>
+        <li><strong>No-<code>s2d</code> Full-Phase Ingestion (<code>N=8, C=1</code>):</strong> Space-to-depth (<code>s2d</code>) packing creates non-uniform effective strides over 4&times;4 Hexadecacell clusters. Feeding raw single-channel mosaic frames keeps uniform convolutional receptive fields (with an important caveat analyzed below: pure 1-ch translation-equivariant convs lose interior CFA phase far from zero-padded boundaries on pure flat yellow/magenta/green patches).</li>
+        <li><strong>H/4&times;W/4 Per-Frame Spatial NR Conditioning at L3:</strong> Using sensor-calibrated Poisson&ndash;Gaussian parameters <code>(a(g), &sigma;_r(g))</code> anchored to TIFF Tag <code>0xC761</code> <code>NoiseProfile</code> measurements (1,258 Samsung <code>SM-G950F</code>, 33 Pixel 3a, and 200 Galaxy S23 Ultra <code>SM-S918B</code> scenes), per-frame 4&times;4-block mean code levels form a 2-channel <code>H/4&times;W/4</code> noise map concatenated at Encoder Level 3 (broadcast via pure-FP16 <code>NearestUp(4)</code> for 4&times; MFSR).</li>
+        <li><strong>Uniform <code>NN 2&times; + Conv3&times;3</code> Decoder (ALL Models):</strong> We removed <code>ConvTranspose2d</code>, <code>PixelShuffle</code>, and complex sub-pixel/ResSE output heads in favor of uniform <code>NearestUpConv2x</code> (<code>F.interpolate(size=2H&times;2W, mode="nearest") &rarr; Conv3&times;3 &rarr; LeakyReLU</code>) and two plain full-resolution <code>3&times;3 Conv2d</code> layers (<code>64 &rarr; 32 &rarr; 3</code>). Using static <code>INT64 sizes</code> exports <code>Resize(mode="nearest")</code> in <strong>pure <code>FLOAT16</code> with zero <code>Cast</code> ops</strong>.</li>
+        <li><strong>Zero <code>BaseSkip</code> &amp; Multi-Scale Chroma Loss:</strong> Diagnostics revealed that <code>enc_1</code>&rsquo;s <code>7&times;7</code> receptive field is smaller than the <code>8&times;8</code> Hexadecacell period, leaking CFA ripples (<code>std=0.095&ndash;0.295</code>) through <code>BaseSkip</code> directly into Decoder L1. Removing <code>BaseSkip</code> completely in both <code>1&times;</code> and <code>4&times;</code> routes every spatial feature through L3 multi-frame alignment and Softmax merge. We pair this with multi-scale opponent-chroma moir&eacute; loss (<code>dilation=1, 2, 4</code> covering <code>2&times;2 / 4&times;4 / 8&times;8</code> periods, <code>moire_weight=0.10, lab_weight=0.20</code>).</li>
+        <li><strong>Exact Border-Aware Partition-of-Unity Tiled DiT (<code>VOSR 2.0</code>):</strong> Replacing narrow <code>var=0.01</code> Gaussian tile weights (which dropped to <code>exp(&minus;25)=1.39&times;10<sup>&minus;11</sup></code> at corners/junctions) with exact border-aware raised-cosine ramps (<code>16</code>-latent / <code>128 px</code> overlap, <code>w_acc = 1.000</code> everywhere) removes all diamond-glitter pockets.</li>
+        <li><strong>Zero-Pre-Resize Native Inference Protocol:</strong> Spatial downsampling is restricted strictly to <strong>training</strong>. All empirical evaluations (Figures 3&ndash;7) operate directly on un-resized native sensor crops.</li>
       </ul>
 
       <p class="no-indent">
         <strong>Interactive Model Graph Inspectors (MACs, Params &amp; Hotspot Heatmaps):</strong>
-        <a href="graphs/burstsr_hexadeca_1x_graph.html">1&times; Anti-Grid Graph (2.24M, 16.59G)</a> &middot;
-        <a href="graphs/burstsr_hexadeca_4x_mfsr_graph.html">4&times; Full-Res-Enc Anti-Grid Graph (2.31M, 53.96G)</a> &middot;
+        <a href="graphs/burstsr_hexadeca_1x_graph.html">1&times; NN 2&times;+Conv Graph (2.04M, 16.15G)</a> &middot;
+        <a href="graphs/burstsr_hexadeca_4x_mfsr_graph.html">4&times; Full-Res-Enc NN 2&times;+Conv Graph (2.10M, 51.95G)</a> &middot;
         <a href="graphs/vosr2_teacher_graph.html">VOSR 2.0 Teacher Graph (1.79B, 2.80T)</a>.
       </p>
 
       <div class="span-all">
         <figure class="figure-card">
           <img src="figures/burst_fig2_training_inference_strategy.webp" alt="Training-loop and inference graph architecture" loading="lazy">
-          <figcaption><strong>Figure 2.</strong> Detailed module-level training vs. inference topology for (a, top) <code>BurstSR-Unified</code> (multi-frame shared encoder, train-only flow auxiliary head, single L3 <code>GridSample</code> warp, <code>Softmax</code> merge, single L1 <code>BaseSkip</code>, and Anti-Grid <code>SubPixUp2&times; + FullResConv</code> decoder) and (b, bottom) offline <code>VOSR 2.0</code> 1-step vision-only refiner (frozen <code>Qwen-Image</code> VAE &amp; <code>DINOv2-L</code> encoders feeding trainable Patchify, 1.4B LightningDiT, and Unpatchify).</figcaption>
+          <figcaption><strong>Figure 2.</strong> Simplified module-level training vs. inference topology for (a, top) <code>BurstSR-Unified</code> (multi-frame shared encoder, train-only flow auxiliary head, single L3 <code>GridSample</code> warp, <code>Softmax</code> merge, <strong>zero <code>BaseSkip</code></strong>, and uniform <code>NN 2&times; Up + Conv3&times;3</code> decoder) and (b, bottom) offline <code>VOSR 2.0</code> 1-step vision-only refiner (frozen <code>Qwen-Image</code> VAE &amp; <code>DINOv2-L</code> encoders feeding trainable Patchify, 1.4B LightningDiT, and Unpatchify).</figcaption>
         </figure>
       </div>
 
@@ -893,15 +894,15 @@
         The Android implementation targets unrooted Snapdragon 8 Elite (<code>SM8750</code>, Android 17 / One UI 9.0) using standard Camera2 APIs with a bounded 16-slot C11 ring buffer (<code>libe2e_isp_core.so</code>, <code>326,688 bytes</code> verified inside <code>app-debug.apk</code>), exact <code>SENSOR_TIMESTAMP</code> pairing, and exposure-window IMU integration. Stage 2 executes a verified Halide <code>21.0.0</code> AOT <code>rgb_to_yuv_isp</code> kernel (3&times;3 CCM, gamma 2.2, full-range BT.709 YUV444 CSC, 3&times;3 luma EEH, and bilateral chroma NR; <code>PSNR &ge; 60 dB</code> vs. NumPy reference).
       </p>
 
-      <h2>3. Experiment Registry &amp; Anti-Grid Training Summary (exp08&ndash;exp18)</h2>
+      <h2>3. Experiment Registry &amp; Retraining Summary (exp08&ndash;exp18)</h2>
       <p>
-        All 18 experiments are tracked reproducibly via Git-versioned YAML configs under <code>configs/exp*.yaml</code> and aggregated in <code>configs/experiments.yaml</code>. Table 1 compares the completed 2-input <code>BurstSR-Unified</code> models (legacy <code>ConvTranspose2d</code> <code>exp08/09/13/14</code> vs. upgraded Anti-Grid <code>SubPixelUp2x + FullResConv</code> <code>exp17/18</code>) alongside single-frame literature baselines (<code>PyNET-Q&times;Q</code>, Cho et al. 2023; <code>KLAP</code>, Lee et al. ICCV 2023).
+        All 18 experiments are tracked reproducibly via Git-versioned YAML configs under <code>configs/exp*.yaml</code> and aggregated in <code>configs/experiments.yaml</code>. Table 1 compares the completed 2-input <code>BurstSR-Unified</code> models (legacy <code>ConvT2d+BaseSkip</code> <code>exp08/09/13/14</code> vs. simplified <strong><code>NN 2&times; + Conv3&times;3</code>, No-<code>BaseSkip</code></strong> <code>exp17/18</code>) alongside single-frame literature baselines (<code>PyNET-Q&times;Q</code>, <code>KLAP</code>).
       </p>
 
       <div class="span-all">
         <div tabindex="0" role="region" aria-labelledby="t1-registry-caption" class="table-wrapper">
           <table class="academic-table">
-            <caption id="t1-registry-caption">Table 1. Completed Neural Models &amp; Anti-Grid Upgrade Summary (<code>configs/experiments.yaml</code>, <code>exp08&ndash;exp18</code>)</caption>
+            <caption id="t1-registry-caption">Table 1. Completed Neural Models &amp; Uniform <code>NN 2&times; + Conv3&times;3</code> Summary (<code>configs/experiments.yaml</code>, <code>exp08&ndash;exp18</code>)</caption>
             <thead>
               <tr>
                 <th scope="col">ID</th>
@@ -918,7 +919,7 @@
             <tbody>
               <tr>
                 <th scope="row">exp08</th>
-                <td>BurstSR-Unified 1&times; (ConvT2d, N=8)</td>
+                <td>BurstSR-Unified 1&times; (ConvT2d+Skip)</td>
                 <td>Canon 14-bit (5,405)</td>
                 <td>1,940,368</td>
                 <td>15.20G</td>
@@ -929,25 +930,25 @@
               </tr>
               <tr>
                 <th scope="row">exp13</th>
-                <td>BurstSR-Unified 1&times; (ConvT2d, N=8)</td>
+                <td>BurstSR-Unified 1&times; (ConvT2d+Skip)</td>
                 <td>Canon + S24 HP2 (8,024)</td>
                 <td>1,940,368</td>
                 <td>15.20G</td>
                 <td><strong>39.33</strong></td>
-                <td>38.04</td>
+                <td><strong>38.04</strong></td>
                 <td>0.9511</td>
                 <td><strong>78.33 dB</strong></td>
               </tr>
               <tr class="highlight-row">
                 <th scope="row">exp17</th>
-                <td><strong>BurstSR-Unified 1&times; (Anti-Grid, N=8)</strong></td>
+                <td><strong>BurstSR-Unified 1&times; (NN 2&times;+Conv, No Skip)</strong></td>
                 <td>Canon + S24 HP2 (8,024)</td>
-                <td>2,244,408</td>
-                <td>16.59G</td>
-                <td>39.24</td>
-                <td><strong>38.08</strong></td>
-                <td><strong>0.9529</strong></td>
-                <td>76.58 dB</td>
+                <td>2,044,416</td>
+                <td>16.15G</td>
+                <td>38.75</td>
+                <td>37.22</td>
+                <td>0.9374</td>
+                <td>76.98 dB</td>
               </tr>
               <tr>
                 <th scope="row">exp10</th>
@@ -973,7 +974,7 @@
               </tr>
               <tr>
                 <th scope="row">exp09</th>
-                <td>BurstSR-Unified 4&times; (ConvT2d, N=8)</td>
+                <td>BurstSR-Unified 4&times; (ConvT2d+Skip)</td>
                 <td>Canon 14-bit (5,405)</td>
                 <td>2,018,848</td>
                 <td>48.34G</td>
@@ -984,7 +985,7 @@
               </tr>
               <tr>
                 <th scope="row">exp14</th>
-                <td>BurstSR-Unified 4&times; (ConvT2d, N=8)</td>
+                <td>BurstSR-Unified 4&times; (ConvT2d+Skip)</td>
                 <td>Canon + S24 HP2 (8,024)</td>
                 <td>2,018,848</td>
                 <td>48.34G</td>
@@ -995,14 +996,14 @@
               </tr>
               <tr class="highlight-row">
                 <th scope="row">exp18</th>
-                <td><strong>BurstSR-Unified 4&times; (Anti-Grid, N=8)</strong></td>
+                <td><strong>BurstSR-Unified 4&times; (NN 2&times;+Conv, No Skip)</strong></td>
                 <td>Canon + S24 HP2 (8,024)</td>
-                <td>2,308,872</td>
-                <td>53.96G</td>
-                <td><strong>32.75</strong></td>
-                <td><strong>31.67</strong></td>
-                <td>0.8725</td>
-                <td>74.15 dB</td>
+                <td>2,095,616</td>
+                <td>51.95G</td>
+                <td><strong>32.67</strong></td>
+                <td><strong>31.61</strong></td>
+                <td>0.8709</td>
+                <td>72.24 dB</td>
               </tr>
               <tr>
                 <th scope="row">exp12</th>
@@ -1018,21 +1019,21 @@
             </tbody>
           </table>
         </div>
-        <p class="table-footnote">Every <code>BurstSR-Unified</code> FP16 ONNX export passes QNN HTP lint with <code>0</code> violations, <code>1</code> Rank-4 <code>GridSample</code>, and <code>0</code> <code>Resize</code> ops (<code>exp17</code>: <code>4.73 MB</code>; <code>exp18</code>: <code>4.89 MB</code>). The Anti-Grid 4&times; model (<code>exp18</code>) improves validation PSNR and SSIM over <code>exp14</code> on BOTH Canon (<code>+0.10 dB</code>) and S24 HP2 (<code>+0.16 dB</code>) while eliminating checkerboard artifacts.</p>
+        <p class="table-footnote">Pure-FP16 ONNX exports for <code>exp17</code> (<code>4.30 MB</code>, <code>Resize=2</code>) and <code>exp18</code> (<code>4.41 MB</code>, <code>Resize=3</code>) pass QNN HTP lint with <code>0</code> violations, <code>0</code> <code>Cast</code>, <code>0</code> <code>ConvTranspose</code>, <code>0</code> <code>PixelShuffle</code>, and <code>1</code> Rank-4 <code>GridSample</code>. Crucially, <code>exp18</code> (Full-Res Enc, No <code>BaseSkip</code>) beats <code>exp14</code> on both Canon and S24 Val with zero spatial-resolution penalty.</p>
       </div>
 
-      <h2>4. Native Zero-Pre-Resize Remosaic &amp; AGain NR (Figures 3 &amp; 4)</h2>
+      <h2>4. False-Color Suppression &amp; 1&times; Tradeoff (Figures 3 &amp; 4)</h2>
       <p>
-        Under pure <code>4&times;4</code> Hexadecacell CFA-only native inference (<code>256&times;256</code> un-resized crops, zero resize/SPA/shift/noise, Figure 3), <code>exp17</code> (<code>NR=0</code>) achieves #1 accuracy across every metric on unseen Galaxy S24 Ultra HP2 (<code>n=100</code>: <strong>32.05 dB Linear / 28.70 dB sRGB / 0.8510 SSIM / 0.3326 LPIPS</strong>) and leads Canon 14-bit sRGB PSNR (<strong>35.81 dB</strong> vs. <code>KLAP 35.51</code>, <code>PyNET 34.77</code>, <code>M0b 30.70 dB</code>).
+        Controlled achromatic tests verify the exact effect of removing <code>BaseSkip</code> and adding multi-scale (<code>d=1,2,4</code>) chroma-moir&eacute; loss: on high-frequency neutral slanted bars (<code>Gray_Bars_1/6px</code>, where <code>exp13</code> leaked strong false color), <code>exp17</code> raises <strong>Chroma PSNR from 25.15 &rarr; 30.80 dB (+5.65 dB)</strong> and cuts <strong>chroma MAE from 10.89 &rarr; 5.75 (&minus;47.2%)</strong>. On <code>Gray_ZonePlate</code>, Chroma PSNR rises <strong>37.37 &rarr; 38.88 dB (+1.51 dB)</strong> and cMAE drops <strong>1.77 &rarr; 1.44 (&minus;18.6%)</strong>.
       </p>
       <p>
-        On native <code>256&times;256</code> Canon 14-bit AGain <code>1&times;&ndash;16&times;</code> sweeps (5 stops &times; 20 identical scenes = 100 trials, zero resize/SPA, Figure 4), <code>exp17</code> yields a strictly monotonic ladder averaging <strong>35.64 dB / 0.9348 SSIM / +4.95 dB NR / NER 0.0000</strong> (vs. <code>exp13 35.59</code>, <code>KLAP 34.09</code>, <code>PyNET 33.11</code>, <code>M0b 29.58 dB</code>). Causal NR-map swaps on <code>exp17</code> prove genuine noise-scale conditioning: feeding a wrong <code>1&times;</code> map to a <code>16&times;</code> burst drops PSNR by <strong>&minus;1.28 dB</strong> (<code>34.34 &rarr; 33.06 dB</code>), and feeding a wrong <code>16&times;</code> map to a <code>1&times;</code> burst drops <strong>&minus;1.73 dB</strong> (<code>36.63 &rarr; 34.90 dB</code>).
+        Honest architectural tradeoff in <code>1&times;</code>: because the <code>1&times;</code> encoder downsamples <code>4&times;</code> before L3, removing <code>BaseSkip</code> forces all high-frequency luminance (<code>Y</code>) through the bottleneck, lowering pure-CFA sRGB PSNR (Figure 3: Canon <code>34.40</code> vs <code>exp13 35.80 dB</code>; S24 <code>27.58</code> vs <code>28.53 dB</code>) and AGain <code>1&times;&ndash;16&times;</code> average PSNR (Figure 4: <strong>34.70 dB / 0.9215 SSIM / +4.62 dB NR / NER 0.0000</strong> vs. <code>exp13 35.59 dB</code>; causal swap <code>16&times;: 34.02 &rarr; 33.53 dB</code>, <code>1&times;: 35.11 &rarr; 34.25 dB</code>). By contrast, in <code>4&times;</code> (Full-Res Encoder), removing <code>BaseSkip</code> incurs <strong>zero</strong> spatial penalty and is a pure win across every metric.
       </p>
 
       <div class="span-all">
         <figure class="figure-card">
           <img src="figures/burst_fig3_pure_cfa_native_remosaic.webp" alt="Pure 4x4 Hexadecacell CFA-only native inference benchmark" loading="lazy">
-          <figcaption><strong>Figure 3.</strong> Pure <code>4&times;4</code> Hexadecacell CFA-only native-resolution inference (<code>256&times;256</code>, zero resize/SPA/shift/noise) across Canon 14-bit Val (<code>n=100</code>) and Galaxy S24 Ultra HP2 Test (<code>n=100</code>) via Halide 21.0 <code>raw2yuv</code>, with highest-texture <code>128&times;128</code> center zoom crops.</figcaption>
+          <figcaption><strong>Figure 3.</strong> Pure <code>4&times;4</code> Hexadecacell CFA-only native-resolution inference (<code>256&times;256</code>, zero resize/SPA/shift/noise) across Canon 14-bit Val (<code>n=100</code>) and Galaxy S24 Ultra HP2 Test (<code>n=100</code>) via Halide 21.0 <code>raw2yuv</code>, illustrating the <code>1&times;</code> No-<code>BaseSkip</code> chroma-vs-luminance tradeoff.</figcaption>
         </figure>
         <figure class="figure-card">
           <img src="figures/burst_fig4_again_nr_native_verification.webp" alt="Native AGain 1x-16x spatial NR verification" loading="lazy">
@@ -1040,9 +1041,9 @@
         </figure>
       </div>
 
-      <h2>5. Anti-Grid 4&times; Burst MFSR &amp; 2D FFT Verification (Figure 5)</h2>
+      <h2>5. Uniform <code>NN 2&times; + Conv3&times;3</code> 4&times; Burst MFSR &amp; 2D FFT (Figure 5)</h2>
       <p>
-        Evaluating native <code>128&times;128 &rarr; 512&times;512</code> reconstruction across <code>n=100</code> scenes (50 Canon + 50 S24 HP2, zero pre-downsampling, Figure 5) directly quantifies the checkerboard fix. Replacing <code>ConvTranspose2d</code> (<code>exp14</code>) and raw <code>PixelShuffle</code> (<code>PyNET+PS4&times;</code>) with <code>SubPixelUp2x + FullResConvRefine</code> (<code>exp18</code>) cuts <code>2&times;2</code> Nyquist Energy Ratio (NER) by <strong>&minus;92.4%</strong> (<code>0.0701 &rarr; 0.0053</code>, <code>13.1&times;</code> lower than <code>exp14</code>; <code>17.7&times;</code> lower than <code>PyNET+PS4&times; 0.0945</code>), reduces USAF/Siemens-star <code>4&times;4</code> periodic harmonic energy by <strong>&minus;46.5%</strong> (<code>0.0344 &rarr; 0.0184</code>), and achieves the #1 low-pass back-projection self-consistency PSNR (<strong>32.76 dB</strong> vs. <code>exp14 32.40</code>, <code>PyNET+PS4&times; 31.32</code>, <code>exp07 30.78</code>, <code>M0b 28.88 dB</code>).
+        Evaluating native <code>128&times;128 &rarr; 512&times;512</code> reconstruction across <code>n=100</code> scenes (50 Canon + 50 S24 HP2, zero pre-downsampling, Figure 5) demonstrates an extraordinary artifact reduction from uniform <code>NN 2&times; + Conv3&times;3</code> with zero <code>BaseSkip</code>: <code>exp18</code> slashes <code>2&times;2</code> Nyquist Energy Ratio (NER) by <strong>&minus;98.4%</strong> (<code>0.0701 &rarr; 0.0011</code>, <strong>63.7&times; lower</strong> than <code>exp14</code> and <strong>3.4&times; lower</strong> than classical <code>M0b+Bic4&times; 0.0038</code>), reduces USAF/Siemens-star <code>2&times;2</code> NER to <code>0.00011</code> (<code>&minus;76.1%</code>) and <code>4&times;4</code> periodic harmonic energy by <strong>&minus;36.9%</strong> (<code>0.0344 &rarr; 0.0217</code>), and leads back-projection self-consistency PSNR at <strong>32.68 dB</strong>.
       </p>
 
       <div class="span-all">
@@ -1062,23 +1063,23 @@
               <tr><th scope="row">M0b + Bicubic 4&times;</th><td>0.0038</td><td>0.0917</td><td>0.1697</td><td>28.88</td></tr>
               <tr><th scope="row">PyNET-Q&times;Q + PS 4&times; (N=1)</th><td>0.0945</td><td>0.0810</td><td>0.0357</td><td>31.32</td></tr>
               <tr><th scope="row">exp07 Legacy concat (s=8)</th><td>0.0065</td><td>0.0583</td><td>0.0454</td><td>30.78</td></tr>
-              <tr><th scope="row">exp14 Prev (ConvT2d)</th><td>0.0701</td><td>0.0709</td><td>0.0344</td><td>32.40</td></tr>
-              <tr class="highlight-row"><th scope="row"><strong>exp18 Anti-Grid (SubPix+Conv)</strong></th><td><strong>0.0053 (&minus;92.4%)</strong></td><td><strong>0.0672</strong></td><td><strong>0.0184 (&minus;46.5%)</strong></td><td><strong>32.76</strong></td></tr>
+              <tr><th scope="row">exp14 Prev (ConvT2d+Skip)</th><td>0.0701</td><td>0.0709</td><td>0.0344</td><td>32.40</td></tr>
+              <tr class="highlight-row"><th scope="row"><strong>exp18 (NN 2&times;+Conv, No Skip)</strong></th><td><strong>0.0011 (&minus;98.4%)</strong></td><td><strong>0.0677</strong></td><td><strong>0.0217 (&minus;36.9%)</strong></td><td><strong>32.68</strong></td></tr>
             </tbody>
           </table>
         </div>
         <figure class="figure-card">
-          <img src="figures/burst_fig5_antigrid_4x_mfsr_native.webp" alt="Anti-Grid 4x Burst MFSR benchmark and 2D FFT spectrum" loading="lazy">
-          <figcaption><strong>Figure 5.</strong> Native <code>128&times;128 &rarr; 512&times;512</code> 4&times; Hexadeca Burst MFSR benchmark demonstrating elimination of <code>2&times;2</code> checkerboard artifacts and 2D FFT periodic grid harmonics across USAF/Siemens-star charts and real Canon / S24 HP2 textures.</figcaption>
+          <img src="figures/burst_fig5_antigrid_4x_mfsr_native.webp" alt="Uniform NN 2x + Conv3x3 4x Burst MFSR benchmark and 2D FFT spectrum" loading="lazy">
+          <figcaption><strong>Figure 5.</strong> Native <code>128&times;128 &rarr; 512&times;512</code> 4&times; Hexadeca Burst MFSR benchmark confirming <strong>&minus;98.4%</strong> elimination of <code>2&times;2</code> checkerboard artifacts and clean 2D FFT spectra with uniform <code>NN 2&times; + Conv3&times;3</code> and zero <code>BaseSkip</code>.</figcaption>
         </figure>
       </div>
 
       <h2>6. Unseen S24 HP2 Cross-Domain &amp; RAW-56 8&times; + Fixed VOSR 2.0 (Figures 6 &amp; 7)</h2>
       <p>
-        On unseen native-resolution <code>S24-Raw-sRGB-2k</code> test captures (<code>exp15</code> protocol, per-scene <code>cam_illum</code> WB + CCM, Figure 6), <code>exp17</code> Anti-Grid dominates the 1&times; AGain <code>1&times;&ndash;16&times;</code> ladder at <strong>29.69 dB / 0.8639 SSIM / 0.2833 LPIPS</strong> (<code>+0.48 dB</code> and <code>&minus;9.4%</code> LPIPS over <code>exp13 29.21 dB</code>, and <code>+1.46 dB</code> over Canon-only <code>exp08 28.23 dB</code>). On native <code>4&times;</code> S24 (<code>128&sup2; &rarr; 512&sup2;</code>, <code>n=40</code>), <code>exp18</code> cuts <code>2&times;2</code> NER by <strong>&minus;90.2%</strong> (<code>0.0408 &rarr; 0.0040</code>) while boosting self-consistency PSNR by <strong>+0.68 dB</strong> (<code>29.75 &rarr; 30.44 dB</code>).
+        On unseen native-resolution <code>S24-Raw-sRGB-2k</code> test captures (per-scene <code>cam_illum</code> WB + CCM, Figure 6), <code>exp18</code> (<code>4&times;</code>, <code>n=40</code>, <code>128&sup2; &rarr; 512&sup2;</code>) cuts <code>2&times;2</code> NER by <strong>&minus;96.8%</strong> (<code>0.0408 &rarr; 0.0013</code>, 31.4&times; lower!) while boosting self-consistency PSNR by <strong>+0.57 dB</strong> (<code>29.75 &rarr; 30.32 dB</code>). At <code>1&times;</code> (<code>n=100</code>), <code>exp17</code> achieves <code>28.37 dB / 0.8017 SSIM / 0.3896 LPIPS</code> with ultra-clean <code>NER 0.0002</code> (reflecting the 1&times; downsampling bottleneck without <code>BaseSkip</code> vs. <code>exp13 29.21 dB</code>).
       </p>
       <p>
-        Finally, Figure 7 evaluates real handheld Galaxy S23 Ultra <code>RAW-56</code> bursts (<code>200</code> scenes calibrated for TIFF <code>0xC761</code> noise profiles; Protocol R2 real <code>0.5&times;</code> UW Bayer <code>64&sup2; &rarr; 512&sup2;</code> vs. <code>10&times;</code> Tele, <code>n=25</code>) where fixed raised-cosine <code>VOSR 2.0</code> cuts LPIPS by <strong>&minus;32.2%</strong> (<code>0.8704 &rarr; 0.5902</code>), alongside a native end-to-end <code>128&sup2; &rarr; 512&sup2; (exp18) &rarr; 1024&sup2; (VOSR 2.0)</code> chain (<code>2,380.1 ms</code> offline teacher) and a controlled <code>1200&times;1200</code> tiled-DiT proof showing complete removal of corner, edge-midpoint, and center diamond-glitter pockets (<code>max diff = 0.7678</code>).
+        Finally, Figure 7 evaluates real handheld Galaxy S23 Ultra <code>RAW-56</code> bursts (<code>200</code> scenes calibrated for TIFF <code>0xC761</code> noise profiles; Protocol R2 real <code>0.5&times;</code> UW Bayer <code>64&sup2; &rarr; 512&sup2;</code> vs. <code>10&times;</code> Tele, <code>n=25</code>) where fixed raised-cosine <code>VOSR 2.0</code> cuts LPIPS by <strong>&minus;32.2%</strong> (<code>0.8704 &rarr; 0.5902</code>), alongside a native end-to-end <code>128&sup2; &rarr; 512&sup2; (exp18) &rarr; 1024&sup2; (VOSR 2.0)</code> chain (<code>2,323.6 ms</code> offline teacher) and a controlled <code>1200&times;1200</code> tiled-DiT proof showing complete removal of corner, edge-midpoint, and center diamond-glitter pockets (<code>max diff = 0.7678</code>).
       </p>
 
       <div class="span-all">
@@ -1100,12 +1101,12 @@
               <tr><th scope="row">S24 1&times; (n=100)</th><td>PyNET-Q&times;Q (N=1 blind)</td><td>25.68</td><td>0.7843</td><td>0.4236</td><td>0.0056</td></tr>
               <tr><th scope="row">S24 1&times; (n=100)</th><td>KLAP (N=1 blind)</td><td>27.66</td><td>0.7633</td><td>0.4048</td><td>0.0136</td></tr>
               <tr><th scope="row">S24 1&times; (n=100)</th><td>exp08 Canon-only</td><td>28.23</td><td>0.8321</td><td>0.3585</td><td>0.0014</td></tr>
-              <tr><th scope="row">S24 1&times; (n=100)</th><td>exp13 C+S24 ConvT</td><td>29.21</td><td>0.8538</td><td>0.3127</td><td>0.0006</td></tr>
-              <tr class="highlight-row"><th scope="row">S24 1&times; (n=100)</th><td><strong>exp17 C+S24 Anti-Grid</strong></td><td><strong>29.69</strong></td><td><strong>0.8639</strong></td><td><strong>0.2833</strong></td><td><strong>0.0004</strong></td></tr>
+              <tr><th scope="row">S24 1&times; (n=100)</th><td><strong>exp13 C+S24 (ConvT2d+Skip)</strong></td><td><strong>29.21</strong></td><td><strong>0.8538</strong></td><td><strong>0.3127</strong></td><td>0.0006</td></tr>
+              <tr class="highlight-row"><th scope="row">S24 1&times; (n=100)</th><td>exp17 C+S24 (NN 2&times;+Conv, No Skip)</td><td>28.37</td><td>0.8017</td><td>0.3896</td><td><strong>0.0002</strong></td></tr>
               <tr><th scope="row">S24 4&times; (n=40)</th><td>M0b + Bicubic 4&times; (SC)</td><td>25.59</td><td>&mdash;</td><td>&mdash;</td><td>0.0034</td></tr>
               <tr><th scope="row">S24 4&times; (n=40)</th><td>PyNET-Q&times;Q + PS 4&times; (SC)</td><td>27.75</td><td>&mdash;</td><td>&mdash;</td><td>0.0661</td></tr>
-              <tr><th scope="row">S24 4&times; (n=40)</th><td>exp14 C+S24 ConvT (SC)</td><td>29.75</td><td>&mdash;</td><td>&mdash;</td><td>0.0408</td></tr>
-              <tr class="highlight-row"><th scope="row">S24 4&times; (n=40)</th><td><strong>exp18 C+S24 Anti-Grid (SC)</strong></td><td><strong>30.44</strong></td><td>&mdash;</td><td>&mdash;</td><td><strong>0.0040 (&minus;90.2%)</strong></td></tr>
+              <tr><th scope="row">S24 4&times; (n=40)</th><td>exp14 C+S24 (ConvT2d+Skip)</td><td>29.75</td><td>&mdash;</td><td>&mdash;</td><td>0.0408</td></tr>
+              <tr class="highlight-row"><th scope="row">S24 4&times; (n=40)</th><td><strong>exp18 C+S24 (NN 2&times;+Conv, No Skip)</strong></td><td><strong>30.32</strong></td><td>&mdash;</td><td>&mdash;</td><td><strong>0.0013 (&minus;96.8%)</strong></td></tr>
               <tr><th scope="row">RAW-56 R2 (n=25)</th><td>UW Bayer M0b + Bicubic 8&times;</td><td><strong>24.27</strong></td><td><strong>0.6158</strong></td><td>0.8704</td><td>&mdash;</td></tr>
               <tr class="highlight-row"><th scope="row">RAW-56 R2 (n=25)</th><td><strong>UW Bayer M0b + Fixed VOSR 2.0 (8&times;)</strong></td><td>23.62</td><td>0.5929</td><td><strong>0.5902 (&minus;32.2%)</strong></td><td>&mdash;</td></tr>
             </tbody>
@@ -1124,7 +1125,7 @@
 
       <h2>7. Conclusion &amp; Next Hardware Milestones</h2>
       <p>
-        <strong>Mobile E2E Burst ISP</strong> establishes a reproducible, strictly 2-input, Anti-Grid QNN HTP FP16-ready burst neural imaging stack integrated with compiled Halide 21.0 SW ISP kernels and artifact-free tiled <code>VOSR 2.0</code> refinement. Upgrading every decoder to <code>SubPixelUp2x + FullResConvRefine</code> (<code>exp17</code>, <code>exp18</code>) cuts <code>4&times;</code> checkerboard Nyquist energy by <strong>&minus;92.4%</strong> (Canon+S24) and <strong>&minus;90.2%</strong> (S24 HP2) while boosting unseen S24 HP2 <code>1&times;</code> PSNR to <strong>29.69 dB</strong> (<code>+0.48 dB</code>) and <code>4&times;</code> self-consistency to <strong>30.44 dB</strong> (<code>+0.68 dB</code>). Border-aware raised-cosine partition-of-unity tiling removes all <code>VOSR 2.0</code> diamond-glitter pockets at <code>1200&times;1200</code> while preserving <code>&minus;32.2%</code> LPIPS improvement on real handheld S23 Ultra <code>8&times;</code> bursts. Future work will collect true full-resolution 200MP Hexadecacell DNG bursts on target hardware and distill a compact on-device FP16 student for the arbitrary-scale YUV refinement stage.
+        Simplifying every decoder to uniform <strong><code>NN 2&times; upscale + Conv3&times;3</code></strong> with plain full-resolution <strong><code>Conv3&times;3</code></strong> layers, removing <code>BaseSkip</code>, and adding multi-scale (<code>d=1,2,4</code>) opponent-chroma loss yields dramatic artifact improvements with strictly simpler, leaner QNN HTP FP16 graphs (<code>0</code> <code>Cast</code>, <code>0</code> <code>ConvTranspose</code>, <code>0</code> <code>PixelShuffle</code>, <code>1</code> <code>GridSample</code>, pure-FP16 <code>Resize(nearest)</code>). In <code>4&times;</code> Full-Res-Enc MFSR (<code>exp18</code>), this is a pure win across every metric: <strong>&minus;98.4%</strong> <code>2&times;2</code> NER (<code>0.0701 &rarr; 0.0011</code>), <strong>&minus;96.8%</strong> on S24 HP2 (<code>0.0408 &rarr; 0.0013</code>), <strong>+0.57 dB</strong> S24 SC PSNR, and higher Canon/S24 Val with <code>213K</code> fewer parameters. In <code>1&times;</code> (<code>exp17</code>), removing <code>BaseSkip</code> boosts worst-case achromatic bar Chroma PSNR by <strong>+5.65 dB</strong> (cMAE <code>&minus;47.2%</code>), while surfacing an informative tradeoff: a future <code>1&times;</code> revision can recover full-res luminance sharpness by switching <code>1&times;</code> to a full-res encoder or adding an explicit internal CFA phase mask.
       </p>
     </div>
   </div>

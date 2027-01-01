@@ -143,7 +143,7 @@
     "report": "Report VI",
     "paper_file": "burst_mobile_isp.html",
     "title": "Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 & 임의 배율 SR",
-    "desc": "2입력 FiLM-free No-s2d Anti-Grid BurstSR-Unified(exp17/18: 4× NER −92.4%), S24 HP2 네이티브 검증(29.69 dB) 및 VOSR 2.0 글리터 제거 요약.",
+    "desc": "2입력 No-s2d Zero-BaseSkip, NN 2×+Conv3×3 단일화(exp18: 4× NER −98.4%), Chroma +5.65 dB 및 VOSR 2.0 글리터 제거 요약.",
     "tags": [
       "온디바이스",
       "BurstSR"
@@ -959,7 +959,7 @@
 
     const foot = document.createElement("footer");
     foot.className = "sb-foot";
-    foot.innerHTML = `AICAMERA 인터랙티브 아키텍처 가이드북 · <code>docs/build_spec_portal.py</code> 로 생성 · build 2027-01-01 11:03 · commit <code>683e473</code><br>모든 벤치마크 수치는 저장소 JSON 정본에서, ISP·3A 기본값은 C99 헤더에서 빌드 시 자동 추출 및 검증됩니다.`;
+    foot.innerHTML = `AICAMERA 인터랙티브 아키텍처 가이드북 · <code>docs/build_spec_portal.py</code> 로 생성 · build 2027-01-01 13:28 · commit <code>ff288dc</code><br>모든 벤치마크 수치는 저장소 JSON 정본에서, ISP·3A 기본값은 C99 헤더에서 빌드 시 자동 추출 및 검증됩니다.`;
     body.appendChild(foot);
 
     try {

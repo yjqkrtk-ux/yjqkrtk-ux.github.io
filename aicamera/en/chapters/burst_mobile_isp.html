@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.07 Mobile E2E Burst ISP — Multi-Frame 4×4 Remosaic &amp; Arbitrary-Scale SR · AICAMERA Guidebook</title>
-<meta name="description" content="2-input FiLM-free No-s2d BurstSR-Unified (1×/4×), Canon+S24 HP2 multi-sensor adaptation (39.33 / 38.04 dB), S23U RAW-56 8× validation, and VOSR 2.0.">
+<meta name="description" content="2-input FiLM-free No-s2d Anti-Grid BurstSR-Unified (exp17/18: 4× NER −92.4%), native S24 HP2 validation (29.69 dB), and diamond-glitter-free VOSR 2.0.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -21,62 +21,62 @@
     <h1>Mobile E2E Burst ISP — Multi-Frame 4×4 Remosaic &amp; Arbitrary-Scale SR</h1>
     <p class="lead">
       A standalone unrooted Android SM8750 pipeline integrating a C11 ring buffer, Halide 21.0 AOT <code>raw2yuv</code> SW ISP, and QNN HTP FP16 neural execution.
-      Strictly 2-input (<code>raw_tiles</code>, <code>noise_sigma_map</code>), FiLM-free, No-<code>s2d</code> <strong>BurstSR-Unified</strong> models handle 1× remosaic and 4× Full-Res-Enc MFSR,
-      validated across <strong>Canon 14-bit, Galaxy S24 Ultra HP2 16-bit, and S23 Ultra RAW-56</strong>.
+      Upgraded with <strong>Anti-Grid</strong> <code>SubPixelUp2x</code> (ICNR + 3×3 Conv) + <code>FullResConvRefine</code> decoders across all models (<code>exp17/18</code>),
+      border-aware raised-cosine <code>VOSR 2.0</code> tiling (zero diamond glitter), and a clean <strong>zero-pre-resize</strong> native figure suite (<code>Fig. 1–7</code>).
     </p>
     <div class="hero-actions">
       <a class="brief-primary" href="../../papers/burst_mobile_isp.html">📄 Report VI Full Draft →</a>
-      <a href="../../papers/graphs/burstsr_hexadeca_1x_graph.html">🔎 1× Model Graph</a>
-      <a href="../../papers/graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4× Model Graph</a>
+      <a href="../../papers/graphs/burstsr_hexadeca_1x_graph.html">🔎 1× Anti-Grid Graph</a>
+      <a href="../../papers/graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4× Anti-Grid Graph</a>
     </div>
   </header>
 
   <div class="digest-kpis">
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">1× Hexadeca (exp13)</span>
-      <span class="digest-kpi-val">39.33 / 38.04 dB</span>
-      <span class="digest-kpi-sub">Canon+S24 HP2 · 1.94M · 15.20G · 78.33 dB FP16</span>
+      <span class="digest-kpi-lbl">1× Anti-Grid (exp17)</span>
+      <span class="digest-kpi-val">39.24 / 38.08 dB</span>
+      <span class="digest-kpi-sub">Canon / S24 Val · 2.24M · 16.59G · 76.58 dB FP16</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">4× Burst MFSR (exp09/14)</span>
-      <span class="digest-kpi-val">32.90 / 32.65 dB</span>
-      <span class="digest-kpi-sub">Full-Res Enc · 2.02M · 48.34G · 73.82 dB FP16</span>
+      <span class="digest-kpi-lbl">4× Anti-Grid MFSR (exp18)</span>
+      <span class="digest-kpi-val">NER −92.4%</span>
+      <span class="digest-kpi-sub">0.0701 → 0.0053 · Val 32.75/31.67 dB · 74.15 dB FP16</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">S24 Ultra HP2 Test (n=100)</span>
-      <span class="digest-kpi-val">33.69 / 27.69 dB</span>
-      <span class="digest-kpi-sub">1× / 4× · beats PyNET-Q×Q 28.88 / 25.86 dB</span>
+      <span class="digest-kpi-lbl">S24 HP2 Native Test (n=100)</span>
+      <span class="digest-kpi-val">29.69 dB</span>
+      <span class="digest-kpi-sub">exp17 (+0.48 vs exp13) · LPIPS 0.283 · 4× SC 30.44 dB</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">RAW-56 S23U 8× Zoom</span>
-      <span class="digest-kpi-val">LPIPS 0.651 / 0.590</span>
-      <span class="digest-kpi-sub">200 EXIF scenes · R1 exp14+V2 / R2 UW→Tele</span>
+      <span class="digest-kpi-lbl">RAW-56 8× &amp; VOSR 2.0</span>
+      <span class="digest-kpi-val">LPIPS 0.590</span>
+      <span class="digest-kpi-sub">−32.2% vs Bic8× · Zero 1200² diamond glitter</span>
     </div>
   </div>
 
   <section id="bm-arch">
-    <h2>7.1 Architecture &amp; Design Principles (Problem · Method · Key Results)</h2>
+    <h2>7.1 Architecture &amp; Artifact Fixes (Problem · Method · Key Results)</h2>
     <div class="digest-story">
       <div class="digest-card">
         <div class="digest-card-kicker">01 · Problem</div>
-        <h3>4×4 Phase Stride &amp; Sensor Gap</h3>
-        <p>Space-to-depth packing breaks uniform strides across 4×4 Hexadecacell clusters, while DSLR-only models lose accuracy on mobile sensor noise and color distributions.</p>
+        <h3>Checkerboard Grids &amp; Tile Glitter</h3>
+        <p><code>ConvTranspose2d</code> and raw <code>PixelShuffle</code> tails stamp 2×2/4×4 grids, while narrow <code>var=0.01</code> Gaussian tile weights in <code>VOSR 2.0</code> leave diamond noise pockets at corners and junctions.</p>
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">02 · Method</div>
-        <h3>2-Input No-s2d + H/4 NR + Full-Res 4×</h3>
-        <p>Raw 1-ch 8-frame bursts pair with per-frame H/4×W/4 Poisson-Gaussian NR maps at L3, a single static <code>GridSample</code> warp, <code>Softmax</code> merge, L1 <code>BaseSkip</code>, and a FiLM-free ResSE decoder.</p>
+        <h3>SubPixelUp2x + Raised-Cosine</h3>
+        <p>Every decoder upgrades to ICNR <code>SubPixelUp2x</code> plus full-resolution <code>FullResConvRefine</code>, and <code>VOSR 2.0</code> switches to border-aware partition-of-unity raised-cosine ramps (<code>w_acc=1.000</code>).</p>
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
-        <h3>0-Lint FP16 + Multi-Sensor Gain</h3>
-        <p>Canon+S24 HP2 adaptation (<code>exp13/14</code>) lifts Canon Val (+0.27 / +0.16 dB) while all FP16 ONNX exports pass QNN HTP lint with zero violations.</p>
+        <h3>NER −92.4% · #1 on S24 HP2</h3>
+        <p><code>exp18</code> cuts 2×2 NER 13.1× while lifting Canon/S24 Val, and <code>exp17</code> improves unseen native S24 HP2 1× by +0.48 dB and −9.4% LPIPS.</p>
       </div>
     </div>
   </section>
 
   <section id="bm-figs">
-    <h2>7.2 Key Figures (Fig.1 · Fig.8–11)</h2>
+    <h2>7.2 Canonical Figure Suite (Fig. 1–7 · Zero Pre-Resize)</h2>
     <div class="digest-fig-grid">
       <div class="digest-fig">
         <img src="../../assets/img/fig1_e2e_isp_algorithm_block.webp" alt="Figure 1: Mobile E2E Burst ISP Algorithm Block" loading="lazy">
@@ -84,43 +84,53 @@
         <span>FP16 NPU burst reconstruction + Vulkan Halide <code>raw2yuv</code> + arbitrary-zoom YUV <code>VOSR 2.0</code>.</span>
       </div>
       <div class="digest-fig">
-        <img src="../../assets/img/fig8_again_nr_module_verification.webp" alt="Figure 8: AGain 1x-16x Spatial NR Verification" loading="lazy">
-        <strong>Fig. 8 · AGain 1×–16× Spatial NR</strong>
-        <span>Canon 14-bit <code>exp08</code> 39.63 dB vs. <code>PyNET-Q×Q</code> 37.63 and <code>KLAP</code> 37.41 dB with causal swap test.</span>
+        <img src="../../assets/img/fig2_training_inference_strategy.webp" alt="Figure 2: Training and Inference Strategy" loading="lazy">
+        <strong>Fig. 2 · Training &amp; Inference Topology</strong>
+        <span><code>BurstSR-Unified</code> with <code>SubPixUp2× + FullResConv</code> decoder and offline <code>VOSR 2.0</code> (no KD/Student).</span>
       </div>
       <div class="digest-fig">
-        <img src="../../assets/img/fig9_burstsr_4x_mfsr_comparison.webp" alt="Figure 9: 4x Hexadeca Burst MFSR Benchmark" loading="lazy">
-        <strong>Fig. 9 · 4× Full-Res-Enc MFSR</strong>
-        <span><code>exp09</code> 32.90 dB / 0.3070 LPIPS vs. <code>PyNET+PS4×</code> 32.05 and legacy concat 28.84 dB.</span>
+        <img src="../../assets/img/fig3_pure_cfa_native_remosaic.webp" alt="Figure 3: Pure 4x4 CFA-Only Native Remosaic" loading="lazy">
+        <strong>Fig. 3 · Pure 4×4 CFA-Only (n=100)</strong>
+        <span>Zero-resize/SPA/noise CFA remosaic where <code>exp17</code> leads every S24 HP2 metric (<code>32.05 / 28.70 dB / 0.333</code>).</span>
       </div>
       <div class="digest-fig">
-        <img src="../../assets/img/fig10_s24_hp2_cross_domain.webp" alt="Figure 10: S24 Ultra HP2 Cross-Domain Test" loading="lazy">
-        <strong>Fig. 10 · S24 Ultra HP2 Test (n=100)</strong>
-        <span>Canon+S24 adaptation leads both 1× (33.69 dB) and 4× (27.69 dB) across AGain 1×–16×.</span>
+        <img src="../../assets/img/fig4_again_nr_native_verification.webp" alt="Figure 4: Native AGain 1x-16x Spatial NR Verification" loading="lazy">
+        <strong>Fig. 4 · Native AGain 1×–16× Spatial NR</strong>
+        <span>3 EXIF <code>0xC761</code> anchors, monotonic ladder (<code>exp17 35.64 dB</code>), and causal swap (<code>−1.28 / −1.73 dB</code>).</span>
       </div>
       <div class="digest-fig">
-        <img src="../../assets/img/fig11_raw56_s23u_8x_burst_validation.webp" alt="Figure 11: RAW-56 S23U EXIF and 8x Validation" loading="lazy">
-        <strong>Fig. 11 · RAW-56 S23U EXIF &amp; 8×</strong>
-        <span>200-scene <code>0xC761</code> calibration and R1/R2 8× zoom showing strong perceptual gains from <code>VOSR 2.0</code>.</span>
+        <img src="../../assets/img/fig5_antigrid_4x_mfsr_native.webp" alt="Figure 5: Anti-Grid 4x Burst MFSR and 2D FFT" loading="lazy">
+        <strong>Fig. 5 · Anti-Grid 4× MFSR &amp; 2D FFT</strong>
+        <span><code>exp18</code> cuts 2×2 NER <code>−92.4%</code> (<code>0.0701→0.0053</code>), USAF 4×4 <code>−46.5%</code>, and hits <code>32.76 dB</code> SC.</span>
+      </div>
+      <div class="digest-fig">
+        <img src="../../assets/img/fig6_s24_hp2_native_cross_domain.webp" alt="Figure 6: S24 Ultra HP2 Native Cross-Domain Test" loading="lazy">
+        <strong>Fig. 6 · S24 Ultra HP2 Native Test</strong>
+        <span>1× <code>exp17</code> <code>29.69 dB / 0.283 LPIPS</code>; 4× <code>exp18</code> NER <code>0.0040</code> (<code>−90.2%</code>), SC <code>30.44 dB</code>.</span>
+      </div>
+      <div class="digest-fig">
+        <img src="../../assets/img/fig7_raw56_s23u_and_vosr2_native_zoom.webp" alt="Figure 7: RAW-56 8x Zoom and VOSR 2.0 Diamond-Glitter Fix" loading="lazy">
+        <strong>Fig. 7 · RAW-56 8× &amp; VOSR 2.0 Glitter Fix</strong>
+        <span>Real UW→Tele 8× LPIPS <code>0.590</code> (<code>−32.2%</code>) and controlled <code>1200²</code> zero-diamond-glitter proof.</span>
       </div>
     </div>
   </section>
 
   <section id="bm-tables">
-    <h2>7.3 Multi-Sensor Quantitative Summary (exp08–exp16)</h2>
+    <h2>7.3 Native Quantitative Summary (exp17/18 · Zero Pre-Resize)</h2>
     <div tabindex="0" role="region" aria-labelledby="t7-sum-cap" class="table-wrapper table-wrap">
       <table class="tbl">
-        <caption id="t7-sum-cap">Table 7-1. Canon 14-bit, S24 Ultra HP2 (n=100), and RAW-56 S23 Ultra (8×) Results</caption>
+        <caption id="t7-sum-cap">Table 7-1. Anti-Grid (exp17/18), Pure-CFA, S24 Ultra HP2, and RAW-56 8× Summary</caption>
         <thead>
-          <tr><th scope="col">Benchmark</th><th scope="col">Method</th><th scope="col">PSNR (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">Note</th></tr>
+          <tr><th scope="col">Benchmark</th><th scope="col">Method</th><th scope="col">PSNR / SC (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">NER / Note</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Canon 14b 1×</th><td>BurstSR-Unified (exp08)</td><td class="mono"><strong>39.63</strong></td><td class="mono"><strong>0.9594</strong></td><td class="mono">0.1128</td><td>vs PyNET 37.63 / KLAP 37.41</td></tr>
-          <tr><th scope="row">Canon 14b 4×</th><td>BurstSR-Unified (exp09)</td><td class="mono"><strong>32.90</strong></td><td class="mono"><strong>0.8878</strong></td><td class="mono"><strong>0.3070</strong></td><td>vs PyNET+PS4× 32.05 / legacy 28.84</td></tr>
-          <tr><th scope="row">S24 HP2 1×</th><td>Canon+S24 (exp13)</td><td class="mono"><strong>33.69</strong></td><td class="mono"><strong>0.9073</strong></td><td class="mono"><strong>0.1759</strong></td><td>vs exp08 32.87 / KLAP 30.73</td></tr>
-          <tr><th scope="row">S24 HP2 4×</th><td>Canon+S24 (exp14)</td><td class="mono"><strong>27.69</strong></td><td class="mono"><strong>0.7715</strong></td><td class="mono"><strong>0.4492</strong></td><td>vs exp09 27.10 / PyNET 25.86</td></tr>
-          <tr><th scope="row">RAW-56 R1 (8×)</th><td>exp14 + VOSR 2.0</td><td class="mono">24.54</td><td class="mono"><strong>0.6510</strong></td><td class="mono"><strong>0.6511</strong></td><td>vs M0b+Bic8× 20.20 / 0.8859</td></tr>
-          <tr><th scope="row">RAW-56 R2 (UW→Tele)</th><td>UW Bayer + VOSR 2.0</td><td class="mono">23.62</td><td class="mono">0.5929</td><td class="mono"><strong>0.5902</strong></td><td>vs Bic8× 24.27 / 0.8704 (−32.2%)</td></tr>
+          <tr><th scope="row">Pure-CFA S24 1×</th><td>exp17 Anti-Grid (NR=0)</td><td class="mono"><strong>32.05 / 28.70</strong></td><td class="mono"><strong>0.8510</strong></td><td class="mono"><strong>0.3326</strong></td><td>Linear / Halide sRGB</td></tr>
+          <tr><th scope="row">Canon AGain 1×</th><td>exp17 Anti-Grid (n=100)</td><td class="mono"><strong>35.64</strong></td><td class="mono">0.9348</td><td class="mono">0.1656</td><td>NER <strong>0.0000</strong> · +4.95 dB NR</td></tr>
+          <tr><th scope="row">4× MFSR (n=100)</th><td>exp18 Anti-Grid (128²→512²)</td><td class="mono"><strong>32.76</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0053 (−92.4%)</strong></td></tr>
+          <tr><th scope="row">S24 HP2 1× (n=100)</th><td>exp17 Anti-Grid</td><td class="mono"><strong>29.69</strong></td><td class="mono"><strong>0.8639</strong></td><td class="mono"><strong>0.2833</strong></td><td>+0.48 dB vs exp13</td></tr>
+          <tr><th scope="row">S24 HP2 4× (n=40)</th><td>exp18 Anti-Grid (128²→512²)</td><td class="mono"><strong>30.44</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0040 (−90.2%)</strong></td></tr>
+          <tr><th scope="row">RAW-56 R2 (8×)</th><td>UW Bayer + Fixed VOSR 2.0</td><td class="mono">23.62</td><td class="mono">0.5929</td><td class="mono"><strong>0.5902</strong></td><td>vs Bic8× 24.27 / 0.8704 (−32.2%)</td></tr>
         </tbody>
       </table>
     </div>
@@ -129,12 +139,12 @@
   <section id="summary" class="digest-cta-strip" aria-label="Next Chapter and Source References">
     <div class="cta-copy">
       <strong>Inspect per-layer MAC/Param heatmaps in the 3 interactive model graphs and read the full Report VI draft.</strong>
-      <small>Verified links point to the YAML experiment registry and 4 benchmark JSON reports.</small>
+      <small>Verified links point to the YAML experiment registry (exp01–exp18) and 5 native benchmark JSON reports.</small>
     </div>
     <div class="digest-cta-actions">
       <a class="brief-primary" href="../../papers/burst_mobile_isp.html">📄 Report VI Full Draft →</a>
       <a href="../../papers/graphs/vosr2_teacher_graph.html">🔎 VOSR 2.0 Graph</a>
-      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/configs/experiments.yaml" title="e2e_isp/burst_mobile_isp/configs/experiments.yaml" target="_blank" rel="noopener">experiments.yaml</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/again_nr_module_verification.json" title="e2e_isp/burst_mobile_isp/reports/again_nr_module_verification.json" target="_blank" rel="noopener">again_nr_module_verification.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/burstsr_4x_mfsr_comparison.json" title="e2e_isp/burst_mobile_isp/reports/burstsr_4x_mfsr_comparison.json" target="_blank" rel="noopener">burstsr_4x_mfsr_comparison.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/s24_hp2_cross_domain_results.json" title="e2e_isp/burst_mobile_isp/reports/s24_hp2_cross_domain_results.json" target="_blank" rel="noopener">s24_hp2_cross_domain_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/raw56_s23u_8x_validation_results.json" title="e2e_isp/burst_mobile_isp/reports/raw56_s23u_8x_validation_results.json" target="_blank" rel="noopener">raw56_s23u_8x_validation_results.json</a>
+      <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/configs/experiments.yaml" title="e2e_isp/burst_mobile_isp/configs/experiments.yaml" target="_blank" rel="noopener">experiments.yaml</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/pure_cfa_remosaic_benchmark.json" title="e2e_isp/burst_mobile_isp/reports/pure_cfa_remosaic_benchmark.json" target="_blank" rel="noopener">pure_cfa_remosaic_benchmark.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/again_nr_module_verification.json" title="e2e_isp/burst_mobile_isp/reports/again_nr_module_verification.json" target="_blank" rel="noopener">again_nr_module_verification.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/burstsr_4x_mfsr_comparison.json" title="e2e_isp/burst_mobile_isp/reports/burstsr_4x_mfsr_comparison.json" target="_blank" rel="noopener">burstsr_4x_mfsr_comparison.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/s24_hp2_cross_domain_results.json" title="e2e_isp/burst_mobile_isp/reports/s24_hp2_cross_domain_results.json" target="_blank" rel="noopener">s24_hp2_cross_domain_results.json</a> <a class="src" href="https://github.com/yjqkrtk-ux/aicamera/blob/main/e2e_isp/burst_mobile_isp/reports/raw56_s23u_8x_validation_results.json" title="e2e_isp/burst_mobile_isp/reports/raw56_s23u_8x_validation_results.json" target="_blank" rel="noopener">raw56_s23u_8x_validation_results.json</a>
     </div>
   </section>
 </main>

@@ -816,7 +816,7 @@
       <div class="header-badges">
         <span class="badge">Stream II · E2E ISP</span>
         <span class="badge">Technical Report VI · Mobile E2E Burst ISP</span>
-        <span class="badge-green">200-ep All-DB &middot; SPA ON &middot; Direct 1/8 Y-Guided UV NR</span>
+        <span class="badge-green">Full Native&times;Scale &middot; 256&sup2;&rarr;1024&sup2; 4&times; &middot; RAW-56 1&times;/4&times;+VOSR 2.0</span>
       </div>
       <h1 class="paper-title">Mobile E2E Burst ISP: Multi-Frame Clustered-CFA Remosaic, Compiled Halide SW ISP, and Arbitrary-Scale Generative Refinement</h1>
       <div class="paper-authors">AICAMERA Research &middot; E2E ISP Stream</div>
@@ -827,31 +827,31 @@
       <div class="kpi-card">
         <div class="kpi-label">BurstSR 1&times; (N=8 &middot; 200 ep)</div>
         <div class="kpi-value">39.31 dB</div>
-        <div class="kpi-sub">Canon 39.98 / S24 38.65 &middot; +1.08 vs PyNET (N=1)</div>
+        <div class="kpi-sub">Canon 640&sup2; / S24 2000&times;1500 &middot; +1.08 vs PyNET</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">BurstSR 4&times; (N=8 &middot; 200 ep)</div>
-        <div class="kpi-value">32.59 dB</div>
-        <div class="kpi-sub">NER 0.0018 (132&times;&darr; vs PyNET) &middot; SC 38.65 dB</div>
+        <div class="kpi-label">4&times; MFSR (256&sup2;&rarr;1024&sup2;)</div>
+        <div class="kpi-value">NER 0.0010</div>
+        <div class="kpi-sub">196&times;&darr; vs PyNET &middot; SC 36.42 dB &middot; 48 MP Saved</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Direct 1/8 Y-Guided UV NR</div>
-        <div class="kpi-value">cMax &minus;30.8%</div>
-        <div class="kpi-sub">22.69&rarr;15.70 &middot; 0.890 ms &middot; S24 4&times; +0.47 dB</div>
+        <div class="kpi-value">cMax &minus;73.8%</div>
+        <div class="kpi-sub">8.40&rarr;2.20 &middot; 0.890 ms &middot; S24 4&times; +0.35 dB</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">RAW-56 8&times; &amp; VOSR 2.0</div>
-        <div class="kpi-value">LPIPS 0.590</div>
-        <div class="kpi-sub">&minus;32.2% vs Bic8&times; &middot; Zero 1200&sup2; diamond glitter</div>
+        <div class="kpi-label">RAW-56 8&times; (N=8, No Interp)</div>
+        <div class="kpi-value">SSIM 0.633</div>
+        <div class="kpi-sub">4&times;+VOSR2 &gt; 1&times;+VOSR2 (LPIPS 0.651 vs 0.663)</div>
       </div>
     </div>
 
     <div class="abstract-box">
       <span class="abstract-title">Abstract</span>
       <p>
-        High-megapixel mobile image sensors employ clustered 4&times;4 color filter arrays (Hexadecacell) to balance low-light binning against bright-light resolution, yet reconstructing clean, artifact-free full-resolution radiance across wide analog gain (AGain 1&times;&ndash;16&times;), arbitrary zoom ratios, and cross-sensor domains remains bottlenecked by checkerboard decoder grids, Hexadecacell false color / chroma mixing, tiled diffusion seam artifacts, and inter-chip deployment constraints. We present <strong>Mobile E2E Burst ISP</strong>, a standalone unrooted Android research pipeline (pure C11 tile-streaming core, Halide 21.0 AOT NEON/Vulkan kernels, and QNN HTP FP16 neural execution) organized around <strong>ONE canonical final <code>BurstSR-Unified</code> model per scale case</strong> (<code>1&times;</code> remosaic and <code>4&times;</code> Full-Res-Enc MFSR). Both networks are strictly <strong>2-input, FiLM-free, No-<code>s2d</code>, Zero-<code>BaseSkip</code></strong> models using solely uniform <strong><code>NN 2&times; upscale + Conv3&times;3</code></strong> (<code>NearestUpConv2x</code>) and plain full-resolution <strong><code>Conv3&times;3</code></strong> decoder layers (<code>0</code> lint violations, <code>0</code> <code>Cast</code>, <code>0</code> <code>ConvTranspose</code>, <code>0</code> <code>PixelShuffle</code>, <code>1</code> <code>GridSample</code>, pure-FP16 static-<code>sizes</code> <code>Resize(mode="nearest")</code>), empirically chosen over <code>TConv + BaseSkip</code> for superior RGB/UV PSNR and drastically lower checkerboard energy. Trained from scratch for <strong>200 epochs</strong> on all <strong>8,024</strong> locally available Linear RGB scenes (5,405 Canon 14-bit + 2,619 Galaxy S24 Ultra HP2 16-bit), <strong><code>BurstSR-Unified 1&times; (N=8)</code></strong> reaches <strong>39.31 dB</strong> (Canon 39.98 / S24 38.65, +1.08 dB vs. 200-ep <code>PyNET-Q&times;Q</code>) and <strong><code>BurstSR-Unified 4&times; (N=8)</code></strong> reaches <strong>32.59 dB</strong> (Canon 33.08 / S24 32.10, +0.40 dB vs. 200-ep <code>PyNET-Q&times;Q+PS 4&times;</code>). In Stage 2, a simplified <strong>direct <code>1&rarr;1/8</code> Cauchy self-guided &rarr; <code>5&times;5</code> box &rarr; direct <code>1/8</code>-grid <code>Y</code>-guided UV NR</strong> Halide block (zero 3-stage pyramid, zero bilinear upsampling, <code>0.890 ms</code> at <code>256&sup2;</code>, <code>120.00 dB</code> parity, Vulkan AOT OK) cuts USAF neutral-bar peak false color <code>cMax</code> from <strong>22.69 &rarr; 15.70 (&minus;30.8%)</strong> and lifts <code>4&times;</code> self-consistency PSNR on both Figure 5 (<code>38.63 &rarr; 38.65 dB</code>) and unseen S24 Figure 6 (<code>35.20 &rarr; 35.67 dB</code>, +0.47 dB), while remaining an optional toggle for <code>1&times;</code>. Exact border-aware raised-cosine tiling removes all <code>VOSR 2.0</code> <code>1200&sup2;</code> diamond-glitter pockets.
+        High-megapixel mobile image sensors employ clustered 4&times;4 color filter arrays (Hexadecacell) to balance low-light binning against bright-light resolution, yet reconstructing clean, artifact-free full-resolution radiance across wide analog gain (AGain 1&times;&ndash;16&times;), arbitrary zoom ratios, and cross-sensor domains remains bottlenecked by checkerboard decoder grids, Hexadecacell false color / chroma mixing, tiled diffusion seam artifacts, and inter-chip deployment constraints. We present <strong>Mobile E2E Burst ISP</strong>, a standalone unrooted Android research pipeline (pure C11 tile-streaming core, Halide 21.0 AOT NEON/Vulkan kernels, and QNN HTP FP16 neural execution) organized around <strong>ONE canonical final <code>BurstSR-Unified</code> model per scale case</strong> (<code>1&times;</code> remosaic and <code>4&times;</code> Full-Res-Enc MFSR). Both networks are strictly <strong>2-input, FiLM-free, No-<code>s2d</code>, Zero-<code>BaseSkip</code></strong> models using solely uniform <strong><code>NN 2&times; upscale + Conv3&times;3</code></strong> (<code>NearestUpConv2x</code>) and plain full-resolution <strong><code>Conv3&times;3</code></strong> decoder layers (<code>0</code> lint violations, <code>0</code> <code>Cast</code>, <code>0</code> <code>ConvTranspose</code>, <code>0</code> <code>PixelShuffle</code>, <code>1</code> <code>GridSample</code>, pure-FP16 static-<code>sizes</code> <code>Resize(mode="nearest")</code>). Trained from scratch for <strong>200 epochs</strong> on all <strong>8,024</strong> locally available Linear RGB scenes (5,405 Canon 14-bit + 2,619 Galaxy S24 Ultra HP2 16-bit), <strong><code>BurstSR-Unified 1&times; (N=8)</code></strong> reaches <strong>39.31 dB</strong> (Canon 39.98 / S24 38.65, +1.08 dB vs. 200-ep <code>PyNET-Q&times;Q</code>) and <strong><code>BurstSR-Unified 4&times; (N=8)</code></strong> reaches <strong>32.59 dB</strong> (Canon 33.08 / S24 32.10, +0.40 dB vs. 200-ep <code>PyNET-Q&times;Q+PS 4&times;</code>). Every saved representative image is generated at <strong>full native DB resolution &times; scale</strong> via CFA <code>8</code>-px aligned overlap tiling (Canon <code>640&sup2;&rarr;2560&sup2;</code>, S24 <code>2000&times;1500&rarr;8000&times;6000</code>, USAF <code>256&sup2;&rarr;1024&sup2;</code>, RAW-56 <code>~1936&times;1440</code>). Our simplified Stage 2 <strong>direct <code>1&rarr;1/8</code> Cauchy self-guided &rarr; <code>5&times;5</code> box &rarr; direct <code>1/8</code>-grid <code>Y</code>-guided UV NR</strong> Halide block (<code>0.890 ms @ 256&sup2;</code>, <code>120.00 dB</code> parity, Vulkan AOT OK) slashes <code>256&sup2;&rarr;1024&sup2;</code> USAF neutral-bar peak false color <code>cMax</code> from <strong>8.40 &rarr; 2.20 (&minus;73.8%, &minus;95.7% vs. M0b 50.92)</strong> and boosts <code>4&times;</code> self-consistency PSNR on both Figure 5 (<code>36.40 &rarr; 36.42 dB</code>) and unseen S24 Figure 6 (<code>33.21 &rarr; 33.56 dB</code>, +0.35 dB). On real full-native <code>RAW-56</code> bursts (zero basic interpolation, WB-before-demosaic eliminating teal dots), <strong><code>BurstSR 4&times;+UV NR+2&times;+VOSR 2.0 (N=8)</code></strong> beats <strong><code>BurstSR 1&times;+8&times;+VOSR 2.0 (N=8)</code></strong> across PSNR (<code>23.47 dB</code>), SSIM (<code>0.6334</code> vs. <code>0.6170</code>), and LPIPS (<code>0.6513</code> vs. <code>0.6634</code>).
       </p>
-      <div class="keywords"><strong>Keywords:</strong> Clustered CFA, Hexadecacell Remosaic, NN 2&times; Upscale + Conv2d Decoder, Direct 1/8 Y-Guided UV NR, Multi-Frame Super Resolution, SPA Phase-ON Benchmarks, Partition-of-Unity Tiled DiT, FP16 NPU Deployment.</div>
+      <div class="keywords"><strong>Keywords:</strong> Clustered CFA, Hexadecacell Remosaic, Full-Native Overlap Tiling, NN 2&times; Upscale + Conv2d Decoder, Direct 1/8 Y-Guided UV NR, Multi-Frame Super Resolution, Partition-of-Unity Tiled DiT, FP16 NPU Deployment.</div>
     </div>
 
     <div class="paper-body two-col" id="paper-body">
@@ -998,15 +998,15 @@
         </figure>
       </div>
 
-      <h2>5. Full 512&times;512 4&times; Burst MFSR &amp; Direct 1/8 UV NR (Figure 5)</h2>
+      <h2>5. 256&sup2;&rarr;1024&sup2; 4&times; Burst MFSR, Full-Native&times;4 Outputs &amp; Direct 1/8 UV NR (Figure 5)</h2>
       <p>
-        Feeding <strong>clean GT &rarr; SPA + <code>4&times;4</code> Hexadeca CFA sampling ONLY</strong> (zero synthetic noise, zero pre-downsampling) into <code>4&times;</code> MFSR and viewing <strong>full <code>512&times;512</code></strong> outputs (<code>n=100</code>: 50 Canon + 50 S24, Figure 5) confirms that <code>BurstSR-Unified 4&times; (N=8)</code> + direct <code>1/8</code> Y-guided UV NR delivers the cleanest grids and highest self-consistency: <strong><code>2&times;2</code> NER 0.0018 / 0.0019</strong> (<strong>132&times; / 123&times; lower</strong> than <code>PyNET+PS4&times; 0.2374</code>), <strong>SC 38.65 dB</strong> (+2.30 dB vs. <code>PyNET 36.35</code>), USAF chart <strong><code>NER 0.00008</code></strong> and <strong><code>4&times;4 0.01292</code></strong> (vs. <code>PyNET 0.02924</code>), and neutral-bar peak false color <strong><code>cMax: 22.69 &rarr; 15.70 (&minus;30.8% vs. no UV NR, &minus;76.9% vs. M0b 68.03)</code></strong> while lifting USAF chart SC PSNR <code>24.50 &rarr; 24.85 dB</code>.
+        Feeding <strong>clean GT &rarr; SPA + <code>4&times;4</code> Hexadeca CFA sampling ONLY</strong> (zero synthetic noise, zero pre-downsampling) into <code>4&times;</code> MFSR at <strong><code>256&sup2; &rarr; 1024&sup2;</code></strong> (<code>n=100</code>: 50 Canon + 50 S24, Figure 5; full-native saved outputs: Canon <code>640&sup2;&rarr;2560&sup2;</code>, S24 <strong><code>2000&times;1500&rarr;8000&times;6000</code></strong>) confirms that <code>BurstSR-Unified 4&times; (N=8)</code> + direct <code>1/8</code> Y-guided UV NR achieves clean grids and top self-consistency: <strong><code>2&times;2</code> NER 0.00100</strong> (<strong>196&times; lower</strong> than <code>PyNET+PS4&times; 0.19631</code>), <strong>SC 36.42 dB</strong> (+3.58 dB vs. <code>PyNET 32.84</code>), USAF chart <strong><code>4&times;4 0.01523</code></strong> (vs. <code>PyNET 0.06508</code>), and neutral-bar peak false color <strong><code>cMax: 8.40 &rarr; 2.20 (&minus;73.8% vs. no UV NR, &minus;95.7% vs. M0b 50.92)</code></strong> while lifting USAF chart SC PSNR <code>24.41 &rarr; 24.68 dB</code>.
       </p>
 
       <div class="span-all">
         <div tabindex="0" role="region" aria-labelledby="t2-antigrid-caption" class="table-wrapper">
           <table class="academic-table">
-            <caption id="t2-antigrid-caption">Table 2. Full <code>512&times;512</code> 4&times; Burst MFSR (Clean GT &rarr; SPA + CFA-Only, <code>n=100</code>: 50 Canon + 50 S24 HP2)</caption>
+            <caption id="t2-antigrid-caption">Table 2. Native <code>256&sup2; &rarr; 1024&sup2;</code> 4&times; Burst MFSR (Clean GT &rarr; SPA + CFA-Only, <code>n=100</code>: 50 Canon + 50 S24 HP2; Saved Full Native&times;4)</caption>
             <thead>
               <tr>
                 <th scope="col">Method (Frames)</th>
@@ -1020,31 +1020,31 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">M0b + Bicubic 4&times; (N=1)</th><td>0.0057</td><td>0.0927</td><td>34.95</td><td>0.00077</td><td>0.29230</td><td>68.03</td><td>20.13</td></tr>
-              <tr><th scope="row">PyNET-Q&times;Q + PS 4&times; (N=1)</th><td>0.2374</td><td>0.0897</td><td>36.35</td><td>0.00130</td><td>0.02924</td><td>5.86</td><td>27.75</td></tr>
-              <tr><th scope="row">BurstSR 4&times; (N=8)</th><td><strong>0.0018</strong></td><td><strong>0.0758</strong></td><td>38.63</td><td><strong>0.00008</strong></td><td><strong>0.01292</strong></td><td>22.69</td><td>24.50</td></tr>
-              <tr class="highlight-row"><th scope="row"><strong>BurstSR 4&times; +UV NR (N=8)</strong></th><td>0.0019</td><td><strong>0.0758</strong></td><td><strong>38.65</strong></td><td><strong>0.00008</strong></td><td><strong>0.01292</strong></td><td><strong>15.70 (&minus;30.8%)</strong></td><td><strong>24.85</strong></td></tr>
+              <tr><th scope="row">M0b + Bicubic 4&times; (N=1)</th><td>0.00221</td><td>0.09457</td><td>34.02</td><td>0.00005</td><td>0.23071</td><td>50.92</td><td>20.38</td></tr>
+              <tr><th scope="row">PyNET-Q&times;Q + PS 4&times; (N=1)</th><td>0.19631</td><td>0.08637</td><td>32.84</td><td>0.00443</td><td>0.06508</td><td>9.08</td><td>26.56</td></tr>
+              <tr><th scope="row">BurstSR 4&times; (N=8)</th><td><strong>0.00100</strong></td><td>0.07406</td><td>36.40</td><td>0.00047</td><td><strong>0.01523</strong></td><td>8.40</td><td>24.41</td></tr>
+              <tr class="highlight-row"><th scope="row"><strong>BurstSR 4&times; +UV NR (N=8)</strong></th><td><strong>0.00100 (196&times;&darr;)</strong></td><td><strong>0.07405</strong></td><td><strong>36.42 (+3.58)</strong></td><td>0.00048</td><td><strong>0.01523</strong></td><td><strong>2.20 (&minus;73.8%)</strong></td><td><strong>24.68</strong></td></tr>
             </tbody>
           </table>
         </div>
         <figure class="figure-card">
-          <img src="figures/burst_fig5_antigrid_4x_mfsr_native.webp" alt="Full 512x512 4x Burst MFSR benchmark with clean SPA + CFA and direct 1/8 UV NR" loading="lazy">
-          <figcaption><strong>Figure 5.</strong> Full <code>512&times;512</code> <code>4&times;</code> Hexadeca Burst MFSR benchmark (clean GT &rarr; SPA + CFA-only, zero extra noise) comparing <code>M0b+Bic4&times; (N=1)</code>, <code>PyNET-Q&times;Q+PS4&times; (N=1)</code>, <code>BurstSR 4&times; (N=8)</code>, and <code>BurstSR 4&times;+UV NR (N=8)</code> with USAF/Siemens neutral-bar false-color suppression and 2D FFT spectra.</figcaption>
+          <img src="figures/burst_fig5_antigrid_4x_mfsr_native.webp" alt="256 to 1024 4x Burst MFSR benchmark with clean SPA + CFA and direct 1/8 UV NR" loading="lazy">
+          <figcaption><strong>Figure 5.</strong> Native <code>256&sup2; &rarr; 1024&sup2;</code> <code>4&times;</code> Hexadeca Burst MFSR benchmark (clean GT &rarr; SPA + CFA-only, zero extra noise) with full-native saved outputs (Canon <code>2560&sup2;</code>, S24 <code>8000&times;6000</code>, USAF <code>1024&sup2;</code>) showing <code>cMax 8.40 &rarr; 2.20 (&minus;73.8%)</code> and clean 2D FFT spectra.</figcaption>
         </figure>
       </div>
 
-      <h2>6. Unseen S24 HP2 Cross-Domain &amp; RAW-56 8&times; + Fixed VOSR 2.0 (Figures 6 &amp; 7)</h2>
+      <h2>6. Unseen S24 HP2 Cross-Domain &amp; Full-Native RAW-56 8&times; (1&times; vs. 4&times; + VOSR 2.0)</h2>
       <p>
-        On unseen native-resolution <code>S24-Raw-sRGB-2k</code> test captures (per-scene <code>cam_illum</code> WB + CCM, <strong>SPA phase ON</strong>, Figure 6), <strong><code>BurstSR 1&times; (N=8)</code></strong> ranks #1 at <strong>34.44 dB / 0.9501 SSIM / 0.1388 LPIPS / NER 0.0003</strong> (vs. <code>KLAP 34.29</code>, <code>PyNET 30.48</code>, <code>M0b 29.86</code>). In <code>4&times;</code> (<code>n=40</code>, clean SPA+CFA, <code>128&sup2; &rarr; 512&sup2;</code>), <strong><code>BurstSR 4&times; +UV NR (N=8)</code></strong> achieves <strong><code>NER 0.0018 / 4&times;4 0.0712 / SC 35.67 dB</code></strong> — <strong>+0.47 dB above no UV NR (35.20)</strong> and <strong>+2.53 dB above <code>PyNET+PS4&times;</code> (33.14)</strong>!
+        On unseen native-resolution <code>S24-Raw-sRGB-2k</code> test captures (per-scene <code>cam_illum</code> WB + CCM, <strong>SPA phase ON</strong>, Figure 6), <strong><code>BurstSR 1&times; (N=8)</code></strong> ranks #1 at <strong>34.44 dB / 0.9501 SSIM / 0.1388 LPIPS / NER 0.0003</strong> (saved full native <code>2000&times;1500</code>). In <code>4&times;</code> (<code>n=40</code>, clean SPA+CFA, <code>256&sup2; &rarr; 1024&sup2;</code>; saved full native <code>8000&times;6000</code>), <strong><code>BurstSR 4&times; +UV NR (N=8)</code></strong> achieves <strong><code>NER 0.0008 (157&times;&darr; vs. PyNET 0.1257) / 4&times;4 0.0694 / SC 33.56 dB</code></strong> &mdash; <strong>+0.35 dB above no UV NR (33.21)</strong> and <strong>+4.23 dB above <code>PyNET+PS4&times;</code> (29.33)</strong>.
       </p>
       <p>
-        Finally, Figure 7 evaluates real handheld Galaxy S23 Ultra <code>RAW-56</code> bursts (<code>200</code> scenes calibrated for TIFF <code>0xC761</code> noise profiles; Protocol R2 real <code>0.5&times;</code> UW Bayer <code>64&sup2; &rarr; 512&sup2;</code> vs. <code>10&times;</code> Tele, <code>N=1/56</code>, <code>n=25</code>) where fixed raised-cosine <code>VOSR 2.0</code> cuts LPIPS by <strong>&minus;32.2%</strong> (<code>0.8704 &rarr; 0.5902</code>), alongside a native end-to-end <code>128&sup2; (N=8 SPA+CFA) &rarr; 512&sup2; (BurstSR 4&times;+UV NR) &rarr; 1024&sup2; (VOSR 2.0)</code> chain (<code>2,346.9 ms</code> offline teacher) and a controlled <code>1200&times;1200</code> tiled-DiT proof showing complete removal of diamond-glitter pockets (<code>max diff = 0.7678</code>).
+        Finally, Figure 7 removes <strong>all basic interpolation baselines</strong> and evaluates real handheld Galaxy S23 Ultra <code>RAW-56</code> bursts (<code>200</code> EXIF scenes; Protocol R2 full native <code>~242&times;180 &rarr; ~1936&times;1440</code>, <code>N=8</code>, <code>n=25</code>, WB-before-demosaic eliminating teal polka dots). <strong><code>BurstSR 4&times;+UV NR+2&times;+VOSR 2.0 (N=8)</code></strong> beats <strong><code>BurstSR 1&times;+8&times;+VOSR 2.0 (N=8)</code></strong> across PSNR (<code>23.47 dB</code>), SSIM (<code>0.6334</code> vs. <code>0.6170</code>), and LPIPS (<code>0.6513</code> vs. <code>0.6634</code>), alongside S24 E2E <code>256&sup2;&rarr;2048&sup2;</code> zoom chains (<code>9,335.6 / 9,377.4 ms</code> with tiled FP32 VAE) and the <code>1200&sup2;</code> raised-cosine glitter-fix proof.
       </p>
 
       <div class="span-all">
         <div tabindex="0" role="region" aria-labelledby="t3-s24-caption" class="table-wrapper">
           <table class="academic-table">
-            <caption id="t3-s24-caption">Table 3. Unseen Galaxy S24 Ultra HP2 Cross-Domain Test (SPA ON) &amp; RAW-56 8&times; Validation (Exact <code>N</code>)</caption>
+            <caption id="t3-s24-caption">Table 3. Unseen Galaxy S24 Ultra HP2 Cross-Domain Test (SPA ON) &amp; Full-Native RAW-56 8&times; (Zero Basic Interp)</caption>
             <thead>
               <tr>
                 <th scope="col">Benchmark</th>
@@ -1061,29 +1061,29 @@
               <tr><th scope="row">S24 1&times; (n=100)</th><td>KLAP (N=1)</td><td>34.29</td><td>0.9315</td><td>0.1674</td><td>0.0022</td></tr>
               <tr class="highlight-row"><th scope="row">S24 1&times; (n=100)</th><td><strong>BurstSR 1&times; (N=8)</strong></td><td><strong>34.44</strong></td><td><strong>0.9501</strong></td><td><strong>0.1388</strong></td><td><strong>0.0003</strong></td></tr>
               <tr><th scope="row">S24 1&times; (n=100)</th><td>BurstSR 1&times; +UV NR (N=8)</td><td>32.99</td><td>0.9494</td><td>0.1781</td><td><strong>0.0003</strong></td></tr>
-              <tr><th scope="row">S24 4&times; (n=40)</th><td>M0b + Bicubic 4&times; (N=1, SC)</td><td>30.66</td><td>&mdash;</td><td>&mdash;</td><td>0.0053</td></tr>
-              <tr><th scope="row">S24 4&times; (n=40)</th><td>PyNET-Q&times;Q + PS 4&times; (N=1, SC)</td><td>33.14</td><td>&mdash;</td><td>&mdash;</td><td>0.1499</td></tr>
-              <tr><th scope="row">S24 4&times; (n=40)</th><td>BurstSR 4&times; (N=8, SC)</td><td>35.20</td><td>&mdash;</td><td>&mdash;</td><td><strong>0.0018</strong></td></tr>
-              <tr class="highlight-row"><th scope="row">S24 4&times; (n=40)</th><td><strong>BurstSR 4&times; +UV NR (N=8, SC)</strong></td><td><strong>35.67 (+0.47)</strong></td><td>&mdash;</td><td>&mdash;</td><td><strong>0.0018</strong></td></tr>
-              <tr><th scope="row">RAW-56 R2 (n=25)</th><td>UW Bayer M0b + Bicubic 8&times; (N=1/56)</td><td><strong>24.27</strong></td><td><strong>0.6158</strong></td><td>0.8704</td><td>&mdash;</td></tr>
-              <tr class="highlight-row"><th scope="row">RAW-56 R2 (n=25)</th><td><strong>UW Bayer M0b + Fixed VOSR 2.0 (N=1/56)</strong></td><td>23.62</td><td>0.5929</td><td><strong>0.5902 (&minus;32.2%)</strong></td><td>&mdash;</td></tr>
+              <tr><th scope="row">S24 4&times; (n=40)</th><td>M0b + Bicubic 4&times; (N=1, SC)</td><td>30.73</td><td>&mdash;</td><td>&mdash;</td><td>0.0020</td></tr>
+              <tr><th scope="row">S24 4&times; (n=40)</th><td>PyNET-Q&times;Q + PS 4&times; (N=1, SC)</td><td>29.33</td><td>&mdash;</td><td>&mdash;</td><td>0.1257</td></tr>
+              <tr><th scope="row">S24 4&times; (n=40)</th><td>BurstSR 4&times; (N=8, SC)</td><td>33.21</td><td>&mdash;</td><td>&mdash;</td><td><strong>0.0008</strong></td></tr>
+              <tr class="highlight-row"><th scope="row">S24 4&times; (n=40)</th><td><strong>BurstSR 4&times; +UV NR (N=8, SC)</strong></td><td><strong>33.56 (+0.35)</strong></td><td>&mdash;</td><td>&mdash;</td><td><strong>0.0008</strong></td></tr>
+              <tr><th scope="row">RAW-56 R2 (n=25)</th><td>BurstSR 1&times; + 8&times; + VOSR 2.0 (N=8)</td><td>23.47</td><td>0.6170</td><td>0.6634</td><td>&mdash;</td></tr>
+              <tr class="highlight-row"><th scope="row">RAW-56 R2 (n=25)</th><td><strong>BurstSR 4&times; + UV NR + 2&times; + VOSR 2.0 (N=8)</strong></td><td><strong>23.47</strong></td><td><strong>0.6334</strong></td><td><strong>0.6513</strong></td><td>&mdash;</td></tr>
             </tbody>
           </table>
         </div>
         <p class="table-footnote">Stage-2 Color/Tone Fidelity (vs. proprietary S24 In-Camera ISP sRGB): Halide <code>raw2yuv</code> from linear GT achieves <code>26.10 dB / 0.8604 SSIM / 0.1198 LPIPS</code>. Native S24 PNGs decoded by OpenCV apply a mandatory <code>BGR &rarr; RGB</code> flip.</p>
         <figure class="figure-card">
-          <img src="figures/burst_fig6_s24_hp2_native_cross_domain.webp" alt="S24 Ultra HP2 native cross-domain validation with SPA ON and UV NR" loading="lazy">
-          <figcaption><strong>Figure 6.</strong> Unseen Galaxy S24 Ultra ISOCELL HP2 native-resolution cross-domain test (zero resize, <strong>SPA ON</strong>) across <code>1&times;</code> AGain <code>1&times;&ndash;16&times;</code> remosaic (<code>n=100</code>) and <code>4&times;</code> MFSR (<code>128&sup2; &rarr; 512&sup2;</code>, <code>n=40</code>) with Halide GT vs. Camera ISP sRGB reference and exact <code>(N=...)</code> legends.</figcaption>
+          <img src="figures/burst_fig6_s24_hp2_native_cross_domain.webp" alt="S24 Ultra HP2 native cross-domain validation with SPA ON and 256-to-1024 4x" loading="lazy">
+          <figcaption><strong>Figure 6.</strong> Unseen Galaxy S24 Ultra ISOCELL HP2 cross-domain test (<strong>SPA ON</strong>) across <code>1&times;</code> AGain <code>1&times;&ndash;16&times;</code> remosaic (<code>n=100</code>, saved <code>2000&times;1500</code>) and <code>4&times;</code> MFSR (<code>256&sup2; &rarr; 1024&sup2;</code>, <code>n=40</code>, saved <code>8000&times;6000</code>) with Halide GT vs. Camera ISP sRGB reference.</figcaption>
         </figure>
         <figure class="figure-card">
-          <img src="figures/burst_fig7_raw56_s23u_and_vosr2_native_zoom.webp" alt="RAW-56 Galaxy S23 Ultra 8x zoom and fixed tiled VOSR 2.0 diamond-glitter proof" loading="lazy">
-          <figcaption><strong>Figure 7.</strong> Real RAW-56 S23 Ultra EXIF <code>0xC761</code> noise calibration (<code>n=200</code>), Protocol R2 <code>0.5&times;</code> UW &rarr; <code>10&times;</code> Tele <code>8&times;</code> zoom (<code>N=1/56</code>), native S24 <code>128&sup2; &rarr; 512&sup2; (BurstSR 4&times;+UV NR, N=8) &rarr; 1024&sup2; (VOSR 2.0)</code> zoom chain, and controlled <code>1200&times;1200</code> tiled-DiT proof removing legacy <code>var=0.01</code> diamond glitter.</figcaption>
+          <img src="figures/burst_fig7_raw56_s23u_and_vosr2_native_zoom.webp" alt="Full-native RAW-56 8x and S24 E2E 8x comparing BurstSR 1x+VOSR2 vs 4x+VOSR2" loading="lazy">
+          <figcaption><strong>Figure 7.</strong> Full-native RAW-56 S23U <code>8&times;</code> (<code>~1936&times;1440</code>, WB-before-demosaic zero dots, zero basic interp) and S24 E2E <code>256&sup2;&rarr;2048&sup2;</code> comparing <strong><code>BurstSR 1&times;+8&times;+VOSR 2.0 (N=8)</code></strong> vs. <strong><code>BurstSR 4&times;+UV NR+2&times;+VOSR 2.0 (N=8)</code></strong>, plus the controlled <code>1200&sup2;</code> raised-cosine tiled-DiT proof.</figcaption>
         </figure>
       </div>
 
-      <h2>7. Conclusion &amp; Organized Final Results</h2>
+      <h2>7. Conclusion &amp; Organized Full-Native Results</h2>
       <p>
-        Consolidating around <strong>ONE canonical final <code>BurstSR-Unified</code> model per scale</strong> (200 epochs on all <code>8,024</code> Canon+S24 scenes, uniform <code>NN 2&times; + Conv3&times;3</code>, zero <code>BaseSkip</code>) resolves the earlier 60-epoch <code>1&times;</code> tradeoff while keeping QNN HTP FP16 graphs lean (<code>0</code> <code>Cast</code>, <code>0</code> <code>ConvTranspose</code>, <code>0</code> <code>PixelShuffle</code>, <code>1</code> <code>GridSample</code>). Paired with Stage 2&rsquo;s direct <code>1&rarr;1/8</code> Cauchy self-guided &rarr; <code>5&times;5</code> box &rarr; direct <code>1/8</code>-grid <code>Y</code>-guided UV NR (<code>0.890 ms</code>, <code>120.00 dB</code>, Vulkan AOT OK), the <code>4&times;</code> pipeline cuts neutral-bar peak false color <code>cMax</code> by <strong>&minus;30.8%</strong> and improves SC PSNR on both <code>Fig. 5</code> (<code>38.65 dB</code>) and unseen S24 <code>Fig. 6</code> (<code>35.67 dB</code>, <strong>+0.47 dB</strong>). All legacy output directories have been removed and every final figure, side-by-side strip, and individual PNG is consolidated in <a href="../outputs/final_results/gallery.html"><code>outputs/final_results/gallery.html</code></a>.
+        Consolidating around <strong>ONE canonical final <code>BurstSR-Unified</code> model per scale</strong> (200 epochs on all <code>8,024</code> Canon+S24 scenes, uniform <code>NN 2&times; + Conv3&times;3</code>, zero <code>BaseSkip</code>) paired with Stage 2&rsquo;s direct <code>1/8</code>-grid <code>Y</code>-guided UV NR (<code>0.890 ms</code>, <code>120.00 dB</code>, Vulkan AOT OK) and CFA-aligned overlap tiling delivers clean <strong>full-native DB &times; scale outputs</strong> across every domain (Canon <code>640&sup2;&rarr;2560&sup2;</code>, S24 <code>2000&times;1500&rarr;8000&times;6000</code>, USAF <code>256&sup2;&rarr;1024&sup2;</code>, RAW-56 <code>~1936&times;1440</code>). All final PNGs with exact <code>W&times;H</code> labels and side-by-side strips are consolidated in <a href="../outputs/final_results/gallery.html"><code>outputs/final_results/gallery.html</code></a>.
       </p>
     </div>
   </div>

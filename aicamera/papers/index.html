@@ -927,8 +927,8 @@
           <div style="display:flex;flex-direction:column;gap:11px">
             <div class="header-badges"><span class="badge">Report VI &middot; Ch.07</span><span class="badge-green">Canon + S24 HP2 + S23U RAW-56</span></div>
             <a class="hub-card-title" href="burst_mobile_isp.html">6. Mobile E2E Burst ISP: Multi-Frame 4&times;4 Remosaic, Halide SW ISP &amp; Arbitrary-Scale SR</a>
-            <p class="hub-card-desc">One canonical 200-ep (8,024-scene) BurstSR-Unified model per scale (1&times; / 4&times;, No-s2d, Zero-BaseSkip, uniform NN 2&times;+Conv3&times;3), SPA-ON benchmarks with exact (N=...) counts, direct 1/8-grid Y-guided Halide UV NR (0.890 ms, Vulkan AOT), and glitter-free VOSR 2.0.</p>
-            <div class="hub-kpis"><span class="hub-kpi">1&times; / 4&times;: 39.31 / 32.59 dB</span><span class="hub-kpi">4&times; cMax: &minus;30.8%</span><span class="hub-kpi">RAW-56 LPIPS: 0.590</span></div>
+            <p class="hub-card-desc">One canonical 200-ep (8,024-scene) BurstSR-Unified model per scale with full-native&times;scale tiled outputs (Canon 640&sup2;&rarr;2560&sup2;, S24 2000&times;1500&rarr;8000&times;6000, RAW-56 ~1936&times;1440), direct 1/8-grid Y-guided Halide UV NR, and RAW-56 1&times;/4&times; + VOSR 2.0.</p>
+            <div class="hub-kpis"><span class="hub-kpi">4&times; NER: 0.0010 (196&times;&darr;)</span><span class="hub-kpi">USAF cMax: &minus;73.8%</span><span class="hub-kpi">RAW-56 4&times;+V2: 0.633 SSIM</span></div>
             <div class="hub-actions">
               <a class="btn active" href="burst_mobile_isp.html">📄 Read Report VI →</a>
               <a class="btn paper-chapter-link" data-ch-slug="burst_mobile_isp" href="../chapters/burst_mobile_isp.html">📘 Ch.07 Brief</a>

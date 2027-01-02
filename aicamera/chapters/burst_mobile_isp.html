@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ch.07 Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 &amp; 임의 배율 SR · AICAMERA Guidebook</title>
-<meta name="description" content="스케일별 단일 정본 200-ep(8,024장) BurstSR-Unified(1× 39.31 / 4× 32.59 dB), SPA-ON 검증 및 직접 1/8 Y-Guided UV NR(cMax −30.8%).">
+<meta name="description" content="스케일별 단일 정본 200-ep(color_patch=0.25, 8,024장) BurstSR-Unified(1× 39.27 / 4× 32.42 dB), 약한 SPA·무모션 검증 및 색보존 1/8 Y-Guided UV NR(cMax −65.1%).">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -21,11 +21,12 @@
     <h1>Mobile E2E Burst ISP — 멀티프레임 4×4 리모자이크 &amp; 임의 배율 SR</h1>
     <p class="lead">
       SM8750 비루팅 Android 공식 API 위에서 순수 C11 링버퍼·Halide 21.0 AOT <code>raw2yuv</code> SW ISP·QNN HTP FP16 신경망을 통합한 독립형 모바일 카메라 파이프라인입니다.
-      <strong>스케일별 단일 정본 모델</strong>(<code>BurstSR-Unified 1×/4×</code>, <code>NN 2×+Conv3×3</code>, Zero-<code>BaseSkip</code>)을 <strong>200 epoch · 8,024장(Canon+S24)</strong>으로 학습하고,
-      3단계 피라미드·bilinear 업샘플링이 없는 <strong>직접 <code>1→1/8</code> Cauchy 자기유도 → <code>5×5</code> 박스 → 직접 <code>1/8</code>-그리드 <code>Y</code>-Guided UV NR</strong> Halide 블록(<code>0.890 ms</code>, <code>120.00 dB</code>, Vulkan AOT OK)을 결합했습니다.
+      <strong>스케일별 단일 정본 모델</strong>(<code>BurstSR-Unified 1×/4×</code>, Zero-CFA-Mask, <code>NN 2×+Conv3×3</code>, Zero-<code>BaseSkip</code>)을 <strong>Color-Chart 증강(<code>color_patch_prob=0.25</code>) · 200 epoch · 8,024장(Canon+S24)</strong>으로 학습하고,
+      채도 보존형 <strong><code>(Y, UV)</code>-Guided <code>5×5</code> Cauchy UV NR</strong>(<code>eps_self=3.6e-3, eps_y=5e-4, eps_uv=3e-4</code>, Vulkan AOT OK)을 결합했습니다.
     </p>
     <div class="hero-actions">
       <a class="brief-primary" href="../papers/burst_mobile_isp.html">📄 Report VI 전문 보기 →</a>
+      <a href="/aicamera/papers/gallery/index.html">🖼️ 원본 결과 갤러리</a>
       <a href="../papers/graphs/burstsr_hexadeca_1x_graph.html">🔎 1× Final 그래프</a>
       <a href="../papers/graphs/burstsr_hexadeca_4x_mfsr_graph.html">🔎 4× Final 그래프</a>
     </div>
@@ -34,23 +35,23 @@
   <div class="digest-kpis">
     <div class="digest-kpi">
       <span class="digest-kpi-lbl">BurstSR 1× (N=8 · 200 ep)</span>
-      <span class="digest-kpi-val">39.31 dB</span>
-      <span class="digest-kpi-sub">Canon 39.98 / S24 38.65 · +1.08 vs PyNET (N=1)</span>
+      <span class="digest-kpi-val">39.27 dB</span>
+      <span class="digest-kpi-sub">Canon 39.95 / S24 38.59 · +1.08 vs PyNET (N=1)</span>
     </div>
     <div class="digest-kpi">
       <span class="digest-kpi-lbl">4× MFSR (256²→1024²)</span>
-      <span class="digest-kpi-val">NER 0.0010</span>
-      <span class="digest-kpi-sub">196×↓ vs PyNET · SC 36.42 dB · 48 MP 저장</span>
+      <span class="digest-kpi-val">NER 0.00051</span>
+      <span class="digest-kpi-sub">190×↓ vs PyNET · SC 31.60 dB · 48 MP 저장</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">직접 1/8 Y-Guided UV NR</span>
-      <span class="digest-kpi-val">cMax −73.8%</span>
-      <span class="digest-kpi-sub">8.40→2.20 · 0.890 ms · S24 4× SC +0.35 dB</span>
+      <span class="digest-kpi-lbl">색보존 1/8 UV NR</span>
+      <span class="digest-kpi-val">cMax −65.1%</span>
+      <span class="digest-kpi-sub">33.26→11.61 · 채도 91.4% · S24 4× +0.63 dB</span>
     </div>
     <div class="digest-kpi">
-      <span class="digest-kpi-lbl">RAW-56 8× (N=8, 보간 제외)</span>
-      <span class="digest-kpi-val">SSIM 0.633</span>
-      <span class="digest-kpi-sub">4×+VOSR2 &gt; 1×+VOSR2 (LPIPS 0.651 vs 0.663)</span>
+      <span class="digest-kpi-lbl">RAW-56 8× (EXIF NR · EA)</span>
+      <span class="digest-kpi-val">24.35 dB</span>
+      <span class="digest-kpi-sub">1×1 EA 0.529 LPIPS · 4× SSIM 0.640</span>
     </div>
   </div>
 
@@ -64,13 +65,13 @@
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">02 · Method</div>
-        <h3>단일 정본 200-ep · 직접 1/8 UV NR</h3>
-        <p><code>NN 2×+Conv3×3</code> Zero-<code>BaseSkip</code> 모델을 <code>8,024</code>장으로 200 epoch 학습하고, <code>1→1/8</code> Cauchy 자기유도 → <code>5×5</code> 박스 → 직접 <code>1/8</code>-그리드 <code>Y</code>-Guided UV NR(<code>Y</code> 원본 유지)을 결합했습니다.</p>
+        <h3>단일 정본 200-ep · 색보존 UV NR</h3>
+        <p>Zero-CFA-Mask <code>NN 2×+Conv3×3</code> 모델을 <code>color_patch=0.25</code>로 200 epoch 학습하고, <code>(Y, UV)</code>-Guided <code>5×5</code> Cauchy UV NR 및 캘리브레이션된 NR 맵·무모션 추론 프로토콜을 적용했습니다.</p>
       </div>
       <div class="digest-card">
         <div class="digest-card-kicker">03 · Key Results</div>
-        <h3>4× 완승 · 1× UV NR 투명 고지</h3>
-        <p><code>4×</code>는 <code>cMax −30.8%</code>와 함께 Fig. 5(<code>38.65 dB</code>)·Fig. 6(<code>35.67 dB, +0.47</code>) SC PSNR이 동시 상승했습니다. <code>1×</code>에서는 미세 색 경계 완화로 <code>UV NR</code>을 선택 토글로 운용합니다.</p>
+        <h3>채도 91.4% · cMax −65.1%</h3>
+        <p><code>4×</code>는 <code>cMax 33.26→11.61</code>·채도 <code>91.41%</code>(vs PyNET <code>61.28%</code>)와 함께 Fig. 5(<code>31.60 dB</code>)·Fig. 6(<code>28.75 dB, +0.63</code>) SC PSNR이 동시 상승했습니다.</p>
       </div>
     </div>
   </section>
@@ -89,49 +90,49 @@
         <span>Zero-<code>BaseSkip</code> · <code>NN 2× Up + Conv3×3</code> 단일 디코더 및 <code>VOSR 2.0</code> 구조(KD 미포함).</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig3_pure_cfa_native_remosaic.webp" alt="Figure 3: 4x4 Remosaic with SPA Phase ON" loading="lazy">
-        <strong>Fig. 3 · 4×4 Remosaic (SPA ON, n=100)</strong>
-        <span>Canon <code>42.79 dB / 0.0393 LPIPS</code>, S24 <code>36.80 dB / 0.0895 LPIPS</code> (<code>+UV NR</code> 선택 토글).</span>
+        <img src="../assets/img/fig3_pure_cfa_native_remosaic.webp" alt="Figure 3: 4x4 Remosaic with weak SPA r=0.75" loading="lazy">
+        <strong>Fig. 3 · 4×4 Remosaic (약한 SPA, src=1 rep×8)</strong>
+        <span>Canon <code>+UV NR 36.42 dB</code>, S24 <code>+UV NR 29.94 dB / 0.2575 LPIPS</code>.</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig4_again_nr_native_verification.webp" alt="Figure 4: Native AGain 1x-16x Spatial NR Verification (SPA ON)" loading="lazy">
-        <strong>Fig. 4 · AGain 1×–16× NR (SPA ON)</strong>
-        <span><code>BurstSR 1× (N=8)</code> <strong><code>40.14 dB / +5.20 dB NR / NER 0.0001</code></strong>, 인과 스왑 <code>−4.25 dB @ 16×</code>.</span>
+        <img src="../assets/img/fig4_again_nr_native_verification.webp" alt="Figure 4: Native AGain 1x-16x Spatial NR Verification" loading="lazy">
+        <strong>Fig. 4 · AGain 1×–16× NR (약한 SPA)</strong>
+        <span><code>BurstSR 1×+UV NR</code> <strong><code>34.96 dB / +3.75 dB NR / NER 0.0000</code></strong>, 스왑 <code>33.30→32.93</code>.</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig5_antigrid_4x_mfsr_native.webp" alt="Figure 5: 256 to 1024 4x Burst MFSR (Clean SPA + CFA)" loading="lazy">
+        <img src="../assets/img/fig5_antigrid_4x_mfsr_native.webp" alt="Figure 5: 256 to 1024 4x Burst MFSR" loading="lazy">
         <strong>Fig. 5 · 256²→1024² 4× MFSR &amp; 2D FFT</strong>
-        <span><code>NER 0.0010</code>, <code>SC 36.42 dB</code>, USAF <code>cMax 8.40→2.20 (−73.8%)</code>; 원본×4(<code>2560²</code>/<code>8000×6000</code>) 저장.</span>
+        <span><code>NER 0.00051</code>, <code>SC 31.60 dB</code>, <code>cMax 33.26→11.61</code>, 채도 <code>91.41%</code>.</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig6_s24_hp2_native_cross_domain.webp" alt="Figure 6: S24 Ultra HP2 Native Cross-Domain Test (SPA ON)" loading="lazy">
-        <strong>Fig. 6 · S24 Ultra HP2 테스트 (SPA ON)</strong>
-        <span><code>1× 34.44 dB</code>(<code>2000×1500</code>); <code>4×+UV NR</code> <code>NER 0.0008 / SC 33.56 dB</code>(<code>8000×6000</code>).</span>
+        <img src="../assets/img/fig6_s24_hp2_native_cross_domain.webp" alt="Figure 6: S24 Ultra HP2 Native Cross-Domain Test" loading="lazy">
+        <strong>Fig. 6 · S24 Ultra HP2 테스트 (약한 SPA)</strong>
+        <span><code>1×+UV NR 29.39 dB</code>(<code>2000×1500</code>); <code>4×+UV NR</code> <code>NER 0.0005 / SC 28.75 dB</code>(<code>8000×6000</code>).</span>
       </div>
       <div class="digest-fig">
-        <img src="../assets/img/fig7_raw56_s23u_and_vosr2_native_zoom.webp" alt="Figure 7: Full-Native RAW-56 8x and S24 E2E 8x (1x vs 4x + VOSR 2.0)" loading="lazy">
-        <strong>Fig. 7 · RAW-56 8× (1× vs 4× + VOSR 2.0)</strong>
-        <span>기본 보간 제거 · WB 선적용 청록 점 0% · <code>4×+VOSR2</code> <code>0.6334 / 0.6513</code> 우위.</span>
+        <img src="../assets/img/fig7_raw56_s23u_and_vosr2_native_zoom.webp" alt="Figure 7: Full-Native RAW-56 8x and S24 E2E 8x" loading="lazy">
+        <strong>Fig. 7 · RAW-56 8× (EA Bayer &amp; 1×/4×+VOSR 2.0)</strong>
+        <span>실제 EXIF NR · <code>vae_tile=0</code> · <code>1×1 EA 24.35 dB / 0.529</code> · <code>4× 0.640 SSIM</code>.</span>
       </div>
     </div>
   </section>
 
   <section id="bm-tables">
-    <h2>7.3 단일 정본 200-ep 정량 요약 (SPA ON · Exact N)</h2>
+    <h2>7.3 단일 정본 200-ep 정량 요약 (약한 SPA · 무모션 · 정확한 N)</h2>
     <div tabindex="0" role="region" aria-labelledby="t7-sum-cap" class="table-wrapper table-wrap">
       <table class="tbl">
-        <caption id="t7-sum-cap">표 7-1. 200-ep All-DB 단일 정본 모델 및 직접 1/8 Y-Guided UV NR 핵심 결과</caption>
+        <caption id="t7-sum-cap">표 7-1. 200-ep All-DB 단일 정본 모델 및 색보존 1/8 (Y,UV)-Guided UV NR 핵심 결과</caption>
         <thead>
-          <tr><th scope="col">벤치마크</th><th scope="col">대표 모델 (N)</th><th scope="col">PSNR / SC (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">NER / 핵심 비고</th></tr>
+          <tr><th scope="col">벤치마크</th><th scope="col">대표 모델 (Source)</th><th scope="col">PSNR / SC (dB)</th><th scope="col">SSIM</th><th scope="col">LPIPS ↓</th><th scope="col">NER / 핵심 비고</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Val 1× (8,024장)</th><td>BurstSR 1× (N=8)</td><td class="mono"><strong>39.31</strong> (39.98/38.65)</td><td class="mono"><strong>0.9514</strong></td><td class="mono">—</td><td>+1.08 dB vs PyNET 38.24 (N=1)</td></tr>
-          <tr><th scope="row">Val 4× (8,024장)</th><td>BurstSR 4× (N=8)</td><td class="mono"><strong>32.59</strong> (33.08/32.10)</td><td class="mono"><strong>0.8787</strong></td><td class="mono">—</td><td>+0.40 dB vs PyNET 32.19 (N=1)</td></tr>
-          <tr><th scope="row">Canon AGain (n=100)</th><td>BurstSR 1× (N=8)</td><td class="mono"><strong>40.14</strong></td><td class="mono"><strong>0.9786</strong></td><td class="mono"><strong>0.0666</strong></td><td>NER <strong>0.0001</strong> · swap −4.25 dB @ 16×</td></tr>
-          <tr><th scope="row">256²→1024² 4× (n=100)</th><td>BurstSR 4× +UV NR (N=8)</td><td class="mono"><strong>36.42</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0010</strong> · USAF cMax <strong>−73.8%</strong></td></tr>
-          <tr><th scope="row">S24 HP2 1× (n=100)</th><td>BurstSR 1× (N=8)</td><td class="mono"><strong>34.44</strong></td><td class="mono"><strong>0.9501</strong></td><td class="mono"><strong>0.1388</strong></td><td>NER <strong>0.0003</strong> · 저장 2000×1500</td></tr>
-          <tr><th scope="row">S24 HP2 4× (n=40)</th><td>BurstSR 4× +UV NR (N=8)</td><td class="mono"><strong>33.56</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0008</strong> · 저장 8000×6000</td></tr>
-          <tr><th scope="row">RAW-56 R2 (n=25)</th><td>BurstSR 4×+UV NR+V2 (N=8)</td><td class="mono"><strong>23.47</strong></td><td class="mono"><strong>0.6334</strong></td><td class="mono"><strong>0.6513</strong></td><td>vs 1×+V2 23.47 / 0.6170 / 0.6634</td></tr>
+          <tr><th scope="row">Val 1× (8,024장)</th><td>BurstSR 1× (N=8)</td><td class="mono"><strong>39.27</strong> (39.95/38.59)</td><td class="mono"><strong>0.9494</strong></td><td class="mono">—</td><td>+1.08 dB vs PyNET 38.19 (N=1)</td></tr>
+          <tr><th scope="row">Val 4× (8,024장)</th><td>BurstSR 4× (N=8)</td><td class="mono"><strong>32.42</strong> (32.87/31.97)</td><td class="mono"><strong>0.8744</strong></td><td class="mono">—</td><td>+0.35 dB vs PyNET 32.07 (N=1)</td></tr>
+          <tr><th scope="row">Canon AGain (n=100)</th><td>BurstSR 1×+UV NR (src=1, rep×8)</td><td class="mono"><strong>34.96</strong></td><td class="mono"><strong>0.9329</strong></td><td class="mono">0.1847</td><td>NER <strong>0.0000</strong> · +3.75 dB NR</td></tr>
+          <tr><th scope="row">256²→1024² 4× (n=100)</th><td>BurstSR 4×+UV NR (src=1, rep×8)</td><td class="mono"><strong>31.60</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.00051</strong> · cMax <strong>−65.1%</strong> · Sat 91.4%</td></tr>
+          <tr><th scope="row">S24 HP2 1× (n=100)</th><td>BurstSR 1×+UV NR (src=1, rep×8)</td><td class="mono"><strong>29.39</strong></td><td class="mono">0.8495</td><td class="mono"><strong>0.2832</strong></td><td>NER <strong>0.0001</strong> · 저장 2000×1500</td></tr>
+          <tr><th scope="row">S24 HP2 4× (n=40)</th><td>BurstSR 4×+UV NR (src=1, rep×8)</td><td class="mono"><strong>28.75</strong> (SC)</td><td class="mono">—</td><td class="mono">—</td><td>NER <strong>0.0005</strong> · 저장 8000×6000</td></tr>
+          <tr><th scope="row">RAW-56 R2 (n=25)</th><td>1×1 Bayer EA+UV NR+V2 (src=1)</td><td class="mono"><strong>24.35</strong></td><td class="mono">0.6233</td><td class="mono"><strong>0.5287</strong></td><td>4×+V2(src=8): 23.31 / <strong>0.6399</strong> / 0.7109</td></tr>
         </tbody>
       </table>
     </div>
